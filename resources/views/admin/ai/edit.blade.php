@@ -16,10 +16,10 @@
 </div>
 
 @if(session('success'))
-<div class="alert alert-success" style="max-width:760px;margin-bottom:16px">{{ session('success') }}</div>
+<div class="alert alert-success" style="margin-bottom:16px">{{ session('success') }}</div>
 @endif
 
-<div style="max-width:760px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:20px">
 
   {{-- Usage --}}
   <div class="card">

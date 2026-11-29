@@ -26,6 +26,9 @@ class MarketplaceSeeder extends Seeder
         $company = $this->seedCompany();
         $this->seedOwner($company);
         $this->seedAssortment($company);
+
+        // A dealer with products is in its free month (the subscription starts with the first product).
+        $company->startTrial();
     }
 
     private function seedCompany(): Company

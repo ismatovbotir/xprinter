@@ -16,7 +16,7 @@
 <form method="POST"
       action="{{ $editing ? route('admin.files.update', $file) : route('admin.files.store') }}"
       enctype="multipart/form-data"
-      style="max-width:640px">
+      >
     @csrf
     @if($editing) @method('PUT') @endif
 

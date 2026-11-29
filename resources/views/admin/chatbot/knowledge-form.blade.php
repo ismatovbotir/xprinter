@@ -11,7 +11,7 @@
   <a href="{{ route('admin.chatbot.index', ['tab' => 'knowledge']) }}" class="btn btn-ghost">← Ro'yxatga qaytish</a>
 </div>
 
-<form method="POST" style="max-width:800px"
+<form method="POST" 
       action="{{ $entry->exists ? route('admin.chatbot.knowledge.update', $entry) : route('admin.chatbot.knowledge.store') }}">
   @csrf
   @if($entry->exists) @method('PUT') @endif

@@ -6,7 +6,7 @@
 
 @php $company = auth()->user()->company; @endphp
 
-<div style="max-width:480px">
+<div>
 
     @if($company && $company->status === 'rejected')
     {{-- ── Rejected ── --}}

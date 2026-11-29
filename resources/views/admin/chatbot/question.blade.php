@@ -14,7 +14,7 @@
   <a href="{{ route('admin.chatbot.index') }}" class="btn btn-ghost">← Ro'yxatga qaytish</a>
 </div>
 
-<form method="POST" action="{{ route('admin.chatbot.questions.answer', $question) }}" style="max-width:800px">
+<form method="POST" action="{{ route('admin.chatbot.questions.answer', $question) }}">
   @csrf
 
   <div class="card" style="margin-bottom:16px">

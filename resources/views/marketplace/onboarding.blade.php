@@ -12,7 +12,7 @@
 </div>
 
 {{-- Progress steps --}}
-<div style="display:flex;align-items:center;gap:0;max-width:500px;margin-bottom:28px">
+<div style="display:flex;align-items:center;gap:0;margin-bottom:28px">
     @foreach([
         ['num' => '✓', 'label' => 'Ro\'yxatdan o\'tish', 'state' => 'done'],
         ['num' => '2',  'label' => 'Kompaniya ma\'lumotlari', 'state' => 'active'],
@@ -35,7 +35,7 @@
     @endforeach
 </div>
 
-<form method="POST" action="{{ route('marketplace.onboarding.store') }}" style="max-width:500px">
+<form method="POST" action="{{ route('marketplace.onboarding.store') }}">
     @csrf
 
     <div class="card" style="margin-bottom:16px">

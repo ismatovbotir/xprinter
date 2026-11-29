@@ -12,10 +12,10 @@
 </div>
 
 @foreach(['success', 'error'] as $flash)
-  @if(session($flash))<div class="alert alert-{{ $flash === 'error' ? 'danger' : 'success' }}" style="margin-bottom:16px;max-width:760px">{{ session($flash) }}</div>@endif
+  @if(session($flash))<div class="alert alert-{{ $flash === 'error' ? 'danger' : 'success' }}" style="margin-bottom:16px">{{ session($flash) }}</div>@endif
 @endforeach
 
-<div style="max-width:760px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:16px">
   <div class="card">
     <div style="padding:24px;display:grid;grid-template-columns:160px 1fr;gap:12px 20px;font-size:14px">
       <div class="form-hint">Mijoz</div>

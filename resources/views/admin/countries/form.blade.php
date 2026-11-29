@@ -14,7 +14,7 @@
   </div>
 </div>
 
-<div class="card" style="max-width:780px">
+<div class="card">
   <div class="card-header">
     <div class="card-title">Asosiy ma'lumotlar</div>
   </div>

@@ -22,7 +22,7 @@
     $currentValues = $companyProduct->variantValues->keyBy('parameter_id');
 @endphp
 
-<div style="max-width:520px">
+<div>
     <form method="POST" action="{{ route('marketplace.assortiment.update', $companyProduct) }}"
           style="display:flex;flex-direction:column;gap:16px">
         @csrf @method('PUT')

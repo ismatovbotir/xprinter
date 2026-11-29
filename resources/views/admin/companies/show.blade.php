@@ -67,7 +67,7 @@
 
 {{-- Admin note (if rejected) --}}
 @if($company->admin_note)
-<div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:14px;padding:16px 20px;margin-bottom:20px;max-width:560px">
+<div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:14px;padding:16px 20px;margin-bottom:20px;">
   <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--red);font-weight:600;margin-bottom:6px">
     Admin izohi
   </div>

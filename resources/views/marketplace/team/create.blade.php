@@ -15,7 +15,7 @@
     </a>
 </div>
 
-<div class="card" style="max-width:520px">
+<div class="card">
     <div style="padding:24px">
         <form method="POST" action="{{ route('marketplace.team.store') }}">
             @csrf

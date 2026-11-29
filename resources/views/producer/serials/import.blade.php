@@ -15,7 +15,7 @@
     </a>
 </div>
 
-<div style="max-width:540px">
+<div>
     <div class="card" style="padding:24px">
         <form method="POST" action="{{ route('producer.serials.store') }}" enctype="multipart/form-data"
               style="display:flex;flex-direction:column;gap:16px">

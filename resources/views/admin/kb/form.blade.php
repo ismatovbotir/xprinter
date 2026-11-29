@@ -21,7 +21,7 @@
 
 <form method="POST"
       action="{{ isset($article) ? route('admin.kb.update', $article) : route('admin.kb.store') }}"
-      style="max-width:960px">
+      >
   @csrf
   @if(isset($article)) @method('PUT') @endif
 

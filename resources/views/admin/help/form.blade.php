@@ -13,7 +13,7 @@
 
 <form method="POST"
       action="{{ isset($article) ? route('admin.help.update', $article) : route('admin.help.store') }}"
-      style="max-width:800px">
+      >
     @csrf
     @if(isset($article)) @method('PUT') @endif
 

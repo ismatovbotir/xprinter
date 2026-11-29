@@ -13,7 +13,7 @@
     @endforeach
 </div>
 
-<form wire:submit="save" style="max-width:820px">
+<form wire:submit="save">
 
     {{-- ═══ TAB: Basic ═══ --}}
     <div style="{{ $activeTab === 'basic' ? '' : 'display:none' }}">

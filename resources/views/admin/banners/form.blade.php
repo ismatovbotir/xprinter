@@ -16,7 +16,7 @@
 <form method="POST"
       action="{{ $editing ? route('admin.banners.update', $banner) : route('admin.banners.store') }}"
       enctype="multipart/form-data"
-      style="max-width:640px">
+      >
     @csrf
     @if($editing) @method('PUT') @endif
 

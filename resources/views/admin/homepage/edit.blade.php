@@ -15,10 +15,10 @@
 </div>
 
 @if(session('success'))
-<div class="alert alert-success" style="max-width:680px;margin-bottom:16px">{{ session('success') }}</div>
+<div class="alert alert-success" style="margin-bottom:16px">{{ session('success') }}</div>
 @endif
 
-<form method="POST" action="{{ route('admin.homepage.update') }}" style="max-width:680px;display:flex;flex-direction:column;gap:20px">
+<form method="POST" action="{{ route('admin.homepage.update') }}" style="display:flex;flex-direction:column;gap:20px">
   @csrf
   @method('PUT')
 

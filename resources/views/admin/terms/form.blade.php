@@ -15,7 +15,7 @@
 <div class="alert alert-warning">Bu versiya e'lon qilingan va o'zgartirilmaydi.</div>
 @endif
 
-<form method="POST" action="{{ $term ? route('admin.terms.update', $term) : route('admin.terms.store') }}" style="max-width:900px">
+<form method="POST" action="{{ $term ? route('admin.terms.update', $term) : route('admin.terms.store') }}">
   @csrf
   @if($term) @method('PUT') @endif
 

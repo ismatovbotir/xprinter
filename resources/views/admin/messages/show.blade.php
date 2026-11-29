@@ -14,10 +14,10 @@
 </div>
 
 @if(session('success'))
-<div class="alert alert-success" style="max-width:680px;margin-bottom:16px">{{ session('success') }}</div>
+<div class="alert alert-success" style="margin-bottom:16px">{{ session('success') }}</div>
 @endif
 
-<div class="card" style="max-width:680px">
+<div class="card">
   <div style="padding:24px;display:flex;flex-direction:column;gap:14px;max-height:520px;overflow-y:auto">
     @forelse($messages as $msg)
       @php($isAdmin = in_array($msg->sender, ['admin', 'bot'], true))

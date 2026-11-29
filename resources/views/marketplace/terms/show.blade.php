@@ -23,14 +23,14 @@
 </div>
 @endif
 
-<div class="card" style="margin-bottom:16px;max-width:860px">
+<div class="card" style="margin-bottom:16px;">
   <div class="terms-body" style="padding:24px 28px;font-size:14px;line-height:1.7;color:var(--ink-soft)">
     {!! $t?->body !!}
   </div>
 </div>
 
 @if($needsAcceptance && auth()->user()->isOwner())
-<form method="POST" action="{{ route('marketplace.terms.accept') }}" class="card" style="max-width:860px;margin-bottom:16px">
+<form method="POST" action="{{ route('marketplace.terms.accept') }}" class="card" style="margin-bottom:16px">
   @csrf
   <input type="hidden" name="version" value="{{ $term->version }}">
   <div style="padding:18px 22px;display:flex;flex-direction:column;gap:14px">
@@ -46,7 +46,7 @@
 @endif
 
 @if($accepted->isNotEmpty())
-<div class="card" style="max-width:860px">
+<div class="card">
   <div class="card-header"><div class="card-title">Qabul qilingan versiyalar</div></div>
   <div class="table-wrap">
     <table>

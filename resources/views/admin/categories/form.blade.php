@@ -15,11 +15,11 @@
 </div>
 
 @if(session('success'))
-<div class="alert alert-success" style="max-width:680px;margin-bottom:16px">{{ session('success') }}</div>
+<div class="alert alert-success" style="margin-bottom:16px">{{ session('success') }}</div>
 @endif
 
 {{-- Main info --}}
-<div class="card" style="max-width:680px;margin-bottom:20px">
+<div class="card" style="margin-bottom:20px">
   <div style="padding:24px">
     <form method="POST" action="{{ isset($category) ? route('admin.categories.update', $category) : route('admin.categories.store') }}">
       @csrf
@@ -102,7 +102,7 @@
 
 {{-- Parameters table — only on edit --}}
 @isset($category)
-<div style="max-width:680px">
+<div>
   <div class="card-header" style="margin-bottom:12px">
     <div class="card-title">Parametrlar</div>
     <div style="font-size:12px;color:var(--muted)">Bu kategoriyaga biriktirilgan parametrlar</div>
