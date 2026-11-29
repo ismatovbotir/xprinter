@@ -1,6 +1,54 @@
 {
+  "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-ext-wght-normal.woff2": {
+    "file": "assets/jetbrains-mono-cyrillic-ext-wght-normal-EocZY2iu.woff2",
+    "src": "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-ext-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-wght-normal.woff2": {
+    "file": "assets/jetbrains-mono-cyrillic-wght-normal-D73BlboJ.woff2",
+    "src": "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-normal.woff2": {
+    "file": "assets/jetbrains-mono-latin-ext-wght-normal-DBQx-q_a.woff2",
+    "src": "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2": {
+    "file": "assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2",
+    "src": "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/manrope/files/manrope-cyrillic-ext-wght-normal.woff2": {
+    "file": "assets/manrope-cyrillic-ext-wght-normal-C8S-KRRz.woff2",
+    "src": "node_modules/@fontsource-variable/manrope/files/manrope-cyrillic-ext-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2": {
+    "file": "assets/manrope-cyrillic-wght-normal-Dvxsihut.woff2",
+    "src": "node_modules/@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/manrope/files/manrope-latin-ext-wght-normal.woff2": {
+    "file": "assets/manrope-latin-ext-wght-normal-Ch3YOpNY.woff2",
+    "src": "node_modules/@fontsource-variable/manrope/files/manrope-latin-ext-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2": {
+    "file": "assets/manrope-latin-wght-normal-DHIcAJRg.woff2",
+    "src": "node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/unbounded/files/unbounded-cyrillic-ext-wght-normal.woff2": {
+    "file": "assets/unbounded-cyrillic-ext-wght-normal-2qyXmZWE.woff2",
+    "src": "node_modules/@fontsource-variable/unbounded/files/unbounded-cyrillic-ext-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/unbounded/files/unbounded-cyrillic-wght-normal.woff2": {
+    "file": "assets/unbounded-cyrillic-wght-normal-C627f1f8.woff2",
+    "src": "node_modules/@fontsource-variable/unbounded/files/unbounded-cyrillic-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/unbounded/files/unbounded-latin-ext-wght-normal.woff2": {
+    "file": "assets/unbounded-latin-ext-wght-normal-D6H-S6MW.woff2",
+    "src": "node_modules/@fontsource-variable/unbounded/files/unbounded-latin-ext-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2": {
+    "file": "assets/unbounded-latin-wght-normal-D5afBTBx.woff2",
+    "src": "node_modules/@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2"
+  },
   "resources/css/admin.css": {
-    "file": "assets/admin-BzWrtHes.css",
+    "file": "assets/admin-n-gohN0c.css",
     "src": "resources/css/admin.css",
     "isEntry": true,
     "name": "admin",
@@ -9,7 +57,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-BUWwmgka.css",
+    "file": "assets/app-Cb4iWP90.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -18,7 +66,7 @@
     ]
   },
   "resources/css/public.css": {
-    "file": "assets/public-DhFU-sQe.css",
+    "file": "assets/public-wAczUpOG.css",
     "src": "resources/css/public.css",
     "isEntry": true,
     "name": "public",

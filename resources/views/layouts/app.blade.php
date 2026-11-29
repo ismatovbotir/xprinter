@@ -37,12 +37,12 @@
     <meta name="twitter:description" content="@yield('og_description', 'Termoprinterlari Xprinter O\'zbekistonda.')">
     <meta name="twitter:image" content="@yield('og_image', url('/images/og-default.jpg'))">
 
-    {{-- ── Fonts (non-blocking) ── --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
-    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" /></noscript>
+    {{-- ── Fonts: self-hosted (resources/css/fonts.css), no third-party round-trips.
+         Preload the two latin files every page uses above the fold. ── --}}
+    @foreach (['unbounded', 'manrope'] as $font)
+        <link rel="preload" as="font" type="font/woff2" crossorigin
+              href="{{ Vite::asset("node_modules/@fontsource-variable/{$font}/files/{$font}-latin-wght-normal.woff2") }}">
+    @endforeach
 
     @vite(['resources/css/public.css'])
     @stack('styles')
@@ -135,8 +135,8 @@
     <div class="container">
         <div class="pub-nav-inner">
             <a href="{{ route('home') }}" class="pub-logo" aria-label="Xprinter.uz">
-                <div class="pub-logo-mark" aria-hidden="true"></div>
-                <span>XPRINTER<span class="pub-logo-accent">.UZ</span></span>
+                <img src="{{ asset('images/xprinter-logo.png') }}" alt="Xprinter" width="92" height="24" class="pub-logo-img" fetchpriority="high">
+                <span class="pub-logo-accent">.uz</span>
             </a>
 
             <button type="button" class="pub-nav-toggle" aria-expanded="false" aria-controls="pub-nav-menu"
@@ -205,8 +205,8 @@
         <div class="pub-foot-grid">
             <div class="pub-foot-brand">
                 <a href="{{ route('home') }}" class="pub-logo">
-                    <div class="pub-logo-mark" aria-hidden="true"></div>
-                    <span>XPRINTER<span class="pub-logo-accent">.UZ</span></span>
+                    <img src="{{ asset('images/xprinter-logo.png') }}" alt="Xprinter" width="92" height="24" class="pub-logo-img" loading="lazy">
+                    <span class="pub-logo-accent">.uz</span>
                 </a>
                 <p>{{ __('footer.tagline') }}</p>
             </div>
@@ -215,6 +215,7 @@
                 <ul>
                     <li><a href="{{ route('catalog') }}">{{ __('footer.all_products') }}</a></li>
                     <li><a href="{{ route('partners.index') }}">{{ __('nav.partners') }}</a></li>
+                    <li><a href="{{ route('partners.terms') }}">{{ __('terms.title') }}</a></li>
                     <li><a href="{{ route('support.index') }}">{{ __('nav.support') }}</a></li>
                     <li><a href="{{ route('catalog.category', 'receipt-printers') }}">{{ __('footer.receipt_printers') }}</a></li>
                     <li><a href="{{ route('catalog.category', 'label-printers') }}">{{ __('footer.label_printers') }}</a></li>
@@ -276,5 +277,6 @@
 </script>
 
 @stack('scripts')
+<x-dev-role-switcher />
 </body>
 </html>

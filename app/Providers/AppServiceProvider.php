@@ -18,6 +18,25 @@ class AppServiceProvider extends ServiceProvider
         $this->configurePasswordPolicy();
         $this->loadUiTranslations();
         $this->shareSiteSettings();
+        $this->flushCatalogFeedOnChange();
+    }
+
+    /** Catalog caches (public feed, category tree with counts) are rebuilt after any catalog edit. */
+    private function flushCatalogFeedOnChange(): void
+    {
+        $models = [
+            \App\Models\Category::class, \App\Models\CategoryTranslation::class,
+            \App\Models\Product::class, \App\Models\ProductTranslation::class, \App\Models\ProductPhoto::class,
+            \App\Models\ProductParameterValue::class, \App\Models\ParameterTranslation::class, \App\Models\ParameterValueTranslation::class,
+        ];
+        foreach ($models as $model) {
+            $flush = function () {
+                \App\Http\Controllers\CatalogFeedController::forget();
+                \Illuminate\Support\Facades\Cache::forget('catalog.categories');
+            };
+            $model::saved($flush);
+            $model::deleted($flush);
+        }
     }
 
     /** One password policy for register, team invites, admin-created users and resets. */

@@ -40,9 +40,9 @@
                  ?? $p->translations->firstWhere('lang', 'uz'))?->name ?? $p->model_number,
     ])->values()->all();
 @endphp
-<script type="application/ld+json">{{ json_encode(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>$breadcrumbs], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT) }}</script>
+<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>$breadcrumbs], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG) !!}</script>
 @if(count($itemList))
-<script type="application/ld+json">{{ json_encode(['@context'=>'https://schema.org','@type'=>'ItemList','name'=>$catName ?? 'Katalog','itemListElement'=>$itemList], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT) }}</script>
+<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'ItemList','name'=>$catName ?? 'Katalog','itemListElement'=>$itemList], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG) !!}</script>
 @endif
 @endpush
 
@@ -86,17 +86,27 @@
              class="cat-filter-link {{ !$activeCategory ? 'active' : '' }}"
              @if(!$activeCategory) aria-current="page" @endif>
             {{ __('common.all') }}
-            <span class="count">{{ $categories->sum('products_count') }}</span>
+            <span class="count">{{ \App\Models\Product::count() }}</span>
           </a>
 
-          @foreach($categories as $cat)
-          @php $sideName = $cat->translations->firstWhere('lang', $locale)?->name ?? $cat->slug; @endphp
+          @php $activeRootId = $activeCategory?->parent_id ?? $activeCategory?->id; @endphp
+          @foreach($categories->where('products_count', '>', 0) as $cat)
           <a href="{{ route('catalog.category', $cat->slug) }}"
              class="cat-filter-link {{ $activeCategory?->id === $cat->id ? 'active' : '' }}"
              @if($activeCategory?->id === $cat->id) aria-current="page" @endif>
-            {{ $sideName }}
+            {{ $cat->name($locale) }}
             <span class="count">{{ $cat->products_count }}</span>
           </a>
+            @if($activeRootId === $cat->id)
+              @foreach($cat->children->where('products_count', '>', 0) as $child)
+              <a href="{{ route('catalog.category', $child->slug) }}"
+                 class="cat-filter-link cat-filter-sub {{ $activeCategory?->id === $child->id ? 'active' : '' }}"
+                 @if($activeCategory?->id === $child->id) aria-current="page" @endif>
+                {{ $child->name($locale) }}
+                <span class="count">{{ $child->products_count }}</span>
+              </a>
+              @endforeach
+            @endif
           @endforeach
         </div>
       </nav>
@@ -150,6 +160,13 @@
             @endif
             <h2 class="prod-card-name">{{ $trans?->name ?? $product->model_number }}</h2>
             <div class="prod-card-model">{{ $product->model_number }}</div>
+            @php $summary = $priceSummaries[$product->id] ?? null; @endphp
+            @if($summary && $summary['from'])
+              <div class="prod-card-price">{{ __('offers.from') }} <strong>{{ \App\Services\Pricing::format($summary['from']) }} {{ __('offers.sum') }}</strong></div>
+            @endif
+            @if($summary)
+              <div class="prod-card-dealers">{{ __('offers.dealers_count', ['count' => $summary['dealers']]) }}</div>
+            @endif
           </div>
           <div class="prod-card-footer">
             <span class="prod-card-more">{{ __('home.details') }}</span>

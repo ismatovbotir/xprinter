@@ -17,6 +17,7 @@ class AssortimentTest extends TestCase
         $product = $this->makeProduct();
 
         $this->actingAs($owner)->post(route('marketplace.assortiment.store'), [
+            'subscription_accepted' => 1,   // first product: dealer accepts the subscription terms
             'product_id'      => $product->id,
             'price_retail'    => 1250000,
             'price_wholesale' => 1100000,
@@ -40,6 +41,7 @@ class AssortimentTest extends TestCase
         $product = $this->makeProduct();
 
         $this->actingAs($owner)->post(route('marketplace.assortiment.store'), [
+            'subscription_accepted' => 1,   // first product: dealer accepts the subscription terms
             'product_id'   => $product->id,
             'price_retail' => 1250000,
             'currency'     => 'uzs',
@@ -53,6 +55,7 @@ class AssortimentTest extends TestCase
         CompanyProduct::create(['company_id' => $owner->company_id, 'product_id' => $product->id]);
 
         $this->actingAs($owner)->post(route('marketplace.assortiment.store'), [
+            'subscription_accepted' => 1,   // first product: dealer accepts the subscription terms
             'product_id'      => $product->id,
             'price_retail'    => 1,
             'price_wholesale' => 1,

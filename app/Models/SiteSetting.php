@@ -28,6 +28,7 @@ class SiteSetting extends Model
         'work_time_to',
         'google_analytics_id',
         'yandex_metrica_id',
+        'usd_rate',
     ];
 
     protected $casts = [

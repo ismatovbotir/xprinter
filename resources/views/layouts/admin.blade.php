@@ -1178,6 +1178,38 @@
                 @endif
             </a>
 
+            <a href="{{ route('admin.leads.index') }}" @class(['nav-item', 'active' => request()->routeIs('admin.leads.*')])>
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2" /><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></svg>
+                </div>
+                So'rovlar
+                @php($unclaimed = \App\Models\Lead::where('type', 'region')->whereNull('company_id')->count())
+                @if($unclaimed)<span class="nav-badge orange">{{ $unclaimed }}</span>@endif
+            </a>
+
+            <a href="{{ route('admin.service.index') }}" @class(['nav-item', 'active' => request()->routeIs('admin.service.*')])>
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg>
+                </div>
+                Servis
+                @php($unclaimedService = \App\Models\ServiceRequest::whereNull('company_id')->count())
+                @if($unclaimedService)<span class="nav-badge orange">{{ $unclaimedService }}</span>@endif
+            </a>
+
+            <a href="{{ route('admin.terms.index') }}" @class(['nav-item', 'active' => request()->routeIs('admin.terms.*')])>
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><polyline points="9 15 11 17 15 13" /></svg>
+                </div>
+                Hamkorlik shartlari
+            </a>
+
+            <a href="{{ route('admin.price-floor.index') }}" @class(['nav-item', 'active' => request()->routeIs('admin.price-floor.*')])>
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>
+                </div>
+                Minimal narx
+            </a>
+
             <span class="nav-section-label">Foydalanuvchilar</span>
 
             <a href="{{ route('admin.users.index') }}" @class(['nav-item', 'active' => request()->routeIs('admin.users.*')])>
@@ -1281,6 +1313,16 @@
                     </svg>
                 </div>
                 Asosiy sozlamalar
+            </a>
+
+            <a href="{{ route('admin.ai.edit') }}" @class(['nav-item', 'active' => request()->routeIs('admin.ai.*')])>
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z" /><path d="M19 15l.9 2.1 2.1.9-2.1.9L19 21l-.9-2.1-2.1-.9 2.1-.9z" /></svg>
+                </div>
+                AI yordamchi
+                @if(\App\Models\AiSetting::current()->enabled)
+                    <span class="nav-badge">ON</span>
+                @endif
             </a>
 
             <a href="{{ route('admin.translations.index') }}" @class([
@@ -1416,6 +1458,8 @@
             document.getElementById('overlay').classList.toggle('open');
         }
     </script>
+<x-onboarding panel="admin" />
+<x-dev-role-switcher />
 </body>
 
 </html>

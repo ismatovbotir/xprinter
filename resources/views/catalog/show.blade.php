@@ -8,10 +8,10 @@
 
   $paramGroups = $product->parameterValues->groupBy('parameter_id');
 @endphp
-@section('title',       $trans?->name ?? $product->model_number)
-@section('description', $trans?->description
+@section('title',       $trans?->seo_title ?: ($trans?->name ?? $product->model_number))
+@section('description', $trans?->seo_description ?: ($trans?->description
     ? Str::limit(strip_tags($trans->description), 160)
-    : "Xprinter {$product->model_number} — O'zbekistonda rasmiy kafolat bilan sotib oling")
+    : "Xprinter {$product->model_number} — O'zbekistonda rasmiy kafolat bilan sotib oling"))
 @section('keywords',    "xprinter {$product->model_number}, {$product->model_number} narxi, {$product->model_number} toshkent, termoprinter sotib olish")
 @section('og_type',     'product')
 @section('og_title',    ($trans?->name ?? $product->model_number) . ' — Xprinter.uz')
@@ -50,19 +50,29 @@
         'url'          => url()->current(),
         'brand'        => ['@type'=>'Brand','name'=>'Xprinter'],
         'manufacturer' => ['@type'=>'Organization','name'=>'Xprinter Group','url'=>'https://www.xprintertech.com'],
-        'offers'       => [
-            '@type'           => 'Offer',
-            'availability'    => 'https://schema.org/InStock',
-            'url'             => url()->current(),
-            'priceCurrency'   => 'UZS',
-            'seller'          => ['@type'=>'Organization','name'=>'Xprinter.uz','url'=>url('/')],
-            'areaServed'      => ['@type'=>'Country','name'=>'Uzbekistan'],
-            'warranty'        => '12 months',
-        ],
+        'offers'       => (function () use ($offers) {
+            $priced = $offers->where('available', true)->pluck('price')->filter();
+            $base = [
+                'priceCurrency' => 'UZS',
+                'url'           => url()->current(),
+                'areaServed'    => ['@type' => 'Country', 'name' => 'Uzbekistan'],
+                'warranty'      => '12 months',
+            ];
+            if ($priced->isEmpty()) {
+                return ['@type' => 'Offer', 'availability' => 'https://schema.org/PreOrder'] + $base;
+            }
+            return [
+                '@type'        => 'AggregateOffer',
+                'lowPrice'     => $priced->min(),
+                'highPrice'    => $priced->max(),
+                'offerCount'   => $priced->count(),
+                'availability' => 'https://schema.org/InStock',
+            ] + $base;
+        })(),
     ]);
 @endphp
-<script type="application/ld+json">{{ json_encode($productSchema, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT) }}</script>
-<script type="application/ld+json">{{ json_encode(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>$breadcrumbs], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT) }}</script>
+<script type="application/ld+json">{!! json_encode($productSchema, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG) !!}</script>
+<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>$breadcrumbs], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG) !!}</script>
 @endpush
 
 @section('content')
@@ -196,6 +206,48 @@
     </div>
   </div>
 
+  {{-- Video: a static YouTube preview; the player loads only on click (keeps the page fast). --}}
+  @if($ytId = $product->youtubeId())
+  <section class="prod-section" id="video" aria-labelledby="video-title">
+    <h2 class="prod-section-title" id="video-title">{{ __('product.video') }}</h2>
+    <button type="button" class="prod-video" data-yt="{{ $ytId }}" aria-label="{{ __('product.play_video') }}: {{ $product->model_number }}">
+      <img src="https://i.ytimg.com/vi/{{ $ytId }}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+      <span class="prod-video-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+    </button>
+  </section>
+  @push('scripts')
+  <script>
+    document.querySelectorAll('.prod-video[data-yt]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + btn.dataset.yt + '?autoplay=1&rel=0';
+        f.title = btn.getAttribute('aria-label');
+        f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        var box = document.createElement('div');
+        box.className = 'prod-video';
+        box.appendChild(f);
+        btn.replaceWith(box);
+      }, { once: true });
+    });
+  </script>
+  @endpush
+  @endif
+
+  {{-- Full manufacturer spec sheet (master data) --}}
+  @if(!empty($product->specs))
+  <section class="prod-section" id="full-specs" aria-labelledby="full-specs-title">
+    <details class="prod-fullspecs">
+      <summary><h2 class="prod-section-title" id="full-specs-title">{{ __('product.full_specs') }}</h2></summary>
+      <table class="prod-fullspecs-table">
+        @foreach($product->specs as $key => $value)
+        <tr><th scope="row">{{ $key }}</th><td>{{ $value }}</td></tr>
+        @endforeach
+      </table>
+    </details>
+  </section>
+  @endif
+
   {{-- Downloads --}}
   @php
     $filesByType = $product->files->groupBy(fn($f) => $f->pivot->type);
@@ -249,23 +301,87 @@
         @include('support._card', ['article' => $article])
       @endforeach
     </div>
-    <p class="kb-more"><a href="{{ route('support.type', ['type' => 'troubleshooting', 'product' => $product->slug]) }}">{{ __('support.product_block_all') }} →</a></p>
+    <p class="kb-more"><a href="{{ route('support.type', ['type' => 'troubleshooting', 'product' => $product->slug]) }}">{{ __('support.product_block_all') }} →</a>
+      · <a href="{{ route('support.service', ['model' => $product->slug]) }}">{{ __('service.cta') }} →</a></p>
   </section>
   @endif
 
-  {{-- Who sells this model --}}
-  <section class="prod-section" aria-labelledby="sellers-title">
-    <h2 class="prod-section-title" id="sellers-title">{{ __('partners.sellers_title', ['count' => $sellers->count()]) }}</h2>
-    @if($sellers->isEmpty())
+  {{-- Dealers and prices --}}
+  @php $inStock = $offers->where('available', true); @endphp
+  <section class="prod-section" id="offers" aria-labelledby="offers-title">
+    <h2 class="prod-section-title" id="offers-title">{{ __('offers.title', ['count' => $offers->count()]) }}</h2>
+    @if($offers->isEmpty())
       <p class="partner-muted">{{ __('partners.sellers_empty') }} <a href="{{ route('partners.index') }}">{{ __('partners.title') }} →</a></p>
     @else
-      <div class="partner-grid">
-        @foreach($sellers as $partner)
-          @include('partners._card', ['partner' => $partner])
-        @endforeach
+      @if($inStock->pluck('price')->filter()->isNotEmpty())
+        <p class="offers-from">{{ __('offers.from') }} <strong>{{ \App\Services\Pricing::format($inStock->pluck('price')->filter()->min()) }} {{ __('offers.sum') }}</strong></p>
+      @endif
+      <div class="offers-table-wrap">
+        <table class="offers-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ __('offers.col_dealer') }}</th>
+              <th scope="col">{{ __('offers.col_city') }}</th>
+              <th scope="col">{{ __('offers.col_stock') }}</th>
+              <th scope="col" class="offers-num">{{ __('offers.col_price') }}</th>
+              <th scope="col"><span class="sr-only">{{ __('offers.col_contact') }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+          @foreach($offers as $offer)
+            @php $c = $offer['company']; @endphp
+            <tr @class(['offers-out' => !$offer['available']])>
+              <td data-label="{{ __('offers.col_dealer') }}">
+                <a href="{{ route('partners.show', $c->slug) }}" class="offers-dealer">{{ $c->displayName() }}</a>
+                @if($c->isAuthorized())
+                  <span class="partner-badge partner-badge-auth">✓ {{ __('partners.status_' . $c->manufacturer_status) }}</span>
+                @else
+                  <span class="partner-badge">{{ __('partners.verified') }}</span>
+                @endif
+              </td>
+              <td data-label="{{ __('offers.col_city') }}">{{ implode(', ', $c->cityLabels()) ?: '—' }}</td>
+              <td data-label="{{ __('offers.col_stock') }}">
+                @if($offer['available'])
+                  <span class="offers-stock offers-stock-in">{{ $offer['quantity'] ? __('offers.in_stock_qty', ['n' => $offer['quantity']]) : __('offers.in_stock') }}</span>
+                @else
+                  <span class="offers-stock">{{ __('offers.out_of_stock') }}</span>
+                @endif
+              </td>
+              <td data-label="{{ __('offers.col_price') }}" class="offers-num">
+                @if($offer['price'])
+                  <span class="offers-price">{{ \App\Services\Pricing::format($offer['price']) }} {{ __('offers.sum') }}</span>
+                  <span class="offers-vat">{{ $offer['vat'] ? __('offers.with_vat') : __('offers.without_vat') }}</span>
+                @else
+                  <span class="partner-muted">{{ __('offers.ask') }}</span>
+                @endif
+              </td>
+              <td class="offers-action">
+                @if($offer['available'])
+                  <a href="#lead" class="pub-btn pub-btn-primary" x-data x-on:click="$dispatch('lead-dealer', { id: @js($c->id) })">{{ __('leads.request') }}</a>
+                @endif
+                @if($c->phone)
+                  <a href="tel:{{ preg_replace('/[^\d+]/', '', $c->phone) }}" class="pub-btn pub-btn-ghost">{{ __('offers.call') }}</a>
+                @endif
+              </td>
+            </tr>
+          @endforeach
+          </tbody>
+        </table>
       </div>
+      <p class="partner-muted offers-note">{{ __('offers.note') }}</p>
       <p class="partner-sellers-more"><a href="{{ route('partners.index') }}">{{ __('partners.all_partners') }} →</a></p>
     @endif
+  </section>
+
+  {{-- Leave a request: one dealer, or every dealer in the buyer's region --}}
+  <section class="prod-section" id="lead" aria-labelledby="lead-title">
+    <h2 class="prod-section-title" id="lead-title">{{ __('leads.title') }}</h2>
+    <p class="lead-intro">{{ $inStock->isNotEmpty() ? __('leads.intro') : __('leads.intro_no_dealers') }}
+      <a href="{{ route('support.service', ['model' => $product->slug]) }}">{{ __('service.cta_short') }} →</a></p>
+    <livewire:lead-form
+      :product-id="$product->id"
+      source="product_page"
+      :dealers="$inStock->mapWithKeys(fn ($o) => [$o['company']->id => $o['company']->displayName()])->all()" />
   </section>
 
   {{-- B2B: invite dealers / service centers --}}

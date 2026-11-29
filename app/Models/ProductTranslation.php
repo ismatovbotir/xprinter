@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProductTranslation extends Model
 {
-    protected $fillable = ['product_id', 'lang', 'name', 'description'];
+    protected $fillable = ['product_id', 'lang', 'name', 'description', 'seo_title', 'seo_description'];
 
     public function product(): BelongsTo
     {

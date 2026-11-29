@@ -26,8 +26,10 @@ class DatabaseSeeder extends Seeder
         $this->call(UiTranslationSeeder::class);
         $this->call(UzbekistanSeeder::class);
         $this->call(CatalogSeeder::class);
+        $this->call(XprinterCatalogSeeder::class);   // master catalog from xprintertech.com (needs CatalogSeeder's parameters)
         $this->call(MarketplaceSeeder::class);
         $this->call(HelpContentSeeder::class);
         $this->call(KbSeeder::class);
+        $this->call(PartnerTermsSeeder::class);
     }
 }

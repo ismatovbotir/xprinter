@@ -30,6 +30,7 @@
     $rejected  = $company && $company->status === 'rejected';
     $noCompany = !$company;
     $locked    = !$approved;          // everything except onboarding/pending is locked
+    $termsDue  = $approved && $company->needsTermsAcceptance();
 @endphp
 
 {{-- Sidebar --}}
@@ -101,6 +102,38 @@
         @include('layouts._nav-locked', ['label' => 'Dashboard', 'icon' => '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>'])
         @endif
 
+        {{-- ── Leads ── --}}
+        @if($approved && $authUser?->hasPermission('view_leads'))
+        @php
+          $newLeads = \App\Models\Lead::where('company_id', $authUser->company_id)->where('status', 'new')->count()
+                    + \App\Models\Lead::openForCompany($authUser->company)->count();
+        @endphp
+        <a href="{{ route('marketplace.leads.index') }}"
+           class="nav-item {{ request()->routeIs('marketplace.leads.*') ? 'active' : '' }}">
+            <span class="nav-icon">
+                <svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+            </span>
+            So'rovlar
+            @if($newLeads)<span class="nav-badge">{{ $newLeads }}</span>@endif
+        </a>
+        @endif
+
+        {{-- ── Service (service centers) ── --}}
+        @if($approved && $authUser?->company?->isServiceCenter() && $authUser->hasPermission('manage_service'))
+        @php
+          $newService = \App\Models\ServiceRequest::openForCompany($authUser->company)->count()
+                      + \App\Models\ServiceRequest::where('company_id', $authUser->company_id)->where('status', 'received')->count();
+        @endphp
+        <a href="{{ route('marketplace.service.index') }}"
+           class="nav-item {{ request()->routeIs('marketplace.service.*') ? 'active' : '' }}">
+            <span class="nav-icon">
+                <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            </span>
+            Servis
+            @if($newService)<span class="nav-badge">{{ $newService }}</span>@endif
+        </a>
+        @endif
+
         {{-- ── Company & Team (owner only) ── --}}
         @if($authUser?->isOwner())
         <div class="nav-section-label">Kompaniya</div>
@@ -119,6 +152,15 @@
             </span>
             Jamoa
         </a>
+        @if(\App\Models\PartnerTerm::current())
+        <a href="{{ route('marketplace.terms.show') }}"
+           class="nav-item {{ request()->routeIs('marketplace.terms.*') ? 'active' : '' }}">
+            <span class="nav-icon">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 17 15 13"/></svg>
+            </span>
+            Hamkorlik shartlari
+        </a>
+        @endif
         @else
         @include('layouts._nav-locked', ['label' => 'Kompaniya profili', 'icon' => '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'])
         @include('layouts._nav-locked', ['label' => 'Jamoa', 'icon' => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>'])
@@ -206,6 +248,18 @@
     </div>
     @endif
 
+    @if($termsDue && ! request()->routeIs('marketplace.terms.*'))
+    <div style="background:#FFF8E6;border-bottom:1px solid #FDE3A7;padding:10px 24px;display:flex;align-items:center;gap:10px;font-size:13px;color:#7A4B00">
+        <strong>Hamkorlik shartlari yangilandi.</strong>
+        Kompaniya egasi yangi versiyani qabul qilishi kerak.
+        <a href="{{ route('marketplace.terms.show') }}" style="color:#7A4B00;text-decoration:underline;margin-left:auto;white-space:nowrap">O'qish →</a>
+    </div>
+    @endif
+
+    @if($approved && $company->trial_started_at)
+        @include('marketplace.partials.subscription-status', ['company' => $company, 'variant' => 'banner'])
+    @endif
+
     @if($noCompany)
     <div style="background:#EFF6FF;border-bottom:1px solid #BFDBFE;padding:10px 24px;display:flex;align-items:center;gap:10px;font-size:13px;color:#1E40AF">
         <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#1E40AF;fill:none;stroke-width:2;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -279,5 +333,7 @@ function toggleSidebar() {
 </style>
 
 @include('layouts._confirm-modal')
+<x-onboarding panel="marketplace" :enabled="$approved" />
+<x-dev-role-switcher />
 </body>
 </html>

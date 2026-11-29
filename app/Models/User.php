@@ -36,11 +36,12 @@ class User extends Authenticatable
         'manage_prices'  => 'Narxlar va assortiment',
         'manage_serials' => 'Seriya raqamlari va sotuvlar',
         'view_leads'     => 'Lidlar (so\'rovlar)',
+        'manage_service' => 'Servis so\'rovlari (ta\'mir)',
     ];
 
     protected $fillable = [
         'name', 'last_name', 'email', 'password', 'role', 'company_id', 'lang', 'phone', 'telegram_chat_id',
-        'permissions', 'two_factor_secret', 'two_factor_confirmed_at',
+        'permissions', 'two_factor_secret', 'two_factor_confirmed_at', 'ui_state',
     ];
 
     protected $hidden = ['password', 'remember_token', 'two_factor_secret'];
@@ -53,6 +54,7 @@ class User extends Authenticatable
             'two_factor_secret'       => 'encrypted',
             'two_factor_confirmed_at' => 'datetime',
             'permissions'             => 'array',
+            'ui_state'                => 'array',
         ];
     }
 

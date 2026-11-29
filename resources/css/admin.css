@@ -374,6 +374,8 @@ tbody td { padding: 13px 22px; font-size: 13.5px; color: var(--ink-soft); vertic
 .badge-approved { background: #E0FAF3; color: #007A5A; } .badge-approved::before { background: var(--green); }
 .badge-pending  { background: #FFF3E0; color: #8B5000; } .badge-pending::before  { background: var(--orange); }
 .badge-rejected { background: #FFEBEE; color: #B0001E; } .badge-rejected::before { background: var(--red); }
+.badge-new      { background: var(--blue-soft); color: var(--blue-deep); } .badge-new::before { background: var(--blue); }
+.badge-muted    { background: var(--bg-soft); color: var(--muted); } .badge-muted::before { background: var(--faint); }
 
 /* ── Type tags ───────────────────────────────────────────── */
 .type-tags { display: flex; gap: 5px; flex-wrap: wrap; }
@@ -515,3 +517,12 @@ select.form-input { cursor:pointer; }
 .slideover-close svg { width: 15px; height: 15px; stroke: var(--ink-soft); fill: none; stroke-width: 2; stroke-linecap: round; }
 .slideover-body { padding: 24px; overflow-y: auto; flex: 1; }
 .slideover-footer { padding: 16px 24px; border-top: 1px solid var(--line); display: flex; gap: 10px; }
+
+/* Partnership terms */
+.alert-warning { background: #FFF8E6; color: #7A4B00; border-color: #FDE3A7; display: block; }
+.terms-body h2 { font-size: 17px; margin: 22px 0 8px; color: var(--ink); }
+.terms-body h3 { font-size: 15px; margin: 18px 0 6px; color: var(--ink); }
+.terms-body p, .terms-body ul, .terms-body ol { margin: 0 0 10px; }
+.terms-body ol, .terms-body ul { padding-left: 22px; }
+.terms-body li { margin-bottom: 4px; }
+.terms-body > :first-child { margin-top: 0; }

@@ -26,7 +26,7 @@ class KnowledgeBase
             'parameterValues.parameter.translations',
             'files',
             'companyProducts' => fn ($q) => $q->where('is_available', true)
-                ->whereHas('company', fn ($c) => $c->where('status', 'approved'))
+                ->whereHas('company', fn ($c) => $c->listed())
                 ->with('company:id,name,brand,slug,phone'),
         ])->get()->map(function (Product $p) use ($lang) {
             $t = $p->translations->firstWhere('lang', $lang) ?? $p->translations->first();
@@ -183,5 +183,6 @@ class KnowledgeBase
             Cache::forget("chatbot:help:{$lang}");
             Cache::forget("chatbot:kb:{$lang}");
         }
+        \App\Services\Ai\SalesAssistant::forgetCache();
     }
 }

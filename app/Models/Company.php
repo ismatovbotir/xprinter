@@ -29,17 +29,20 @@ class Company extends Model
     protected $fillable = [
         'name', 'brand', 'inn', 'phone', 'legal_form', 'logo', 'slug',
         'types', 'status', 'vat_status', 'manufacturer_status', 'admin_note',
+        'trial_started_at', 'paid_until',
     ];
 
     protected $casts = [
-        'types' => 'array',
+        'types'            => 'array',
+        'trial_started_at' => 'datetime',
+        'paid_until'       => 'date',
     ];
 
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
             ->useLogName('companies')
-            ->logOnly(['name', 'brand', 'inn', 'status', 'vat_status', 'manufacturer_status', 'types', 'admin_note'])
+            ->logOnly(['name', 'brand', 'inn', 'status', 'vat_status', 'manufacturer_status', 'types', 'admin_note', 'trial_started_at', 'paid_until'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }
@@ -47,6 +50,33 @@ class Company extends Model
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    public function agreements(): HasMany
+    {
+        return $this->hasMany(CompanyAgreement::class);
+    }
+
+    /** True when a published terms version exists that this company has not accepted yet. */
+    public function needsTermsAcceptance(): bool
+    {
+        $current = PartnerTerm::current();
+
+        return $current && ! $this->agreements()->where('partner_term_id', $current->id)->exists();
+    }
+
+    /** Record acceptance of the given version (idempotent). */
+    public function acceptTerms(PartnerTerm $term, ?User $user, ?\Illuminate\Http\Request $request = null): CompanyAgreement
+    {
+        return $this->agreements()->firstOrCreate(
+            ['partner_term_id' => $term->id],
+            [
+                'user_id' => $user?->id,
+                'accepted_at' => now(),
+                'ip' => $request?->ip(),
+                'user_agent' => $request ? mb_substr((string) $request->userAgent(), 0, 500) : null,
+            ],
+        );
     }
 
     public function addresses(): HasMany
@@ -64,6 +94,12 @@ class Company extends Model
         return $this->hasMany(CompanyProduct::class);
     }
 
+    /** Offers repair and warranty service (business type "service"). */
+    public function isServiceCenter(): bool
+    {
+        return in_array('service', $this->types ?? [], true);
+    }
+
     public function isPending(): bool
     {
         return $this->status === 'pending';
@@ -72,6 +108,100 @@ class Company extends Model
     public function isApproved(): bool
     {
         return $this->status === 'approved';
+    }
+
+    // ── Subscription ─────────────────────────────────────────────
+    // Trial starts with the first product in the assortment; then monthly fee (config/subscription.php).
+
+    public function subscriptionPayments(): HasMany
+    {
+        return $this->hasMany(SubscriptionPayment::class)->latest('period_to');
+    }
+
+    public function trialEndsAt(): ?\Carbon\CarbonInterface
+    {
+        return $this->trial_started_at?->copy()->addDays(config('subscription.trial_days'))->endOfDay();
+    }
+
+    /** Last moment offers stay public: the later of trial end and paid period. Null = not started. */
+    public function activeUntil(): ?\Carbon\CarbonInterface
+    {
+        if (!$this->trial_started_at) {
+            return null;
+        }
+
+        $paid = $this->paid_until?->copy()->endOfDay();
+
+        return $paid && $paid->greaterThan($this->trialEndsAt()) ? $paid : $this->trialEndsAt();
+    }
+
+    /** not_started | trial | active | expired */
+    public function subscriptionStatus(): string
+    {
+        if (!$this->trial_started_at) {
+            return 'not_started';
+        }
+        if ($this->activeUntil()->isPast()) {
+            return 'expired';
+        }
+
+        return $this->paid_until && $this->paid_until->copy()->endOfDay()->greaterThanOrEqualTo(now()) ? 'active' : 'trial';
+    }
+
+    public function subscriptionActive(): bool
+    {
+        return $this->subscriptionStatus() !== 'expired';
+    }
+
+    public function daysLeft(): ?int
+    {
+        $until = $this->activeUntil();
+
+        // Calendar days: started today with a 30-day trial = 30 left; 0 = ends today.
+        return $until ? max(0, (int) today()->diffInDays($until->copy()->startOfDay(), false)) : null;
+    }
+
+    /** Called when the first product is added: starts the free trial once. */
+    public function startTrial(): void
+    {
+        if (!$this->trial_started_at) {
+            $this->forceFill(['trial_started_at' => now()])->save();
+        }
+    }
+
+    /** Extends the paid period by N months from the later of today / current end. */
+    public function recordPayment(int $months, int $amount, ?User $by = null, ?string $note = null): SubscriptionPayment
+    {
+        $from = $this->activeUntil() && $this->activeUntil()->isFuture()
+            ? $this->activeUntil()->copy()->addDay()->startOfDay()
+            : now()->startOfDay();
+        $to = $from->copy()->addMonthsNoOverflow($months)->subDay();
+
+        $this->startTrial();
+        $this->forceFill(['paid_until' => $to->toDateString()])->save();
+
+        return $this->subscriptionPayments()->create([
+            'recorded_by' => $by?->id,
+            'months'      => $months,
+            'amount'      => $amount,
+            'period_from' => $from->toDateString(),
+            'period_to'   => $to->toDateString(),
+            'note'        => $note,
+        ]);
+    }
+
+    /** Approved companies whose offers may be shown publicly (subscription not expired). */
+    public function scopeListed($query)
+    {
+        return $query->where('status', 'approved')->where(fn ($q) => self::whereSubscriptionActive($q));
+    }
+
+    /** Subscription condition usable on any query that has the companies table (optionally aliased). */
+    public static function whereSubscriptionActive($query, string $table = 'companies')
+    {
+        return $query->whereNull("{$table}.trial_started_at")
+            ->orWhere("{$table}.trial_started_at", '>=', now()->subDays(config('subscription.trial_days'))->startOfDay())
+            ->orWhere("{$table}.paid_until", '>=', now()->toDateString());
     }
 
     public function isAuthorized(): bool

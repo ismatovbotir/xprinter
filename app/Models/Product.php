@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -10,7 +11,30 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Product extends Model
 {
-    protected $fillable = ['category_id', 'slug', 'model_number', 'photo'];
+    protected $fillable = ['category_id', 'slug', 'model_number', 'min_price', 'photo', 'video_url', 'source_url', 'specs'];
+
+    protected $casts = ['specs' => 'array'];
+
+    /** Extra categories the model is listed in, besides its primary one. */
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class, 'category_product');
+    }
+
+    /** Products in any of the given categories — primary or additional listing. */
+    public function scopeInCategories(Builder $query, array $categoryIds): Builder
+    {
+        return $query->where(fn (Builder $q) => $q
+            ->whereIn('category_id', $categoryIds)
+            ->orWhereHas('categories', fn (Builder $c) => $c->whereIn('categories.id', $categoryIds)));
+    }
+
+    /** YouTube video id from video_url (watch, youtu.be, embed or shorts links). */
+    public function youtubeId(): ?string
+    {
+        return $this->video_url && preg_match('~(?:youtu\.be/|v=|embed/|shorts/)([A-Za-z0-9_-]{6,})~', $this->video_url, $m)
+            ? $m[1] : null;
+    }
 
     public function category(): BelongsTo
     {

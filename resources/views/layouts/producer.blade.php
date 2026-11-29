@@ -111,5 +111,7 @@
     }
     </script>
 
+<x-onboarding panel="producer" />
+<x-dev-role-switcher />
 </body>
 </html>

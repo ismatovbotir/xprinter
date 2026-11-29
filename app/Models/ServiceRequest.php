@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
+
+class ServiceRequest extends Model
+{
+    use LogsActivity;
+
+    public const STATUSES = [
+        'new' => 'Yangi',
+        'received' => 'Qabul qilindi',
+        'diagnosing' => 'Diagnostika',
+        'waiting_parts' => 'Ehtiyot qism kutilmoqda',
+        'repaired' => "Ta'mirlandi",
+        'returned' => 'Mijozga qaytarildi',
+        'rejected' => 'Rad etildi',
+    ];
+
+    public const CLOSED = ['returned', 'rejected'];
+
+    public const WARRANTY = [
+        'unknown' => 'Aniqlanmagan',
+        'yes' => 'Kafolat bo\'yicha',
+        'no' => 'Pullik',
+    ];
+
+    protected $fillable = [
+        'code', 'company_id', 'assigned_user_id', 'product_id', 'model_text', 'serial', 'serial_known',
+        'region_id', 'name', 'phone', 'problem', 'purchase_date', 'bought_from_company_id',
+        'bought_from_text', 'receipt_path', 'status', 'warranty', 'center_note', 'accepted_at', 'closed_at',
+    ];
+
+    protected $casts = [
+        'serial_known' => 'boolean',
+        'purchase_date' => 'date',
+        'accepted_at' => 'datetime',
+        'closed_at' => 'datetime',
+    ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $r) {
+            $r->code ??= self::newCode();
+        });
+    }
+
+    /** "S-7K4P2Q": short, no 0/O/1/I, easy to say on the phone. */
+    public static function newCode(): string
+    {
+        do {
+            $code = 'S-'.collect(range(1, 6))->map(fn () => '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'[random_int(0, 31)])->implode('');
+        } while (self::where('code', $code)->exists());
+
+        return $code;
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->useLogName('service')
+            ->logOnly(['company_id', 'assigned_user_id', 'status', 'warranty'])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
+    }
+
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
+    }
+
+    public function region(): BelongsTo
+    {
+        return $this->belongsTo(Region::class);
+    }
+
+    public function assignedUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_user_id');
+    }
+
+    public function boughtFrom(): BelongsTo
+    {
+        return $this->belongsTo(Company::class, 'bought_from_company_id');
+    }
+
+    public function modelLabel(): string
+    {
+        return $this->product?->model_number ?? ($this->model_text ?: '—');
+    }
+
+    public function isOpen(): bool
+    {
+        return $this->company_id === null;
+    }
+
+    /** Unclaimed requests in regions where this service center has an address. */
+    public function scopeOpenForCompany(Builder $query, Company $company): Builder
+    {
+        $regionIds = $company->addresses()->join('cities', 'cities.id', '=', 'addresses.city_id')->pluck('cities.region_id');
+
+        return $query->whereNull('company_id')->where('status', 'new')->whereIn('region_id', $regionIds);
+    }
+
+    public static function normalizeSerial(?string $serial): ?string
+    {
+        $s = Str::upper(preg_replace('/\s+/', '', (string) $serial));
+
+        return $s === '' ? null : $s;
+    }
+}

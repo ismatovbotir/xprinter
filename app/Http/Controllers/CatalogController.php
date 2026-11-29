@@ -4,17 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\Pricing;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class CatalogController extends Controller
 {
     public function index(Request $request): View
     {
-        $categories = Cache::remember('catalog.categories', 3600, fn() =>
-            Category::with('translations')->withCount('products')->get()
-        );
+        $categories = Category::tree();
         $search = $request->input('search');
         $sort   = $request->input('sort', 'newest');
 
@@ -35,21 +33,21 @@ class CatalogController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        return view('catalog.index', compact('products', 'categories', 'search', 'sort'))
+        $priceSummaries = Pricing::summaries($products->pluck('id')->all());
+
+        return view('catalog.index', compact('products', 'categories', 'search', 'sort', 'priceSummaries'))
             ->with('activeCategory', null);
     }
 
     public function category(Request $request, string $slug): View
     {
-        $categories     = Cache::remember('catalog.categories', 3600, fn() =>
-            Category::with('translations')->withCount('products')->get()
-        );
-        $activeCategory = Category::with('translations')->where('slug', $slug)->firstOrFail();
+        $categories     = Category::tree();
+        $activeCategory = Category::with(['translations', 'parent.translations'])->where('slug', $slug)->firstOrFail();
         $search         = $request->input('search');
         $sort           = $request->input('sort', 'newest');
 
         $products = Product::with(['translations', 'category.translations'])
-            ->where('category_id', $activeCategory->id)
+            ->inCategories($activeCategory->selfAndChildIds())
             // Grouped so the OR doesn't escape the category filter.
             ->when($search, fn($q) => $q->where(fn($w) =>
                 $w->where('model_number', 'like', "%{$search}%")
@@ -66,7 +64,9 @@ class CatalogController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        return view('catalog.index', compact('products', 'categories', 'activeCategory', 'search', 'sort'));
+        $priceSummaries = Pricing::summaries($products->pluck('id')->all());
+
+        return view('catalog.index', compact('products', 'categories', 'activeCategory', 'search', 'sort', 'priceSummaries'));
     }
 
     public function show(string $category, string $slug): View
@@ -86,11 +86,8 @@ class CatalogController extends Controller
             ->limit(3)
             ->get();
 
-        // Verified companies that list this model as available (no prices — they differ per seller).
-        $sellers = PartnerDirectoryController::publicQuery()
-            ->whereHas('companyProducts', fn ($q) => $q->where('product_id', $product->id)->where('is_available', true))
-            ->limit(6)
-            ->get();
+        // Every approved dealer's public retail price, in stock first, cheapest first.
+        $offers = Pricing::offersFor($product);
 
         // Knowledge base: setup / troubleshooting articles for this model or its category.
         $supportArticles = \App\Models\KbArticle::published()
@@ -101,6 +98,6 @@ class CatalogController extends Controller
             ->limit(6)
             ->get();
 
-        return view('catalog.show', compact('product', 'related', 'sellers', 'supportArticles'));
+        return view('catalog.show', compact('product', 'related', 'offers', 'supportArticles'));
     }
 }

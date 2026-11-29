@@ -17,15 +17,22 @@ class CategoryController extends Controller
 
     public function index(Request $request): View
     {
-        $categories = Category::with('translations')
+        // Tree order: each root, then its children.
+        $categories = Category::query()
+            ->select('categories.*')
+            ->leftJoin('categories as parents', 'parents.id', '=', 'categories.parent_id')
+            ->with(['translations', 'parent.translations'])
             ->withCount('products')
             ->when($request->search, fn($q) =>
                 $q->whereHas('translations', fn($t) =>
                     $t->where('name', 'like', "%{$request->search}%")
                 )
             )
-            ->latest()
-            ->paginate(20)
+            ->orderByRaw('COALESCE(parents.sort_order, categories.sort_order)')
+            ->orderByRaw('COALESCE(categories.parent_id, categories.id)')
+            ->orderByRaw('categories.parent_id IS NOT NULL')
+            ->orderBy('categories.sort_order')
+            ->paginate(50)
             ->withQueryString();
 
         return view('admin.categories.index', compact('categories'));
@@ -33,7 +40,24 @@ class CategoryController extends Controller
 
     public function create(): View
     {
-        return view('admin.categories.form');
+        return view('admin.categories.form', ['parents' => $this->parentOptions()]);
+    }
+
+    /** Only root categories can be parents: the catalog tree is two levels deep. */
+    private function parentOptions(?Category $except = null)
+    {
+        return Category::roots()->with('translations')
+            ->when($except, fn($q) => $q->where('id', '!=', $except->id))
+            ->get();
+    }
+
+    private function treeRules(?Category $category = null): array
+    {
+        return [
+            'parent_id'  => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('categories', 'id')->whereNull('parent_id'),
+                             $category ? \Illuminate\Validation\Rule::notIn([$category->id]) : 'nullable'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:65000'],
+        ];
     }
 
     public function store(Request $request): RedirectResponse
@@ -42,10 +66,21 @@ class CategoryController extends Controller
             'name_uz' => 'required|string|max:255',
             'name_ru' => 'required|string|max:255',
             'name_en' => 'required|string|max:255',
-        ]);
+        ] + $this->treeRules());
 
         $slug = $this->generateUniqueSlug($request->name_en, 'categories');
-        $category = Category::create(['slug' => $slug]);
+        $category = Category::create([
+            'slug'       => $slug,
+            'parent_id'  => $request->integer('parent_id') ?: null,
+            'sort_order' => $request->integer('sort_order'),
+        ]);
+
+        // A new subcategory starts with its parent's filter parameters.
+        if ($category->parent) {
+            $category->parameters()->sync($category->parent->parameters->mapWithKeys(fn($p) => [
+                $p->id => ['sort_order' => $p->pivot->sort_order, 'is_variant' => $p->pivot->is_variant],
+            ])->all());
+        }
 
         foreach (['uz', 'ru', 'en'] as $lang) {
             $category->translations()->create([
@@ -64,7 +99,8 @@ class CategoryController extends Controller
     {
         $category->load('translations', 'parameters.translations', 'parameters.values.translations');
         $allParameters = Parameter::with('translations')->get();
-        return view('admin.categories.form', compact('category', 'allParameters'));
+        $parents = $category->children()->exists() ? collect() : $this->parentOptions($category);
+        return view('admin.categories.form', compact('category', 'allParameters', 'parents'));
     }
 
     public function update(Request $request, Category $category): RedirectResponse
@@ -73,6 +109,12 @@ class CategoryController extends Controller
             'name_uz' => 'required|string|max:255',
             'name_ru' => 'required|string|max:255',
             'name_en' => 'required|string|max:255',
+        ] + $this->treeRules($category));
+
+        // A category that has children stays a root.
+        $category->update([
+            'parent_id'  => $category->children()->exists() ? null : ($request->integer('parent_id') ?: null),
+            'sort_order' => $request->integer('sort_order'),
         ]);
 
         foreach (['uz', 'ru', 'en'] as $lang) {

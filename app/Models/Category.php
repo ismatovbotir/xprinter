@@ -2,7 +2,12 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -10,15 +15,84 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /**
  * @property int $id
  * @property string $slug
+ * @property int|null $parent_id
+ * @property int $sort_order
  * @property int $products_count
  */
 class Category extends Model
 {
-    protected $fillable = ['slug'];
+    protected $fillable = ['slug', 'parent_id', 'sort_order'];
 
+    /** Products whose primary category is this one. */
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
+    }
+
+    /** Products additionally listed here (a model can sit in several categories). */
+    public function listedProducts(): BelongsToMany
+    {
+        return $this->belongsToMany(Product::class, 'category_product');
+    }
+
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'parent_id');
+    }
+
+    public function children(): HasMany
+    {
+        return $this->hasMany(Category::class, 'parent_id')->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function scopeRoots(Builder $query): Builder
+    {
+        return $query->whereNull('parent_id')->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** This category id plus its direct children (the tree is two levels deep). */
+    public function selfAndChildIds(): array
+    {
+        return array_merge([$this->id], $this->children()->pluck('id')->all());
+    }
+
+    /**
+     * Root categories with their children and product counts, cached as 'catalog.categories'.
+     * A count covers the category, its subcategories and extra listings (category_product),
+     * each product counted once.
+     */
+    public static function tree(): Collection
+    {
+        return Cache::remember('catalog.categories', 3600, function () {
+            $all = static::with('translations')->orderBy('sort_order')->orderBy('id')->get();
+
+            $byCategory = DB::table('products')->select('category_id', 'id as product_id')->get()
+                ->concat(DB::table('category_product')->select('category_id', 'product_id')->get())
+                ->groupBy('category_id')
+                ->map(fn ($rows) => $rows->pluck('product_id'));
+
+            foreach ($all as $category) {
+                $category->setRelation('children', $all->where('parent_id', $category->id)->values());
+            }
+            foreach ($all as $category) {
+                $ids = collect($byCategory[$category->id] ?? []);
+                foreach ($category->children as $child) {
+                    $ids = $ids->merge($byCategory[$child->id] ?? []);
+                }
+                $category->products_count = $ids->unique()->count();
+            }
+
+            return $all->whereNull('parent_id')->values();
+        });
+    }
+
+    public function name(?string $lang = null): string
+    {
+        $lang ??= app()->getLocale();
+
+        return $this->translations->firstWhere('lang', $lang)?->name
+            ?? $this->translations->firstWhere('lang', 'uz')?->name
+            ?? $this->slug;
     }
 
     public function parameters(): BelongsToMany

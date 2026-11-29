@@ -48,7 +48,8 @@
               {{ $category->slug }}
             </span>
           </td>
-          <td style="font-weight:600;color:var(--ink)">
+          <td style="font-weight:{{ $category->parent_id ? 500 : 700 }};color:var(--ink);{{ $category->parent_id ? 'padding-left:32px' : '' }}">
+            @if($category->parent_id)<span style="color:var(--faint)">↳</span>@endif
             {{ $category->translations->firstWhere('lang','uz')?->name ?? '—' }}
           </td>
           <td style="color:var(--ink-soft)">

@@ -5,10 +5,10 @@
 @section('og_description', "Xprinter.uz — Xprinter termoprinterlarining O'zbekistondagi rasmiy distribyutorlari va dilerlari platformasi.")
 
 @push('schema')
-<script type="application/ld+json">{{ json_encode(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>[
+<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>[
     ['@type'=>'ListItem','position'=>1,'name'=>'Bosh sahifa','item'=>url('/')],
     ['@type'=>'ListItem','position'=>2,'name'=>'Biz haqimizda','item'=>url()->current()],
-]], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT) }}</script>
+]], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG) !!}</script>
 @endpush
 
 @section('content')

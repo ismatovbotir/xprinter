@@ -137,6 +137,14 @@
         @error('yandex_metrica_id') <span class="form-error">{{ $message }}</span> @enderror
       </div>
 
+      <div class="form-group">
+        <label class="form-label">USD kursi (1 USD = ? so'm)</label>
+        <input type="number" min="1" name="usd_rate" class="form-input @error('usd_rate') error @enderror"
+               value="{{ old('usd_rate', $settings->usd_rate) }}" placeholder="12800">
+        <span class="form-hint">Dollarda narx kiritgan dilerlarning narxi saytda shu kurs bo'yicha so'mda ko'rsatiladi</span>
+        @error('usd_rate') <span class="form-error">{{ $message }}</span> @enderror
+      </div>
+
     </div>
   </div>
 

@@ -52,14 +52,20 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/catalog',                   [CatalogController::class, 'index'])->name('catalog');
 Route::get('/catalog/{slug}',            [CatalogController::class, 'category'])->name('catalog.category');
 Route::get('/catalog/{category}/{slug}', [CatalogController::class, 'show'])->name('products.show');
+
+// Public master-catalog feed for other platforms (cached JSON, ETag, CORS *).
+Route::get('/api/v1/catalog.json',    [\App\Http\Controllers\CatalogFeedController::class, 'catalog'])->name('feed.catalog');
+Route::get('/api/v1/categories.json', [\App\Http\Controllers\CatalogFeedController::class, 'categories'])->name('feed.categories');
 Route::get('/about',                     [PageController::class, 'about'])->name('about');
 Route::get('/contact',                   [PageController::class, 'contact'])->name('contact');
 Route::get('/partners',                  [PartnerDirectoryController::class, 'index'])->name('partners.index');
+Route::get('/partners/terms',            [PageController::class, 'partnerTerms'])->name('partners.terms');
 Route::get('/partners/{slug}',           [PartnerDirectoryController::class, 'show'])->name('partners.show');
 Route::get('/sitemap.xml',               [SitemapController::class, 'index'])->name('sitemap');
 
 // Knowledge base: how to fix / configure, drivers & tools explained
 Route::get('/support',                   [SupportController::class, 'index'])->name('support.index');
+Route::get('/support/service',           fn (\Illuminate\Http\Request $r) => view('support.service', ['model' => $r->query('model')]))->name('support.service');
 Route::get('/support/article/{slug}',    [SupportController::class, 'show'])->name('support.show');
 Route::get('/support/{type}',            [SupportController::class, 'type'])->name('support.type')
     ->whereIn('type', array_keys(\App\Models\KbArticle::TYPES));
@@ -77,6 +83,9 @@ Route::middleware('auth')->group(function () {
 // ── Profile (all authenticated roles) ────────────────────
 Route::middleware(['auth', '2fa'])->group(function () {
     Route::get('profile',  [ProfileController::class, 'edit'])->name('profile.edit');
+    // First-login tour + menu hints (see App\Support\Onboarding)
+    Route::post('onboarding/state',   [\App\Http\Controllers\OnboardingController::class, 'state'])->name('onboarding.state')->middleware('throttle:120,1');
+    Route::post('onboarding/restart', [\App\Http\Controllers\OnboardingController::class, 'restart'])->name('onboarding.restart');
     Route::put('profile',  [ProfileController::class, 'update'])->name('profile.update');
 
     Route::get('two-factor',    [TwoFactorController::class, 'setup'])->name('two-factor.setup');
@@ -112,6 +121,31 @@ Route::prefix('admin')
         // Audit log
         Route::get('activity', [ActivityController::class, 'index'])->name('activity.index');
 
+        // Claude AI assistant: switches, key, usage; bot test; writing helpers
+        Route::get('ai',            [\App\Http\Controllers\Admin\AiController::class, 'edit'])->name('ai.edit');
+        Route::put('ai',            [\App\Http\Controllers\Admin\AiController::class, 'update'])->name('ai.update');
+        Route::post('ai/test',      [\App\Http\Controllers\Admin\AiController::class, 'test'])->middleware('throttle:20,1')->name('ai.test');
+        Route::post('ai/kb-draft',  [\App\Http\Controllers\Admin\AiController::class, 'kbDraft'])->middleware('throttle:20,1')->name('ai.kb-draft');
+
+        // Buyer requests across all dealers
+        Route::get('leads', [\App\Http\Controllers\Admin\LeadController::class, 'index'])->name('leads.index');
+
+        // Repair requests across all service centers
+        Route::get('service',                   [\App\Http\Controllers\Admin\ServiceRequestController::class, 'index'])->name('service.index');
+        Route::get('service/{service}/receipt', [\App\Http\Controllers\Admin\ServiceRequestController::class, 'receipt'])->name('service.receipt');
+
+        // Partnership terms: versions, publish, who accepted
+        Route::get('terms',                 [\App\Http\Controllers\Admin\PartnerTermController::class, 'index'])->name('terms.index');
+        Route::get('terms/create',          [\App\Http\Controllers\Admin\PartnerTermController::class, 'create'])->name('terms.create');
+        Route::post('terms',                [\App\Http\Controllers\Admin\PartnerTermController::class, 'store'])->name('terms.store');
+        Route::get('terms/{term}/edit',     [\App\Http\Controllers\Admin\PartnerTermController::class, 'edit'])->name('terms.edit');
+        Route::put('terms/{term}',          [\App\Http\Controllers\Admin\PartnerTermController::class, 'update'])->name('terms.update');
+        Route::post('terms/{term}/publish', [\App\Http\Controllers\Admin\PartnerTermController::class, 'publish'])->name('terms.publish');
+        Route::delete('terms/{term}',       [\App\Http\Controllers\Admin\PartnerTermController::class, 'destroy'])->name('terms.destroy');
+
+        // Partnership rules: price floor violations
+        Route::get('price-floor', [\App\Http\Controllers\Admin\PriceFloorController::class, 'index'])->name('price-floor.index');
+
         // Geography
         Route::resource('countries',  CountryController::class);
         Route::resource('regions',    RegionController::class);
@@ -138,6 +172,7 @@ Route::prefix('admin')
         // Companies
         Route::get('companies/pending',             [CompanyController::class, 'pending'])->name('companies.pending');
         Route::patch('companies/{company}/approve', [CompanyController::class, 'approve'])->name('companies.approve');
+        Route::post('companies/{company}/subscription-payments', [CompanyController::class, 'recordPayment'])->name('companies.subscription-payments.store');
         Route::patch('companies/{company}/reject',  [CompanyController::class, 'reject'])->name('companies.reject');
         Route::resource('companies', CompanyController::class);
 
@@ -196,8 +231,14 @@ Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:ow
     Route::get('pending',     fn() => view('marketplace.pending'))->name('pending');
 });
 
-// Marketplace main (owner + user, company must be approved)
+// Partnership terms: reachable before acceptance (TermsAccepted redirects owners here)
 Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:owner,user', '2fa', 'company.approved'])->group(function () {
+    Route::get('terms',         [\App\Http\Controllers\Marketplace\TermsController::class, 'show'])->name('terms.show');
+    Route::post('terms/accept', [\App\Http\Controllers\Marketplace\TermsController::class, 'accept'])->name('terms.accept');
+});
+
+// Marketplace main (owner + user, company must be approved and current terms accepted)
+Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:owner,user', '2fa', 'company.approved', 'terms.accepted'])->group(function () {
     Route::get('/', MarketplaceDashboard::class)->name('dashboard');
 
     // Assortiment (owner + user)
@@ -207,6 +248,19 @@ Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:ow
     Route::get('assortiment/{companyProduct}/edit',  [AssortimentController::class, 'edit'])->name('assortiment.edit');
     Route::put('assortiment/{companyProduct}',       [AssortimentController::class, 'update'])->name('assortiment.update');
     Route::delete('assortiment/{companyProduct}',    [AssortimentController::class, 'destroy'])->name('assortiment.destroy');
+
+    // Buyer requests (owner + users with the view_leads permission)
+    Route::get('leads',                 [\App\Http\Controllers\Marketplace\LeadController::class, 'index'])->name('leads.index');
+    Route::get('leads/{lead}',          [\App\Http\Controllers\Marketplace\LeadController::class, 'show'])->name('leads.show');
+    Route::patch('leads/{lead}',        [\App\Http\Controllers\Marketplace\LeadController::class, 'update'])->name('leads.update');
+    Route::post('leads/{lead}/accept',  [\App\Http\Controllers\Marketplace\LeadController::class, 'accept'])->name('leads.accept');
+
+    // Repair requests (service centers; owner + users with manage_service)
+    Route::get('service',                    [\App\Http\Controllers\Marketplace\ServiceController::class, 'index'])->name('service.index');
+    Route::get('service/{service}',          [\App\Http\Controllers\Marketplace\ServiceController::class, 'show'])->name('service.show');
+    Route::patch('service/{service}',        [\App\Http\Controllers\Marketplace\ServiceController::class, 'update'])->name('service.update');
+    Route::post('service/{service}/accept',  [\App\Http\Controllers\Marketplace\ServiceController::class, 'accept'])->name('service.accept');
+    Route::get('service/{service}/receipt',  [\App\Http\Controllers\Marketplace\ServiceController::class, 'receipt'])->name('service.receipt');
 
     // Team management — owner only
     Route::middleware('role:owner')->group(function () {
@@ -241,3 +295,6 @@ Route::prefix('producer')->name('producer.')->middleware(['auth', 'role:producer
 Route::middleware('auth')->group(function () {
     Route::get('/home', fn() => redirect(\App\Models\User::findOrFail(Auth::id())->redirectPath()))->name('home.redirect');
 });
+
+// ── Role switcher: anyone on local, only real admins elsewhere (see DevRoleSwitchController) ──
+Route::post('/_dev/switch-role', \App\Http\Controllers\DevRoleSwitchController::class)->name('dev.switch-role');

@@ -15,9 +15,7 @@ class HomeController extends Controller
     {
         $banners = Banner::active()->get();
 
-        $categories = Cache::remember('catalog.categories', 3600, fn() =>
-            Category::with('translations')->withCount('products')->get()
-        );
+        $categories = Category::tree()->where('products_count', '>', 0)->values();
 
         $featured = Cache::remember('home.featured', 3600, fn() =>
             Product::with(['translations', 'category.translations'])->latest()->limit(6)->get()
@@ -47,7 +45,7 @@ class HomeController extends Controller
                 'parameterValues.parameter.translations',
             ])
                 ->withCount(['companyProducts as sellers_count' => fn($q) => $q->where('is_available', true)
-                    ->whereHas('company', fn($c) => $c->where('status', 'approved'))])
+                    ->whereHas('company', fn($c) => $c->listed())])
                 ->whereIn('id', array_unique(array_merge($heroIds, ...array_values($scenarioIds))))
                 ->get()
                 ->keyBy('id');

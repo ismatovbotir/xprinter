@@ -8,6 +8,7 @@ use App\Models\CompanyProduct;
 use App\Models\CompanyProductParameterValue;
 use App\Models\Price;
 use App\Models\Product;
+use App\Services\Pricing;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -41,8 +42,9 @@ class AssortimentController extends Controller
         $company = $this->company();
         $addedIds = $company->companyProducts()->pluck('product_id')->toArray();
 
-        $categories = Category::with([
+        $categories = Category::orderBy('sort_order')->with([
             'translations',
+            'parent.translations',
             'products' => fn($q) => $q->whereNotIn('id', $addedIds)->with('translation'),
             'parameters.translations',
             'parameters.values.translations',
@@ -66,6 +68,11 @@ class AssortimentController extends Controller
 
         $company = $this->company();
 
+        // The first product starts the subscription trial — the dealer must accept its terms (modal on the form).
+        if (!$company->trial_started_at && !$request->boolean('subscription_accepted')) {
+            return back()->withErrors(['subscription_accepted' => __('subscription.must_accept')])->withInput();
+        }
+
         if ($company->companyProducts()->where('product_id', $data['product_id'])->exists()) {
             return back()->with('error', 'Bu mahsulot allaqachon assortimentda mavjud.');
         }
@@ -79,6 +86,10 @@ class AssortimentController extends Controller
                     "variant_values.{$param->id}" => 'Qiymatni tanlang',
                 ])->withInput();
             }
+        }
+
+        if ($error = $this->floorError($product, $data, $company->vat_status)) {
+            return back()->withErrors(['price_retail' => $error])->withInput();
         }
 
         $cp = CompanyProduct::create([
@@ -97,6 +108,16 @@ class AssortimentController extends Controller
                 'parameter_id'       => $param->id,
                 'parameter_value_id' => $data['variant_values'][$param->id],
             ]);
+        }
+
+        if (!$company->trial_started_at) {
+            $company->startTrial();
+            activity('subscription')->causedBy($request->user())->performedOn($company)
+                ->withProperties(['ip' => $request->ip(), 'trial_days' => config('subscription.trial_days'), 'monthly_price' => config('subscription.monthly_price')])
+                ->log('trial started: terms accepted with first product');
+
+            return redirect()->route('marketplace.assortiment.index')
+                ->with('success', __('subscription.trial_started', ['date' => $company->trialEndsAt()->format('d.m.Y')]));
         }
 
         return redirect()->route('marketplace.assortiment.index')
@@ -142,6 +163,10 @@ class AssortimentController extends Controller
             }
         }
 
+        if ($error = $this->floorError($companyProduct->product, $data, $this->company()->vat_status)) {
+            return back()->withErrors(['price_retail' => $error])->withInput();
+        }
+
         $companyProduct->update([
             'is_available' => $data['is_available'] ?? false,
             'quantity'     => $data['quantity'] ?? null,
@@ -169,6 +194,21 @@ class AssortimentController extends Controller
         $companyProduct->delete();
 
         return back()->with('success', 'Mahsulot assortimentdan olib tashlandi.');
+    }
+
+    /** Partnership rule: the buyer-facing retail price may not go below the model's floor. */
+    private function floorError(Product $product, array $data, string $vatStatus): ?string
+    {
+        if (!Pricing::violatesFloor($product, (int) $data['price_retail'], $data['currency'], $vatStatus)) {
+            return null;
+        }
+
+        $min      = Pricing::minimumAllowed($product, $data['currency'], $vatStatus);
+        $currency = $data['currency'] === 'usd' ? 'USD' : "so'm";
+
+        return "Chakana narx minimal narxdan past. Hamkorlik shartlariga ko'ra kamida "
+            . Pricing::format($min) . " {$currency} kiriting"
+            . ($vatStatus === 'payer' ? ' (QQSsiz; xaridor QQS bilan ' . Pricing::format($product->min_price) . " so'm ko'radi)." : '.');
     }
 
     private function authorizeItem(CompanyProduct $cp): void

@@ -27,7 +27,7 @@
     <option value="">Barcha kategoriyalar</option>
     @foreach($categories as $cat)
     <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>
-      {{ $cat->translations->firstWhere('lang','uz')?->name ?? $cat->slug }}
+      @if($cat->parent)&nbsp;&nbsp;↳ @endif{{ $cat->translations->firstWhere('lang','uz')?->name ?? $cat->slug }}
     </option>
     @endforeach
   </select>

@@ -36,10 +36,21 @@
                             <option value="">— Tanlang —</option>
                             @foreach($this->categories as $cat)
                             <option value="{{ $cat->id }}">{{ $cat->translations->firstWhere('lang','uz')?->name ?? $cat->slug }}</option>
+                                @foreach($cat->children as $child)
+                                <option value="{{ $child->id }}">&nbsp;&nbsp;&nbsp;↳ {{ $child->translations->firstWhere('lang','uz')?->name ?? $child->slug }}</option>
+                                @endforeach
                             @endforeach
                         </select>
                         @error('categoryId')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Video (YouTube havola)</label>
+                    <input type="url" wire:model="videoUrl" class="form-input {{ $errors->has('videoUrl') ? 'is-invalid' : '' }}"
+                           placeholder="https://www.youtube.com/watch?v=...">
+                    <div class="form-hint">Mahsulot sahifasida video sharh sifatida ko'rsatiladi.</div>
+                    @error('videoUrl')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
                 <div class="form-group">
@@ -61,12 +72,36 @@
                     <div style="font-size:11px;color:var(--faint);margin-top:4px">Model raqamidan avtomatik yaratiladi, o'zgartirib bo'lmaydi.</div>
                 </div>
 
+                <div class="form-group">
+                    <label class="form-label">Minimal chakana narx (so'm)</label>
+                    <input type="number" min="1" wire:model="minPrice"
+                           class="form-input {{ $errors->has('minPrice') ? 'is-invalid' : '' }}"
+                           placeholder="masalan, 1250000"
+                           style="font-family:'JetBrains Mono',monospace">
+                    @error('minPrice')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <div style="font-size:11px;color:var(--faint);margin-top:4px">Hamkorlik sharti: dilerlar xaridorga bundan arzon narx ko'rsata olmaydi (QQS to'lovchilar uchun QQS bilan). Bo'sh — cheklov yo'q.</div>
+                </div>
+
             </div>
         </div>
     </div>
 
     {{-- ═══ TAB: Content ═══ --}}
     <div style="{{ $activeTab === 'content' ? '' : 'display:none' }}">
+        @if(\App\Models\AiSetting::current()->content_tools && \App\Models\AiSetting::current()->enabled)
+        <div class="card" style="margin-bottom:16px">
+            <div style="padding:16px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+                <button type="button" wire:click="fillWithAi" wire:loading.attr="disabled" wire:target="fillWithAi" class="btn btn-primary">
+                    <span wire:loading.remove wire:target="fillWithAi">✦ AI bilan to'ldirish</span>
+                    <span wire:loading wire:target="fillWithAi">Yozilmoqda…</span>
+                </button>
+                <div style="font-size:12px;color:var(--muted);flex:1;min-width:240px">Model, kategoriya va tanlangan parametrlar asosida nom, tavsif va SEO matnlarini 3 tilda yozadi. Natijani tekshirib saqlang.</div>
+            </div>
+            @if($aiMessage)
+            <div style="padding:0 20px 16px;font-size:13px;color:var(--ink-soft)">{{ $aiMessage }}</div>
+            @endif
+        </div>
+        @endif
         <div class="card" style="margin-bottom:16px">
             <div class="card-header"><div class="card-title">Nomlar</div></div>
             <div style="padding:20px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
@@ -109,6 +144,20 @@
                               placeholder="Product description..."></textarea>
                 </div>
             </div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+            <div class="card-header"><div class="card-title">SEO (ixtiyoriy)</div></div>
+            <div style="padding:20px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+                @foreach(['Uz' => "O'zbekcha", 'Ru' => 'Ruscha', 'En' => 'English'] as $L => $label)
+                <div style="display:flex;flex-direction:column;gap:8px">
+                    <label class="form-label">{{ $label }}: sarlavha (≤ 60)</label>
+                    <input type="text" wire:model="seoTitle{{ $L }}" maxlength="70" class="form-input {{ $errors->has('seoTitle'.$L) ? 'is-invalid' : '' }}">
+                    <label class="form-label">Meta tavsif (≤ 160)</label>
+                    <textarea wire:model="seoDescription{{ $L }}" maxlength="170" rows="3" class="form-input {{ $errors->has('seoDescription'.$L) ? 'is-invalid' : '' }}"></textarea>
+                </div>
+                @endforeach
+            </div>
+            <div style="padding:0 20px 16px;font-size:11px;color:var(--faint)">Bo'sh bo'lsa sahifa sarlavhasi va tavsifi nom va tavsifdan olinadi.</div>
         </div>
     </div>
 

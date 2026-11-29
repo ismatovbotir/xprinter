@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Notifications\CompanyStatusChanged;
+use Illuminate\Support\Facades\Notification;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
 use Illuminate\Http\RedirectResponse;
@@ -44,6 +46,25 @@ class CompanyController extends Controller
         return view('admin.companies.show', compact('company'));
     }
 
+    /** Offline subscription payment: extends the company's paid period by N months. */
+    public function recordPayment(Request $request, Company $company): RedirectResponse
+    {
+        $data = $request->validate([
+            'months' => ['required', 'integer', 'min:1', 'max:24'],
+            'amount' => ['required', 'integer', 'min:0', 'max:1000000000'],
+            'note'   => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $payment = $company->recordPayment($data['months'], $data['amount'], $request->user(), $data['note'] ?? null);
+
+        activity('subscription')->causedBy($request->user())->performedOn($company)
+            ->withProperties($payment->only('months', 'amount', 'period_from', 'period_to'))
+            ->log('payment recorded');
+
+        return redirect()->route('admin.companies.show', $company)->withFragment('subscription')
+            ->with('success', "To'lov qayd etildi: obuna " . $payment->period_to->format('d.m.Y') . ' gacha.');
+    }
+
     public function edit(Company $company): View
     {
         return view('admin.companies.edit', compact('company'));
@@ -62,10 +83,18 @@ class CompanyController extends Controller
             'manufacturer_status' => 'required|in:none,authorized_partner,authorized_distributor',
         ]);
 
+        $before = $company->only(['status', 'vat_status']);
+
         $company->update($request->only([
             'name', 'brand', 'inn', 'phone', 'legal_form',
             'status', 'vat_status', 'manufacturer_status',
         ]));
+
+        if ($company->status !== $before['status'] && in_array($company->status, ['approved', 'rejected'], true)) {
+            $this->notifyOwners($company, $company->status);
+        } elseif ($company->vat_status !== $before['vat_status']) {
+            $this->notifyOwners($company, 'vat');
+        }
 
         return redirect()->route('admin.companies.show', $company)
             ->with('success', "«{$company->name}» yangilandi");
@@ -86,6 +115,8 @@ class CompanyController extends Controller
             'status'     => 'approved',
             'admin_note' => $request->input('admin_note') ?: null,
         ]);
+        $this->notifyOwners($company, 'approved');
+
         return redirect()->back()->with('success', "«{$company->name}» tasdiqlandi");
     }
 
@@ -99,6 +130,14 @@ class CompanyController extends Controller
             'status'     => 'rejected',
             'admin_note' => $request->input('admin_note'),
         ]);
+        $this->notifyOwners($company, 'rejected');
+
         return redirect()->back()->with('success', "«{$company->name}» rad etildi");
+    }
+
+    /** @param 'approved'|'rejected'|'vat' $event */
+    private function notifyOwners(Company $company, string $event): void
+    {
+        Notification::send($company->users()->where('role', 'owner')->get(), new CompanyStatusChanged($company, $event));
     }
 }

@@ -5,10 +5,10 @@
 @section('og_description', __('support.meta_description'))
 
 @push('schema')
-<script type="application/ld+json">{{ json_encode(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>[
+<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>[
     ['@type'=>'ListItem','position'=>1,'name'=>'Bosh sahifa','item'=>url('/')],
     ['@type'=>'ListItem','position'=>2,'name'=>__('support.title'),'item'=>route('support.index')],
-]], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT) }}</script>
+]], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG) !!}</script>
 @endpush
 
 @section('content')
@@ -112,7 +112,8 @@
         <p>{{ __('support.not_helped_text') }}</p>
       </div>
       <div class="kb-cta-actions">
-        <a href="{{ route('partners.index', ['type' => 'service']) }}" class="pub-btn pub-btn-primary">{{ __('support.find_service') }}</a>
+        <a href="{{ route('support.service') }}" class="pub-btn pub-btn-primary">{{ __('service.cta') }}</a>
+        <a href="{{ route('partners.index', ['type' => 'service']) }}" class="pub-btn pub-btn-ghost">{{ __('support.find_service') }}</a>
         <a href="{{ route('contact') }}" class="pub-btn pub-btn-ghost">{{ __('nav.contact') }}</a>
       </div>
     </div>

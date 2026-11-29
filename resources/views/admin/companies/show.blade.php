@@ -173,6 +173,95 @@
     </div>
     @endif
 
+    {{-- Partnership terms --}}
+    @php
+        $currentTerms = \App\Models\PartnerTerm::current();
+        $agreements = $company->agreements()->with(['term', 'user'])->latest('accepted_at')->get();
+    @endphp
+    @if($currentTerms || $agreements->isNotEmpty())
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Hamkorlik shartlari</div>
+        @if($currentTerms)
+          @if($agreements->contains('partner_term_id', $currentTerms->id))
+            <span class="badge badge-approved">v{{ $currentTerms->version }} qabul qilingan</span>
+          @else
+            <span class="badge badge-pending">v{{ $currentTerms->version }} qabul qilinmagan</span>
+          @endif
+        @endif
+      </div>
+      <div style="padding:12px 22px 16px;font-size:13px;color:var(--ink-soft)">
+        @forelse($agreements as $a)
+          <div style="padding:6px 0;border-bottom:1px solid var(--line)">
+            <span style="font-family:'JetBrains Mono',monospace;font-weight:600">v{{ $a->term->version }}</span>
+            · {{ $a->accepted_at->format('d.m.Y H:i') }} · {{ $a->user?->name ?? '—' }}
+            @if($a->ip)<span class="form-hint"> · IP {{ $a->ip }}</span>@endif
+          </div>
+        @empty
+          <span class="form-hint">Hech qaysi versiya qabul qilinmagan.</span>
+        @endforelse
+      </div>
+    </div>
+    @endif
+
+    {{-- Subscription: trial starts with the first product; payments are offline and recorded here --}}
+    @php
+        $subStatus   = $company->subscriptionStatus();
+        $subLabels   = ['not_started' => ['Boshlanmagan', 'badge-pending'], 'trial' => ['Bepul davr', 'badge-approved'],
+                        'active' => ["To'langan", 'badge-approved'], 'expired' => ['Muddati tugagan', 'badge-rejected']];
+        $subPayments = $company->subscriptionPayments()->with('recorder')->get();
+        $monthly     = config('subscription.monthly_price');
+    @endphp
+    <div class="card" id="subscription">
+      <div class="card-header">
+        <div class="card-title">Obuna</div>
+        <span class="badge {{ $subLabels[$subStatus][1] }}">{{ $subLabels[$subStatus][0] }}</span>
+      </div>
+      <div style="padding:16px 22px;display:flex;flex-direction:column;gap:14px;font-size:13.5px;color:var(--ink-soft)">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+          <div><div class="form-hint">Bepul davr boshlangan</div><strong>{{ $company->trial_started_at?->format('d.m.Y') ?? '—' }}</strong></div>
+          <div><div class="form-hint">Bepul davr tugaydi</div><strong>{{ $company->trialEndsAt()?->format('d.m.Y') ?? '—' }}</strong></div>
+          <div><div class="form-hint">Faol</div><strong>{{ $company->activeUntil()?->format('d.m.Y') ?? '—' }}</strong>
+            @if(!is_null($company->daysLeft()))<span class="form-hint"> ({{ $company->daysLeft() }} kun)</span>@endif</div>
+        </div>
+
+        <form method="POST" action="{{ route('admin.companies.subscription-payments.store', $company) }}"
+              style="display:grid;grid-template-columns:110px 1fr 1.4fr auto;gap:10px;align-items:end"
+              x-data="{ months: 1 }">
+          @csrf
+          <div class="form-group" style="margin:0">
+            <label class="form-label">Oylar</label>
+            <input type="number" name="months" min="1" max="24" value="{{ old('months', 1) }}" class="form-input" required
+                   x-model.number="months">
+          </div>
+          <div class="form-group" style="margin:0">
+            <label class="form-label">Summa (so'm)</label>
+            <input type="number" name="amount" min="0" class="form-input" required
+                   value="{{ old('amount', $monthly) }}" x-bind:value="months * {{ $monthly }}">
+          </div>
+          <div class="form-group" style="margin:0">
+            <label class="form-label">Izoh (to'lov hujjati)</label>
+            <input type="text" name="note" maxlength="255" class="form-input" value="{{ old('note') }}" placeholder="Plateja №, sana">
+          </div>
+          <button type="submit" class="btn btn-primary">To'lovni qayd etish</button>
+        </form>
+        @error('months')<div class="invalid-feedback" style="display:block">{{ $message }}</div>@enderror
+        @error('amount')<div class="invalid-feedback" style="display:block">{{ $message }}</div>@enderror
+
+        @if($subPayments->isNotEmpty())
+        <div>
+          @foreach($subPayments as $pay)
+          <div style="padding:6px 0;border-top:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap">
+            <span style="font-family:'JetBrains Mono',monospace;font-weight:600">{{ $pay->period_from->format('d.m.Y') }} — {{ $pay->period_to->format('d.m.Y') }}</span>
+            <span>{{ $pay->months }} oy · {{ number_format($pay->amount, 0, '.', ' ') }} so'm</span>
+            <span class="form-hint">{{ $pay->created_at->format('d.m.Y') }} · {{ $pay->recorder?->name ?? '—' }}{{ $pay->note ? ' · ' . $pay->note : '' }}</span>
+          </div>
+          @endforeach
+        </div>
+        @endif
+      </div>
+    </div>
+
     {{-- Addresses --}}
     @if($company->addresses->isNotEmpty())
     <div class="card">

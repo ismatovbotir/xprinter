@@ -71,6 +71,16 @@
   @endif
 </div>
 
+<div class="container">
+  <section class="lead-region-block" id="lead" aria-labelledby="lead-region-title">
+    <div>
+      <h2 class="lead-region-title" id="lead-region-title">{{ __('leads.region_title') }}</h2>
+      <p class="lead-intro">{{ __('leads.region_text') }}</p>
+    </div>
+    <livewire:lead-form source="region_form" />
+  </section>
+</div>
+
 <div class="container section-end">
   @include('partials.dealer-cta', ['title' => __('partners.cta_title'), 'text' => __('partners.cta_text')])
 </div>

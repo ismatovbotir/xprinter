@@ -116,6 +116,7 @@
   </div>
 
   @include('profile._two-factor')
+  @include('profile._tour')
 
 </div>
 

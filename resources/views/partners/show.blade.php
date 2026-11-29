@@ -79,6 +79,9 @@
       @endif
 
       <p class="partner-note">{{ __('partners.note') }}</p>
+
+      <h3 class="partner-subtitle" id="lead">{{ __('leads.title_dealer') }}</h3>
+      <livewire:lead-form source="partner_page" :company-id="$partner->id" />
     </aside>
 
     <section aria-labelledby="partner-products-title">

@@ -139,6 +139,21 @@
         </div>
     </div>
 
+    @if($terms)
+    <div class="card" style="margin-bottom:20px">
+        <div style="padding:16px 20px">
+            <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;color:var(--ink-soft)">
+                <input type="checkbox" name="terms" value="1" @checked(old('terms')) style="width:16px;height:16px;accent-color:var(--blue);margin-top:2px;flex-shrink:0">
+                <span>
+                    <a href="{{ route('partners.terms') }}" target="_blank" rel="noopener">Hamkorlik shartlari</a> (v{{ $terms->version }}) bilan tanishdim va qabul qilaman:
+                    faqat rasmiy Xprinter mahsulotlari, minimal narxga rioya qilish, to'g'ri narx va qoldiq ma'lumotlari.
+                </span>
+            </label>
+            @error('terms')<div class="invalid-feedback" style="display:block;margin-top:8px">{{ $message }}</div>@enderror
+        </div>
+    </div>
+    @endif
+
     <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;height:46px;font-size:14px">
         Yuborish — tasdiq kutish
     </button>

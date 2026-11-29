@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\HomeContent;
+use App\Models\PartnerTerm;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PageController extends Controller
@@ -17,5 +19,20 @@ class PageController extends Controller
     public function contact(): View
     {
         return view('pages.contact');
+    }
+
+    /** Public partnership terms: current version, or an older published one via ?v=. */
+    public function partnerTerms(Request $request): View
+    {
+        $current = PartnerTerm::current();
+        $term = $request->filled('v')
+            ? PartnerTerm::published()->with('translations')->where('version', $request->string('v'))->first()
+            : $current;
+
+        abort_unless($term, 404);
+
+        $versions = PartnerTerm::published()->latest('published_at')->get(['id', 'version', 'published_at']);
+
+        return view('pages.partner-terms', compact('term', 'current', 'versions'));
     }
 }

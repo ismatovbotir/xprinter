@@ -63,6 +63,32 @@
         </div>
       </div>
 
+      <div class="form-row" style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-top:8px">
+        <div class="form-group">
+          <label class="form-label">Ota kategoriya</label>
+          @if(isset($category) && $category->children()->exists())
+          <input type="text" class="form-input" value="— Asosiy kategoriya —" disabled style="background:var(--bg-soft);color:var(--muted)">
+          <div class="form-hint">Bu kategoriyada subkategoriyalar bor, shuning uchun u asosiy bo'lib qoladi.</div>
+          @else
+          <select name="parent_id" class="form-input">
+            <option value="">— Asosiy kategoriya —</option>
+            @foreach($parents as $parent)
+              <option value="{{ $parent->id }}" @selected((int) old('parent_id', ($category ?? null)?->parent_id) === $parent->id)>
+                {{ $parent->translations->firstWhere('lang','uz')?->name ?? $parent->slug }}
+              </option>
+            @endforeach
+          </select>
+          @endif
+          <div class="form-hint">Subkategoriya yangi yaratilganda ota kategoriyaning parametrlarini oladi.</div>
+          @error('parent_id') <div class="invalid-feedback" style="display:block">{{ $message }}</div> @enderror
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tartib raqami</label>
+          <input type="number" name="sort_order" min="0" class="form-input" value="{{ old('sort_order', ($category ?? null)?->sort_order ?? 0) }}">
+          @error('sort_order') <div class="invalid-feedback" style="display:block">{{ $message }}</div> @enderror
+        </div>
+      </div>
+
       <div class="form-actions" style="margin-top:24px">
         <button type="submit" class="btn btn-primary">
           <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>

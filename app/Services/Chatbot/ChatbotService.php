@@ -5,12 +5,15 @@ namespace App\Services\Chatbot;
 use App\Models\ChatbotQuestion;
 use App\Models\SiteSetting;
 use App\Models\User;
+use App\Services\Ai\AiException;
+use App\Services\Ai\SalesAssistant;
 use App\Services\TelegramBotService;
 
 /**
- * Answers client questions (web widget + Telegram) from site knowledge via the
- * rule-based SiteBot (no external AI). When the bot does not know, the question is
- * saved for the admin and the admin is alerted in Telegram.
+ * Answers client questions (web widget + Telegram). When the admin has switched on
+ * the Claude assistant (/admin/ai) it answers first; otherwise, or if the API fails,
+ * the rule-based SiteBot answers from site data. When neither knows, the question
+ * is saved for the admin and the admin is alerted in Telegram.
  */
 class ChatbotService
 {
@@ -20,6 +23,7 @@ class ChatbotService
     public function __construct(
         private SiteBot $bot,
         private TelegramBotService $telegram,
+        private SalesAssistant $assistant,
     ) {}
 
     /**
@@ -30,7 +34,7 @@ class ChatbotService
         $question = trim($question);
         $lang     = self::detectLang($question);
 
-        $answer = $this->wantsHuman($question) ? null : $this->bot->answer($question, $lang, $history);
+        $answer = $this->wantsHuman($question) ? null : $this->answer($question, $lang, $channel, $history);
 
         if ($answer === null) {
             $this->escalate($question, $channel, $lang, $user);
@@ -39,6 +43,20 @@ class ChatbotService
         }
 
         return new ChatbotReply($answer, true, $lang);
+    }
+
+    private function answer(string $question, string $lang, string $channel, array $history): ?string
+    {
+        if ($this->assistant->available($channel)) {
+            try {
+                // null = Claude asked for a human: escalate without a second opinion.
+                return $this->assistant->answer($question, $lang, $channel, $history);
+            } catch (AiException) {
+                // Fall through to the rule-based bot; the failure is logged in ai_usages.
+            }
+        }
+
+        return $this->bot->answer($question, $lang, $history);
     }
 
     /** Cyrillic text → ru, otherwise uz (latin). */

@@ -455,5 +455,6 @@
   </div>
 
 </div>
+<x-dev-role-switcher />
 </body>
 </html>

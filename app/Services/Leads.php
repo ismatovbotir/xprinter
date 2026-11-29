@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Company;
+use App\Models\Lead;
+use App\Models\User;
+use App\Notifications\NewLead;
+use App\Notifications\RegionLeadAvailable;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Notification;
+
+/**
+ * Buyer contacts. A dealer lead goes straight to that dealer. A region lead goes to
+ * every approved dealer with an address in the region; the first to accept owns it.
+ */
+class Leads
+{
+    /** "+998 90 123-45-67", "901234567" → "+998901234567"; null if not an Uzbek number. */
+    public static function normalizePhone(string $phone): ?string
+    {
+        $digits = preg_replace('/\D/', '', $phone);
+
+        if (strlen($digits) === 9) {
+            $digits = '998'.$digits;
+        }
+
+        return preg_match('/^998\d{9}$/', $digits) ? '+'.$digits : null;
+    }
+
+    public function create(array $data): Lead
+    {
+        $lead = Lead::create($data + ['status' => 'new']);
+
+        if ($lead->type === 'region') {
+            Notification::send($this->regionDealers($lead), new RegionLeadAvailable($lead));
+        } else {
+            Notification::send($this->recipients($lead->company), new NewLead($lead));
+        }
+
+        return $lead;
+    }
+
+    /**
+     * Take an open region request. Atomic: of two dealers clicking at once, one wins.
+     */
+    public function accept(Lead $lead, User $user): bool
+    {
+        $taken = Lead::whereKey($lead->id)
+            ->where('type', 'region')
+            ->whereNull('company_id')
+            ->update([
+                'company_id' => $user->company_id,
+                'assigned_user_id' => $user->id,
+                'status' => 'in_progress',
+                'accepted_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+        return $taken === 1;
+    }
+
+    /** Owners, plus team members allowed to see leads. */
+    public function recipients(?Company $company): Collection
+    {
+        if (! $company) {
+            return collect();
+        }
+
+        return $company->users()->whereIn('role', ['owner', 'user'])->get()
+            ->filter(fn (User $u) => $u->hasPermission('view_leads'))
+            ->values();
+    }
+
+    /** People at every approved dealer with an address in the lead's region. */
+    public function regionDealers(Lead $lead): Collection
+    {
+        if (! $lead->region_id) {
+            return collect();
+        }
+
+        return Company::where('status', 'approved')
+            ->whereHas('addresses.city', fn ($q) => $q->where('region_id', $lead->region_id))
+            ->get()
+            ->flatMap(fn (Company $c) => $this->recipients($c));
+    }
+
+    /** Companies a buyer in this region would be sent to (for the confirmation text). */
+    public static function dealersInRegion(int $regionId): int
+    {
+        return Company::where('status', 'approved')
+            ->whereHas('addresses.city', fn ($q) => $q->where('region_id', $regionId))
+            ->count();
+    }
+}

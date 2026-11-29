@@ -14,20 +14,24 @@ class ProductController extends Controller
 {
     public function index(Request $request): View
     {
-        $categories = Category::with('translations')->get();
+        // Tree order for the filter: each root followed by its children.
+        $categories = Category::roots()->with(['translations', 'children.translations'])->get()
+            ->flatMap(fn($root) => collect([$root])->merge($root->children->each(fn($c) => $c->setRelation('parent', $root))));
         $search     = $request->input('search');
         $categoryId = $request->input('category_id');
 
         $products = Product::with(['translations', 'category.translations'])
             ->withCount('files')
-            ->when($search, fn($q) =>
-                $q->where('model_number', 'like', "%{$search}%")
+            // Grouped so the OR doesn't escape the category filter.
+            ->when($search, fn($q) => $q->where(fn($w) =>
+                $w->where('model_number', 'like', "%{$search}%")
                   ->orWhereHas('translations', fn($t) =>
                       $t->where('name', 'like', "%{$search}%")
                   )
-            )
-            ->when($categoryId, fn($q) =>
-                $q->where('category_id', $categoryId)
+            ))
+            // A parent category also shows its subcategories' products.
+            ->when($categoryId && ($category = Category::find($categoryId)), fn($q) =>
+                $q->inCategories($category->selfAndChildIds())
             )
             ->latest()
             ->paginate(20)

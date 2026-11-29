@@ -26,6 +26,8 @@ class ProductForm extends Component
     public string $categoryId  = '';
     public string $slug        = '';
     public bool   $slugLocked  = false;
+    public string $minPrice    = '';
+    public string $videoUrl    = '';
 
     // Content (translations)
     public string $nameUz        = '';
@@ -34,6 +36,16 @@ class ProductForm extends Component
     public string $descriptionUz = '';
     public string $descriptionRu = '';
     public string $descriptionEn = '';
+
+    // SEO (optional; empty = name/description are used)
+    public string $seoTitleUz       = '';
+    public string $seoTitleRu       = '';
+    public string $seoTitleEn       = '';
+    public string $seoDescriptionUz = '';
+    public string $seoDescriptionRu = '';
+    public string $seoDescriptionEn = '';
+
+    public ?string $aiMessage = null;
 
     // Parameters
     public array $selectedValues = [];
@@ -51,6 +63,8 @@ class ProductForm extends Component
             $this->categoryId  = (string) $product->category_id;
             $this->slug        = $product->slug;
             $this->slugLocked  = true;
+            $this->minPrice    = $product->min_price ? (string) $product->min_price : '';
+            $this->videoUrl    = (string) $product->video_url;
 
             $this->existingPhotos = $product->photos()->get()
                 ->map(fn(ProductPhoto $p) => ['id' => $p->id, 'url' => $p->url])
@@ -59,6 +73,8 @@ class ProductForm extends Component
             foreach ($product->translations as $t) {
                 $this->{'name' . ucfirst($t->lang)}        = $t->name ?? '';
                 $this->{'description' . ucfirst($t->lang)} = $t->description ?? '';
+                $this->{'seoTitle' . ucfirst($t->lang)}       = $t->seo_title ?? '';
+                $this->{'seoDescription' . ucfirst($t->lang)} = $t->seo_description ?? '';
             }
 
             $this->selectedValues = $product->parameterValues->pluck('id')->map(fn($id) => (string)$id)->toArray();
@@ -126,12 +142,20 @@ class ProductForm extends Component
                     ? "unique:products,slug,{$this->productId}"
                     : 'unique:products,slug',
             ],
+            'minPrice'       => ['nullable', 'integer', 'min:1', 'max:4000000000'],
+            'videoUrl'       => ['nullable', 'url', 'max:255', 'regex:~^https://(www\.)?(youtube\.com|youtu\.be)/~'],
             'nameUz'         => ['required', 'string', 'max:255'],
             'nameRu'         => ['required', 'string', 'max:255'],
             'nameEn'         => ['required', 'string', 'max:255'],
             'descriptionUz'  => ['nullable', 'string'],
             'descriptionRu'  => ['nullable', 'string'],
             'descriptionEn'  => ['nullable', 'string'],
+            'seoTitleUz'       => ['nullable', 'string', 'max:70'],
+            'seoTitleRu'       => ['nullable', 'string', 'max:70'],
+            'seoTitleEn'       => ['nullable', 'string', 'max:70'],
+            'seoDescriptionUz' => ['nullable', 'string', 'max:170'],
+            'seoDescriptionRu' => ['nullable', 'string', 'max:170'],
+            'seoDescriptionEn' => ['nullable', 'string', 'max:170'],
             'newPhotos.*'    => ['nullable', 'image', 'max:2048'],
         ]);
 
@@ -144,6 +168,8 @@ class ProductForm extends Component
             'category_id'  => $this->categoryId,
             'model_number' => $this->modelNumber,
             'slug'         => $this->slug,
+            'min_price'    => $this->minPrice !== '' ? (int) $this->minPrice : null,
+            'video_url'    => $this->videoUrl !== '' ? $this->videoUrl : null,
         ];
 
         if ($this->productId) {
@@ -156,7 +182,9 @@ class ProductForm extends Component
         foreach (['uz', 'ru', 'en'] as $lang) {
             $product->translations()->updateOrCreate(['lang' => $lang], [
                 'name'        => $this->{'name' . ucfirst($lang)},
-                'description' => $this->{'description' . ucfirst($lang)},
+                'description'     => $this->{'description' . ucfirst($lang)},
+                'seo_title'       => $this->{'seoTitle' . ucfirst($lang)} ?: null,
+                'seo_description' => $this->{'seoDescription' . ucfirst($lang)} ?: null,
             ]);
         }
 
@@ -183,10 +211,63 @@ class ProductForm extends Component
         $this->redirect(route('admin.products.index'), navigate: true);
     }
 
+    /**
+     * Draft names, descriptions and SEO texts in three languages from the model
+     * number, category and selected parameters. Nothing is saved until "Saqlash".
+     */
+    public function fillWithAi(\App\Services\Ai\ContentWriter $writer): void
+    {
+        $this->aiMessage = null;
+
+        if (!$writer->available()) {
+            $this->aiMessage = "AI yordamchi o'chiq yoki sozlanmagan (Sozlamalar → AI yordamchi).";
+            return;
+        }
+        if (trim($this->modelNumber) === '' || !$this->categoryId) {
+            $this->aiMessage = 'Avval model raqami va kategoriyani kiriting.';
+            return;
+        }
+
+        $category = Category::with('translations')->find($this->categoryId);
+        $specs = \App\Models\ParameterValue::with(['translations', 'parameter.translations'])
+            ->whereIn('id', array_map('intval', $this->selectedValues))
+            ->get()
+            ->groupBy('parameter_id')
+            ->mapWithKeys(fn ($values) => [
+                ($values->first()->parameter?->translations->firstWhere('lang', 'en')?->name
+                    ?? $values->first()->parameter?->translations->first()?->name ?? 'Parameter')
+                => $values->map(fn ($v) => $v->translations->firstWhere('lang', 'en')?->name ?? $v->translations->first()?->name)->filter()->implode(', '),
+            ])
+            ->all();
+
+        try {
+            $draft = $writer->product(
+                $this->modelNumber,
+                $category?->translations->firstWhere('lang', 'en')?->name ?? $category?->slug ?? '',
+                $specs,
+                ['description (uz)' => $this->descriptionUz, 'description (ru)' => $this->descriptionRu],
+            );
+        } catch (\App\Services\Ai\AiException $e) {
+            $this->aiMessage = 'AI xatosi: ' . $e->getMessage();
+            return;
+        }
+
+        foreach (['uz', 'ru', 'en'] as $lang) {
+            $L = ucfirst($lang);
+            $this->{"name{$L}"}           = $draft[$lang]['name'];
+            $this->{"description{$L}"}    = $draft[$lang]['description'];
+            $this->{"seoTitle{$L}"}       = $draft[$lang]['seo_title'];
+            $this->{"seoDescription{$L}"} = $draft[$lang]['seo_description'];
+        }
+
+        $this->activeTab = 'content';
+        $this->aiMessage = "AI qoralamasi tayyor. Tekshirib, \"Saqlash\" tugmasini bosing.";
+    }
+
     #[Computed]
     public function categories()
     {
-        return Category::with('translations')->get();
+        return Category::roots()->with(['translations', 'children.translations'])->get();
     }
 
     #[Computed]

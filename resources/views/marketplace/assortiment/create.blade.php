@@ -22,6 +22,9 @@
         @forelse($categories as $category)
         @php
             $catName = $category->translations->firstWhere('lang', 'uz')?->name ?? $category->translations->first()?->name;
+            if ($category->parent) {
+                $catName = ($category->parent->translations->firstWhere('lang', 'uz')?->name ?? $category->parent->slug) . ' › ' . $catName;
+            }
             $variantParams = $category->parameters->filter(fn($p) => $p->pivot->is_variant)->map(fn($p) => [
                 'id'     => $p->id,
                 'name'   => $p->translations->firstWhere('lang', 'uz')?->name ?? "Parametr #{$p->id}",
@@ -64,6 +67,11 @@
               style="display:flex;flex-direction:column;gap:16px">
             @csrf
             <input type="hidden" name="product_id" id="selected_product_id" value="{{ old('product_id') }}">
+            @if(!$company->trial_started_at)
+            <input type="hidden" name="subscription_accepted" id="subscription_accepted" value="0">
+            <div class="sub-hint">{{ __('subscription.status_not_started') }}</div>
+            @error('subscription_accepted')<div class="alert alert-danger" style="margin:0">{{ $message }}</div>@enderror
+            @endif
 
             <div class="card" style="padding:20px">
                 <div id="selected-label" style="padding:12px 0 16px;border-bottom:1px solid var(--line);margin-bottom:16px">
@@ -123,6 +131,67 @@
         </form>
     </div>
 </div>
+
+@if(!$company->trial_started_at)
+@php
+    $subPrice = number_format(config('subscription.monthly_price'), 0, '.', ' ');
+    $subDays  = config('subscription.trial_days');
+@endphp
+{{-- First product = start of the subscription trial: show the short terms before saving. --}}
+<dialog id="sub-modal" class="sub-modal" aria-labelledby="sub-modal-title">
+    <form method="dialog" class="sub-modal-box">
+        <div class="sub-modal-badge">{{ $subDays }} / {{ $subPrice }}</div>
+        <h2 id="sub-modal-title" class="sub-modal-title">{{ __('subscription.modal_title') }}</h2>
+        <p class="sub-modal-lead">{{ __('subscription.modal_lead') }}</p>
+        <ul class="sub-modal-list">
+            <li>{{ __('subscription.point_trial', ['days' => $subDays]) }}</li>
+            <li>{{ __('subscription.point_price', ['price' => $subPrice]) }}</li>
+            <li>{{ __('subscription.point_pay') }}</li>
+            <li>{{ __('subscription.point_expired') }}</li>
+            <li>{{ __('subscription.point_terms') }}</li>
+        </ul>
+        <a href="{{ route('partners.terms') }}" target="_blank" class="sub-modal-link">{{ __('subscription.read_terms') }} ↗</a>
+        <label class="sub-modal-check">
+            <input type="checkbox" id="sub-accept"> {{ __('subscription.accept') }}
+        </label>
+        <div class="sub-modal-actions">
+            <button value="cancel" class="btn btn-secondary">{{ __('subscription.cancel') }}</button>
+            <button type="button" id="sub-continue" class="btn btn-primary" disabled>{{ __('subscription.continue') }}</button>
+        </div>
+    </form>
+</dialog>
+<style>
+    .sub-hint { font-size: 13px; color: var(--blue-deep, #0040B8); background: var(--bg-blue, #EAF2FD); border-radius: 10px; padding: 10px 12px; }
+    .sub-modal { border: 0; padding: 0; border-radius: 16px; width: min(480px, calc(100vw - 32px)); box-shadow: 0 16px 40px rgba(0,40,120,.18); }
+    .sub-modal::backdrop { background: rgba(10,27,61,.45); }
+    .sub-modal-box { padding: 28px; display: flex; flex-direction: column; gap: 12px; }
+    .sub-modal-badge { align-self: flex-start; font: 600 11px 'JetBrains Mono', monospace; letter-spacing: .08em; color: var(--blue, #0066FF); background: var(--bg-blue, #EAF2FD); padding: 4px 10px; border-radius: 9999px; }
+    .sub-modal-title { font-family: 'Unbounded', sans-serif; font-size: 20px; letter-spacing: -.02em; color: var(--ink, #0A1B3D); margin: 0; }
+    .sub-modal-lead { margin: 0; color: var(--ink-soft, #2C3E5C); }
+    .sub-modal-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--ink, #0A1B3D); font-size: 14px; }
+    .sub-modal-link { font-size: 13px; color: var(--blue, #0066FF); }
+    .sub-modal-check { display: flex; gap: 8px; align-items: center; font-weight: 600; margin-top: 4px; cursor: pointer; }
+    .sub-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+</style>
+<script>
+(function () {
+    var form = document.getElementById('add-form');
+    var modal = document.getElementById('sub-modal');
+    var accepted = document.getElementById('subscription_accepted');
+    var check = document.getElementById('sub-accept');
+    var go = document.getElementById('sub-continue');
+    check.addEventListener('change', function () { go.disabled = !check.checked; });
+    form.addEventListener('submit', function (e) {
+        if (accepted.value !== '1' && form.checkValidity()) { e.preventDefault(); modal.showModal(); }
+    });
+    go.addEventListener('click', function () {
+        accepted.value = '1';
+        modal.close();
+        form.requestSubmit ? form.requestSubmit() : form.submit();
+    });
+})();
+</script>
+@endif
 
 <script>
 function selectProduct(radio, name, model) {

@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Http\Controllers\Marketplace;
+
+use App\Http\Controllers\Controller;
+use App\Models\ServiceRequest;
+use App\Models\User;
+use App\Services\ServiceRequests;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/** Repair requests for service centers (companies with business type "service"). */
+class ServiceController extends Controller
+{
+    private function company()
+    {
+        $user = auth()->user();
+        abort_unless($user->company?->isServiceCenter() && $user->hasPermission('manage_service'), 403);
+
+        return $user->company;
+    }
+
+    /** Ours, or still open in one of our regions. */
+    private function visible(ServiceRequest $request): bool
+    {
+        $company = $this->company();
+
+        return $request->company_id === $company->id
+            || ($request->isOpen() && ServiceRequest::openForCompany($company)->whereKey($request->id)->exists());
+    }
+
+    public function index(Request $request): View
+    {
+        $company = $this->company();
+        $status = array_key_exists($request->query('status'), ServiceRequest::STATUSES) ? $request->query('status') : null;
+
+        $items = ServiceRequest::where('company_id', $company->id)
+            ->with(['product', 'assignedUser'])
+            ->when($status, fn ($q) => $q->where('status', $status))
+            ->when(! $status && ! $request->boolean('all'), fn ($q) => $q->whereNotIn('status', ServiceRequest::CLOSED))
+            ->latest()
+            ->paginate(25)
+            ->withQueryString();
+
+        $open = ServiceRequest::openForCompany($company)->with(['product', 'region.translations'])->latest()->limit(20)->get();
+        $counts = ServiceRequest::where('company_id', $company->id)
+            ->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
+
+        return view('marketplace.service.index', compact('items', 'open', 'counts', 'status'));
+    }
+
+    public function show(ServiceRequest $service): View
+    {
+        abort_unless($this->visible($service), 404);
+
+        $service->load(['product.category', 'region.translations', 'assignedUser', 'boughtFrom']);
+        $isOpen = $service->isOpen();
+        $team = $this->company()->users()->whereIn('role', ['owner', 'user'])->get()
+            ->filter(fn (User $u) => $u->hasPermission('manage_service'));
+
+        return view('marketplace.service.show', ['item' => $service, 'isOpen' => $isOpen, 'team' => $team]);
+    }
+
+    public function accept(ServiceRequest $service, ServiceRequests $requests): RedirectResponse
+    {
+        $company = $this->company();
+
+        if (! ServiceRequest::openForCompany($company)->whereKey($service->id)->exists() || ! $requests->accept($service, auth()->user())) {
+            return redirect()->route('marketplace.service.index')
+                ->with('error', "Bu so'rovni boshqa servis markazi allaqachon qabul qildi.");
+        }
+
+        return redirect()->route('marketplace.service.show', $service)
+            ->with('success', "So'rov sizniki. Mijozga qo'ng'iroq qilib, qurilmani qabul qilish vaqtini kelishing.");
+    }
+
+    public function update(Request $request, ServiceRequest $service): RedirectResponse
+    {
+        $company = $this->company();
+        abort_unless($service->company_id === $company->id, 404);
+
+        $data = $request->validate([
+            'status' => ['required', Rule::in(array_keys(ServiceRequest::STATUSES))],
+            'warranty' => ['required', Rule::in(array_keys(ServiceRequest::WARRANTY))],
+            'assigned_user_id' => ['nullable', Rule::in($company->users()->pluck('id')->all())],
+            'center_note' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $closing = in_array($data['status'], ServiceRequest::CLOSED, true);
+        $service->update($data + ['closed_at' => $closing ? ($service->closed_at ?? now()) : null]);
+
+        return redirect()->route('marketplace.service.show', $service)->with('success', 'Saqlandi');
+    }
+
+    /** The receipt is personal data: private disk, only for the center that took the request. */
+    public function receipt(ServiceRequest $service): StreamedResponse
+    {
+        abort_unless($service->company_id === $this->company()->id && $service->receipt_path, 404);
+
+        return Storage::disk('local')->response($service->receipt_path);
+    }
+}

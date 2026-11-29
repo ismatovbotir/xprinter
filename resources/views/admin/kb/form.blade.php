@@ -96,6 +96,21 @@
     </div>
   </div>
 
+  {{-- AI draft --}}
+  @php $aiOn = \App\Models\AiSetting::current()->enabled && \App\Models\AiSetting::current()->content_tools; @endphp
+  @if($aiOn)
+  <div class="card" style="margin-bottom:16px" id="kb-ai">
+    <div class="card-header"><div class="card-title">✦ AI qoralama</div></div>
+    <div style="padding:20px;display:flex;flex-direction:column;gap:12px">
+      <input type="text" id="kb-ai-topic" class="form-input" placeholder="Mavzu, masalan: XP-Q890K bo'sh chek chiqaryapti / Как откалибровать датчик этикеток XP-365B">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button type="button" id="kb-ai-btn" class="btn btn-primary">3 tilda yozish</button>
+        <span id="kb-ai-status" style="font-size:13px;color:var(--muted)">Tur va modellar quyidagi tanlovdan olinadi. Sarlavha, qisqa javob, matn va kalit so'zlar to'ldiriladi — saqlashdan oldin tekshiring.</span>
+      </div>
+    </div>
+  </div>
+  @endif
+
   {{-- Translations --}}
   @foreach(['uz' => "O'zbekcha", 'ru' => 'Русский', 'en' => 'English'] as $lang => $langName)
   <div class="card" style="margin-bottom:16px">
@@ -170,5 +185,39 @@
     <a href="{{ route('admin.kb.index') }}" class="btn btn-ghost">Bekor qilish</a>
   </div>
 </form>
+
+@if($aiOn)
+<script>
+document.getElementById('kb-ai-btn').addEventListener('click', async (e) => {
+  const btn = e.currentTarget, form = btn.closest('form'), status = document.getElementById('kb-ai-status');
+  const topic = document.getElementById('kb-ai-topic').value.trim() || form.querySelector('[name=title_uz]').value.trim();
+  if (!topic) { status.textContent = 'Mavzuni yozing.'; return; }
+  const products = [...form.querySelectorAll('[name="products[]"]:checked')].map(el => Number(el.value));
+  btn.disabled = true; status.textContent = 'Yozilmoqda… (20–60 soniya)';
+  try {
+    const res = await fetch(@json(route('admin.ai.kb-draft')), {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': @json(csrf_token())},
+      body: JSON.stringify({topic, type: form.querySelector('[name=type]').value, products}),
+    });
+    const data = await res.json();
+    if (!data.ok) { status.textContent = 'Xato: ' + (data.message || res.status); return; }
+    for (const lang of ['uz', 'ru', 'en']) {
+      for (const field of ['title', 'excerpt', 'body']) {
+        const el = form.querySelector(`[name=${field}_${lang}]`);
+        if (el) el.value = data.draft[lang][field];
+      }
+    }
+    const kw = form.querySelector('[name=keywords]');
+    if (kw && !kw.value.trim()) kw.value = data.draft.keywords;
+    status.textContent = 'Tayyor. Matnni tekshirib, «Saqlash»ni bosing.';
+  } catch (err) {
+    status.textContent = 'Xato: ' + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+@endif
 
 @endsection

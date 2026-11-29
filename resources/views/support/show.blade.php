@@ -7,7 +7,7 @@
 @section('og_type', 'article')
 
 @push('schema')
-<script type="application/ld+json">{{ json_encode([
+<script type="application/ld+json">{!! json_encode([
     '@context' => 'https://schema.org',
     '@type' => $article->type === 'troubleshooting' || $article->type === 'settings' ? 'HowTo' : 'TechArticle',
     'name' => $t?->title,
@@ -15,7 +15,7 @@
     'inLanguage' => app()->getLocale(),
     'dateModified' => $article->updated_at?->toDateString(),
     'about' => $article->products->map(fn ($p) => ['@type' => 'Product', 'name' => 'Xprinter ' . $p->model_number])->values()->all(),
-], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT) }}</script>
+], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG) !!}</script>
 @endpush
 
 @section('content')

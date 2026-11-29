@@ -2,15 +2,18 @@
 <div class="chatbot" x-data="{ open: false }" x-on:chatbot-pending.window="$wire.answer()">
     <button type="button" class="chatbot-toggle" x-on:click="open = !open"
             :aria-expanded="open" aria-label="{{ $ru ? 'Чат с помощником' : 'Yordamchi bilan chat' }}">
-        <svg x-show="!open" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <img x-show="!open" src="{{ asset('images/chat-mascot.webp') }}" alt="" width="60" height="60" loading="lazy">
         <svg x-show="open" x-cloak viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
     </button>
 
     <div class="chatbot-panel" x-show="open" x-cloak x-transition.opacity>
         <div class="chatbot-head">
-            <div>
-                <div class="chatbot-title">{{ $ru ? 'Помощник Xprinter.uz' : 'Xprinter.uz yordamchisi' }}</div>
-                <div class="chatbot-sub">{{ $ru ? 'Отвечает по каталогу и сайту' : 'Katalog va sayt bo\'yicha javob beradi' }}</div>
+            <div class="chatbot-head-main">
+                <img src="{{ asset('images/chat-mascot.webp') }}" alt="" width="36" height="36" class="chatbot-avatar" loading="lazy">
+                <div>
+                    <div class="chatbot-title">{{ $ru ? 'Помощник Xprinter.uz' : 'Xprinter.uz yordamchisi' }}</div>
+                    <div class="chatbot-sub">{{ $ru ? 'Отвечает по каталогу и сайту' : 'Katalog va sayt bo\'yicha javob beradi' }}</div>
+                </div>
             </div>
             @if($messages)
                 <button type="button" class="chatbot-clear" wire:click="clear">{{ $ru ? 'Очистить' : 'Tozalash' }}</button>

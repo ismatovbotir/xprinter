@@ -11,6 +11,8 @@
     </div>
 </div>
 
+@include('marketplace.partials.subscription-status', ['company' => $company, 'variant' => 'card'])
+
 {{-- Status banner if recently approved --}}
 @if(session('company_approved'))
 <div style="background:linear-gradient(135deg,#E8F5E9,#F1FFF8);border:1.5px solid #A5D6A7;border-radius:14px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:14px">

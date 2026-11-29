@@ -7,6 +7,7 @@ use App\Models\Address;
 use App\Models\City;
 use App\Models\Company;
 use App\Models\Country;
+use App\Models\PartnerTerm;
 use App\Models\Region;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -25,7 +26,9 @@ class OnboardingController extends Controller
         $regions   = Region::with('translations')->get();
         $cities    = City::with('translations')->get();
 
-        return view('marketplace.onboarding', compact('countries', 'regions', 'cities'));
+        $terms = PartnerTerm::current();
+
+        return view('marketplace.onboarding', compact('countries', 'regions', 'cities', 'terms'));
     }
 
     public function store(Request $request)
@@ -36,6 +39,8 @@ class OnboardingController extends Controller
             return redirect()->route('marketplace.pending');
         }
 
+        $terms = PartnerTerm::current();
+
         $data = $request->validate([
             'brand'   => ['required', 'string', 'max:255'],
             'inn'     => ['required', 'string', 'max:20', 'unique:companies,inn'],
@@ -43,6 +48,8 @@ class OnboardingController extends Controller
             'types'   => ['required', 'array', 'min:1'],
             'types.*' => ['in:retail,partner,service'],
             'city_id' => ['required', 'exists:cities,id'],
+        ] + ($terms ? ['terms' => ['accepted']] : []), [
+            'terms.accepted' => 'Hamkorlik shartlarini qabul qilish kerak.',
         ]);
 
         $company = Company::create([
@@ -58,6 +65,10 @@ class OnboardingController extends Controller
         ]);
 
         $user->update(['company_id' => $company->id]);
+
+        if ($terms) {
+            $company->acceptTerms($terms, $user, $request);
+        }
 
         Address::create([
             'company_id' => $company->id,

@@ -31,3 +31,27 @@ official Xprinter datasheets and mark them for you to check.
   model slug and updated; their specs are replaced with the JSON values. Products not in the
   file are left untouched (never deleted).
 - Generic Chinese clones (XP-80, XP-80T/80A/80Q/80 Ultra, XP-58) are intentionally excluded.
+
+---
+
+# Master catalog — `xprintertech-catalog.json`
+
+The full Xprinter range from the factory site **xprintertech.com** (scraped 2026-11-29):
+154 models in 9 categories / 20 subcategories, with spec sheets, photos and YouTube videos.
+This is **master data**: admin owns it, dealers pick models from it and set their own prices.
+
+Each product: `model`, `title` (factory name, used as the EN name), `category` (primary
+subcategory slug), `also_in` (other categories the factory lists it in), `source_url`,
+`video_url`, `images` (factory CDN), `params` (normalized filter values: paper width, speed,
+dpi, interface combos, connectivity, auto-cutter), `features` (EN bullet list) and `specs`
+(the full spec table, EN).
+
+- Seeder: `php artisan db:seed --class=XprinterCatalogSeeder` (runs after `CatalogSeeder`,
+  which creates the parameters). Safe to re-run: products are matched by model, hand-written
+  uz/ru texts are kept, placeholder photos are replaced by factory photos (downloaded once into
+  `storage/app/public/products/xpt-*`). `SEED_DOWNLOAD_IMAGES=false` skips photo downloads.
+- The 24 hand-written OLX products that the factory site doesn't list stay, moved into the
+  matching subcategory by paper width.
+- uz/ru names and descriptions are generated from the specs — review them in Admin → Mahsulotlar.
+- Public feed for other platforms: `GET /api/v1/catalog.json` and `/api/v1/categories.json`
+  (cached, ETag, CORS `*`, no dealer prices).
