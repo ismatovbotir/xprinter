@@ -68,12 +68,9 @@
                     <div class="form-group" style="margin:0">
                         <label class="form-label" style="margin-bottom:4px">Turi</label>
                         <select name="type" class="form-input" style="margin:0" required>
-                            <option value="driver">Driver</option>
-                            <option value="manual">Manual</option>
-                            <option value="spec">Spec</option>
-                            <option value="firmware">Firmware</option>
-                            <option value="utility">Utility</option>
-                            <option value="other">Boshqa</option>
+                            @foreach(\App\Models\File::TYPES as $value => $label)
+                            <option value="{{ $value }}">{{ $value === 'other' ? 'Boshqa' : $label }}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div class="form-group" style="margin:0">

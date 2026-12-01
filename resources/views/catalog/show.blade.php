@@ -251,7 +251,7 @@
   {{-- Downloads --}}
   @php
     $filesByType = $product->files->groupBy(fn($f) => $f->pivot->type);
-    $typeLabels  = ['driver'=>'Driver','manual'=>'Manual','spec'=>'Spec','firmware'=>'Firmware','utility'=>'Utility','other'=>'Other'];
+    $typeLabels  = \App\Models\File::TYPES;
     $langLabels  = ['uz'=>'UZ','ru'=>'RU','en'=>'EN'];
   @endphp
   @if($filesByType->isNotEmpty())
@@ -261,7 +261,7 @@
       @foreach($filesByType as $type => $files)
         @foreach($files as $file)
         <li>
-        <a href="{{ $file->url }}" target="_blank" rel="noopener" class="prod-file">
+        <a href="{{ $file->download_url }}" rel="nofollow" class="prod-file">
           <div class="prod-file-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -289,6 +289,7 @@
         @endforeach
       @endforeach
     </ul>
+    <p class="kb-more"><a href="{{ route('support.drivers.show', $product->slug) }}">{{ __('drivers.all_for_model') }} →</a></p>
   </section>
   @endif
 

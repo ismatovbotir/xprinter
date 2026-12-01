@@ -48,6 +48,13 @@
 
       {{-- Type tiles --}}
       <div class="kb-types">
+        <a href="{{ route('support.drivers.index') }}" class="kb-type-card kb-type-card-downloads">
+          <div class="kb-type-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <div class="kb-type-title">{{ __('drivers.title') }}</div>
+          <div class="kb-type-desc">{{ __('drivers.tile_desc') }}</div>
+        </a>
         @foreach($types as $type)
           <a href="{{ route('support.type', $type) }}" class="kb-type-card kb-type-card-{{ $type }}">
             <div class="kb-type-icon" aria-hidden="true">

@@ -42,6 +42,20 @@
                        value="{{ old('version', $file->version ?? '') }}" placeholder="v3.2.1 yoki 2024.01.15">
             </div>
 
+            <div class="form-group">
+                <label class="form-label">Operatsion tizimlar</label>
+                @php $selectedOs = old('os', $file->os ?? []); @endphp
+                <div style="display:flex;flex-wrap:wrap;gap:8px 18px">
+                    @foreach(\App\Models\File::OS as $value => $label)
+                    <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+                        <input type="checkbox" name="os[]" value="{{ $value }}" @checked(in_array($value, $selectedOs ?? [], true))> {{ $label }}
+                    </label>
+                    @endforeach
+                </div>
+                <div style="font-size:11px;color:var(--muted);margin-top:4px">Drayver va utilitalar uchun belgilang. Qo'llanma va spetsifikatsiyalar uchun bo'sh qoldiring — barcha tizimlarda ko'rinadi.</div>
+                @error('os.*')<div class="invalid-feedback" style="display:block">{{ $message }}</div>@enderror
+            </div>
+
         </div>
     </div>
 

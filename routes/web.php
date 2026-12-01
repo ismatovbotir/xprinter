@@ -66,6 +66,10 @@ Route::get('/sitemap.xml',               [SitemapController::class, 'index'])->n
 // Knowledge base: how to fix / configure, drivers & tools explained
 Route::get('/support',                   [SupportController::class, 'index'])->name('support.index');
 Route::get('/support/service',           fn (\Illuminate\Http\Request $r) => view('support.service', ['model' => $r->query('model')]))->name('support.service');
+// Drivers & Tools (must stay above /support/{type})
+Route::get('/support/drivers',                  [\App\Http\Controllers\DriverController::class, 'index'])->name('support.drivers.index');
+Route::get('/support/drivers/download/{file}',  [\App\Http\Controllers\DriverController::class, 'download'])->name('support.drivers.download')->middleware('throttle:60,1');
+Route::get('/support/drivers/{slug}',           [\App\Http\Controllers\DriverController::class, 'show'])->name('support.drivers.show');
 Route::get('/support/article/{slug}',    [SupportController::class, 'show'])->name('support.show');
 Route::get('/support/{type}',            [SupportController::class, 'type'])->name('support.type')
     ->whereIn('type', array_keys(\App\Models\KbArticle::TYPES));

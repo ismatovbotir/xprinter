@@ -39,6 +39,16 @@ class SitemapController extends Controller
                 ];
             }
 
+            $urls[] = ['loc' => route('support.drivers.index'), 'priority' => '0.7', 'changefreq' => 'weekly'];
+            foreach (Product::whereHas('files')->get(['slug', 'updated_at']) as $product) {
+                $urls[] = [
+                    'loc'        => route('support.drivers.show', $product->slug),
+                    'lastmod'    => $product->updated_at?->toAtomString(),
+                    'priority'   => '0.6',
+                    'changefreq' => 'monthly',
+                ];
+            }
+
             foreach (\App\Models\Company::where('status', 'approved')->whereNotNull('slug')->get(['slug', 'updated_at']) as $company) {
                 $urls[] = [
                     'loc'        => route('partners.show', $company->slug),

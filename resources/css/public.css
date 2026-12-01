@@ -1678,3 +1678,48 @@ h1, h2, h3 { font-weight: inherit; }
 .terms-aside-card li:last-child { border-bottom: none; }
 .terms-aside-card li span { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
 @media (max-width: 900px) { .terms-layout { grid-template-columns: 1fr; } .terms-aside { position: static; } }
+
+/* ── Drivers & Tools (/support/drivers) ─────────────────── */
+.dl-tabs { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 28px; }
+.dl-tabs-label { font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-right:4px; }
+.dl-tab { padding:8px 16px; border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--ink-soft); font-size:14px; font-weight:600; text-decoration:none; transition:border-color .15s, color .15s, background .15s; }
+.dl-tab:hover { border-color:var(--blue); color:var(--blue); }
+.dl-tab.active { background:var(--blue); border-color:var(--blue); color:#fff; box-shadow:0 6px 20px rgba(0,102,255,0.3); }
+
+.dl-models { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:16px; }
+.dl-model { display:flex; flex-direction:column; background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; text-decoration:none; color:inherit; transition:transform .15s, box-shadow .15s, border-color .15s; }
+.dl-model:hover { transform:translateY(-2px); box-shadow:0 16px 40px rgba(0,40,120,0.08); border-color:var(--line-hi); }
+.dl-model-img { aspect-ratio:4/3; background:var(--bg-soft); display:flex; align-items:center; justify-content:center; padding:16px; }
+.dl-model-img img { max-width:100%; max-height:100%; object-fit:contain; }
+.dl-model-body { padding:14px 16px 16px; display:flex; flex-direction:column; gap:4px; }
+.dl-model-num { font-family:'Unbounded', sans-serif; font-size:16px; letter-spacing:-0.02em; color:var(--ink); }
+.dl-model-name { font-size:13px; color:var(--ink-soft); }
+.dl-model-meta { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; font-size:12px; color:var(--muted); }
+.dl-count { font-family:'JetBrains Mono', monospace; letter-spacing:0.05em; color:var(--blue-deep); background:var(--blue-soft); padding:2px 8px; border-radius:999px; }
+
+.dl-head { display:flex; align-items:center; gap:24px; }
+.dl-head-img { width:120px; height:120px; object-fit:contain; background:#fff; border:1px solid var(--line); border-radius:16px; padding:10px; flex-shrink:0; }
+.dl-head a { color:var(--blue); font-weight:600; text-decoration:none; }
+
+.dl-files { list-style:none; display:flex; flex-direction:column; gap:8px; margin:0; padding:0; }
+.dl-file { display:flex; align-items:center; gap:14px; padding:14px 16px; background:#fff; border:1px solid var(--line); border-radius:12px; text-decoration:none; color:inherit; transition:border-color .15s, box-shadow .15s; }
+.dl-file:hover { border-color:var(--blue); box-shadow:0 4px 16px rgba(0,102,255,0.08); }
+.dl-file-icon { width:40px; height:40px; border-radius:10px; background:var(--bg-soft); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.dl-file-icon svg { width:18px; height:18px; stroke:var(--blue); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.dl-file-info { flex:1; min-width:0; }
+.dl-file-name { font-weight:600; font-size:14px; color:var(--ink); }
+.dl-file-desc { font-size:13px; color:var(--ink-soft); margin-top:2px; }
+.dl-file-meta { display:flex; flex-wrap:wrap; gap:4px 10px; font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.05em; color:var(--muted); margin-top:4px; }
+.dl-file-tags { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:6px; flex-shrink:0; max-width:45%; }
+.dl-tag { font-family:'JetBrains Mono', monospace; font-size:10px; letter-spacing:0.08em; text-transform:uppercase; padding:3px 8px; border-radius:999px; background:var(--bg-soft); color:var(--muted); border:1px solid var(--line); }
+.dl-tag-type { background:var(--blue-soft); color:var(--blue-deep); border-color:transparent; }
+.dl-file-btn { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:999px; background:var(--blue); color:#fff; font-size:13px; font-weight:600; }
+.dl-file-btn svg { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2; }
+
+@media (max-width: 640px) {
+  .dl-head { flex-direction:column; align-items:flex-start; gap:14px; }
+  .dl-head-img { width:88px; height:88px; }
+  .dl-file { flex-wrap:wrap; }
+  .dl-file-tags { max-width:none; width:100%; justify-content:flex-start; }
+}
+.kb-type-card-downloads .kb-type-icon { background:var(--blue-soft); } .kb-type-card-downloads svg { stroke:var(--blue); }

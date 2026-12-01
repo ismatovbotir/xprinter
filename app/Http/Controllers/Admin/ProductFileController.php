@@ -14,7 +14,7 @@ class ProductFileController extends Controller
     {
         $data = $request->validate([
             'file_id'  => ['required', 'exists:files,id'],
-            'type'     => ['required', 'in:driver,manual,spec,firmware,utility,other'],
+            'type'     => ['required', \Illuminate\Validation\Rule::in(array_keys(File::TYPES))],
             'language' => ['required', 'in:uz,ru,en'],
         ]);
 

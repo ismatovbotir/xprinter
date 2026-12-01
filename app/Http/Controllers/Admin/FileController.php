@@ -28,8 +28,12 @@ class FileController extends Controller
             'name'        => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'version'     => ['nullable', 'string', 'max:50'],
+            'os'          => ['nullable', 'array'],
+            'os.*'        => [\Illuminate\Validation\Rule::in(array_keys(File::OS))],
             'file'        => ['required', 'file', 'max:51200'],
         ]);
+
+        $data['os'] = array_values($data['os'] ?? []);
 
         if ($request->hasFile('file')) {
             $file = $request->file('file');
@@ -55,8 +59,12 @@ class FileController extends Controller
             'name'        => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'version'     => ['nullable', 'string', 'max:50'],
+            'os'          => ['nullable', 'array'],
+            'os.*'        => [\Illuminate\Validation\Rule::in(array_keys(File::OS))],
             'file'        => ['nullable', 'file', 'max:51200'],
         ]);
+
+        $data['os'] = array_values($data['os'] ?? []);
 
         if ($request->hasFile('file')) {
             if ($file->file_path) {
