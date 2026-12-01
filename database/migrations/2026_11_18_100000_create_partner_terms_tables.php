@@ -8,6 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // A failed MySQL run leaves earlier tables behind (DDL is not transactional); clear them before retrying.
+        Schema::dropIfExists('company_agreements');
+        Schema::dropIfExists('partner_term_translations');
+        Schema::dropIfExists('partner_terms');
+
         // Versioned partnership terms. A published version is never edited: changes go into a new version.
         Schema::create('partner_terms', function (Blueprint $table) {
             $table->id();
@@ -31,9 +36,9 @@ return new class extends Migration
         // Who accepted which version, when and from where: the legal record.
         Schema::create('company_agreements', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('company_id')->constrained()->cascadeOnDelete();
+            $table->foreignUuid('company_id')->constrained()->cascadeOnDelete();
             $table->foreignId('partner_term_id')->constrained()->restrictOnDelete();
-            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignUuid('user_id')->nullable()->constrained()->nullOnDelete();
             $table->timestamp('accepted_at');
             $table->string('ip', 45)->nullable();
             $table->string('user_agent', 500)->nullable();
