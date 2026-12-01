@@ -60,22 +60,22 @@
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));padding:20px;gap:16px">
 
         <div style="text-align:center">
-            <div style="font-family:'Unbounded',sans-serif;font-size:28px;font-weight:700;color:var(--ink)">{{ number_format($serialTotal) }}</div>
+            <div style="font-family:'Manrope',sans-serif;font-size:28px;font-weight:800;color:var(--ink)">{{ number_format($serialTotal) }}</div>
             <div style="font-size:12px;color:var(--muted);margin-top:4px">Jami</div>
         </div>
 
         <div style="text-align:center">
-            <div style="font-family:'Unbounded',sans-serif;font-size:28px;font-weight:700;color:var(--blue)">{{ number_format($serialAvailable) }}</div>
+            <div style="font-family:'Manrope',sans-serif;font-size:28px;font-weight:800;color:var(--blue)">{{ number_format($serialAvailable) }}</div>
             <div style="font-size:12px;color:var(--muted);margin-top:4px">Mavjud</div>
         </div>
 
         <div style="text-align:center">
-            <div style="font-family:'Unbounded',sans-serif;font-size:28px;font-weight:700;color:var(--green)">{{ number_format($serialSold) }}</div>
+            <div style="font-family:'Manrope',sans-serif;font-size:28px;font-weight:800;color:var(--green)">{{ number_format($serialSold) }}</div>
             <div style="font-size:12px;color:var(--muted);margin-top:4px">Sotilgan</div>
         </div>
 
         <div style="text-align:center">
-            <div style="font-family:'Unbounded',sans-serif;font-size:28px;font-weight:700;color:var(--cyan)">{{ number_format($serialRegistered) }}</div>
+            <div style="font-family:'Manrope',sans-serif;font-size:28px;font-weight:800;color:var(--cyan)">{{ number_format($serialRegistered) }}</div>
             <div style="font-size:12px;color:var(--muted);margin-top:4px">Ro'yxatdan o'tgan</div>
         </div>
 

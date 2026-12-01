@@ -35,7 +35,7 @@
         </div>
 
         <div style="flex:1;min-width:200px">
-          <div style="font-family:'Unbounded',sans-serif;font-size:15px;font-weight:700;color:var(--ink);margin-bottom:4px">
+          <div style="font-family:'Manrope',sans-serif;font-size:15px;font-weight:800;color:var(--ink);margin-bottom:4px">
             {{ $company->brand ?? $company->name }}
           </div>
           @if($company->brand && $company->name !== $company->brand)

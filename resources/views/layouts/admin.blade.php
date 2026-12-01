@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-        href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
         rel="stylesheet" />
 
     @vite(['resources/css/admin.css', 'resources/js/app.js'])
@@ -115,9 +115,9 @@
         }
 
         .sidebar-logo-text {
-            font-family: 'Unbounded', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 800;
             letter-spacing: -0.02em;
             color: var(--ink);
             line-height: 1.2;
@@ -242,9 +242,9 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-family: 'Unbounded', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 12px;
-            font-weight: 700;
+            font-weight: 800;
             color: #fff;
             flex-shrink: 0;
         }
@@ -461,9 +461,9 @@
         }
 
         .page-title {
-            font-family: 'Unbounded', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 22px;
-            font-weight: 700;
+            font-weight: 800;
             letter-spacing: -0.02em;
             color: var(--ink);
         }
@@ -552,9 +552,9 @@
         }
 
         .stat-value {
-            font-family: 'Unbounded', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 26px;
-            font-weight: 700;
+            font-weight: 800;
             letter-spacing: -0.02em;
             color: var(--ink);
             margin-bottom: 6px;
@@ -706,9 +706,9 @@
         }
 
         .card-title {
-            font-family: 'Unbounded', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 14px;
-            font-weight: 600;
+            font-weight: 700;
             letter-spacing: -0.01em;
             color: var(--ink);
         }
@@ -776,9 +776,9 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-family: 'Unbounded', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 10px;
-            font-weight: 700;
+            font-weight: 800;
             color: var(--blue-deep);
             flex-shrink: 0;
         }
@@ -934,9 +934,9 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-family: 'Unbounded', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 11px;
-            font-weight: 700;
+            font-weight: 800;
             color: var(--blue-deep);
             flex-shrink: 0;
         }

@@ -74,6 +74,7 @@ class CatalogController extends Controller
         $product = Product::with([
             'translations',
             'category.translations',
+            'category.parameters',
             'parameterValues.parameter.translations',
             'parameterValues.translations',
             'files',

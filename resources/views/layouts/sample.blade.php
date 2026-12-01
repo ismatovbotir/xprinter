@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;500;600;700&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
         rel="stylesheet">
     <style>
         :root {
@@ -59,7 +59,7 @@
         }
 
         .display {
-            font-family: ‘Unbounded’, sans-serif;
+            font-family: ‘Manrope’, sans-serif;
             letter-spacing: -0.02em;
         }
 
@@ -123,8 +123,8 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            font-family: ‘Unbounded’, sans-serif;
-            font-weight: 600;
+            font-family: ‘Manrope’, sans-serif;
+            font-weight: 700;
             font-size: 17px;
             letter-spacing: -0.02em;
             color: var(–ink);
@@ -275,7 +275,7 @@
         }
 
         h1.hero-title {
-            font-family: ‘Unbounded’, sans-serif;
+            font-family: ‘Manrope’, sans-serif;
             font-weight: 400;
             font-size: clamp(42px, 5.8vw, 74px);
             line-height: 1.0;
@@ -360,8 +360,8 @@
         }
 
         .meta-item .num {
-            font-family: ‘Unbounded’, sans-serif;
-            font-weight: 500;
+            font-family: ‘Manrope’, sans-serif;
+            font-weight: 700;
             font-size: 28px;
             letter-spacing: -0.02em;
             color: var(–ink);
@@ -519,7 +519,7 @@
         }
 
         .sec-head h2 {
-            font-family: ‘Unbounded’, sans-serif;
+            font-family: ‘Manrope’, sans-serif;
             font-weight: 400;
             font-size: clamp(32px, 4vw, 48px);
             letter-spacing: -0.03em;
@@ -623,8 +623,8 @@
         }
 
         .product-card h3 {
-            font-family: ‘Unbounded’, sans-serif;
-            font-weight: 500;
+            font-family: ‘Manrope’, sans-serif;
+            font-weight: 700;
             font-size: 19px;
             letter-spacing: -0.02em;
             margin-bottom: 8px;
@@ -730,8 +730,8 @@
         }
 
         .flag-title {
-            font-family: ‘Unbounded’, sans-serif;
-            font-weight: 500;
+            font-family: ‘Manrope’, sans-serif;
+            font-weight: 700;
             font-size: clamp(28px, 4vw, 40px);
             letter-spacing: -0.03em;
             line-height: 1;
@@ -847,8 +847,8 @@
         }
 
         .why-num {
-            font-family: ‘Unbounded’, sans-serif;
-            font-weight: 500;
+            font-family: ‘Manrope’, sans-serif;
+            font-weight: 700;
             font-size: 48px;
             letter-spacing: -0.04em;
             line-height: 1;
@@ -944,8 +944,8 @@
         }
 
         .oem-step h4 {
-            font-family: ‘Unbounded’, sans-serif;
-            font-weight: 500;
+            font-family: ‘Manrope’, sans-serif;
+            font-weight: 700;
             font-size: 14px;
             letter-spacing: -0.01em;
             margin-bottom: 6px;
@@ -1005,8 +1005,8 @@
         }
 
         .tech h3 {
-            font-family: ‘Unbounded’, sans-serif;
-            font-weight: 500;
+            font-family: ‘Manrope’, sans-serif;
+            font-weight: 700;
             font-size: 36px;
             letter-spacing: -0.03em;
             line-height: 1.1;
@@ -1177,8 +1177,8 @@
         }
 
         .news-card h4 {
-            font-family: ‘Unbounded’, sans-serif;
-            font-weight: 500;
+            font-family: ‘Manrope’, sans-serif;
+            font-weight: 700;
             font-size: 16px;
             letter-spacing: -0.01em;
             line-height: 1.3;
@@ -1246,7 +1246,7 @@
         }
 
         .cta-band h3 {
-            font-family: ‘Unbounded’, sans-serif;
+            font-family: ‘Manrope’, sans-serif;
             font-weight: 400;
             font-size: clamp(28px, 3.5vw, 42px);
             letter-spacing: -0.03em;
@@ -1551,7 +1551,7 @@
                         <circle cx="300" cy="200" r="3" fill="#A5B0C4" />
 
                         <rect x="180" y="260" width="40" height="3" rx="1" fill="url(#accentBar)" />
-                        <text x="200" y="285" text-anchor="middle" font-family="Unbounded" font-size="10"
+                        <text x="200" y="285" text-anchor="middle" font-family='Manrope' font-size="10"
                             font-weight="600" fill="#0A1B3D">XPRINT</text>
 
                         <g stroke="#C9D6E8" stroke-width="1">
@@ -1797,7 +1797,7 @@
                         <circle cx="105" cy="285" r="7" fill="#FFF" stroke="#C9D6E8" />
                         <circle cx="125" cy="285" r="7" fill="#FFF" stroke="#C9D6E8" />
 
-                        <text x="230" y="250" font-family="Unbounded" font-size="14" font-weight="600"
+                        <text x="230" y="250" font-family='Manrope' font-size="14" font-weight="600"
                             fill="#0A1B3D">XPRINT</text>
                         <rect x="230" y="256" width="60" height="2" fill="url(#f-accent)" />
                     </svg>
@@ -2014,7 +2014,7 @@
                             <rect x="160" y="100" width="80" height="3" fill="#0066FF" />
                             <rect x="160" y="110" width="60" height="2" fill="#A5B0C4" />
                             <rect x="160" y="118" width="70" height="2" fill="#A5B0C4" />
-                            <text x="200" y="155" text-anchor="middle" font-family="Unbounded" font-size="14"
+                            <text x="200" y="155" text-anchor="middle" font-family='Manrope' font-size="14"
                                 font-weight="600" fill="#0A1B3D">NRF 2026</text>
                         </svg>
                     </div>
@@ -2063,7 +2063,7 @@
                                 stroke-width="2" />
                             <rect x="180" y="115" width="40" height="20" rx="4" fill="#FFF"
                                 stroke="#0066FF" stroke-width="1.5" />
-                            <text x="200" y="129" text-anchor="middle" font-family="Unbounded" font-size="9"
+                            <text x="200" y="129" text-anchor="middle" font-family='Manrope' font-size="9"
                                 font-weight="600" fill="#0A1B3D">API</text>
                         </svg>
                     </div>

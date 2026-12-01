@@ -36,7 +36,7 @@
                 <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:var(--blue);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
             </div>
         </div>
-        <div style="font-family:'Unbounded',sans-serif;font-size:28px;font-weight:700;color:var(--ink)">
+        <div style="font-family:'Manrope',sans-serif;font-size:28px;font-weight:800;color:var(--ink)">
             {{ $company->companyProducts->count() }}
         </div>
         <div style="font-size:12px;color:var(--muted);margin-top:4px">assortimentdagi mahsulot</div>
@@ -49,7 +49,7 @@
                 <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#3D6ACC;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             </div>
         </div>
-        <div style="font-family:'Unbounded',sans-serif;font-size:28px;font-weight:700;color:var(--ink)">
+        <div style="font-family:'Manrope',sans-serif;font-size:28px;font-weight:800;color:var(--ink)">
             {{ $company->users->count() }}
         </div>
         <div style="font-size:12px;color:var(--muted);margin-top:4px">foydalanuvchi</div>

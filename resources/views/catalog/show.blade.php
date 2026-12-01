@@ -6,7 +6,11 @@
   $catTrans = $product->category?->translations->firstWhere('lang', $locale)
            ?? $product->category?->translations->firstWhere('lang', 'uz');
 
-  $paramGroups = $product->parameterValues->groupBy('parameter_id');
+  $paramRows    = $product->parameterRows();
+  $specRows     = $paramRows->where('variant', false);
+  $variantRows  = $paramRows->where('variant', true);
+  $tr = fn ($model) => $model?->translations->firstWhere('lang', $locale)?->name
+                    ?? $model?->translations->firstWhere('lang', 'uz')?->name;
 @endphp
 @section('title',       $trans?->seo_title ?: ($trans?->name ?? $product->model_number))
 @section('description', $trans?->seo_description ?: ($trans?->description
@@ -174,28 +178,39 @@
       </dl>
 
       {{-- Parameters --}}
-      @if($paramGroups->isNotEmpty())
+      @if($specRows->isNotEmpty())
       <section class="prod-params" aria-labelledby="prod-specs-title">
         <h2 class="prod-params-title" id="prod-specs-title">{{ __('product.specs') }}</h2>
         <dl>
-        @foreach($paramGroups as $parameterId => $values)
-        @php
-          $param      = $values->first()->parameter;
-          $paramName  = $param?->translations->firstWhere('lang', $locale)?->name
-                     ?? $param?->translations->firstWhere('lang', 'uz')?->name
-                     ?? "#{$parameterId}";
-        @endphp
+        @foreach($specRows as $row)
         <div class="prod-param-row">
-          <dt class="prod-param-key">{{ $paramName }}</dt>
+          <dt class="prod-param-key">{{ $tr($row['parameter']) ?? '#' . $row['parameter']?->id }}</dt>
           <dd class="prod-param-val">
-            @foreach($values as $val)
-            @php
-              $valName = $val->translations->firstWhere('lang', $locale)?->name
-                      ?? $val->translations->firstWhere('lang', 'uz')?->name
-                      ?? "—";
-            @endphp
-            <span class="prod-param-tag">{{ $valName }}</span>
+            @foreach($row['values'] as $val)
+            <span class="prod-param-tag">{{ $tr($val) ?? '—' }}</span>
             @endforeach
+          </dd>
+        </div>
+        @endforeach
+        </dl>
+      </section>
+      @endif
+
+      {{-- Seller-selectable options (is_variant): each dealer offers one of these per listing. --}}
+      @if($variantRows->isNotEmpty())
+      <section class="prod-params prod-variants" aria-labelledby="prod-variants-title">
+        <h2 class="prod-params-title" id="prod-variants-title">{{ __('product.configurations') }}</h2>
+        <p class="prod-variants-hint">{{ __('product.configurations_hint') }}</p>
+        <dl>
+        @foreach($variantRows as $row)
+        <div class="prod-param-row">
+          <dt class="prod-param-key">{{ $tr($row['parameter']) ?? '#' . $row['parameter']?->id }}</dt>
+          <dd class="prod-param-val">
+            <ul class="prod-variant-list">
+              @foreach($row['values'] as $val)
+              <li class="prod-variant-opt">{{ $tr($val) ?? '—' }}</li>
+              @endforeach
+            </ul>
           </dd>
         </div>
         @endforeach

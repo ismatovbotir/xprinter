@@ -262,8 +262,11 @@ class XprinterCatalogSeeder extends Seeder
             $value = $value === 'yes' ? 'Ha' : "Yo'q";
         }
 
+        // Match on the en name: it always stores the raw value, while uz may be rewritten
+        // (e.g. "Wireless" → "Simsiz"), which made every run create a duplicate.
         $existing = ParameterValue::where('parameter_id', $param->id)
-            ->whereHas('translations', fn ($q) => $q->where('lang', 'uz')->where('name', $value))
+            ->whereHas('translations', fn ($q) => $q->where('lang', 'en')->where('name', $value))
+            ->orderBy('id')
             ->first();
         if ($existing) return $existing;
 

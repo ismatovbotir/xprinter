@@ -83,7 +83,7 @@
           <tr>
             <td>
               <div style="display:flex;align-items:center;gap:10px">
-                <div style="width:32px;height:32px;border-radius:8px;background:var(--bg-blue);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:10px;font-weight:700;color:var(--blue-deep);flex-shrink:0">
+                <div style="width:32px;height:32px;border-radius:8px;background:var(--bg-blue);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:'Manrope',sans-serif;font-size:10px;font-weight:800;color:var(--blue-deep);flex-shrink:0">
                   {{ strtoupper(substr($company->name, 0, 2)) }}
                 </div>
                 <div>
@@ -145,7 +145,7 @@
 
     @forelse($pending as $company)
     <div style="display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)">
-      <div style="width:38px;height:38px;border-radius:10px;background:var(--bg-blue);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:11px;font-weight:700;color:var(--blue-deep);flex-shrink:0">
+      <div style="width:38px;height:38px;border-radius:10px;background:var(--bg-blue);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:'Manrope',sans-serif;font-size:11px;font-weight:800;color:var(--blue-deep);flex-shrink:0">
         {{ strtoupper(substr($company->name, 0, 2)) }}
       </div>
       <div style="flex:1;min-width:0">

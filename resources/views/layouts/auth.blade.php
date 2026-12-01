@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg:        #FFFFFF;
@@ -83,9 +83,9 @@
     }
 
     .mobile-brand-name {
-      font-family: 'Unbounded', sans-serif;
+      font-family: 'Manrope', sans-serif;
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--ink);
     }
@@ -102,9 +102,9 @@
     }
 
     .auth-heading {
-      font-family: 'Unbounded', sans-serif;
+      font-family: 'Manrope', sans-serif;
       font-size: 22px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--ink);
       margin-bottom: 6px;
@@ -308,9 +308,9 @@
       }
 
       .brand-wordmark {
-        font-family: 'Unbounded', sans-serif;
+        font-family: 'Manrope', sans-serif;
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 800;
         letter-spacing: -0.01em;
         color: #fff;
         line-height: 1.2;
@@ -329,9 +329,9 @@
       }
 
       .brand-headline {
-        font-family: 'Unbounded', sans-serif;
+        font-family: 'Manrope', sans-serif;
         font-size: 28px;
-        font-weight: 700;
+        font-weight: 800;
         letter-spacing: -0.03em;
         color: #fff;
         line-height: 1.2;
@@ -361,9 +361,9 @@
       }
 
       .brand-stat-num {
-        font-family: 'Unbounded', sans-serif;
+        font-family: 'Manrope', sans-serif;
         font-size: 22px;
-        font-weight: 700;
+        font-weight: 800;
         color: #fff;
         letter-spacing: -0.02em;
         margin-bottom: 4px;

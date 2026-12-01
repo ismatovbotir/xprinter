@@ -18,7 +18,7 @@
             </svg>
         </div>
         <div>
-            <div style="font-family:'Unbounded',sans-serif;font-size:16px;font-weight:600;color:#9F1239;margin-bottom:4px">Ariza rad etildi</div>
+            <div style="font-family:'Manrope',sans-serif;font-size:16px;font-weight:700;color:#9F1239;margin-bottom:4px">Ariza rad etildi</div>
             <div style="font-size:13px;color:#9F1239;opacity:0.8">Admin bilan bog'laning yoki yangi ariza yuboring</div>
         </div>
     </div>
@@ -33,7 +33,7 @@
             </svg>
         </div>
         <div>
-            <div style="font-family:'Unbounded',sans-serif;font-size:16px;font-weight:600;color:#92400E;margin-bottom:4px">Ko'rib chiqilmoqda</div>
+            <div style="font-family:'Manrope',sans-serif;font-size:16px;font-weight:700;color:#92400E;margin-bottom:4px">Ko'rib chiqilmoqda</div>
             <div style="font-size:13px;color:#92400E;opacity:0.8">
                 Odatda <strong>1–2 ish kuni</strong> davom etadi. Tasdiq haqida email orqali xabar olasiz.
             </div>

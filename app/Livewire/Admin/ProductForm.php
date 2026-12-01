@@ -9,6 +9,7 @@ use App\Models\ProductPhoto;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -55,6 +56,9 @@ class ProductForm extends Component
     public array $newPhotos = [];
     public array $existingPhotos = [];
 
+    /** @var string[] library images (public-disk paths) chosen in the image browser; linked on save */
+    public array $pickedPhotos = [];
+
     public function mount(?Product $product = null): void
     {
         if ($product && $product->exists) {
@@ -67,7 +71,7 @@ class ProductForm extends Component
             $this->videoUrl    = (string) $product->video_url;
 
             $this->existingPhotos = $product->photos()->get()
-                ->map(fn(ProductPhoto $p) => ['id' => $p->id, 'url' => $p->url])
+                ->map(fn(ProductPhoto $p) => ['id' => $p->id, 'url' => $p->url, 'path' => $p->path])
                 ->toArray();
 
             foreach ($product->translations as $t) {
@@ -116,8 +120,14 @@ class ProductForm extends Component
         $photo = ProductPhoto::find($photoId);
 
         if ($photo && $photo->product_id === $this->productId) {
-            Storage::disk('public')->delete($photo->path);
             $photo->delete();
+
+            // Library images can be shared between products: delete the file only when nothing uses it any more.
+            $stillUsed = ProductPhoto::where('path', $photo->path)->exists()
+                || Product::where('photo', $photo->path)->where('id', '!=', $this->productId)->exists();
+            if (!$stillUsed) {
+                Storage::disk('public')->delete($photo->path);
+            }
         }
 
         $this->existingPhotos = array_values(array_filter(
@@ -128,7 +138,34 @@ class ProductForm extends Component
 
     public function totalPhotoCount(): int
     {
-        return count($this->existingPhotos) + count($this->newPhotos);
+        return count($this->existingPhotos) + count($this->newPhotos) + count($this->pickedPhotos);
+    }
+
+    public function openImageLibrary(): void
+    {
+        $this->dispatch('open-image-library',
+            exclude: [...array_column($this->existingPhotos, 'path'), ...$this->pickedPhotos]
+        )->to(ImageLibrary::class);
+    }
+
+    #[On('library-picked')]
+    public function addPickedPhotos(array $paths = []): void
+    {
+        $taken = array_column($this->existingPhotos, 'path');
+
+        foreach ($paths as $path) {
+            if (is_string($path) && ImageLibrary::isLibraryPath($path)
+                && !in_array($path, $taken, true) && !in_array($path, $this->pickedPhotos, true)) {
+                $this->pickedPhotos[] = $path;
+            }
+        }
+        $this->resetErrorBag('newPhotos');
+    }
+
+    public function removePickedPhoto(int $index): void
+    {
+        unset($this->pickedPhotos[$index]);
+        $this->pickedPhotos = array_values($this->pickedPhotos);
     }
 
     public function save(): void
@@ -194,6 +231,16 @@ class ProductForm extends Component
                 'path'       => $upload->store('products', 'public'),
                 'sort_order' => $nextSort++,
             ]);
+        }
+
+        // Library picks reuse the existing file; re-check the path since it came from the browser.
+        $linked = $product->photos()->pluck('path')->all();
+        foreach ($this->pickedPhotos as $path) {
+            if (ImageLibrary::isLibraryPath($path) && !in_array($path, $linked, true)
+                && Storage::disk('public')->exists($path)) {
+                $product->photos()->create(['path' => $path, 'sort_order' => $nextSort++]);
+                $linked[] = $path;
+            }
         }
 
         $product->update(['photo' => $product->photos()->orderBy('sort_order')->value('path')]);

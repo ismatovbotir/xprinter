@@ -71,6 +71,29 @@ class Product extends Model
         return $this->hasMany(ProductPhoto::class)->orderBy('sort_order');
     }
 
+    /**
+     * Parameter rows for the product page, in the category's sort order. Each row is
+     * ['parameter' => Parameter, 'values' => Collection<ParameterValue>, 'variant' => bool];
+     * variant rows are options a seller picks per listing, not specs of every unit.
+     * Expects parameterValues.parameter and category.parameters to be loaded.
+     */
+    public function parameterRows(): \Illuminate\Support\Collection
+    {
+        $catParams = $this->category?->parameters->keyBy('id') ?? collect();
+
+        return $this->parameterValues
+            ->groupBy('parameter_id')
+            ->map(fn ($values, $parameterId) => [
+                'parameter' => $values->first()->parameter,
+                'values'    => $values->sortBy('id')->values(),
+                'variant'   => (bool) $catParams->get($parameterId)?->pivot->is_variant,
+                // Parameters no longer attached to the category go last.
+                'sort'      => [$catParams->has($parameterId) ? 0 : 1, (int) $catParams->get($parameterId)?->pivot->sort_order, (int) $parameterId],
+            ])
+            ->sortBy('sort')
+            ->values();
+    }
+
     public function files(): BelongsToMany
     {
         return $this->belongsToMany(\App\Models\File::class, 'product_file')

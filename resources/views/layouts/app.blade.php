@@ -38,8 +38,8 @@
     <meta name="twitter:image" content="@yield('og_image', url('/images/og-default.jpg'))">
 
     {{-- ── Fonts: self-hosted (resources/css/fonts.css), no third-party round-trips.
-         Preload the two latin files every page uses above the fold. ── --}}
-    @foreach (['unbounded', 'manrope'] as $font)
+         Preload the latin file every page uses above the fold. ── --}}
+    @foreach (['manrope'] as $font)
         <link rel="preload" as="font" type="font/woff2" crossorigin
               href="{{ Vite::asset("node_modules/@fontsource-variable/{$font}/files/{$font}-latin-wght-normal.woff2") }}">
     @endforeach

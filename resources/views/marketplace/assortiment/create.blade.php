@@ -166,7 +166,7 @@
     .sub-modal::backdrop { background: rgba(10,27,61,.45); }
     .sub-modal-box { padding: 28px; display: flex; flex-direction: column; gap: 12px; }
     .sub-modal-badge { align-self: flex-start; font: 600 11px 'JetBrains Mono', monospace; letter-spacing: .08em; color: var(--blue, #0066FF); background: var(--bg-blue, #EAF2FD); padding: 4px 10px; border-radius: 9999px; }
-    .sub-modal-title { font-family: 'Unbounded', sans-serif; font-size: 20px; letter-spacing: -.02em; color: var(--ink, #0A1B3D); margin: 0; }
+    .sub-modal-title { font-family: 'Manrope', sans-serif; font-size: 20px; letter-spacing: -.02em; color: var(--ink, #0A1B3D); margin: 0; }
     .sub-modal-lead { margin: 0; color: var(--ink-soft, #2C3E5C); }
     .sub-modal-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--ink, #0A1B3D); font-size: 14px; }
     .sub-modal-link { font-size: 13px; color: var(--blue, #0066FF); }

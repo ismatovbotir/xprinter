@@ -14,7 +14,7 @@
 
         {{-- Text --}}
         <div style="padding:20px 32px 28px;text-align:center">
-            <div style="font-family:'Unbounded',sans-serif;font-size:15px;font-weight:600;color:var(--ink);margin-bottom:10px">
+            <div style="font-family:'Manrope',sans-serif;font-size:15px;font-weight:700;color:var(--ink);margin-bottom:10px">
                 Tasdiqlash
             </div>
             <div id="x-confirm-msg" style="font-size:13.5px;color:var(--muted);line-height:1.6"></div>

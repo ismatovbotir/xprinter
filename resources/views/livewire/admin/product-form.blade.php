@@ -197,7 +197,7 @@
     <div style="{{ $activeTab === 'photo' ? '' : 'display:none' }}">
         <div class="card" style="padding:24px">
 
-            @php $totalPhotos = count($existingPhotos) + count($newPhotos); @endphp
+            @php $totalPhotos = count($existingPhotos) + count($newPhotos) + count($pickedPhotos); @endphp
             <div style="font-size:13px;margin-bottom:16px;color:{{ $totalPhotos < \App\Livewire\Admin\ProductForm::MIN_PHOTOS ? 'var(--red)' : 'var(--green)' }}">
                 {{ $totalPhotos }} / {{ \App\Livewire\Admin\ProductForm::MIN_PHOTOS }} ta rasm — kamida {{ \App\Livewire\Admin\ProductForm::MIN_PHOTOS }} ta rasm talab qilinadi
             </div>
@@ -236,6 +236,30 @@
             </div>
             @endif
 
+            @if(count($pickedPhotos))
+            <div style="margin-bottom:16px">
+                <div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Serverdan tanlangan</div>
+                <div style="display:flex;gap:12px;flex-wrap:wrap">
+                    @foreach($pickedPhotos as $index => $path)
+                    <div style="position:relative" wire:key="picked-{{ $path }}">
+                        <img src="{{ Storage::url($path) }}" style="width:120px;height:120px;object-fit:contain;border:1.5px dashed var(--blue);border-radius:12px;padding:6px">
+                        <button type="button" wire:click="removePickedPhoto({{ $index }})"
+                                style="position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;border:2px solid #fff;cursor:pointer;font-size:14px;line-height:1">
+                            ×
+                        </button>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+            @endif
+
+            <div style="margin-bottom:16px">
+                <button type="button" wire:click="openImageLibrary" class="btn btn-ghost">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    Serverdagi rasmlardan tanlash
+                </button>
+            </div>
+
             <div class="form-group">
                 <label class="form-label">Rasm qo'shish (JPG, PNG, WebP — har biri max 2MB)</label>
                 <input type="file" wire:model="newPhotos" accept="image/*" multiple
@@ -267,6 +291,8 @@
     </div>
 
 </form>
+
+<livewire:admin.image-library />
 
 <style>
 @keyframes spin { to { transform: rotate(360deg); } }

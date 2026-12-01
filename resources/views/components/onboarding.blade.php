@@ -19,7 +19,7 @@
         border-radius: 16px; padding: 20px; box-shadow: 0 16px 40px rgba(0,40,120,.25); font-family: 'Manrope', sans-serif; }
     .ob-pop.is-center { left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); }
     .ob-step { font: 600 11px 'JetBrains Mono', monospace; letter-spacing: .1em; color: #0066FF; text-transform: uppercase; }
-    .ob-title { font-family: 'Unbounded', sans-serif; font-size: 17px; letter-spacing: -.02em; margin: 8px 0 6px; }
+    .ob-title { font-family: 'Manrope', sans-serif; font-size: 17px; letter-spacing: -.02em; margin: 8px 0 6px; }
     .ob-text { font-size: 14px; line-height: 1.55; color: #2C3E5C; margin: 0; }
     .ob-actions { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
     .ob-actions .ob-skip { margin-right: auto; background: none; border: 0; color: #6B7B95; cursor: pointer; font: inherit; font-size: 13px; padding: 0; }
