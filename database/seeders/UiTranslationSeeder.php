@@ -65,6 +65,28 @@ class UiTranslationSeeder extends Seeder
             ],
 
             // ── Public site ─────────────────────────────────────────
+            'pagination' => [
+                'label'    => ['uz' => 'Sahifalar',            'ru' => 'Страницы',              'en' => 'Pages'],
+                'showing'  => ['uz' => ':total tadan :from–:to', 'ru' => ':from–:to из :total',  'en' => ':from–:to of :total'],
+                'previous' => ['uz' => 'Oldingi',              'ru' => 'Назад',                 'en' => 'Previous'],
+                'next'     => ['uz' => 'Keyingi',              'ru' => 'Далее',                 'en' => 'Next'],
+                'page'     => ['uz' => ':page-sahifa',         'ru' => 'Страница :page',        'en' => 'Page :page'],
+            ],
+            'errors' => [
+                'title_404' => ['uz' => 'Sahifa topilmadi',   'ru' => 'Страница не найдена', 'en' => 'Page not found'],
+                'text_404'  => ['uz' => "Bu manzil o'zgargan yoki o'chirilgan bo'lishi mumkin. Katalog yoki qidiruvdan foydalaning.",
+                                'ru' => 'Возможно, адрес изменился или страница удалена. Воспользуйтесь каталогом или поиском.',
+                                'en' => 'The address may have changed or the page was removed. Try the catalog or search.'],
+                'title_403' => ['uz' => "Ruxsat yo'q",        'ru' => 'Нет доступа',         'en' => 'Access denied'],
+                'text_403'  => ['uz' => "Bu sahifani ko'rish uchun huquqingiz yo'q.", 'ru' => 'У вас нет прав для просмотра этой страницы.', 'en' => 'You do not have permission to view this page.'],
+                'home'      => ['uz' => 'Bosh sahifa',        'ru' => 'На главную',          'en' => 'Home page'],
+            ],
+            'seo' => [
+                'title_suffix' => ['uz' => 'Xprinter.uz', 'ru' => 'Xprinter.uz', 'en' => 'Xprinter.uz'],
+                'home_title'   => ['uz' => "Xprinter.uz — Xprinter termoprinterlari distribyutorlari va dilerlari O'zbekistonda",
+                                   'ru' => 'Xprinter.uz — дистрибьюторы и дилеры термопринтеров Xprinter в Узбекистане',
+                                   'en' => 'Xprinter.uz — Xprinter thermal printer distributors and dealers in Uzbekistan'],
+            ],
             'nav' => [
                 'catalog'     => ['uz' => 'Katalog',         'ru' => 'Каталог',           'en' => 'Catalog'],
                 'about'       => ['uz' => 'Biz haqimizda',   'ru' => 'О нас',             'en' => 'About us'],
@@ -136,7 +158,7 @@ class UiTranslationSeeder extends Seeder
                                          'ru' => 'Ничего не найдено. Попробуйте другие слова или обратитесь в сервис-центр.',
                                          'en' => 'Nothing found. Try other words or contact a service center.'],
                 'all_articles'       => ['uz' => 'Barcha maqolalar', 'ru' => 'Все статьи',       'en' => 'All articles'],
-                'articles'           => ['uz' => 'maqola',           'ru' => 'статей',           'en' => 'articles'],
+                'articles'           => ['uz' => 'maqola',           'ru' => 'статья|статьи|статей', 'en' => 'article|articles'],
                 'popular'            => ['uz' => "Ko'p so'raladigan muammolar", 'ru' => 'Частые проблемы', 'en' => 'Most common issues'],
                 'glossary'           => ['uz' => "Atamalar lug'ati",  'ru' => 'Словарь терминов', 'en' => 'Glossary'],
                 'all_terms'          => ['uz' => 'Barcha atamalar',   'ru' => 'Все термины',      'en' => 'All terms'],
@@ -479,6 +501,8 @@ class UiTranslationSeeder extends Seeder
                 'status_trial'  => ['uz' => 'Bepul davr: :days kun qoldi (:date gacha).', 'ru' => 'Бесплатный период: осталось :days дн. (до :date).', 'en' => 'Free period: :days days left (until :date).'],
                 'status_active' => ['uz' => "Obuna to'langan: :date gacha.", 'ru' => 'Подписка оплачена до :date.', 'en' => 'Subscription paid until :date.'],
                 'status_expired'=> ['uz' => "Obuna muddati tugagan (:date). Takliflaringiz saytda ko'rinmayapti.", 'ru' => 'Подписка истекла (:date). Ваши предложения скрыты с сайта.', 'en' => 'Subscription expired (:date). Your offers are hidden from the site.'],
+                'owner_only'       => ['uz' => "Birinchi mahsulotni (obunani boshlash) faqat kompaniya egasi qo'sha oladi.", 'ru' => 'Первый товар (начало подписки) может добавить только владелец компании.', 'en' => 'Only the company owner can add the first product (this starts the subscription).'],
+                'how_to_pay_short' => ['uz' => "To'lov: oyiga :price so'm. To'lov uchun admin bilan bog'laning.", 'ru' => 'Оплата: :price сум в месяц. Для оплаты свяжитесь с админом.', 'en' => 'Payment: :price UZS per month. Contact the admin to pay.'],
                 'how_to_pay'    => ['uz' => "To'lov: oyiga :price so'm. Admin bilan bog'laning: :phone", 'ru' => 'Оплата: :price сум в месяц. Свяжитесь с админом: :phone', 'en' => 'Payment: :price UZS per month. Contact the admin: :phone'],
             ],
             'terms' => [

@@ -90,47 +90,6 @@
             display: block;
         }
 
-        .sidebar-logo {
-            padding: 20px 24px;
-            border-bottom: 1px solid var(--line);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .sidebar-logo-mark {
-            width: 36px;
-            height: 36px;
-            background: linear-gradient(135deg, var(--blue), var(--cyan));
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .sidebar-logo-mark svg {
-            width: 20px;
-            height: 20px;
-            fill: #fff;
-        }
-
-        .sidebar-logo-text {
-            font-family: 'Manrope', sans-serif;
-            font-size: 13px;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            color: var(--ink);
-            line-height: 1.2;
-        }
-
-        .sidebar-logo-sub {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 9px;
-            color: var(--muted);
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-        }
-
         .sidebar-nav {
             flex: 1;
             overflow-y: auto;

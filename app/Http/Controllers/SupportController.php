@@ -14,7 +14,7 @@ class SupportController extends Controller
 {
     public function index(Request $request): View
     {
-        $q = trim((string) $request->query('q', ''));
+        $q = $this->searchTerm($request);
 
         $results = null;
         if ($q !== '') {

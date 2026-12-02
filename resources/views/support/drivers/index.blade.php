@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', __('drivers.title') . ' — Xprinter.uz')
+@section('title', __('drivers.title'))
 @section('description', __('drivers.meta_description'))
 @section('og_title', __('drivers.title') . ' — Xprinter.uz')
 @section('og_description', __('drivers.meta_description'))
@@ -9,7 +9,7 @@
     ['@type'=>'ListItem','position'=>1,'name'=>__('product.home'),'item'=>url('/')],
     ['@type'=>'ListItem','position'=>2,'name'=>__('support.title'),'item'=>route('support.index')],
     ['@type'=>'ListItem','position'=>3,'name'=>__('drivers.title'),'item'=>route('support.drivers.index')],
-]], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_HEX_TAG) !!}</script>
+]], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}</script>
 @endpush
 
 @section('content')
@@ -62,7 +62,7 @@
           <a href="{{ route('support.drivers.show', $product->slug) }}" class="dl-model">
             <div class="dl-model-img">
               @if($product->photo)
-                <img src="{{ Storage::url($product->photo) }}" alt="{{ $product->model_number }}" loading="lazy">
+                <img src="{{ Storage::disk('public')->url($product->photo) }}" alt="{{ $product->model_number }}" loading="lazy">
               @endif
             </div>
             <div class="dl-model-body">

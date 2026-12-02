@@ -13,7 +13,7 @@
     ['@type'=>'ListItem','position'=>1,'name'=>'Bosh sahifa','item'=>url('/')],
     ['@type'=>'ListItem','position'=>2,'name'=>__('nav.partners'),'item'=>route('partners.index')],
     ['@type'=>'ListItem','position'=>3,'name'=>__('terms.title'),'item'=>route('partners.terms')],
-]], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG) !!}</script>
+]], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}</script>
 @endpush
 
 @section('content')
@@ -30,7 +30,7 @@
       @if($current && $current->id !== $term->id)
         <div class="terms-archived">{{ __('terms.archived') }} <a href="{{ route('partners.terms') }}">{{ __('terms.see_current', ['v' => $current->version]) }}</a></div>
       @endif
-      {!! $t?->body !!}
+      {!! \App\Support\SafeHtml::clean($t?->body) !!}
     </article>
 
     <aside class="terms-aside">

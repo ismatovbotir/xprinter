@@ -91,7 +91,7 @@
             @if($p->photos->isNotEmpty())
                 <img src="{{ $p->photos->first()->url }}" alt="{{ $pName }}">
             @elseif($p->photo)
-                <img src="{{ Storage::url($p->photo) }}" alt="{{ $pName }}">
+                <img src="{{ Storage::disk('public')->url($p->photo) }}" alt="{{ $pName }}">
             @else
                 <div class="no-photo"></div>
             @endif

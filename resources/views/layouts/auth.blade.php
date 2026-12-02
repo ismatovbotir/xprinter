@@ -406,7 +406,7 @@
 
   <!-- ═══ Brand panel (desktop only) ═══════════ -->
   <div class="auth-brand">
-    <div class="brand-logo">
+    <a href="{{ route('home') }}" class="brand-logo" style="text-decoration:none;color:inherit" aria-label="Xprinter.uz — bosh sahifa">
       <div class="brand-logomark">
         <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h8"/></svg>
       </div>
@@ -414,12 +414,12 @@
         <div class="brand-wordmark">XPRINTER</div>
         <div class="brand-tagline-small">xprinter.uz</div>
       </div>
-    </div>
+    </a>
 
     <div class="brand-body">
       <div class="brand-headline">Dilerlar uchun&nbsp;platforma</div>
       <div class="brand-desc">
-        O'zbekistondagi rasmiy Xprinter distribyutori. Termoprinterlar, kafolat va servis — bir joyda.
+        O'zbekistondagi rasmiy Xprinter distribyutorlari va dilerlari platformasi. Termoprinterlar, kafolat va servis — bir joyda.
       </div>
       <div class="brand-stats">
         <div class="brand-stat">
@@ -437,7 +437,7 @@
       </div>
     </div>
 
-    <div class="brand-footer-text">ISO 9001:2015 · CE · FCC · RoHS</div>
+    <div class="brand-footer-text">Xprinter brendi: ISO 9001:2015 · CE · FCC · RoHS</div>
   </div>
 
   <!-- ═══ Form panel ════════════════════════════ -->

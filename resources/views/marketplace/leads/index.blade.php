@@ -71,9 +71,12 @@
           <td class="form-hint">{{ $lead->assignedUser?->name ?? '—' }}</td>
         </tr>
       @empty
-        <tr><td colspan="6" style="text-align:center;padding:48px;color:var(--muted)">
-          Hozircha so'rov yo'q. Narxlaringiz va mavjudlik to'g'ri bo'lsa, xaridorlar mahsulot sahifasidan yozishadi.
-          <div style="margin-top:12px"><a href="{{ route('marketplace.assortiment.index') }}" class="btn btn-ghost">Assortimentni tekshirish</a></div>
+        <tr><td colspan="6" style="padding:48px 16px;color:var(--muted)">
+          {{-- Sticky so the message stays in view when the table scrolls sideways on phones. --}}
+          <div style="position:sticky;left:16px;width:min(560px, calc(100vw - 80px));margin:0;text-align:center;white-space:normal">
+            Hozircha so'rov yo'q. Narxlaringiz va mavjudlik to'g'ri bo'lsa, xaridorlar mahsulot sahifasidan yozishadi.
+            <div style="margin-top:12px"><a href="{{ route('marketplace.assortiment.index') }}" class="btn btn-ghost">Assortimentni tekshirish</a></div>
+          </div>
         </td></tr>
       @endforelse
       </tbody>

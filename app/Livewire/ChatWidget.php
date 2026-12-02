@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Services\Chatbot\ChatbotService;
 use Illuminate\Support\Facades\RateLimiter;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
@@ -13,11 +14,14 @@ class ChatWidget extends Component
     private const SESSION_KEY = 'chatbot.web';
     private const MAX_HISTORY = 20;
 
+    /** Locked: the client must not inject history (it is sent to the model). Session is the source of truth. */
+    #[Locked]
     public array $messages = [];
 
     #[Validate('required|string|max:1000')]
     public string $input = '';
 
+    #[Locked]
     public bool $pending = false;
 
     public function mount(): void
@@ -52,15 +56,22 @@ class ChatWidget extends Component
     /** Step 2: run the (slow) model and append its reply. */
     public function answer(ChatbotService $chatbot): void
     {
-        $last = end($this->messages);
+        // Re-read from the session rather than trusting component state, and keep model calls
+        // inside the same per-IP budget as sending.
+        $messages = session(self::SESSION_KEY, []);
+        $last     = end($messages);
 
-        if (!$this->pending || !$last || $last['role'] !== 'user') {
+        if (!$this->pending || !$last || $last['role'] !== 'user' || mb_strlen($last['content']) > 1000
+            || RateLimiter::tooManyAttempts('chatbot-answer:' . request()->ip(), 10)) {
             $this->pending = false;
 
             return;
         }
 
-        $history = array_slice($this->messages, 0, -1);
+        RateLimiter::hit('chatbot-answer:' . request()->ip(), 60);
+        $this->messages = $messages;
+
+        $history = array_slice($messages, 0, -1);
         $reply   = $chatbot->respond($last['content'], 'web', auth()->user(), $history);
 
         $this->pending = false;

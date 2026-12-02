@@ -65,7 +65,7 @@ Route::get('/sitemap.xml',               [SitemapController::class, 'index'])->n
 
 // Knowledge base: how to fix / configure, drivers & tools explained
 Route::get('/support',                   [SupportController::class, 'index'])->name('support.index');
-Route::get('/support/service',           fn (\Illuminate\Http\Request $r) => view('support.service', ['model' => $r->query('model')]))->name('support.service');
+Route::get('/support/service',           fn (\Illuminate\Http\Request $r) => view('support.service', ['model' => is_string($r->query('model')) ? mb_substr($r->query('model'), 0, 100) : null]))->name('support.service');
 // Drivers & Tools (must stay above /support/{type})
 Route::get('/support/drivers',                  [\App\Http\Controllers\DriverController::class, 'index'])->name('support.drivers.index');
 Route::get('/support/drivers/download/{file}',  [\App\Http\Controllers\DriverController::class, 'download'])->name('support.drivers.download')->middleware('throttle:60,1');
@@ -108,7 +108,10 @@ Route::get('/lang/{lang}', function (string $lang) {
         }
         session(['lang' => $lang]);
     }
-    return redirect()->back();
+    // Back to the previous page, but only on this site (the Referer header is attacker-controlled).
+    $previous = url()->previous();
+    $sameHost = parse_url($previous, PHP_URL_HOST) === request()->getHost();
+    return redirect()->to($sameHost ? $previous : route('home'));
 })->name('lang.switch')->where('lang', 'uz|ru|en');
 
 // ── Admin ─────────────────────────────────────────────────

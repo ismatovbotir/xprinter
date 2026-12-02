@@ -54,7 +54,7 @@
         <tr>
           <td style="padding:8px 8px 8px 16px">
             @if($product->photo)
-              <img src="{{ Storage::url($product->photo) }}"
+              <img src="{{ Storage::disk('public')->url($product->photo) }}"
                    style="width:40px;height:40px;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:var(--bg-soft);padding:3px">
             @else
               <div style="width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg-soft);display:flex;align-items:center;justify-content:center">

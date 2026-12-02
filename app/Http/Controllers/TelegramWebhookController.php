@@ -200,8 +200,10 @@ class TelegramWebhookController extends Controller
     {
         $expected = config('services.telegram.webhook_secret');
 
+        // Fail closed: without a secret anyone could post fake updates (e.g. a forged contact
+        // that links someone's phone to the attacker's chat). Only local/testing may skip it.
         if (!$expected) {
-            return true;
+            return app()->environment('local', 'testing');
         }
 
         return hash_equals($expected, (string) $request->header('X-Telegram-Bot-Api-Secret-Token'));

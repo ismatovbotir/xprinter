@@ -22,7 +22,7 @@
 @section('og_description', $trans?->description
     ? Str::limit(strip_tags($trans->description), 160)
     : "Xprinter {$product->model_number} — O'zbekistondagi rasmiy distribyutorlardan, 12 oy kafolat")
-@section('og_image',    $product->photo ? url(Storage::url($product->photo)) : url('/images/og-default.jpg'))
+@section('og_image',    $product->photo ? url(Storage::disk('public')->url($product->photo)) : url('/images/og-default.jpg'))
 
 @push('schema')
 @php
@@ -50,7 +50,7 @@
         'description'  => $trans?->description ? strip_tags($trans->description) : null,
         'model'        => $product->model_number,
         'sku'          => $product->model_number,
-        'image'        => $product->photo ? url(Storage::url($product->photo)) : null,
+        'image'        => $product->photo ? url(Storage::disk('public')->url($product->photo)) : null,
         'url'          => url()->current(),
         'brand'        => ['@type'=>'Brand','name'=>'Xprinter'],
         'manufacturer' => ['@type'=>'Organization','name'=>'Xprinter Group','url'=>'https://www.xprintertech.com'],
@@ -75,15 +75,15 @@
         })(),
     ]);
 @endphp
-<script type="application/ld+json">{!! json_encode($productSchema, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG) !!}</script>
-<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>$breadcrumbs], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG) !!}</script>
+<script type="application/ld+json">{!! json_encode($productSchema, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}</script>
+<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>$breadcrumbs], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}</script>
 @endpush
 
 @section('content')
 
 @php
   $productName = $trans?->name ?? $product->model_number;
-  $mainPhoto   = $product->photos->first()?->url ?? ($product->photo ? Storage::url($product->photo) : null);
+  $mainPhoto   = $product->photos->first()?->url ?? ($product->photo ? Storage::disk('public')->url($product->photo) : null);
 @endphp
 
 <div class="container">
@@ -149,9 +149,19 @@
       <div class="prod-detail-desc">{{ $trans->description }}</div>
       @endif
 
-      {{-- CTA --}}
+      {{-- CTA: dealer prices first when there are any; otherwise ask on Telegram --}}
+      @php
+        $heroPriced = $offers->where('available', true)->whereNotNull('price');
+        $heroFrom   = $heroPriced->min('price');
+      @endphp
+      @if($heroFrom)
+      <div class="prod-hero-price">{{ __('offers.from') }} <strong>{{ \App\Services\Pricing::format($heroFrom) }} {{ __('offers.sum') }}</strong></div>
+      @endif
       <div class="prod-detail-cta">
-        <a href="{{ $siteSettings->telegram_url ?: 'https://t.me/xprinter_admin_bot' }}" target="_blank" rel="noopener" class="pub-btn pub-btn-primary pub-btn-lg">
+        @if($heroFrom)
+        <a href="#offers" class="pub-btn pub-btn-primary pub-btn-lg">{{ __('offers.title', ['count' => $heroPriced->count()]) }}</a>
+        @endif
+        <a href="{{ $siteSettings->telegram_url ?: 'https://t.me/xprinter_admin_bot' }}" target="_blank" rel="noopener" class="pub-btn {{ $heroFrom ? 'pub-btn-ghost' : 'pub-btn-primary' }} pub-btn-lg">
           {{ __('product.ask_price') }}
         </a>
         @if($siteSettings->phone)
@@ -418,7 +428,7 @@
       <a href="{{ route('products.show', [$rel->category->slug, $rel->slug]) }}" class="prod-card">
         <div class="prod-card-img">
           @if($rel->photo)
-            <img src="{{ Storage::url($rel->photo) }}" alt="{{ $relTrans?->name ?? $rel->model_number }}"
+            <img src="{{ Storage::disk('public')->url($rel->photo) }}" alt="{{ $relTrans?->name ?? $rel->model_number }}"
                  width="400" height="300" loading="lazy" decoding="async">
           @else
             <svg viewBox="0 0 24 24" aria-hidden="true">

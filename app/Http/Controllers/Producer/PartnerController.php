@@ -21,6 +21,9 @@ class PartnerController extends Controller
 
     public function updateStatus(Request $request, Company $company)
     {
+        // Only companies the producer can see in the list (approved), not pending or rejected ones.
+        abort_unless($company->status === 'approved', 404);
+
         $data = $request->validate([
             'manufacturer_status' => ['required', 'in:none,authorized_partner,authorized_distributor'],
         ]);

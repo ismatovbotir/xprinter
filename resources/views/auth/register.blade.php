@@ -5,7 +5,7 @@
 @section('form')
 <div class="auth-card">
 
-  <div class="auth-heading">Diler sifatida kiring</div>
+  <div class="auth-heading">Diler sifatida ro'yxatdan o'ting</div>
   <div class="auth-subheading">Kompaniya akkauntini yarating — admin tasdiqlashidan keyin platforma ochiladi</div>
 
   <form method="POST" action="{{ route('register') }}">
@@ -78,9 +78,10 @@
     <div class="form-group" style="margin-bottom: 28px">
       <label for="lang" class="form-label">Interfeys tili</label>
       <select id="lang" name="lang" class="form-input">
-        <option value="uz" {{ old('lang', 'uz') === 'uz' ? 'selected' : '' }}>O'zbekcha</option>
-        <option value="ru" {{ old('lang') === 'ru' ? 'selected' : '' }}>Русский</option>
-        <option value="en" {{ old('lang') === 'en' ? 'selected' : '' }}>English</option>
+        @php $langDefault = old('lang', in_array(app()->getLocale(), ['uz', 'ru', 'en']) ? app()->getLocale() : 'uz'); @endphp
+        <option value="uz" @selected($langDefault === 'uz')>O'zbekcha</option>
+        <option value="ru" @selected($langDefault === 'ru')>Русский</option>
+        <option value="en" @selected($langDefault === 'en')>English</option>
       </select>
     </div>
 

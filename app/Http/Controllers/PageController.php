@@ -25,8 +25,9 @@ class PageController extends Controller
     public function partnerTerms(Request $request): View
     {
         $current = PartnerTerm::current();
-        $term = $request->filled('v')
-            ? PartnerTerm::published()->with('translations')->where('version', $request->string('v'))->first()
+        $version = $this->searchTerm($request, 'v');
+        $term = $version !== ''
+            ? PartnerTerm::published()->with('translations')->where('version', $version)->first()
             : $current;
 
         abort_unless($term, 404);

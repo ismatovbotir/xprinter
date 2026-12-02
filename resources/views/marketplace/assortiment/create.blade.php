@@ -150,7 +150,9 @@
             <li>{{ __('subscription.point_expired') }}</li>
             <li>{{ __('subscription.point_terms') }}</li>
         </ul>
+        @if(\App\Models\PartnerTerm::current())
         <a href="{{ route('partners.terms') }}" target="_blank" class="sub-modal-link">{{ __('subscription.read_terms') }} ↗</a>
+        @endif
         <label class="sub-modal-check">
             <input type="checkbox" id="sub-accept"> {{ __('subscription.accept') }}
         </label>

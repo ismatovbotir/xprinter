@@ -1,5 +1,4 @@
 @extends('layouts.app')
-@section('title', "Xprinter.uz — distribyutorlar va dilerlar platformasi")
 @section('description', "Termoprinterlari Xprinter — chek, etiket va mobil printerlar. O'zbekistondagi rasmiy distribyutorlar va dilerlar tarmog'i, 12 oy kafolat, servis markazlari.")
 
 @section('og_title',       "Xprinter.uz — distribyutorlar va dilerlar platformasi")
@@ -325,7 +324,7 @@
             <a href="{{ route('products.show', [$product->category->slug, $product->slug]) }}" class="prod-card">
                 <div class="prod-card-img">
                     @if($product->photo)
-                        <img src="{{ Storage::url($product->photo) }}" alt="{{ $trans?->name ?? $product->model_number }}"
+                        <img src="{{ Storage::disk('public')->url($product->photo) }}" alt="{{ $trans?->name ?? $product->model_number }}"
                              width="400" height="300" loading="lazy" decoding="async">
                     @else
                         <svg viewBox="0 0 24 24" aria-hidden="true">

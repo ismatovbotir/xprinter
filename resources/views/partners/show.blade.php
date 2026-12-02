@@ -22,7 +22,7 @@
         'addressLocality' => $cities[0] ?? null,
         'addressCountry'  => 'UZ',
     ]) : null,
-]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}</script>
 @endpush
 
 @section('content')
@@ -99,7 +99,7 @@
             <a href="{{ route('products.show', [$product->category->slug, $product->slug]) }}" class="prod-card">
               <div class="prod-card-img">
                 @if($product->photo)
-                  <img src="{{ Storage::url($product->photo) }}" alt="{{ $trans?->name ?? $product->model_number }}" width="400" height="300" loading="lazy" decoding="async">
+                  <img src="{{ Storage::disk('public')->url($product->photo) }}" alt="{{ $trans?->name ?? $product->model_number }}" width="400" height="300" loading="lazy" decoding="async">
                 @endif
               </div>
               <div class="prod-card-body">

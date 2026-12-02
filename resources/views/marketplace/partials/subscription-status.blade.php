@@ -19,7 +19,10 @@
     <div class="sub-status-text">
         <strong>{{ $subText }}</strong>
         @if($subStatus !== 'not_started' && ($subUrgent || $variant === 'card'))
-            <span>{{ __('subscription.how_to_pay', ['price' => $subPrice, 'phone' => $siteSettings->phone ?: '—']) }}</span>
+            @php $payContact = $siteSettings->phone ?: ($siteSettings->telegram_url ? preg_replace('~^https?://t\.me/~', '@', $siteSettings->telegram_url) : null); @endphp
+            <span>{{ $payContact
+                ? __('subscription.how_to_pay', ['price' => $subPrice, 'phone' => $payContact])
+                : __('subscription.how_to_pay_short', ['price' => $subPrice]) }}</span>
         @endif
     </div>
 </div>

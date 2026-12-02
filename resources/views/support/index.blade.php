@@ -8,7 +8,7 @@
 <script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>[
     ['@type'=>'ListItem','position'=>1,'name'=>'Bosh sahifa','item'=>url('/')],
     ['@type'=>'ListItem','position'=>2,'name'=>__('support.title'),'item'=>route('support.index')],
-]], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG) !!}</script>
+]], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}</script>
 @endpush
 
 @section('content')
@@ -80,7 +80,7 @@
             </div>
             <div class="kb-type-title">{{ __('support.type_' . $type) }}</div>
             <div class="kb-type-desc">{{ __('support.type_desc_' . $type) }}</div>
-            <div class="kb-type-count">{{ $counts[$type] ?? 0 }} {{ __('support.articles') }}</div>
+            <div class="kb-type-count">{{ $counts[$type] ?? 0 }} {{ trans_choice('support.articles', $counts[$type] ?? 0) }}</div>
           </a>
         @endforeach
       </div>

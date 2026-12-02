@@ -6,7 +6,7 @@
   $meta    = __('drivers.model_meta', ['model' => $product->model_number]);
   $prodUrl = $product->category ? route('products.show', ['category' => $product->category->slug, 'slug' => $product->slug]) : null;
 @endphp
-@section('title', $title . ' — Xprinter.uz')
+@section('title', $title)
 @section('description', $meta)
 @section('og_title', $title)
 @section('og_description', $meta)
@@ -17,7 +17,7 @@
     ['@type'=>'ListItem','position'=>2,'name'=>__('support.title'),'item'=>route('support.index')],
     ['@type'=>'ListItem','position'=>3,'name'=>__('drivers.title'),'item'=>route('support.drivers.index')],
     ['@type'=>'ListItem','position'=>4,'name'=>$product->model_number,'item'=>route('support.drivers.show', $product->slug)],
-]], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_HEX_TAG) !!}</script>
+]], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}</script>
 @endpush
 
 @section('content')
@@ -31,7 +31,7 @@
     </nav>
     <div class="dl-head">
       @if($product->photo)
-        <img class="dl-head-img" src="{{ Storage::url($product->photo) }}" alt="{{ $product->model_number }}">
+        <img class="dl-head-img" src="{{ Storage::disk('public')->url($product->photo) }}" alt="{{ $product->model_number }}">
       @endif
       <div>
         <h1>{{ $title }}</h1>

@@ -11,6 +11,27 @@ use Illuminate\View\View;
 
 class FileController extends Controller
 {
+    /**
+     * Files served from the public disk. Never html/svg/php/js: anything there is reachable at /storage
+     * on the main origin. Stored under a random name with this validated extension (not a guessed one).
+     */
+    public const EXTENSIONS = [
+        'exe', 'msi', 'zip', 'rar', '7z', 'gz', 'tar', 'cab', 'pdf', 'txt', 'bin', 'hex', 'img', 'dmg',
+        'pkg', 'apk', 'deb', 'rpm', 'inf', 'doc', 'docx', 'xls', 'xlsx', 'csv',
+    ];
+
+    private function storeUpload(\Illuminate\Http\UploadedFile $upload): array
+    {
+        $ext = strtolower($upload->getClientOriginalExtension());
+
+        return [
+            'file_path' => $upload->storeAs('downloads', \Illuminate\Support\Str::random(40) . '.' . $ext, 'public'),
+            'file_name' => basename($upload->getClientOriginalName()),
+            'file_size' => $upload->getSize(),
+            'file_type' => $ext,
+        ];
+    }
+
     public function index(): View
     {
         $files = File::latest()->paginate(20);
@@ -30,17 +51,13 @@ class FileController extends Controller
             'version'     => ['nullable', 'string', 'max:50'],
             'os'          => ['nullable', 'array'],
             'os.*'        => [\Illuminate\Validation\Rule::in(array_keys(File::OS))],
-            'file'        => ['required', 'file', 'max:51200'],
+            'file'        => ['required', 'file', 'max:51200', 'extensions:' . implode(',', self::EXTENSIONS)],
         ]);
 
         $data['os'] = array_values($data['os'] ?? []);
 
         if ($request->hasFile('file')) {
-            $file = $request->file('file');
-            $data['file_path'] = $file->store('downloads', 'public');
-            $data['file_name'] = $file->getClientOriginalName();
-            $data['file_size'] = $file->getSize();
-            $data['file_type'] = $file->getClientOriginalExtension();
+            $data = array_merge($data, $this->storeUpload($request->file('file')));
 
             File::create($data);
         }
@@ -61,7 +78,7 @@ class FileController extends Controller
             'version'     => ['nullable', 'string', 'max:50'],
             'os'          => ['nullable', 'array'],
             'os.*'        => [\Illuminate\Validation\Rule::in(array_keys(File::OS))],
-            'file'        => ['nullable', 'file', 'max:51200'],
+            'file'        => ['nullable', 'file', 'max:51200', 'extensions:' . implode(',', self::EXTENSIONS)],
         ]);
 
         $data['os'] = array_values($data['os'] ?? []);
@@ -70,11 +87,7 @@ class FileController extends Controller
             if ($file->file_path) {
                 Storage::disk('public')->delete($file->file_path);
             }
-            $f = $request->file('file');
-            $data['file_path'] = $f->store('downloads', 'public');
-            $data['file_name'] = $f->getClientOriginalName();
-            $data['file_size'] = $f->getSize();
-            $data['file_type'] = $f->getClientOriginalExtension();
+            $data = array_merge($data, $this->storeUpload($request->file('file')));
         }
 
         $file->update($data);

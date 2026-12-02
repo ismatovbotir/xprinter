@@ -13,7 +13,7 @@ class CatalogController extends Controller
     public function index(Request $request): View
     {
         $categories = Category::tree();
-        $search = $request->input('search');
+        $search = $this->searchTerm($request, 'search');
         $sort   = $request->input('sort', 'newest');
 
         $products = Product::with(['translations', 'category.translations'])
@@ -43,7 +43,7 @@ class CatalogController extends Controller
     {
         $categories     = Category::tree();
         $activeCategory = Category::with(['translations', 'parent.translations'])->where('slug', $slug)->firstOrFail();
-        $search         = $request->input('search');
+        $search         = $this->searchTerm($request, 'search');
         $sort           = $request->input('sort', 'newest');
 
         $products = Product::with(['translations', 'category.translations'])

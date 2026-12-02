@@ -9,6 +9,7 @@ use App\Models\ProductPhoto;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -17,8 +18,15 @@ class ProductForm extends Component
 {
     use WithFileUploads;
 
+    /** Runs on mount and on every Livewire update: route middleware only guards the first page load. */
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+    }
+
     public const MIN_PHOTOS = 4;
 
+    #[Locked]
     public ?int $productId = null;
     public string $activeTab = 'basic';
 

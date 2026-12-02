@@ -12,10 +12,10 @@
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 
     {{-- ── Primary ── --}}
-    <title>@yield('title', 'Xprinter.uz') — Xprinter distribyutorlari va dilerlari O'zbekistonda</title>
+    <title>@hasSection('title')@yield('title') — {{ __('seo.title_suffix') }}@else{{ __('seo.home_title') }}@endif</title>
     <meta name="description" content="@yield('description', 'Termoprinterlari Xprinter O\'zbekistonda — chek, etiket va mobil printerlar. Rasmiy distribyutorlar va dilerlar tarmog\'i, 12 oy kafolat, Toshkentda servis markaz.')">
     <meta name="keywords" content="@yield('keywords', 'termoprinter toshkent, chek printer, etiket printer, xprinter uzbekistan, termoprinter narxi, receipt printer uzbekistan')">
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="@yield('robots', 'index, follow')">
     <link rel="canonical" href="{{ url()->current() }}">
 
     {{-- ── Open Graph ── --}}
@@ -68,7 +68,7 @@
             "addressLocality": "Toshkent",
             "addressRegion": "Toshkent shahri"
             @if($siteSettings->address)
-            , "streetAddress": {!! json_encode($siteSettings->address) !!}
+            , "streetAddress": {!! json_encode($siteSettings->address, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}
             @endif
         },
         "geo": {
@@ -78,7 +78,7 @@
         },
         "openingHoursSpecification": {
             "@type": "OpeningHoursSpecification",
-            "dayOfWeek": {!! json_encode($siteSettings->work_days_schema ?: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']) !!},
+            "dayOfWeek": {!! json_encode($siteSettings->work_days_schema ?: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!},
             "opens": "{{ $siteSettings->work_time_from ?: '09:00' }}",
             "closes": "{{ $siteSettings->work_time_to ?: '18:00' }}"
         },
@@ -215,7 +215,9 @@
                 <ul>
                     <li><a href="{{ route('catalog') }}">{{ __('footer.all_products') }}</a></li>
                     <li><a href="{{ route('partners.index') }}">{{ __('nav.partners') }}</a></li>
+                    @if(\App\Models\PartnerTerm::current())
                     <li><a href="{{ route('partners.terms') }}">{{ __('terms.title') }}</a></li>
+                    @endif
                     <li><a href="{{ route('support.index') }}">{{ __('nav.support') }}</a></li>
                     <li><a href="{{ route('catalog.category', 'receipt-printers') }}">{{ __('footer.receipt_printers') }}</a></li>
                     <li><a href="{{ route('catalog.category', 'label-printers') }}">{{ __('footer.label_printers') }}</a></li>
@@ -276,6 +278,15 @@
     })();
 </script>
 
+<script>
+    // Missing product photo → the same printer placeholder cards show when there is no photo.
+    document.addEventListener('error', function (e) {
+        var img = e.target;
+        if (img.tagName !== 'IMG' || !img.closest('.prod-card-img, .dl-model-img')) return;
+        img.insertAdjacentHTML('afterend', '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="1"/><path d="M7 7V4h10v3M8 11h8M8 14h8"/></svg>');
+        img.remove();
+    }, true);
+</script>
 @stack('scripts')
 <x-dev-role-switcher />
 </body>

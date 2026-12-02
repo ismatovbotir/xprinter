@@ -15,6 +15,16 @@ use Illuminate\View\View;
 
 class AssortimentController extends Controller
 {
+    /** Staff (`user` role) need the manage_prices permission; owners always have it. */
+    public function __construct()
+    {
+        $this->middleware(function ($request, $next) {
+            abort_unless($request->user()?->hasPermission('manage_prices'), 403);
+
+            return $next($request);
+        });
+    }
+
     private function company()
     {
         return auth()->user()->company;
@@ -69,6 +79,11 @@ class AssortimentController extends Controller
         $company = $this->company();
 
         // The first product starts the subscription trial — the dealer must accept its terms (modal on the form).
+        // Starting the paid-subscription trial is the owner's decision, not an employee's.
+        if (!$company->trial_started_at && !auth()->user()->isOwner()) {
+            return back()->withErrors(['subscription_accepted' => __('subscription.owner_only')])->withInput();
+        }
+
         if (!$company->trial_started_at && !$request->boolean('subscription_accepted')) {
             return back()->withErrors(['subscription_accepted' => __('subscription.must_accept')])->withInput();
         }

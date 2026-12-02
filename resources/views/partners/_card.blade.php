@@ -3,7 +3,7 @@
 <a href="{{ route('partners.show', $partner->slug) }}" class="partner-card">
   <div class="partner-card-head">
     @if($partner->logo)
-      <img src="{{ Storage::url($partner->logo) }}" alt="" class="partner-logo" width="48" height="48" loading="lazy">
+      <img src="{{ Storage::disk('public')->url($partner->logo) }}" alt="" class="partner-logo" width="48" height="48" loading="lazy">
     @else
       <div class="partner-logo partner-logo-text" aria-hidden="true">{{ mb_strtoupper(mb_substr($partner->displayName(), 0, 2)) }}</div>
     @endif

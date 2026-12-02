@@ -80,6 +80,13 @@ class ChatbotService
 
     private function escalate(string $question, string $channel, string $lang, ?User $user): void
     {
+        // Cap unanswered-question records and admin pings per visitor (abuse / spam).
+        $key = 'chatbot-escalate:' . ($user?->id ?? request()->ip());
+        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($key, 5)) {
+            return;
+        }
+        \Illuminate\Support\Facades\RateLimiter::hit($key, 3600);
+
         $record = ChatbotQuestion::create([
             'user_id'  => $user?->id,
             'channel'  => $channel,

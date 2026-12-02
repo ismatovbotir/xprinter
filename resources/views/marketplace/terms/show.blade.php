@@ -25,7 +25,7 @@
 
 <div class="card" style="margin-bottom:16px;">
   <div class="terms-body" style="padding:24px 28px;font-size:14px;line-height:1.7;color:var(--ink-soft)">
-    {!! $t?->body !!}
+    {!! \App\Support\SafeHtml::clean($t?->body) !!}
   </div>
 </div>
 

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Aloqa')
+@section('title', __('nav.contact'))
 @section('description', "Xprinter.uz bilan bog'laning — telefon, Telegram, WhatsApp yoki email orqali. Ish vaqti va manzil.")
 @section('og_title', "Aloqa — Xprinter.uz")
 @section('og_description', "Xprinter.uz bilan bog'laning — telefon, Telegram, WhatsApp yoki email orqali.")
@@ -8,7 +8,7 @@
 <script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>[
     ['@type'=>'ListItem','position'=>1,'name'=>'Bosh sahifa','item'=>url('/')],
     ['@type'=>'ListItem','position'=>2,'name'=>'Aloqa','item'=>url()->current()],
-]], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG) !!}</script>
+]], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}</script>
 @endpush
 
 @section('content')

@@ -20,7 +20,7 @@ class PartnerDirectoryController extends Controller
     {
         $type     = in_array($request->query('type'), self::TYPES, true) ? $request->query('type') : null;
         $regionId = $request->integer('region') ?: null;
-        $search   = trim((string) $request->query('search', ''));
+        $search   = $this->searchTerm($request, 'search');
 
         $partners = self::publicQuery()
             ->when($type, fn ($q) => $q->whereJsonContains('types', $type))

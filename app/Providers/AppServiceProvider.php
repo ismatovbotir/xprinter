@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\SiteSetting;
 use App\Models\UiTranslation;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -16,6 +17,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configurePasswordPolicy();
+        // Our own markup: Laravel's default pagination needs Tailwind, which the public CSS doesn't include.
+        Paginator::defaultView('vendor.pagination.xp');
+        Paginator::defaultSimpleView('vendor.pagination.xp-simple');
         $this->loadUiTranslations();
         $this->shareSiteSettings();
         $this->flushCatalogFeedOnChange();

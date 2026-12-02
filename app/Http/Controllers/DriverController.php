@@ -20,7 +20,7 @@ class DriverController extends Controller
 {
     public function index(Request $request): View
     {
-        $q = trim((string) $request->query('q', ''));
+        $q = $this->searchTerm($request);
 
         // Top-level category tabs, only those with at least one model that has files.
         $tabs = Category::tree()
@@ -56,7 +56,7 @@ class DriverController extends Controller
             ->where('slug', $slug)
             ->firstOrFail();
 
-        $os = array_key_exists((string) $request->query('os'), File::OS) ? $request->query('os') : null;
+        $os = array_key_exists($osKey = $this->searchTerm($request, 'os'), File::OS) ? $osKey : null;
 
         // OS filter keeps files with no OS set: manuals and specs work everywhere.
         $files = $product->files->filter(fn (File $f) => !$os || empty($f->os) || in_array($os, $f->os, true));

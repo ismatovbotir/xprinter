@@ -526,3 +526,63 @@ select.form-input { cursor:pointer; }
 .terms-body ol, .terms-body ul { padding-left: 22px; }
 .terms-body li { margin-bottom: 4px; }
 .terms-body > :first-child { margin-top: 0; }
+
+.page-header .btn { flex-shrink: 0; white-space: nowrap; }
+
+/* Sidebar logo (shared by admin, marketplace and producer layouts) */
+.sidebar-logo {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sidebar-logo-mark {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--blue), var(--cyan));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sidebar-logo-mark svg {
+    width: 20px;
+    height: 20px;
+    fill: #fff;
+}
+
+.sidebar-logo-text {
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1.2;
+}
+
+.sidebar-logo-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.sidebar-logo-mark svg.is-line { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ─── Pagination (resources/views/vendor/pagination/xp.blade.php) ─── */
+.pg { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.pg-info { margin: 0; font-size: 13px; color: var(--muted); }
+.pg-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.pg-link { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink-soft); font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; text-decoration: none; transition: border-color .15s, color .15s, background .15s; }
+a.pg-link:hover { border-color: var(--blue); color: var(--blue); }
+a.pg-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.pg-link.is-current { background: var(--blue); border-color: var(--blue); color: #fff; box-shadow: 0 6px 20px rgba(0,102,255,0.3); }
+.pg-link.is-disabled { color: var(--faint); background: var(--bg-soft); cursor: not-allowed; }
+.pg-arrow { font-size: 18px; line-height: 1; }
+.pg-gap { border-color: transparent; background: transparent; min-width: 24px; padding: 0; }
+.pg-wide { font-family: 'Manrope', sans-serif; }
+@media (max-width: 560px) { .pg-far { display: none; } .pg-link { min-width: 36px; height: 36px; padding: 0 8px; } }

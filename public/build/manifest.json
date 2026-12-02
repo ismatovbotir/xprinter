@@ -32,7 +32,7 @@
     "src": "node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2"
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-Ctoh4o8T.css",
+    "file": "assets/admin-Dd48nH10.css",
     "src": "resources/css/admin.css",
     "isEntry": true,
     "name": "admin",
@@ -50,7 +50,7 @@
     ]
   },
   "resources/css/public.css": {
-    "file": "assets/public-C6wQw6_L.css",
+    "file": "assets/public-Cq7_I0Dh.css",
     "src": "resources/css/public.css",
     "isEntry": true,
     "name": "public",

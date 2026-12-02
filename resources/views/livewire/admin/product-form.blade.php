@@ -242,7 +242,7 @@
                 <div style="display:flex;gap:12px;flex-wrap:wrap">
                     @foreach($pickedPhotos as $index => $path)
                     <div style="position:relative" wire:key="picked-{{ $path }}">
-                        <img src="{{ Storage::url($path) }}" style="width:120px;height:120px;object-fit:contain;border:1.5px dashed var(--blue);border-radius:12px;padding:6px">
+                        <img src="{{ \App\Livewire\Admin\ImageLibrary::publicUrl($path) }}" style="width:120px;height:120px;object-fit:contain;border:1.5px dashed var(--blue);border-radius:12px;padding:6px">
                         <button type="button" wire:click="removePickedPhoto({{ $index }})"
                                 style="position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;border:2px solid #fff;cursor:pointer;font-size:14px;line-height:1">
                             ×

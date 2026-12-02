@@ -10,7 +10,7 @@
             <span class="help-tooltip">
                 <strong>{{ $translation->title }}</strong>
                 <div style="margin-top:8px;font-size:12px;line-height:1.4">
-                    {!! $translation->content !!}
+                    {!! \App\Support\SafeHtml::clean($translation->content) !!}
                 </div>
             </span>
         </span>
@@ -32,7 +32,7 @@
                             onclick="document.getElementById('help-modal-{{ $article->id }}').style.display='none'">&times;</button>
                 </div>
                 <div class="help-modal-content">
-                    {!! $translation->content !!}
+                    {!! \App\Support\SafeHtml::clean($translation->content) !!}
                 </div>
             </div>
         </div>
@@ -40,7 +40,7 @@
         <div class="help-sidebar">
             <div class="help-sidebar-header">{{ $translation->title }}</div>
             <div class="help-sidebar-content">
-                {!! $translation->content !!}
+                {!! \App\Support\SafeHtml::clean($translation->content) !!}
             </div>
         </div>
     @else

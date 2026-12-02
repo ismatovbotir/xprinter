@@ -52,13 +52,13 @@ class ImageLibraryTest extends TestCase
 
         Livewire::test(ImageLibrary::class)
             ->call('show')
-            ->assertSee(Storage::url($used))->assertSee(Storage::url($unused))->assertSee('XP-Q890K')
+            ->assertSee(ImageLibrary::publicUrl($used))->assertSee(ImageLibrary::publicUrl($unused))->assertSee('XP-Q890K')
             ->assertDontSee('notes.txt')->assertDontSee('driver.png')
             ->set('unusedOnly', true)
-            ->assertDontSee(Storage::url($used))->assertSee(Storage::url($unused))
+            ->assertDontSee(ImageLibrary::publicUrl($used))->assertSee(ImageLibrary::publicUrl($unused))
             ->set('unusedOnly', false)
             ->set('search', 'q890')
-            ->assertSee(Storage::url($used))->assertDontSee(Storage::url($unused));
+            ->assertSee(ImageLibrary::publicUrl($used))->assertDontSee(ImageLibrary::publicUrl($unused));
     }
 
     public function test_upload_stores_in_library_and_preselects_then_confirm_dispatches(): void

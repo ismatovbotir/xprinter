@@ -42,6 +42,22 @@ class DevRoleSwitchController extends Controller
             return redirect('/');
         }
 
+        if (!$local) {
+            // The switcher must not be a way around 2FA: the real admin has to have passed their
+            // own challenge (checked before the first switch; impersonation starts from that state).
+            if (!session(self::IMPERSONATOR_KEY)) {
+                abort_if($admin->hasTwoFactorEnabled() && !$request->session()->get(TwoFactorVerified::SESSION_KEY), 403);
+            }
+
+            // Never become another admin or the producer: only back to yourself, or a non-privileged role.
+            if ($data['role'] === 'producer') {
+                abort(403);
+            }
+            if ($data['role'] === 'admin') {
+                $data['user_id'] = $admin->id;
+            }
+        }
+
         $query = User::where('role', $data['role']);
         $user  = !empty($data['user_id'])
             ? $query->findOrFail($data['user_id'])

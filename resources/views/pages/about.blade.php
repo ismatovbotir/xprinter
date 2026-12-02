@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Biz haqimizda')
+@section('title', __('nav.about'))
 @section('description', "Xprinter.uz — Xprinter termoprinterlarining O'zbekistondagi rasmiy distribyutorlari va dilerlari platformasi. Sertifikatlangan hamkorlar, kafolat va servis.")
 @section('og_title', "Biz haqimizda — Xprinter.uz")
 @section('og_description', "Xprinter.uz — Xprinter termoprinterlarining O'zbekistondagi rasmiy distribyutorlari va dilerlari platformasi.")
@@ -8,7 +8,7 @@
 <script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>[
     ['@type'=>'ListItem','position'=>1,'name'=>'Bosh sahifa','item'=>url('/')],
     ['@type'=>'ListItem','position'=>2,'name'=>'Biz haqimizda','item'=>url()->current()],
-]], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG) !!}</script>
+]], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}</script>
 @endpush
 
 @section('content')

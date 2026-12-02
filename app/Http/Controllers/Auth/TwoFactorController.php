@@ -105,9 +105,13 @@ class TwoFactorController extends Controller
 
         $user = $request->user();
 
-        if (!$this->google2fa->verifyKey($user->two_factor_secret, $request->code)) {
+        // verifyKeyNewer rejects a code from a time step already used, so a seen code can't be replayed.
+        $lastKey  = "2fa:last_timestep:{$user->id}";
+        $timestep = $this->google2fa->verifyKeyNewer($user->two_factor_secret, $request->code, \Illuminate\Support\Facades\Cache::get($lastKey));
+        if ($timestep === false) {
             return back()->withErrors(['code' => 'Kod noto\'g\'ri yoki muddati tugagan.']);
         }
+        \Illuminate\Support\Facades\Cache::put($lastKey, $timestep, now()->addMinutes(10));
 
         $request->session()->put(TwoFactorVerified::SESSION_KEY, true);
 

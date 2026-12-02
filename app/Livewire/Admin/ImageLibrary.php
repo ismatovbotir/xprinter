@@ -19,6 +19,12 @@ class ImageLibrary extends Component
 {
     use WithFileUploads;
 
+    /** Runs on mount and on every Livewire update: route middleware only guards the first page load. */
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+    }
+
     public const DIR = 'products';
     public const PER_PAGE = 48;
     private const EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
@@ -94,6 +100,12 @@ class ImageLibrary extends Component
         $this->close();
     }
 
+    /** Root-relative URL (/storage/...), so thumbnails work whatever host or port APP_URL says. */
+    public static function publicUrl(string $path): string
+    {
+        return '/storage/' . ltrim($path, '/');
+    }
+
     /** A path the picker may hand out: a plain file directly inside products/. */
     public static function isLibraryPath(string $path): bool
     {
@@ -122,7 +134,7 @@ class ImageLibrary extends Component
         $term = mb_strtolower(trim($this->search));
 
         return $paths
-            ->map(fn ($p) => ['path' => $p, 'url' => $disk->url($p), 'models' => $usage[$p] ?? []])
+            ->map(fn ($p) => ['path' => $p, 'url' => self::publicUrl($p), 'models' => $usage[$p] ?? []])
             // Fresh uploads stay visible whatever the filters say.
             ->filter(fn ($img) => in_array($img['path'], $this->selected, true) || (
                 (!$this->unusedOnly || empty($img['models']))

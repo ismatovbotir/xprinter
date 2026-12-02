@@ -5,14 +5,14 @@
         ? ($activeCategory->translations->firstWhere('lang', $locale)?->name ?? $activeCategory->slug)
         : null;
 
-    $metaTitle = $catName ?? 'Katalog';
+    $metaTitle = $catName ?? __('nav.catalog');
     $metaDesc  = $catName
         ? "Xprinter {$catName} O'zbekistonda — rasmiy distribyutorlar tarmog'idan sotib oling. 12 oy kafolat, Toshkentga yetkazib berish."
         : "Xprinter termoprinterlari katalogi — chek, etiket va mobil printerlar. O'zbekistondagi rasmiy distribyutorlar va dilerlar tarmog'i.";
     $metaKeys  = $catName
         ? "{$catName} toshkent, xprinter {$catName}, termoprinter narxi"
         : 'termoprinter katalog, chek printer, etiket printer, mobil printer, xprinter uzbekistan';
-    $ogTitle   = ($catName ? $catName . ' — ' : '') . 'Xprinter.uz Katalog';
+    $ogTitle   = ($catName ? $catName . ' — ' : '') . 'Xprinter.uz ' . __('nav.catalog');
     $ogDesc    = $catName
         ? "Xprinter {$catName} — O'zbekistondagi rasmiy distribyutorlardan. 12 oy kafolat, tez yetkazib berish."
         : "Xprinter termoprinterlari katalogi O'zbekistonda. Rasmiy distribyutorlar va dilerlar tarmog'i — chek, etiket va mobil printerlar.";
@@ -40,9 +40,9 @@
                  ?? $p->translations->firstWhere('lang', 'uz'))?->name ?? $p->model_number,
     ])->values()->all();
 @endphp
-<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>$breadcrumbs], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG) !!}</script>
+<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>$breadcrumbs], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}</script>
 @if(count($itemList))
-<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'ItemList','name'=>$catName ?? 'Katalog','itemListElement'=>$itemList], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG) !!}</script>
+<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'ItemList','name'=>$catName ?? 'Katalog','itemListElement'=>$itemList], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}</script>
 @endif
 @endpush
 
@@ -145,7 +145,7 @@
         <a href="{{ route('products.show', [$product->category->slug, $product->slug]) }}" class="prod-card">
           <div class="prod-card-img">
             @if($product->photo)
-              <img src="{{ Storage::url($product->photo) }}" alt="{{ $trans?->name ?? $product->model_number }}"
+              <img src="{{ Storage::disk('public')->url($product->photo) }}" alt="{{ $trans?->name ?? $product->model_number }}"
                    width="400" height="300" @if($loop->index >= 3) loading="lazy" @endif decoding="async">
             @else
               <svg viewBox="0 0 24 24" aria-hidden="true">
