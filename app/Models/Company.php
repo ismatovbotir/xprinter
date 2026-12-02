@@ -28,12 +28,13 @@ class Company extends Model
 
     protected $fillable = [
         'name', 'brand', 'inn', 'phone', 'legal_form', 'logo', 'slug',
-        'types', 'status', 'vat_status', 'manufacturer_status', 'admin_note',
+        'types', 'service_requested_at', 'status', 'vat_status', 'manufacturer_status', 'admin_note',
         'trial_started_at', 'paid_until',
     ];
 
     protected $casts = [
         'types'            => 'array',
+        'service_requested_at' => 'datetime',
         'trial_started_at' => 'datetime',
         'paid_until'       => 'date',
     ];
@@ -98,6 +99,18 @@ class Company extends Model
     public function isServiceCenter(): bool
     {
         return in_array('service', $this->types ?? [], true);
+    }
+
+    /** Waiting for admin review of the "service" type. */
+    public function hasPendingServiceRequest(): bool
+    {
+        return $this->service_requested_at !== null && ! $this->isServiceCenter();
+    }
+
+    /** Stable code that identifies a dealer without revealing its name (producer panel). */
+    public function anonymousCode(): string
+    {
+        return 'D-'.strtoupper(substr(hash('sha256', (string) $this->id), 0, 6));
     }
 
     public function isPending(): bool

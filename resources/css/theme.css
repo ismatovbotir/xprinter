@@ -1,0 +1,34 @@
+/*
+ * Tailwind v4 design tokens — single source for both bundles (public.css, admin.css).
+ * Gives utilities like bg-bg-soft, text-ink, text-muted, border-line, bg-blue, font-mono, shadow-btn.
+ * Keep in sync with the :root variables in legacy/*.css (CLAUDE.md §6).
+ */
+@theme {
+    --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Manrope', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --color-bg: #FFFFFF;
+    --color-bg-soft: #F4F8FE;
+    --color-bg-blue: #EAF2FD;
+    --color-surface: #FFFFFF;
+    --color-line: #E3EBF5;
+    --color-line-hi: #C9D6E8;
+    --color-ink: #0A1B3D;
+    --color-ink-soft: #2C3E5C;
+    --color-muted: #6B7B95;
+    --color-faint: #A5B0C4;
+    --color-blue: #0066FF;
+    --color-blue-hi: #1A75FF;
+    --color-blue-deep: #0040B8;
+    --color-blue-soft: #DCE9FB;
+    --color-cyan: #00B6E8;
+    --color-green: #00C896;
+    --color-red: #FF3B5C;
+    --color-orange: #FF8C00;
+
+    --shadow-btn: 0 6px 20px rgba(0, 102, 255, 0.3);
+    --shadow-card: 0 16px 40px rgba(0, 40, 120, 0.08);
+
+    --container-site: 1320px;
+}

@@ -58,13 +58,16 @@
           </td>
           <td style="font-size:13px;color:var(--ink-soft)">{{ $company->phone ?? '—' }}</td>
           <td>
-            @if($company->types)
+            @if($company->types || $company->hasPendingServiceRequest())
             <div class="type-tags">
-              @foreach($company->types as $type)
+              @foreach($company->types ?? [] as $type)
               <span class="type-tag {{ $type }}">
                 {{ match($type) { 'retail' => 'Chakana', 'partner' => 'Hamkor', 'service' => 'Servis', default => $type } }}
               </span>
               @endforeach
+              @if($company->hasPendingServiceRequest())
+              <span class="badge badge-pending" title="Servis markazi so'rovi">Servis?</span>
+              @endif
             </div>
             @else
             <span style="color:var(--faint)">—</span>

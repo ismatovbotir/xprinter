@@ -135,7 +135,28 @@ class CompanyController extends Controller
         return redirect()->back()->with('success', "«{$company->name}» rad etildi");
     }
 
-    /** @param 'approved'|'rejected'|'vat' $event */
+    /** Grant or refuse the "service" type the dealer asked for. */
+    public function serviceRequest(Request $request, Company $company): RedirectResponse
+    {
+        $data = $request->validate(['decision' => ['required', 'in:approve,reject']]);
+        abort_unless($company->hasPendingServiceRequest(), 404);
+
+        if ($data['decision'] === 'approve') {
+            $company->update([
+                'types' => array_values(array_unique([...($company->types ?? []), 'service'])),
+            ]);
+            $this->notifyOwners($company, 'service_approved');
+
+            return back()->with('success', "«{$company->name}» servis markazi sifatida tasdiqlandi");
+        }
+
+        $company->update(['service_requested_at' => null]);
+        $this->notifyOwners($company, 'service_rejected');
+
+        return back()->with('success', "«{$company->name}» servis markazi so'rovi rad etildi");
+    }
+
+    /** @param 'approved'|'rejected'|'vat'|'service_approved'|'service_rejected' $event */
     private function notifyOwners(Company $company, string $event): void
     {
         Notification::send($company->users()->where('role', 'owner')->get(), new CompanyStatusChanged($company, $event));

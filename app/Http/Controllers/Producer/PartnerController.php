@@ -11,9 +11,10 @@ class PartnerController extends Controller
     public function index()
     {
         $partners = Company::where('status', 'approved')
-            ->select('id', 'brand', 'manufacturer_status', 'types', 'created_at')
+            ->select('id', 'manufacturer_status', 'types', 'created_at')
             ->withCount('users')
-            ->orderByRaw("FIELD(manufacturer_status, 'authorized_distributor', 'authorized_partner', 'none')")
+            ->orderByRaw("CASE manufacturer_status WHEN 'authorized_distributor' THEN 0 WHEN 'authorized_partner' THEN 1 ELSE 2 END")
+            ->orderBy('created_at')
             ->get();
 
         return view('producer.partners.index', compact('partners'));

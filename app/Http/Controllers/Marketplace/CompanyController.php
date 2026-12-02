@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Address;
 use App\Models\City;
 use App\Models\Region;
+use App\Models\User;
+use App\Notifications\ServiceCenterRequested;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Http\Request;
 
 class CompanyController extends Controller
@@ -31,9 +34,32 @@ class CompanyController extends Controller
             'types.*' => ['in:retail,partner,service'],
         ]);
 
-        $this->company()->update($data);
+        $company = $this->company();
+        $types = array_values(array_unique($data['types'] ?? []));
+        $wantsService = in_array('service', $types, true);
 
-        return back()->with('success', 'Kompaniya ma\'lumotlari yangilandi.');
+        // "service" routes every repair request in the dealer's regions to them, so only admin grants it.
+        if ($wantsService && ! $company->isServiceCenter()) {
+            $types = array_values(array_diff($types, ['service']));
+            if (! $company->service_requested_at) {
+                $company->service_requested_at = now();
+                Notification::send(User::where('role', 'admin')->get(), new ServiceCenterRequested($company));
+            }
+        } elseif (! $wantsService) {
+            $company->service_requested_at = null;
+        }
+
+        $company->fill([
+            'brand' => $data['brand'] ?? null,
+            'phone' => $data['phone'] ?? null,
+            'types' => $types,
+        ])->save();
+
+        $message = $company->hasPendingServiceRequest()
+            ? 'Kompaniya ma\'lumotlari yangilandi. Servis markazi so\'rovi administratorga yuborildi.'
+            : 'Kompaniya ma\'lumotlari yangilandi.';
+
+        return back()->with('success', $message);
     }
 
     public function storeAddress(Request $request)

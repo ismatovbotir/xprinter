@@ -32,10 +32,8 @@
                 <tr>
                     <td style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--faint)">{{ $i + 1 }}</td>
                     <td>
-                        <div class="user-avatar" style="width:32px;height:32px;border-radius:8px;font-size:11px;display:inline-flex;vertical-align:middle;margin-right:8px">
-                            {{ strtoupper(substr($partner->brand ?? 'D', 0, 1)) }}
-                        </div>
-                        <span style="font-weight:600;color:var(--ink);font-size:14px">{{ $partner->brand ?? 'Diler #' . ($i+1) }}</span>
+                        {{-- Producer sees counts only, never dealer names (CLAUDE.md) — anonymous stable code instead. --}}
+                        <span style="font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--ink);font-size:13px">{{ $partner->anonymousCode() }}</span>
                     </td>
                     <td>
                         <div style="display:flex;gap:5px;flex-wrap:wrap">

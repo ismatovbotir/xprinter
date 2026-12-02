@@ -181,6 +181,7 @@ Route::prefix('admin')
         Route::patch('companies/{company}/approve', [CompanyController::class, 'approve'])->name('companies.approve');
         Route::post('companies/{company}/subscription-payments', [CompanyController::class, 'recordPayment'])->name('companies.subscription-payments.store');
         Route::patch('companies/{company}/reject',  [CompanyController::class, 'reject'])->name('companies.reject');
+        Route::patch('companies/{company}/service-request', [CompanyController::class, 'serviceRequest'])->name('companies.service-request');
         Route::resource('companies', CompanyController::class);
 
         // Users

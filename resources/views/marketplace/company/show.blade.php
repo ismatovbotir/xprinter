@@ -43,13 +43,20 @@
                     <label class="form-label">Faoliyat turi</label>
                     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px">
                         @foreach(['retail' => 'Chakana savdo', 'partner' => 'Hamkorlik', 'service' => 'Servis markaz'] as $val => $label)
-                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:8px 14px;border:1.5px solid var(--line);border-radius:10px;transition:border-color 0.15s,background 0.15s;{{ in_array($val, $company->types ?? []) ? 'border-color:var(--blue);background:var(--bg-blue)' : '' }}">
+                        @php $on = in_array($val, $company->types ?? []) || ($val === 'service' && $company->hasPendingServiceRequest()); @endphp
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:8px 14px;border:1.5px solid var(--line);border-radius:10px;transition:border-color 0.15s,background 0.15s;{{ $on ? 'border-color:var(--blue);background:var(--bg-blue)' : '' }}">
                             <input type="checkbox" name="types[]" value="{{ $val }}"
-                                   {{ in_array($val, $company->types ?? []) ? 'checked' : '' }}
+                                   {{ $on ? 'checked' : '' }}
                                    style="width:15px;height:15px;accent-color:var(--blue)">
                             <span style="font-size:13.5px;font-weight:500;color:var(--ink)">{{ $label }}</span>
+                            @if($val === 'service' && $company->hasPendingServiceRequest())
+                            <span class="badge badge-pending">Tekshiruvda</span>
+                            @endif
                         </label>
                         @endforeach
+                    </div>
+                    <div style="font-size:12px;color:var(--muted);margin-top:8px">
+                        Servis markazi turini administrator tasdiqlaydi: tasdiqlangach, hududingizdagi ta'mirlash va kafolat so'rovlari sizga keladi.
                     </div>
                 </div>
 

@@ -113,6 +113,25 @@
             </span>
             @endforeach
           </div>
+          @if($company->hasPendingServiceRequest())
+          <div style="margin-top:10px;padding:10px 12px;border:1px solid var(--line-hi);border-radius:10px;background:var(--bg-soft)">
+            <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:8px">
+              Servis markazi bo'lishni so'radi · {{ $company->service_requested_at->format('d.m.Y H:i') }}
+            </div>
+            <div style="display:flex;gap:8px">
+              <form method="POST" action="{{ route('admin.companies.service-request', $company) }}">
+                @csrf @method('PATCH')
+                <input type="hidden" name="decision" value="approve">
+                <button type="submit" class="btn btn-success">Tasdiqlash</button>
+              </form>
+              <form method="POST" action="{{ route('admin.companies.service-request', $company) }}">
+                @csrf @method('PATCH')
+                <input type="hidden" name="decision" value="reject">
+                <button type="submit" class="btn btn-danger">Rad etish</button>
+              </form>
+            </div>
+          </div>
+          @endif
         </div>
         <div>
           <div style="font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:var(--faint);margin-bottom:4px">NDS holati</div>
