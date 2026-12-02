@@ -47,6 +47,8 @@ class AiController extends Controller
             'model' => ['required', Rule::in(array_keys(AiSetting::MODELS))],
             'bot_instructions' => ['nullable', 'string', 'max:4000'],
             'daily_limit' => ['required', 'integer', 'min:0', 'max:100000'],
+            'daily_budget_usd' => ['nullable', 'numeric', 'min:0', 'max:10000'],
+            'customer_daily_messages' => ['nullable', 'integer', 'min:1', 'max:1000'],
         ]);
 
         $settings = AiSetting::current();
@@ -58,6 +60,8 @@ class AiController extends Controller
             'model' => $data['model'],
             'bot_instructions' => $data['bot_instructions'] ?? null,
             'daily_limit' => $data['daily_limit'],
+            'daily_budget_usd' => $data['daily_budget_usd'] ?? $settings->daily_budget_usd ?? 5,
+            'customer_daily_messages' => $data['customer_daily_messages'] ?? $settings->customer_daily_messages ?? 30,
         ]);
 
         $settings->save();

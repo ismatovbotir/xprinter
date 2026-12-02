@@ -37,6 +37,7 @@ return [
 
     'telegram' => [
         'bot_token'      => env('TELEGRAM_BOT_TOKEN'),
+        'bot_username'   => env('TELEGRAM_BOT_USERNAME'), // without @, for t.me deep links from the site chat
         'chat_id'        => env('TELEGRAM_CHAT_ID'),
         'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
     ],

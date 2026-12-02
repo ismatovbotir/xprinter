@@ -40,9 +40,23 @@ class Claude
 
     public function overLimit(): bool
     {
-        $limit = $this->settings()->daily_limit;
+        $s = $this->settings();
 
-        return $limit > 0 && AiUsage::where('created_at', '>=', now()->startOfDay())->count() >= $limit;
+        if ($s->daily_limit > 0 && AiUsage::where('created_at', '>=', now()->startOfDay())->count() >= $s->daily_limit) {
+            return true;
+        }
+
+        // Spend cap in USD (estimate from token counts); 0 = no cap. Cached briefly: summed per row by model price.
+        $budget = (float) ($s->daily_budget_usd ?? 0);
+
+        return $budget > 0 && self::todayCost() >= $budget;
+    }
+
+    /** Estimated USD spent today, cached for a minute. */
+    public static function todayCost(): float
+    {
+        return \Illuminate\Support\Facades\Cache::remember('ai_today_cost', 60, fn () => (float) AiUsage::where('created_at', '>=', now()->startOfDay())
+            ->get()->sum(fn (AiUsage $u) => $u->cost()));
     }
 
     /**

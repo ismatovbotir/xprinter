@@ -136,6 +136,8 @@ Route::prefix('admin')
 
         // Buyer requests across all dealers
         Route::get('leads', [\App\Http\Controllers\Admin\LeadController::class, 'index'])->name('leads.index');
+        Route::get('customers', [\App\Http\Controllers\Admin\CustomerController::class, 'index'])->name('customers.index');
+        Route::get('customers/export', [\App\Http\Controllers\Admin\CustomerController::class, 'export'])->name('customers.export');
 
         // Repair requests across all service centers
         Route::get('service',                   [\App\Http\Controllers\Admin\ServiceRequestController::class, 'index'])->name('service.index');

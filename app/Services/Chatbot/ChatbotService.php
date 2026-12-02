@@ -3,6 +3,7 @@
 namespace App\Services\Chatbot;
 
 use App\Models\ChatbotQuestion;
+use App\Models\Customer;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Services\Ai\AiException;
@@ -29,15 +30,15 @@ class ChatbotService
     /**
      * @param  array<int, array{role:string, content:string}>  $history  previous turns, oldest first
      */
-    public function respond(string $question, string $channel, ?User $user = null, array $history = []): ChatbotReply
+    public function respond(string $question, string $channel, ?User $user = null, array $history = [], ?Customer $customer = null): ChatbotReply
     {
         $question = trim($question);
         $lang     = self::detectLang($question);
 
-        $answer = $this->wantsHuman($question) ? null : $this->answer($question, $lang, $channel, $history);
+        $answer = $this->wantsHuman($question) ? null : $this->answer($question, $lang, $channel, $history, $customer);
 
         if ($answer === null) {
-            $this->escalate($question, $channel, $lang, $user);
+            $this->escalate($question, $channel, $lang, $user, $customer);
 
             return new ChatbotReply($this->unknownMessage($lang, $channel), false, $lang);
         }
@@ -45,12 +46,12 @@ class ChatbotService
         return new ChatbotReply($answer, true, $lang);
     }
 
-    private function answer(string $question, string $lang, string $channel, array $history): ?string
+    private function answer(string $question, string $lang, string $channel, array $history, ?Customer $customer = null): ?string
     {
         if ($this->assistant->available($channel)) {
             try {
                 // null = Claude asked for a human: escalate without a second opinion.
-                return $this->assistant->answer($question, $lang, $channel, $history);
+                return $this->assistant->answer($question, $lang, $channel, $history, $this->buyerContext($customer));
             } catch (AiException) {
                 // Fall through to the rule-based bot; the failure is logged in ai_usages.
             }
@@ -78,10 +79,23 @@ class ChatbotService
         return false;
     }
 
-    private function escalate(string $question, string $channel, string $lang, ?User $user): void
+    /** Name + region so Claude can greet by name and prefer dealers in the buyer's region. No phone. */
+    private function buyerContext(?Customer $customer): ?string
+    {
+        if (! $customer) {
+            return null;
+        }
+
+        $region = $customer->region?->translations()->where('lang', 'en')->value('name')
+            ?? $customer->region?->translation?->name;
+
+        return 'Buyer: '.$customer->first_name.($region ? ', region: '.$region : '');
+    }
+
+    private function escalate(string $question, string $channel, string $lang, ?User $user, ?Customer $customer = null): void
     {
         // Cap unanswered-question records and admin pings per visitor (abuse / spam).
-        $key = 'chatbot-escalate:' . ($user?->id ?? request()->ip());
+        $key = 'chatbot-escalate:' . ($user?->id ?? ($customer ? 'c'.$customer->id : request()->ip()));
         if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($key, 5)) {
             return;
         }
@@ -100,7 +114,12 @@ class ChatbotService
             return;
         }
 
-        $who = $user ? trim($user->name . ' ' . $user->last_name) . ($user->phone ? " ({$user->phone})" : '') : 'Mehmon (sayt)';
+        $who = match (true) {
+            (bool) $user => trim($user->name . ' ' . $user->last_name) . ($user->phone ? " ({$user->phone})" : ''),
+            (bool) $customer => $customer->fullName() . " ({$customer->phone})"
+                . ($customer->region?->translation?->name ? ', ' . $customer->region->translation->name : ''),
+            default => 'Mehmon (sayt)',
+        };
 
         $this->telegram->sendMessage(
             $adminChat,

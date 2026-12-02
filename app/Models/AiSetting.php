@@ -28,6 +28,7 @@ class AiSetting extends Model
     protected $fillable = [
         'enabled', 'model', 'bot_telegram', 'bot_web',
         'content_tools', 'bot_instructions', 'daily_limit',
+        'daily_budget_usd', 'customer_daily_messages',
     ];
 
     protected $casts = [
@@ -36,6 +37,8 @@ class AiSetting extends Model
         'bot_web' => 'boolean',
         'content_tools' => 'boolean',
         'daily_limit' => 'integer',
+        'daily_budget_usd' => 'float',
+        'customer_daily_messages' => 'integer',
     ];
 
     public static function current(): self

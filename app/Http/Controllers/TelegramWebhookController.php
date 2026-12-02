@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Jobs\AnswerTelegramMessage;
 use App\Models\ClientMessage;
+use App\Models\Customer;
 use App\Models\User;
 use App\Services\TelegramBotService;
 use Illuminate\Http\Request;
@@ -43,8 +44,9 @@ class TelegramWebhookController extends Controller
             return response()->noContent();
         }
 
-        if (($message['text'] ?? null) === '/start') {
-            $this->handleStart($chatId);
+        $text = $message['text'] ?? null;
+        if (is_string($text) && ($text === '/start' || str_starts_with($text, '/start '))) {
+            $this->handleStart($chatId, trim(substr($text, 6)));
 
             return response()->noContent();
         }
@@ -56,12 +58,29 @@ class TelegramWebhookController extends Controller
         return response()->noContent();
     }
 
-    private function handleStart(int $chatId): void
+    /** @param string $payload deep-link payload: "c_<code>" comes from the site chat (see ChatWidget::telegramUrl). */
+    private function handleStart(int $chatId, string $payload = ''): void
     {
         $user = User::where('telegram_chat_id', $chatId)->first();
 
         if ($user) {
             $this->sendMenu($chatId);
+
+            return;
+        }
+
+        // Known from the site chat: skip name questions, ask only for the one-tap phone share.
+        // The phone typed on the site is unverified, so the chat is linked only after Telegram's contact.
+        $customer = str_starts_with($payload, 'c_') && preg_match('/^c_[A-Za-z0-9]{24}$/', $payload)
+            ? Customer::find(Cache::get('tg-link:'.substr($payload, 2)))
+            : null;
+
+        if ($customer) {
+            Cache::put($this->registrationKey($chatId), [
+                'step' => 'phone', 'name' => $customer->first_name, 'surname' => $customer->last_name,
+            ], now()->addMinutes(self::REGISTRATION_TTL_MINUTES));
+
+            $this->bot->requestContact($chatId, "Assalomu alaykum, {$customer->first_name}! Davom etish uchun pastdagi tugma orqali telefon raqamingizni ulashing:");
 
             return;
         }
@@ -169,6 +188,13 @@ class TelegramWebhookController extends Controller
 
         $user->telegram_chat_id = (string) $chatId;
         $user->save();
+
+        // Telegram proved this phone: mark the site-chat contact verified and reachable here.
+        Customer::where('phone', $phone)->update([
+            'telegram_chat_id' => (string) $chatId,
+            'phone_verified' => true,
+            'last_seen_at' => now(),
+        ]);
 
         Cache::forget($this->registrationKey($chatId));
 

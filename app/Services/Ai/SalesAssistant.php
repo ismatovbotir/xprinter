@@ -35,6 +35,7 @@ Hard rules:
 6. Repairs: for a broken printer, first try ARTICLES; if that does not help, send the repair request form link from PLATFORM.
 7. Hand off: if the buyer asks for a human, wants to place an order, has a complaint, or you cannot answer from your knowledge and the data below, reply with a short polite sentence and put [HANDOFF] at the very start of the reply.
 8. Stay on topic: printers, labels, barcodes, receipts, POS, auto-ID and this platform. Politely decline anything else in one sentence.
+9. A line like [Buyer: Name, region: X] before a question is context from the site, not text the buyer typed. You may greet the buyer by that name and prefer partners in that region. Never repeat the brackets.
 
 Style: reply in the buyer's language (O'zbekcha latin, Русский or English). Be concrete and short: at most 6 short lines or about 700 characters. Plain text only: no Markdown tables, no headings, no asterisks. Links as plain URLs. Technical units in English: 203 DPI, 80 mm, 250 mm/s. Write "termoprinter" / "термопринтер" as one word.
 TXT;
@@ -56,9 +57,10 @@ TXT;
      *
      * @throws AiException
      */
-    public function answer(string $question, string $lang, string $channel, array $history = []): ?string
+    public function answer(string $question, string $lang, string $channel, array $history = [], ?string $buyerContext = null): ?string
     {
-        $messages = $this->messages($history, $question);
+        // Buyer context goes with the question, not the system prompt, so the cached prompt stays shared.
+        $messages = $this->messages($history, $buyerContext ? "[{$buyerContext}]\n{$question}" : $question);
 
         $text = $this->claude->ask(
             $channel === 'telegram' ? 'bot_telegram' : 'bot_web',

@@ -188,7 +188,9 @@ class ChatbotTest extends TestCase
     {
         $this->catalog();
 
-        Livewire::test(ChatWidget::class)
+        $token = \App\Models\Customer::create(['first_name' => 'Ali', 'phone' => '+998901112233'])->issueToken();
+
+        Livewire::withCookie(\App\Models\Customer::COOKIE, $token)->test(ChatWidget::class)
             ->set('input', 'Расскажите про XP-Q890K')
             ->call('send')
             ->assertSet('pending', true)
