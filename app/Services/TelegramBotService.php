@@ -40,14 +40,26 @@ class TelegramBotService
         $this->call('sendChatAction', ['chat_id' => $chatId, 'action' => 'typing']);
     }
 
-    public function requestContact(int|string $chatId, string $text): void
+    public function requestContact(int|string $chatId, string $text, string $buttonText = "📱 Telefon raqamni ulashish"): void
     {
         $this->sendMessage($chatId, $text, [
             'reply_markup' => json_encode([
                 'keyboard' => [[
-                    ['text' => "📱 Telefon raqamni ulashish", 'request_contact' => true],
+                    ['text' => $buttonText, 'request_contact' => true],
                 ]],
                 'resize_keyboard'   => true,
+                'one_time_keyboard' => true,
+            ]),
+        ]);
+    }
+
+    /** Reply keyboard of plain text buttons; $rows = [['A', 'B'], ['C']]. */
+    public function sendKeyboard(int|string $chatId, string $text, array $rows): void
+    {
+        $this->sendMessage($chatId, $text, [
+            'reply_markup' => json_encode([
+                'keyboard' => array_map(fn ($row) => array_map(fn ($t) => ['text' => $t], $row), $rows),
+                'resize_keyboard' => true,
                 'one_time_keyboard' => true,
             ]),
         ]);

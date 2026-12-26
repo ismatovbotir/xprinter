@@ -3,13 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Jobs\AnswerTelegramMessage;
+use App\Models\AiSetting;
 use App\Models\ClientMessage;
+use App\Models\Country;
 use App\Models\Customer;
+use App\Models\Region;
 use App\Models\User;
 use App\Services\TelegramBotService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 class TelegramWebhookController extends Controller
@@ -58,36 +62,68 @@ class TelegramWebhookController extends Controller
         return response()->noContent();
     }
 
+    /** Bot texts per language. Keys used across the registration flow and the menu. */
+    private const TEXT = [
+        'choose_lang' => ['uz' => "Assalomu alaykum! Tilni tanlang:\nЗдравствуйте! Выберите язык:\nHello! Choose your language:"],
+        'ask_name' => ['uz' => 'Ismingizni kiriting:', 'ru' => 'Введите ваше имя:', 'en' => 'Enter your first name:'],
+        'ask_surname' => ['uz' => 'Familiyangizni kiriting:', 'ru' => 'Введите вашу фамилию:', 'en' => 'Enter your last name:'],
+        'ask_region' => ['uz' => 'Qaysi viloyatdansiz? Hududingizdagi dilerni topishga yordam beramiz:', 'ru' => 'Из какой вы области? Подскажем дилера в вашем регионе:', 'en' => 'Which region are you in? We will suggest a dealer nearby:'],
+        'other_country' => ['uz' => '🌍 Boshqa davlat', 'ru' => '🌍 Другая страна', 'en' => '🌍 Other country'],
+        'pick_region' => ['uz' => 'Iltimos, pastdagi tugmalardan viloyatni tanlang.', 'ru' => 'Пожалуйста, выберите область кнопкой ниже.', 'en' => 'Please choose your region with the buttons below.'],
+        'ask_phone' => ['uz' => 'Rahmat! Endi pastdagi tugma orqali telefon raqamingizni ulashing:', 'ru' => 'Спасибо! Теперь поделитесь номером телефона кнопкой ниже:', 'en' => 'Thank you! Now share your phone number with the button below:'],
+        'ask_phone_known' => ['uz' => 'Assalomu alaykum, :name! Davom etish uchun pastdagi tugma orqali telefon raqamingizni ulashing:', 'ru' => 'Здравствуйте, :name! Чтобы продолжить, поделитесь номером телефона кнопкой ниже:', 'en' => 'Hello, :name! To continue, share your phone number with the button below:'],
+        'phone_button' => ['uz' => '📱 Telefon raqamni ulashish', 'ru' => '📱 Поделиться номером', 'en' => '📱 Share phone number'],
+        'phone_only_button' => ['uz' => 'Iltimos, pastdagi tugma orqali telefon raqamingizni ulashing.', 'ru' => 'Пожалуйста, поделитесь номером кнопкой ниже.', 'en' => 'Please share your number with the button below.'],
+        'own_phone_only' => ['uz' => "Iltimos, faqat o'zingizning telefon raqamingizni ulashing.", 'ru' => 'Пожалуйста, поделитесь только своим номером.', 'en' => 'Please share only your own number.'],
+        'enter_text' => ['uz' => 'Iltimos, matn kiriting.', 'ru' => 'Пожалуйста, введите текст.', 'en' => 'Please enter text.'],
+        'done' => ['uz' => "Rahmat, :name! Ro'yxatdan o'tish yakunlandi.", 'ru' => 'Спасибо, :name! Регистрация завершена.', 'en' => 'Thank you, :name! Registration complete.'],
+        'need_start' => ['uz' => "Ro'yxatdan o'tish uchun /start buyrug'ini yuboring.", 'ru' => 'Чтобы зарегистрироваться, отправьте /start.', 'en' => 'Send /start to register.'],
+        'menu' => ['uz' => "Katalogni ko'rish uchun tugmani bosing. Savol yoki so'rovingiz bo'lsa shu yerga yozing — yordamchi javob beradi, kerak bo'lsa administratorga uzatadi.", 'ru' => 'Нажмите кнопку, чтобы открыть каталог. Вопросы пишите прямо сюда — помощник ответит, при необходимости передаст администратору.', 'en' => 'Tap the button to open the catalog. Write your questions here: the assistant answers and passes them to an administrator when needed.'],
+        'menu_button' => ['uz' => '🛍 Katalogni ochish', 'ru' => '🛍 Открыть каталог', 'en' => '🛍 Open catalog'],
+        'limit' => ['uz' => "Bugungi xabarlar limiti tugadi. Ertaga davom etamiz yoki dilerlar bilan bog'laning: :url", 'ru' => 'Лимит сообщений на сегодня исчерпан. Продолжим завтра, или свяжитесь с дилерами: :url', 'en' => "Today's message limit is reached. Continue tomorrow or contact dealers: :url"],
+    ];
+
+    private const LANG_BUTTONS = ["🇺🇿 O'zbekcha" => 'uz', '🇷🇺 Русский' => 'ru', '🇬🇧 English' => 'en'];
+
+    private function t(string $key, string $lang, array $replace = []): string
+    {
+        $text = self::TEXT[$key][$lang] ?? self::TEXT[$key]['uz'];
+
+        return strtr($text, collect($replace)->mapWithKeys(fn ($v, $k) => [":{$k}" => $v])->all());
+    }
+
     /** @param string $payload deep-link payload: "c_<code>" comes from the site chat (see ChatWidget::telegramUrl). */
     private function handleStart(int $chatId, string $payload = ''): void
     {
         $user = User::where('telegram_chat_id', $chatId)->first();
 
         if ($user) {
-            $this->sendMenu($chatId);
+            $this->sendMenu($chatId, $user->lang ?: 'uz');
 
             return;
         }
 
-        // Known from the site chat: skip name questions, ask only for the one-tap phone share.
+        // Known from the site chat: skip the questions, ask only for the one-tap phone share.
         // The phone typed on the site is unverified, so the chat is linked only after Telegram's contact.
-        $customer = str_starts_with($payload, 'c_') && preg_match('/^c_[A-Za-z0-9]{24}$/', $payload)
+        $customer = preg_match('/^c_[A-Za-z0-9]{24}$/', $payload)
             ? Customer::find(Cache::get('tg-link:'.substr($payload, 2)))
             : null;
 
         if ($customer) {
-            Cache::put($this->registrationKey($chatId), [
-                'step' => 'phone', 'name' => $customer->first_name, 'surname' => $customer->last_name,
-            ], now()->addMinutes(self::REGISTRATION_TTL_MINUTES));
+            $lang = in_array($customer->lang, ['uz', 'ru', 'en'], true) ? $customer->lang : 'uz';
+            $this->putState($chatId, [
+                'step' => 'phone', 'lang' => $lang, 'name' => $customer->first_name, 'surname' => $customer->last_name,
+                'region_id' => $customer->region_id, 'country_id' => $customer->country_id,
+            ]);
 
-            $this->bot->requestContact($chatId, "Assalomu alaykum, {$customer->first_name}! Davom etish uchun pastdagi tugma orqali telefon raqamingizni ulashing:");
+            $this->bot->requestContact($chatId, $this->t('ask_phone_known', $lang, ['name' => $customer->first_name]), $this->t('phone_button', $lang));
 
             return;
         }
 
-        Cache::put($this->registrationKey($chatId), ['step' => 'name'], now()->addMinutes(self::REGISTRATION_TTL_MINUTES));
-
-        $this->bot->sendMessage($chatId, "Xush kelibsiz! Ro'yxatdan o'tish uchun ismingizni kiriting:");
+        // New person: language → first name → last name → region → phone.
+        $this->putState($chatId, ['step' => 'lang']);
+        $this->bot->sendKeyboard($chatId, $this->t('choose_lang', 'uz'), [array_keys(self::LANG_BUTTONS)]);
     }
 
     private function handleText(int $chatId, string $text): void
@@ -103,7 +139,7 @@ class TelegramWebhookController extends Controller
         $user = User::where('telegram_chat_id', $chatId)->first();
 
         if (!$user) {
-            $this->bot->sendMessage($chatId, "Ro'yxatdan o'tish uchun /start buyrug'ini yuboring.");
+            $this->bot->sendMessage($chatId, $this->t('need_start', 'uz'));
 
             return;
         }
@@ -111,8 +147,17 @@ class TelegramWebhookController extends Controller
         $message = ClientMessage::create([
             'user_id' => $user->id,
             'sender'  => 'client',
-            'body'    => $text,
+            'body'    => mb_substr($text, 0, 2000),
         ]);
+
+        // Same daily cap as the site chat; the message is still saved for the admin inbox.
+        $dayKey = 'chatbot-day:tg'.$user->id;
+        if (RateLimiter::tooManyAttempts($dayKey, max(1, (int) (AiSetting::current()->customer_daily_messages ?? 30)))) {
+            $this->bot->sendMessage($chatId, $this->t('limit', $user->lang ?: 'uz', ['url' => route('partners.index')]));
+
+            return;
+        }
+        RateLimiter::hit($dayKey, 86400);
 
         // An admin is talking to this client right now — stay quiet and let the human answer.
         $adminActive = ClientMessage::where('user_id', $user->id)
@@ -127,59 +172,112 @@ class TelegramWebhookController extends Controller
 
     private function handleRegistrationStep(int $chatId, array $state, string $text): void
     {
+        $lang = $state['lang'] ?? 'uz';
+
         if ($text === '') {
-            $this->bot->sendMessage($chatId, "Iltimos, matn kiriting.");
+            $this->bot->sendMessage($chatId, $this->t('enter_text', $lang));
 
             return;
         }
 
-        if ($state['step'] === 'name') {
-            $state['name'] = $text;
-            $state['step'] = 'surname';
-            Cache::put($this->registrationKey($chatId), $state, now()->addMinutes(self::REGISTRATION_TTL_MINUTES));
+        switch ($state['step']) {
+            case 'lang':
+                $chosen = self::LANG_BUTTONS[$text] ?? (in_array(mb_strtolower($text), ['uz', 'ru', 'en'], true) ? mb_strtolower($text) : null);
+                if (! $chosen) {
+                    $this->bot->sendKeyboard($chatId, $this->t('choose_lang', 'uz'), [array_keys(self::LANG_BUTTONS)]);
 
-            $this->bot->sendMessage($chatId, "Rahmat! Endi familiyangizni kiriting:");
+                    return;
+                }
+                $this->putState($chatId, ['step' => 'name', 'lang' => $chosen]);
+                $this->bot->removeKeyboard($chatId, $this->t('ask_name', $chosen));
 
-            return;
+                return;
+
+            case 'name':
+                $this->putState($chatId, [...$state, 'step' => 'surname', 'name' => mb_substr(strip_tags($text), 0, 100)]);
+                $this->bot->sendMessage($chatId, $this->t('ask_surname', $lang));
+
+                return;
+
+            case 'surname':
+                $this->putState($chatId, [...$state, 'step' => 'region', 'surname' => mb_substr(strip_tags($text), 0, 100)]);
+                $this->askRegion($chatId, $lang);
+
+                return;
+
+            case 'region':
+                if ($text === $this->t('other_country', $lang)) {
+                    $this->putState($chatId, [...$state, 'step' => 'phone', 'region_id' => null, 'country_id' => null]);
+                } else {
+                    $region = collect($this->uzRegions($lang))->first(fn ($name) => mb_strtolower($name) === mb_strtolower($text));
+                    if ($region === null) {
+                        $this->askRegion($chatId, $lang, $this->t('pick_region', $lang));
+
+                        return;
+                    }
+                    $this->putState($chatId, [...$state, 'step' => 'phone',
+                        'region_id' => array_search($region, $this->uzRegions($lang), true),
+                        'country_id' => Country::where('code', 'UZ')->value('id')]);
+                }
+                $this->bot->requestContact($chatId, $this->t('ask_phone', $lang), $this->t('phone_button', $lang));
+
+                return;
+
+            default: // 'phone' — waiting on the contact button, not free text
+                $this->bot->requestContact($chatId, $this->t('phone_only_button', $lang), $this->t('phone_button', $lang));
         }
+    }
 
-        if ($state['step'] === 'surname') {
-            $state['surname'] = $text;
-            $state['step'] = 'phone';
-            Cache::put($this->registrationKey($chatId), $state, now()->addMinutes(self::REGISTRATION_TTL_MINUTES));
+    /** @return array<int, string> region id => name in the given language (Uzbekistan only) */
+    private function uzRegions(string $lang): array
+    {
+        return Cache::remember("tg_regions_{$lang}", 3600, fn () => Region::query()
+            ->whereHas('country', fn ($q) => $q->where('code', 'UZ'))
+            ->with(['translations' => fn ($q) => $q->whereIn('lang', [$lang, 'uz'])])
+            ->get()
+            ->mapWithKeys(fn ($r) => [$r->id => ($r->translations->firstWhere('lang', $lang) ?? $r->translations->firstWhere('lang', 'uz'))?->name ?? "#{$r->id}"])
+            ->sort()
+            ->all());
+    }
 
-            $this->bot->requestContact($chatId, "Rahmat! Endi telefon raqamingizni ulashing:");
+    private function askRegion(int $chatId, string $lang, ?string $text = null): void
+    {
+        $rows = array_chunk(array_values($this->uzRegions($lang)), 2);
+        $rows[] = [$this->t('other_country', $lang)];
 
-            return;
-        }
+        $this->bot->sendKeyboard($chatId, $text ?? $this->t('ask_region', $lang), $rows);
+    }
 
-        // step === 'phone' — waiting on the contact button, not free text
-        $this->bot->sendMessage($chatId, "Iltimos, pastdagi tugma orqali telefon raqamingizni ulashing.");
+    private function putState(int $chatId, array $state): void
+    {
+        Cache::put($this->registrationKey($chatId), $state, now()->addMinutes(self::REGISTRATION_TTL_MINUTES));
     }
 
     private function handleContact(int $chatId, int $fromId, array $contact): void
     {
+        $state = Cache::get($this->registrationKey($chatId), []);
+        $lang = $state['lang'] ?? 'uz';
+
         // Only accept a contact the user shared about themselves — Telegram lets
         // a user forward someone else's saved contact, which must not link that
         // stranger's phone number to this chat.
         if ((int) ($contact['user_id'] ?? 0) !== $fromId) {
-            $this->bot->sendMessage($chatId, "Iltimos, faqat o'zingizning telefon raqamingizni ulashing.");
+            $this->bot->sendMessage($chatId, $this->t('own_phone_only', $lang));
 
             return;
         }
 
-        $state = Cache::get($this->registrationKey($chatId), []);
         $phone = $this->normalizePhone($contact['phone_number']);
         $user  = User::firstOrNew(['phone' => $phone]);
+        $name  = $state['name'] ?? ($contact['first_name'] ?? 'Telegram');
+        $surname = $state['surname'] ?? ($contact['last_name'] ?? null);
 
         if (!$user->exists) {
-            $name = $state['name'] ?? ($contact['first_name'] ?? 'Telegram foydalanuvchi');
-
             $user->fill([
                 'name'      => $name,
-                'last_name' => $state['surname'] ?? ($contact['last_name'] ?? null),
+                'last_name' => $surname,
                 'role'      => 'client',
-                'lang'      => 'uz',
+                'lang'      => $lang,
                 'phone'     => $phone,
                 'email'     => "tg{$fromId}@telegram.xprinter.uz",
                 'password'  => Str::random(40),
@@ -189,27 +287,31 @@ class TelegramWebhookController extends Controller
         $user->telegram_chat_id = (string) $chatId;
         $user->save();
 
-        // Telegram proved this phone: mark the site-chat contact verified and reachable here.
-        Customer::where('phone', $phone)->update([
+        // Telegram proved this phone: one customer row per phone, verified and reachable here.
+        $customer = Customer::firstOrNew(['phone' => $phone]);
+        if (! $customer->exists) {
+            $customer->fill(['source' => 'telegram', 'first_name' => $name, 'last_name' => $surname]);
+        }
+        $customer->fill(array_filter([
+            'region_id' => $state['region_id'] ?? null,
+            'country_id' => $state['country_id'] ?? null,
+        ]) + [
+            'lang' => $lang,
             'telegram_chat_id' => (string) $chatId,
             'phone_verified' => true,
+            'consent_at' => $customer->consent_at ?? now(),
             'last_seen_at' => now(),
-        ]);
+        ])->save();
 
         Cache::forget($this->registrationKey($chatId));
 
-        $this->bot->removeKeyboard($chatId, "Rahmat, {$user->name}! Ro'yxatdan o'tish yakunlandi.");
-        $this->sendMenu($chatId);
+        $this->bot->removeKeyboard($chatId, $this->t('done', $lang, ['name' => $user->name]));
+        $this->sendMenu($chatId, $user->lang ?: $lang);
     }
 
-    private function sendMenu(int $chatId): void
+    private function sendMenu(int $chatId, string $lang = 'uz'): void
     {
-        $this->bot->sendWebAppButton(
-            $chatId,
-            "Katalogni ko'rish uchun tugmani bosing. Savol yoki so'rovingiz bo'lsa shu yerga yozing — yordamchi bot javob beradi, kerak bo'lsa administratorga uzatadi.",
-            "🛍 Katalogni ochish",
-            route('telegram.app')
-        );
+        $this->bot->sendWebAppButton($chatId, $this->t('menu', $lang), $this->t('menu_button', $lang), route('telegram.app'));
     }
 
     private function registrationKey(int $chatId): string
