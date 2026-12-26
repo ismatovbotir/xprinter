@@ -92,6 +92,10 @@ Route::middleware(['auth', '2fa'])->group(function () {
     Route::post('onboarding/restart', [\App\Http\Controllers\OnboardingController::class, 'restart'])->name('onboarding.restart');
     Route::put('profile',  [ProfileController::class, 'update'])->name('profile.update');
 
+    // Telegram notifications: QR card status and unlink
+    Route::get('telegram/link/status', [\App\Http\Controllers\TelegramLinkController::class, 'status'])->name('telegram.link.status')->middleware('throttle:60,1');
+    Route::delete('telegram/link',     [\App\Http\Controllers\TelegramLinkController::class, 'destroy'])->name('telegram.link.destroy');
+
     Route::get('two-factor',    [TwoFactorController::class, 'setup'])->name('two-factor.setup');
     Route::post('two-factor',   [TwoFactorController::class, 'confirm'])->name('two-factor.confirm')->middleware('throttle:5,1');
     Route::delete('two-factor', [TwoFactorController::class, 'destroy'])->name('two-factor.destroy');
@@ -242,6 +246,7 @@ Route::prefix('admin')
 Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:owner', '2fa'])->group(function () {
     Route::get('onboarding',  [OnboardingController::class, 'show'])->name('onboarding');
     Route::post('onboarding', [OnboardingController::class, 'store'])->name('onboarding.store');
+    Route::get('onboarding/company-info', [OnboardingController::class, 'companyInfo'])->name('onboarding.company-info')->middleware('throttle:15,1');
     Route::get('pending',     fn() => view('marketplace.pending'))->name('pending');
 });
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Company;
 use App\Models\Region;
+use App\Services\PageViews;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -39,7 +40,7 @@ class PartnerDirectoryController extends Controller
         return view('partners.index', compact('partners', 'regions', 'type', 'regionId', 'search'));
     }
 
-    public function show(string $slug): View
+    public function show(Request $request, string $slug): View
     {
         $partner = self::publicQuery()
             ->with([
@@ -49,6 +50,8 @@ class PartnerDirectoryController extends Controller
             ])
             ->where('slug', $slug)
             ->firstOrFail();
+
+        PageViews::record($request, 'partner', $partner->id);
 
         return view('partners.show', compact('partner'));
     }

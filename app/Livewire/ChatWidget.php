@@ -226,7 +226,7 @@ class ChatWidget extends Component
     /** t.me deep link that lets the Telegram bot recognise this customer without asking again. */
     public function telegramUrl(): ?string
     {
-        $bot = config('services.telegram.bot_username');
+        $bot = app(\App\Services\TelegramBotService::class)->username();
         $customer = $this->customer();
 
         if (! $bot || ! $customer) {

@@ -15,6 +15,8 @@ class AuthTest extends TestCase
     {
         $response = $this->post('/register', [
             'name'                  => 'Dilshod',
+            'last_name'             => 'Karimov',
+            'phone'                 => '90 123-45-67',
             'email'                 => 'dilshod@example.com',
             'password'              => 'Secret123',
             'password_confirmation' => 'Secret123',
@@ -26,6 +28,7 @@ class AuthTest extends TestCase
         $user = User::where('email', 'dilshod@example.com')->firstOrFail();
         $this->assertSame('owner', $user->role);
         $this->assertSame('ru', $user->lang);
+        $this->assertSame(['Karimov', '+998901234567'], [$user->last_name, $user->phone]);
         $this->assertNull($user->company_id);
     }
 
@@ -33,6 +36,8 @@ class AuthTest extends TestCase
     {
         $this->post('/register', [
             'name'                  => 'Weak',
+            'last_name'             => 'Weak',
+            'phone'                 => '901234567',
             'email'                 => 'weak@example.com',
             'password'              => 'password',
             'password_confirmation' => 'password',

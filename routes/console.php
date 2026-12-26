@@ -19,3 +19,6 @@ Schedule::command('backup:monitor')->dailyAt('08:00');
 
 // Keep the audit log bounded (spatie/laravel-activitylog, days in config/activitylog.php)
 Schedule::command('activitylog:clean')->weekly();
+
+// Yesterday's visits and requests to every active dealer's owner
+Schedule::command('reports:dealer-daily')->dailyAt('09:00')->timezone('Asia/Tashkent')->withoutOverlapping();

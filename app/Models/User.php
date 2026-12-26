@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,7 +25,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * @property \Carbon\Carbon|null $two_factor_confirmed_at
  * @property array|null  $permissions
  */
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     use HasFactory, Notifiable, HasUuids, LogsActivity;
 
@@ -40,7 +41,7 @@ class User extends Authenticatable
     ];
 
     protected $fillable = [
-        'name', 'last_name', 'email', 'password', 'role', 'company_id', 'lang', 'phone', 'telegram_chat_id',
+        'name', 'last_name', 'email', 'password', 'role', 'company_id', 'lang', 'phone', 'telegram_chat_id', 'daily_report',
         'permissions', 'two_factor_secret', 'two_factor_confirmed_at', 'ui_state',
     ];
 
@@ -55,6 +56,7 @@ class User extends Authenticatable
             'two_factor_confirmed_at' => 'datetime',
             'permissions'             => 'array',
             'ui_state'                => 'array',
+            'daily_report'            => 'boolean',
         ];
     }
 
@@ -65,6 +67,12 @@ class User extends Authenticatable
             ->logOnly(['name', 'email', 'role', 'company_id', 'permissions', 'two_factor_confirmed_at'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
+    }
+
+    /** Notifications are sent in the user's own language. */
+    public function preferredLocale(): string
+    {
+        return $this->lang ?: 'uz';
     }
 
     public function company(): BelongsTo

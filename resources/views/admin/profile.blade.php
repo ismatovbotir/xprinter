@@ -115,6 +115,7 @@
     </div>
   </div>
 
+  @include('profile._telegram')
   @include('profile._two-factor')
   @include('profile._tour')
 

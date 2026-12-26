@@ -46,6 +46,14 @@ return [
         'key' => env('ANTHROPIC_API_KEY'),
     ],
 
+    // hippo.uz business register (company by INN). Uses the token if set, else username + password.
+    'hippo' => [
+        'url'      => env('HIPPO_URL'),
+        'token'    => env('HIPPO_TOKEN'),
+        'username' => env('HIPPO_USERNAME'),
+        'password' => env('HIPPO_PASSWORD'),
+    ],
+
     // Analytics counters and search console ownership codes; empty = tag not rendered
     'google' => [
         'analytics_id'      => env('GOOGLE_ANALYTICS_ID'),

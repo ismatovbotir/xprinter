@@ -19,6 +19,7 @@ class OnboardingTest extends TestCase
         $this->actingAs($owner)->get(route('marketplace.onboarding'))->assertOk();
 
         $this->actingAs($owner)->post(route('marketplace.onboarding.store'), [
+            'name'    => 'OOO Print Master',
             'brand'   => 'Print Master',
             'inn'     => '305123456',
             'phone'   => '+998901234567',
@@ -45,6 +46,7 @@ class OnboardingTest extends TestCase
         $city  = $this->makeCity();
 
         $this->actingAs($owner)->post(route('marketplace.onboarding.store'), [
+            'name'    => 'Dup',
             'brand'   => 'Dup',
             'inn'     => '305000001',
             'phone'   => '+998901234567',

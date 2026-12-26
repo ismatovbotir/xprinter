@@ -12,19 +12,53 @@
     @csrf
 
     <div class="form-group">
-      <label for="name" class="form-label">To'liq ism</label>
+      <label for="name" class="form-label">Ism</label>
       <input
         id="name"
         type="text"
         name="name"
         value="{{ old('name') }}"
-        placeholder="Ism Familiya"
+        placeholder="Ismingiz"
         class="form-input {{ $errors->has('name') ? 'is-invalid' : '' }}"
         required
-        autocomplete="name"
+        autocomplete="given-name"
         autofocus
       >
       @error('name')
+        <span class="invalid-feedback">{{ $message }}</span>
+      @enderror
+    </div>
+
+    <div class="form-group">
+      <label for="last_name" class="form-label">Familiya</label>
+      <input
+        id="last_name"
+        type="text"
+        name="last_name"
+        value="{{ old('last_name') }}"
+        placeholder="Familiyangiz"
+        class="form-input {{ $errors->has('last_name') ? 'is-invalid' : '' }}"
+        required
+        autocomplete="family-name"
+      >
+      @error('last_name')
+        <span class="invalid-feedback">{{ $message }}</span>
+      @enderror
+    </div>
+
+    <div class="form-group">
+      <label for="phone" class="form-label">Mobil raqam</label>
+      <input
+        id="phone"
+        type="tel"
+        name="phone"
+        value="{{ old('phone') }}"
+        placeholder="+998 90 123 45 67"
+        class="form-input {{ $errors->has('phone') ? 'is-invalid' : '' }}"
+        required
+        autocomplete="tel"
+      >
+      @error('phone')
         <span class="invalid-feedback">{{ $message }}</span>
       @enderror
     </div>

@@ -28,12 +28,13 @@ class Company extends Model
 
     protected $fillable = [
         'name', 'brand', 'inn', 'phone', 'legal_form', 'logo', 'slug',
-        'types', 'service_requested_at', 'status', 'vat_status', 'manufacturer_status', 'admin_note',
+        'types', 'service_requested_at', 'status', 'vat_status', 'vat_claimed', 'registry_data', 'manufacturer_status', 'admin_note',
         'trial_started_at', 'paid_until',
     ];
 
     protected $casts = [
         'types'            => 'array',
+        'registry_data'    => 'array',
         'service_requested_at' => 'datetime',
         'trial_started_at' => 'datetime',
         'paid_until'       => 'date',

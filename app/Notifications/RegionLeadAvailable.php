@@ -13,7 +13,8 @@ class RegionLeadAvailable extends BaseNotification
     private function summary(): string
     {
         $l = $this->lead->loadMissing('product', 'region.translations');
-        $region = $l->region?->translations->firstWhere('lang', 'uz')?->name ?? '';
+        $names = $l->region?->translations;
+        $region = ($names?->firstWhere('lang', app()->getLocale()) ?? $names?->firstWhere('lang', 'uz'))?->name ?? '';
 
         return trim(($l->product ? "{$l->product->model_number} · " : '').$region, ' ·');
     }
@@ -22,18 +23,18 @@ class RegionLeadAvailable extends BaseNotification
     {
         // The buyer's phone is shown only after accepting, so one dealer gets it.
         return (new MailMessage)
-            ->subject("Viloyatingizda yangi xaridor: {$this->summary()}")
-            ->greeting('Viloyatingizdagi xaridor diler qidiryapti')
+            ->subject(__('notify.region_title').": {$this->summary()}")
+            ->greeting(__('notify.region_title'))
             ->line($this->summary())
-            ->when($this->lead->message, fn ($m) => $m->line("Xabar: {$this->lead->message}"))
-            ->action('Qabul qilish', route('marketplace.leads.show', $this->lead))
-            ->line('Birinchi qabul qilgan diler mijoz kontaktini oladi.');
+            ->when($this->lead->message, fn ($m) => $m->line(__('notify.message', ['v' => $this->lead->message])))
+            ->action(__('notify.accept'), route('marketplace.leads.show', $this->lead))
+            ->line(__('notify.region_first'));
     }
 
     public function toTelegram(object $notifiable): string
     {
-        return "📍 Viloyatingizda xaridor diler qidiryapti\n{$this->summary()}"
+        return '📍 '.__('notify.region_title')."\n{$this->summary()}"
             .($this->lead->message ? "\n\n".mb_substr($this->lead->message, 0, 400) : '')
-            ."\n\nBirinchi qabul qilgan oladi: ".route('marketplace.leads.show', $this->lead);
+            ."\n\n".__('notify.region_first')."\n".route('marketplace.leads.show', $this->lead);
     }
 }

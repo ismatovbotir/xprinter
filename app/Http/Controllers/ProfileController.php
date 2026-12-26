@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Leads;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -31,7 +32,13 @@ class ProfileController extends Controller
             'last_name' => ['nullable', 'string', 'max:255'],
             'phone'     => ['nullable', 'string', 'max:30'],
             'lang'      => ['required', 'in:uz,ru,en'],
+            'daily_report' => ['sometimes', 'boolean'],
         ]);
+
+        // One format everywhere, so the Telegram bot can match the number.
+        if (! empty($data['phone'])) {
+            $data['phone'] = Leads::normalizePhone($data['phone']) ?? $data['phone'];
+        }
 
         $user->update($data);
 

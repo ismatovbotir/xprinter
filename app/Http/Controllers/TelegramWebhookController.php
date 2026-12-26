@@ -10,6 +10,7 @@ use App\Models\Customer;
 use App\Models\Region;
 use App\Models\User;
 use App\Services\TelegramBotService;
+use App\Services\TelegramLink;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
@@ -77,6 +78,11 @@ class TelegramWebhookController extends Controller
         'own_phone_only' => ['uz' => "Iltimos, faqat o'zingizning telefon raqamingizni ulashing.", 'ru' => 'Пожалуйста, поделитесь только своим номером.', 'en' => 'Please share only your own number.'],
         'enter_text' => ['uz' => 'Iltimos, matn kiriting.', 'ru' => 'Пожалуйста, введите текст.', 'en' => 'Please enter text.'],
         'done' => ['uz' => "Rahmat, :name! Ro'yxatdan o'tish yakunlandi.", 'ru' => 'Спасибо, :name! Регистрация завершена.', 'en' => 'Thank you, :name! Registration complete.'],
+        'link_ask_phone' => ['uz' => 'Kabinetga kiritgan mobil raqamingizni pastdagi tugma orqali ulashing:', 'ru' => 'Поделитесь кнопкой ниже номером, который вы указали в кабинете:', 'en' => 'Use the button below to share the mobile number you entered in the cabinet:'],
+        'link_done' => ['uz' => "Assalomu alaykum, :name! ✅ Hisobingiz Telegram'ga ulandi. Platforma xabarlari endi shu yerga keladi.", 'ru' => 'Здравствуйте, :name! ✅ Ваш аккаунт подключён к Telegram. Уведомления платформы будут приходить сюда.', 'en' => 'Hello, :name! ✅ Your account is connected to Telegram. Platform notifications will arrive here.'],
+        'link_pending' => ['uz' => "Kompaniyangiz arizasi ko'rib chiqilmoqda. Natijasini shu yerda xabar qilamiz.", 'ru' => 'Заявка вашей компании на проверке. Сообщим о решении здесь.', 'en' => 'Your company application is under review. We will send the decision here.'],
+        'link_mismatch' => ['uz' => "Bu raqam kabinetdagi raqamga mos kelmadi. Profilingizdagi raqamni tekshiring, so'ng QR-kodni qayta skanerlang.", 'ru' => 'Этот номер не совпадает с номером в кабинете. Проверьте номер в профиле и отсканируйте QR-код ещё раз.', 'en' => 'This number does not match the one in your cabinet. Check the number in your profile, then scan the QR code again.'],
+        'link_expired' => ['uz' => 'Havola muddati tugagan. Kabinet sahifasini yangilang va QR-kodni qayta skanerlang.', 'ru' => 'Срок действия ссылки истёк. Обновите страницу кабинета и отсканируйте QR-код ещё раз.', 'en' => 'This link has expired. Refresh the cabinet page and scan the QR code again.'],
         'need_start' => ['uz' => "Ro'yxatdan o'tish uchun /start buyrug'ini yuboring.", 'ru' => 'Чтобы зарегистрироваться, отправьте /start.', 'en' => 'Send /start to register.'],
         'menu' => ['uz' => "Katalogni ko'rish uchun tugmani bosing. Savol yoki so'rovingiz bo'lsa shu yerga yozing — yordamchi javob beradi, kerak bo'lsa administratorga uzatadi.", 'ru' => 'Нажмите кнопку, чтобы открыть каталог. Вопросы пишите прямо сюда — помощник ответит, при необходимости передаст администратору.', 'en' => 'Tap the button to open the catalog. Write your questions here: the assistant answers and passes them to an administrator when needed.'],
         'menu_button' => ['uz' => '🛍 Katalogni ochish', 'ru' => '🛍 Открыть каталог', 'en' => '🛍 Open catalog'],
@@ -95,6 +101,13 @@ class TelegramWebhookController extends Controller
     /** @param string $payload deep-link payload: "c_<code>" comes from the site chat (see ChatWidget::telegramUrl). */
     private function handleStart(int $chatId, string $payload = ''): void
     {
+        // "u_<code>": the QR code or button from the cabinet (see TelegramLink::urlFor).
+        if (str_starts_with($payload, 'u_')) {
+            $this->startAccountLink($chatId, TelegramLink::userByCode(substr($payload, 2)));
+
+            return;
+        }
+
         $user = User::where('telegram_chat_id', $chatId)->first();
 
         if ($user) {
@@ -124,6 +137,38 @@ class TelegramWebhookController extends Controller
         // New person: language → first name → last name → region → phone.
         $this->putState($chatId, ['step' => 'lang']);
         $this->bot->sendKeyboard($chatId, $this->t('choose_lang', 'uz'), [array_keys(self::LANG_BUTTONS)]);
+    }
+
+    /** Cabinet account: language → one-tap phone share, which must match the phone in the cabinet. */
+    private function startAccountLink(int $chatId, ?User $account): void
+    {
+        if (! $account) {
+            $this->bot->sendMessage($chatId, implode("\n\n", self::TEXT['link_expired']));
+
+            return;
+        }
+
+        $this->putState($chatId, ['step' => 'lang', 'account_id' => $account->id]);
+        $this->bot->sendKeyboard($chatId, $this->t('choose_lang', 'uz'), [array_keys(self::LANG_BUTTONS)]);
+    }
+
+    private function finishAccountLink(int $chatId, User $account, string $phone, string $lang): void
+    {
+        Cache::forget($this->registrationKey($chatId));
+
+        if (! TelegramLink::samePhone($account, $phone)) {
+            $this->bot->removeKeyboard($chatId, $this->t('link_mismatch', $lang));
+
+            return;
+        }
+
+        TelegramLink::connect($account, $chatId, $lang);
+
+        $text = $this->t('link_done', $lang, ['name' => e(trim("{$account->name} {$account->last_name}"))]);
+        if ($account->isOwner() && $account->company?->isPending()) {
+            $text .= "\n\n".$this->t('link_pending', $lang);
+        }
+        $this->bot->removeKeyboard($chatId, $text);
     }
 
     private function handleText(int $chatId, string $text): void
@@ -185,6 +230,12 @@ class TelegramWebhookController extends Controller
                 $chosen = self::LANG_BUTTONS[$text] ?? (in_array(mb_strtolower($text), ['uz', 'ru', 'en'], true) ? mb_strtolower($text) : null);
                 if (! $chosen) {
                     $this->bot->sendKeyboard($chatId, $this->t('choose_lang', 'uz'), [array_keys(self::LANG_BUTTONS)]);
+
+                    return;
+                }
+                if (isset($state['account_id'])) {
+                    $this->putState($chatId, [...$state, 'step' => 'phone', 'lang' => $chosen]);
+                    $this->bot->requestContact($chatId, $this->t('link_ask_phone', $chosen), $this->t('phone_button', $chosen));
 
                     return;
                 }
@@ -268,6 +319,18 @@ class TelegramWebhookController extends Controller
         }
 
         $phone = $this->normalizePhone($contact['phone_number']);
+
+        // From the cabinet's QR code, or a dealer who opened the bot without it: Telegram has just
+        // confirmed the number, so connect that account instead of creating a second, buyer one.
+        $account = isset($state['account_id'])
+            ? User::find($state['account_id'])
+            : User::where('phone', $phone)->whereIn('role', ['owner', 'user'])->latest()->first();
+        if ($account) {
+            $this->finishAccountLink($chatId, $account, $phone, $state['lang'] ?? ($account->lang ?: 'uz'));
+
+            return;
+        }
+
         $user  = User::firstOrNew(['phone' => $phone]);
         $name  = $state['name'] ?? ($contact['first_name'] ?? 'Telegram');
         $surname = $state['surname'] ?? ($contact['last_name'] ?? null);

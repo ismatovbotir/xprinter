@@ -13,21 +13,17 @@ class CompanyStatusChanged extends BaseNotification
 
     private function text(): array
     {
-        $name = $this->company->displayName();
+        $c = $this->company;
+        $key = in_array($this->event, ['approved', 'rejected', 'service_approved', 'service_rejected'], true) ? $this->event : 'vat';
 
-        return match ($this->event) {
-            'approved' => ["«{$name}» tasdiqlandi",
-                "Kompaniyangiz platformada tasdiqlandi. Endi assortiment va narxlarni qo'shing: xaridorlar sizni katalogda ko'radi."],
-            'rejected' => ["«{$name}» rad etildi",
-                'Kompaniya arizasi rad etildi.'.($this->company->admin_note ? " Sabab: {$this->company->admin_note}" : '')
-                ." Ma'lumotlarni to'g'rilab, qayta yuborishingiz mumkin."],
-            'service_approved' => ["«{$name}» servis markazi sifatida tasdiqlandi",
-                "Endi hududingizdagi ta'mirlash va kafolat so'rovlari sizga keladi."],
-            'service_rejected' => ["«{$name}»: servis markazi so'rovi rad etildi",
-                "Savollar bo'lsa, administrator bilan bog'laning."],
-            default => ["«{$name}»: QQS holati o'zgardi",
-                'Yangi QQS holati: '.($this->company->vat_status === 'payer' ? "QQS to'lovchi — saytda narxlaringiz QQS bilan ko'rsatiladi." : "QQS to'lamaydi — narxlar QQSsiz ko'rsatiladi.")],
-        };
+        $body = $key === 'vat'
+            ? __($c->vat_status === 'payer' ? 'notify.vat_payer' : 'notify.vat_non_payer')
+            : __("notify.{$key}_body");
+        if ($key === 'rejected' && $c->admin_note) {
+            $body .= ' '.__('notify.reason', ['v' => $c->admin_note]);
+        }
+
+        return [__("notify.{$key}_title", ['name' => $c->displayName()]), $body];
     }
 
     private function url(): string
@@ -39,7 +35,7 @@ class CompanyStatusChanged extends BaseNotification
     {
         [$subject, $body] = $this->text();
 
-        return (new MailMessage)->subject($subject)->line($body)->action('Kabinetni ochish', $this->url());
+        return (new MailMessage)->subject($subject)->line($body)->action(__('notify.open_cabinet'), $this->url());
     }
 
     public function toTelegram(object $notifiable): string

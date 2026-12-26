@@ -35,11 +35,13 @@
         <div>
             <div style="font-family:'Manrope',sans-serif;font-size:16px;font-weight:700;color:#92400E;margin-bottom:4px">Ko'rib chiqilmoqda</div>
             <div style="font-size:13px;color:#92400E;opacity:0.8">
-                Odatda <strong>1–2 ish kuni</strong> davom etadi. Tasdiq haqida email orqali xabar olasiz.
+                Odatda <strong>1–2 ish kuni</strong> davom etadi. Tasdiq haqida email{{ auth()->user()->telegram_chat_id ? ' va Telegram' : '' }} orqali xabar olasiz.
             </div>
         </div>
     </div>
     @endif
+
+    @include('profile._telegram')
 
     {{-- Admin note (reason for rejection or any note) --}}
     @if($company?->admin_note)
@@ -58,6 +60,7 @@
         <div class="card-header"><div class="card-title">Ariza ma'lumotlari</div></div>
         <div style="padding:8px 0">
             @foreach([
+                ['Rasmiy nomi', $company->name],
                 ['Brend', $company->brand ?? '—'],
                 ['INN', $company->inn],
                 ['Telefon', $company->phone ?? '—'],

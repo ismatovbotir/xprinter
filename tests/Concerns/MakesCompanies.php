@@ -36,7 +36,12 @@ trait MakesCompanies
 
     protected function makeUser(string $role, ?Company $company = null, array $attrs = []): User
     {
+        static $n = 0;
+        $n++;
+
         return User::factory()->create($attrs + [
+            'last_name'  => 'Testov',
+            'phone'      => sprintf('+99890%07d', $n),
             'role'       => $role,
             'company_id' => $company?->id,
             'lang'       => 'uz',

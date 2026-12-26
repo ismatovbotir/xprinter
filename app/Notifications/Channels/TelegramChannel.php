@@ -18,6 +18,8 @@ class TelegramChannel
             return;
         }
 
-        $this->bot->sendMessage($chatId, $notification->toTelegram($notifiable));
+        // Messages are sent as HTML but contain only plain text, some of it typed by buyers:
+        // unescaped, a "<" would make Telegram refuse the whole message.
+        $this->bot->sendMessage($chatId, htmlspecialchars($notification->toTelegram($notifiable), ENT_NOQUOTES));
     }
 }

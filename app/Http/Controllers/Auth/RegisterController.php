@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Rules\UzPhone;
+use App\Services\Leads;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -34,6 +36,8 @@ class RegisterController extends Controller
     {
         return Validator::make($data, [
             'name'     => ['required', 'string', 'max:255'],
+            'last_name' => ['required', 'string', 'max:255'],
+            'phone'    => ['required', new UzPhone],
             'email'    => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', Password::defaults(), 'confirmed'],
             'lang'     => ['nullable', 'in:uz,ru,en'],
@@ -44,6 +48,8 @@ class RegisterController extends Controller
     {
         return User::create([
             'name'     => $data['name'],
+            'last_name' => $data['last_name'],
+            'phone'    => Leads::normalizePhone($data['phone']),
             'email'    => $data['email'],
             'password' => Hash::make($data['password']),
             'role'     => 'owner',

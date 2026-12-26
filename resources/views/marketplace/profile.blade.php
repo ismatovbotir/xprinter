@@ -66,6 +66,14 @@
           </select>
         </div>
 
+        @if($user->isOwner())
+        <label class="mb-6 flex cursor-pointer items-center gap-2.5 text-sm text-ink-soft">
+          <input type="hidden" name="daily_report" value="0">
+          <input type="checkbox" name="daily_report" value="1" class="size-4 accent-blue" @checked(old('daily_report', $user->daily_report))>
+          {{ __('telegram_link.daily') }}
+        </label>
+        @endif
+
         <div style="display:flex;gap:10px">
           <button type="submit" class="btn btn-primary">
             <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
@@ -118,6 +126,7 @@
     </div>
   </div>
 
+  @include('profile._telegram')
   @include('profile._two-factor')
   @include('profile._tour')
 

@@ -13,25 +13,28 @@ class NewServiceRequest extends BaseNotification
     private function summary(): string
     {
         $r = $this->request->loadMissing('product', 'region.translations');
+        $names = $r->region?->translations;
 
-        return $r->modelLabel().' · '.($r->region?->translations->firstWhere('lang', 'uz')?->name ?? '');
+        return $r->modelLabel().' · '.(($names?->firstWhere('lang', app()->getLocale()) ?? $names?->firstWhere('lang', 'uz'))?->name ?? '');
     }
 
     public function toMail(object $notifiable): MailMessage
     {
+        $title = __('notify.service_title', ['code' => $this->request->code]);
+
         return (new MailMessage)
-            ->subject("Servis so'rovi {$this->request->code}: {$this->summary()}")
-            ->greeting("Viloyatingizda ta'mir so'rovi")
+            ->subject("{$title}: {$this->summary()}")
+            ->greeting($title)
             ->line($this->summary())
-            ->line('Muammo: '.mb_substr($this->request->problem, 0, 500))
-            ->action('Qabul qilish', route('marketplace.service.show', $this->request))
-            ->line('Birinchi qabul qilgan servis markazi mijoz kontaktini oladi.');
+            ->line(__('notify.service_problem', ['v' => mb_substr($this->request->problem, 0, 500)]))
+            ->action(__('notify.accept'), route('marketplace.service.show', $this->request))
+            ->line(__('notify.service_first'));
     }
 
     public function toTelegram(object $notifiable): string
     {
-        return "🛠 Ta'mir so'rovi {$this->request->code}\n{$this->summary()}\n\n"
+        return '🛠 '.__('notify.service_title', ['code' => $this->request->code])."\n{$this->summary()}\n\n"
             .mb_substr($this->request->problem, 0, 400)
-            ."\n\nBirinchi qabul qilgan oladi: ".route('marketplace.service.show', $this->request);
+            ."\n\n".__('notify.service_first')."\n".route('marketplace.service.show', $this->request);
     }
 }

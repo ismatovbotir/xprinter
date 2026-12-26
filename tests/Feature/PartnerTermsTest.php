@@ -30,7 +30,7 @@ class PartnerTermsTest extends TestCase
     private function onboardingPayload(array $extra = []): array
     {
         return [
-            'brand' => 'Print Master', 'inn' => '305123456', 'phone' => '+998901234567',
+            'name' => 'OOO Print Master', 'brand' => 'Print Master', 'inn' => '305123456', 'phone' => '+998901234567',
             'types' => ['retail'], 'city_id' => $this->makeCity()->id,
         ] + $extra;
     }

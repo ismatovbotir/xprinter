@@ -138,6 +138,12 @@
           <span class="badge {{ $company->vat_status === 'payer' ? 'badge-approved' : 'badge-pending' }}">
             {{ $company->vat_status === 'payer' ? 'NDS to\'lovchi' : 'NDS to\'lovchi emas' }}
           </span>
+          @if($company->vat_claimed && $company->vat_claimed !== $company->vat_status)
+          <div class="mt-2 text-xs text-ink-soft">
+            Diler aytgani: <strong>{{ $company->vat_claimed === 'payer' ? "NDS to'lovchi" : "NDS to'lovchi emas" }}</strong>.
+            <a href="{{ route('admin.companies.edit', $company) }}">Tekshirib, tasdiqlang</a>
+          </div>
+          @endif
         </div>
         <div>
           <div style="font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:var(--faint);margin-bottom:4px">Ishlab chiqaruvchi holati</div>
@@ -155,6 +161,31 @@
         </div>
       </div>
     </div>
+
+    {{-- hippo.uz snapshot taken at sign-up --}}
+    @if($reg = $company->registry_data)
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Reyestr ma'lumotlari (hippo.uz)</div>
+        @if(($reg['active'] ?? null) === false)
+          <span class="badge badge-rejected">Faol emas</span>
+        @endif
+      </div>
+      <dl class="grid grid-cols-1 gap-4 px-6 py-5 text-sm sm:grid-cols-2">
+        @foreach([
+          'Rasmiy nomi' => $reg['name'] ?? null,
+          'Rahbar' => $reg['director'] ?? null,
+          'Manzil' => $reg['address'] ?? null,
+          'QQS' => match($reg['vat_payer'] ?? null) { true => "To'lovchi", false => "To'lovchi emas", default => null },
+        ] as $label => $value)
+        <div>
+          <dt class="text-xs text-muted">{{ $label }}</dt>
+          <dd class="m-0 text-ink">{{ $value ?: '—' }}</dd>
+        </div>
+        @endforeach
+      </dl>
+    </div>
+    @endif
 
     {{-- Users --}}
     @if($company->users->isNotEmpty())
@@ -177,7 +208,7 @@
             @foreach($company->users as $u)
             <tr>
               <td style="font-weight:600;color:var(--ink)">{{ $u->name }}</td>
-              <td style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)">{{ $u->email }}</td>
+              <td style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)">{{ $u->email }}@if($u->phone)<br>{{ $u->phone }}@endif</td>
               <td>
                 <span style="font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.05em;font-weight:600;color:var(--blue-deep);background:var(--blue-soft);padding:3px 8px;border-radius:6px">
                   {{ $u->role }}

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\PageViews;
 use App\Services\Pricing;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -69,7 +70,7 @@ class CatalogController extends Controller
         return view('catalog.index', compact('products', 'categories', 'activeCategory', 'search', 'sort', 'priceSummaries'));
     }
 
-    public function show(string $category, string $slug): View
+    public function show(Request $request, string $category, string $slug): View
     {
         $product = Product::with([
             'translations',
@@ -80,6 +81,8 @@ class CatalogController extends Controller
             'files',
             'photos',
         ])->where('slug', $slug)->firstOrFail();
+
+        PageViews::record($request, 'product', $product->id);
 
         $related = Product::with(['translations', 'category.translations'])
             ->where('category_id', $product->category_id)

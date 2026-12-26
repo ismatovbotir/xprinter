@@ -15,22 +15,22 @@ class NewLead extends BaseNotification
         $l = $this->lead->loadMissing('product');
 
         return (new MailMessage)
-            ->subject("Yangi so'rov: {$l->name}".($l->product ? " — {$l->product->model_number}" : ''))
-            ->greeting("Yangi mijoz so'rovi")
-            ->line("Ism: {$l->name}")
-            ->line("Telefon: {$l->phone}")
-            ->when($l->product, fn ($m) => $m->line("Model: {$l->product->model_number}"))
-            ->when($l->message, fn ($m) => $m->line("Xabar: {$l->message}"))
-            ->action("So'rovni ochish", route('marketplace.leads.show', $l))
-            ->line('Tez javob bergan diler mijozni yutadi.');
+            ->subject(__('notify.lead_title').": {$l->name}".($l->product ? " — {$l->product->model_number}" : ''))
+            ->greeting(__('notify.lead_title'))
+            ->line(__('notify.name', ['v' => $l->name]))
+            ->line(__('notify.phone', ['v' => $l->phone]))
+            ->when($l->product, fn ($m) => $m->line(__('notify.model', ['v' => $l->product->model_number])))
+            ->when($l->message, fn ($m) => $m->line(__('notify.message', ['v' => $l->message])))
+            ->action(__('notify.lead_open'), route('marketplace.leads.show', $l))
+            ->line(__('notify.lead_fast'));
     }
 
     public function toTelegram(object $notifiable): string
     {
         $l = $this->lead->loadMissing('product');
 
-        return "🔔 Yangi so'rov\n\n{$l->name}\n{$l->phone}"
-            .($l->product ? "\nModel: {$l->product->model_number}" : '')
+        return '🔔 '.__('notify.lead_title')."\n\n{$l->name}\n{$l->phone}"
+            .($l->product ? "\n".__('notify.model', ['v' => $l->product->model_number]) : '')
             .($l->message ? "\n\n".mb_substr($l->message, 0, 500) : '')
             ."\n\n".route('marketplace.leads.show', $l);
     }

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -22,6 +23,28 @@ class TelegramBotService
     public function isConfigured(): bool
     {
         return (bool) $this->token && $this->token !== 'YOUR_TELEGRAM_BOT_TOKEN';
+    }
+
+    /** Bot username without "@": from .env, otherwise asked from Telegram once a day. Null if there is no working bot. */
+    public function username(): ?string
+    {
+        if ($name = config('services.telegram.bot_username')) {
+            return ltrim($name, '@');
+        }
+        if (! $this->isConfigured()) {
+            return null;
+        }
+
+        // Keyed by token, so a new bot is picked up at once. A failure is remembered briefly to keep pages fast.
+        $key = 'tg-bot-username:'.md5($this->token);
+        $cached = Cache::get($key);
+        if ($cached === null) {
+            $cached = rescue(fn () => Http::connectTimeout(2)->timeout(3)
+                ->get("https://api.telegram.org/bot{$this->token}/getMe")->json('result.username'), report: false) ?: '';
+            Cache::put($key, $cached, $cached !== '' ? now()->addDay() : now()->addMinutes(5));
+        }
+
+        return $cached ?: null;
     }
 
     public function sendMessage(int|string $chatId, string $text, array $extra = []): void
