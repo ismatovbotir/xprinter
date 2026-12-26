@@ -100,6 +100,10 @@ Route::middleware(['auth', '2fa'])->group(function () {
 // ── Auth ──────────────────────────────────────────────────
 Auth::routes(['verify' => false, 'confirm' => false]);
 
+// ── Shared panel entry: sends each role to its own area ───
+Route::get('/panel', fn () => redirect(auth()->user()->redirectPath()))
+    ->middleware('auth')->name('panel');
+
 // ── Language switcher ─────────────────────────────────────
 Route::get('/lang/{lang}', function (string $lang) {
     if (in_array($lang, ['uz', 'ru', 'en'])) {
