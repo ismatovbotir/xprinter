@@ -6,6 +6,8 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Services\PageViews;
 use App\Services\Pricing;
+use App\Services\ProductDatasheet;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -103,5 +105,16 @@ class CatalogController extends Controller
             ->get();
 
         return view('catalog.show', compact('product', 'related', 'offers', 'supportArticles'));
+    }
+
+    /** Data for the PDF that resources/js/datasheet.js builds in the browser. */
+    public function datasheet(string $category, string $slug): JsonResponse
+    {
+        $product = Product::with([
+            'translations', 'photos', 'category.translations', 'category.parameters',
+            'parameterValues.parameter.translations', 'parameterValues.translations',
+        ])->where('slug', $slug)->firstOrFail();
+
+        return response()->json(ProductDatasheet::data($product))->header('X-Robots-Tag', 'noindex');
     }
 }

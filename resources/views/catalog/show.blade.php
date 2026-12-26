@@ -169,6 +169,17 @@
           {{ __('home.cta_phone_btn') }}
         </a>
         @endif
+        @if($product->category)
+        <button type="button" class="pub-btn pub-btn-ghost pub-btn-lg"
+                data-datasheet="{{ route('products.datasheet', ['category' => $product->category->slug, 'slug' => $product->slug], false) }}"
+                data-busy="{{ __('datasheet.busy') }}" data-error="{{ __('datasheet.error') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+          <span data-label aria-live="polite">{{ __('datasheet.button') }}</span>
+        </button>
+        @endif
+        <a href="{{ $product->officialDownloadsUrl() }}" target="_blank" rel="noopener" class="pub-btn pub-btn-ghost pub-btn-lg" title="{{ __('datasheet.official_drivers_hint') }}">
+          {{ __('datasheet.official_drivers') }} ↗
+        </a>
         @if($product->files->isNotEmpty())
         <a href="#downloads" class="pub-btn pub-btn-ghost pub-btn-lg">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -456,6 +467,7 @@
 </div>
 
 @push('scripts')
+@vite('resources/js/datasheet.js')
 <script>
   // Gallery: swap main image from thumbnails
   document.querySelectorAll('.prod-thumb').forEach(function (btn) {

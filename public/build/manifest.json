@@ -1,4 +1,17 @@
 {
+  "_jspdf.es.min-HelNMI9j.js": {
+    "file": "assets/jspdf.es.min-HelNMI9j.js",
+    "name": "jspdf.es.min",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/datasheet.js"
+    ],
+    "dynamicImports": [
+      "node_modules/html2canvas/dist/html2canvas.esm.js",
+      "node_modules/dompurify/dist/purify.es.mjs",
+      "node_modules/canvg/lib/index.es.js"
+    ]
+  },
   "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-ext-wght-normal.woff2": {
     "file": "assets/jetbrains-mono-cyrillic-ext-wght-normal-EocZY2iu.woff2",
     "src": "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-ext-wght-normal.woff2"
@@ -31,8 +44,30 @@
     "file": "assets/manrope-latin-wght-normal-DHIcAJRg.woff2",
     "src": "node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2"
   },
+  "node_modules/canvg/lib/index.es.js": {
+    "file": "assets/index.es-CZVXwfLG.js",
+    "name": "index.es",
+    "src": "node_modules/canvg/lib/index.es.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jspdf.es.min-HelNMI9j.js",
+      "resources/js/datasheet.js"
+    ]
+  },
+  "node_modules/dompurify/dist/purify.es.mjs": {
+    "file": "assets/purify.es-C5D72I_B.js",
+    "name": "purify.es",
+    "src": "node_modules/dompurify/dist/purify.es.mjs",
+    "isDynamicEntry": true
+  },
+  "node_modules/html2canvas/dist/html2canvas.esm.js": {
+    "file": "assets/html2canvas.esm-DXEQVQnt.js",
+    "name": "html2canvas.esm",
+    "src": "node_modules/html2canvas/dist/html2canvas.esm.js",
+    "isDynamicEntry": true
+  },
   "resources/css/admin.css": {
-    "file": "assets/admin-DXlo3fY7.css",
+    "file": "assets/admin-HJW0vSSF.css",
     "src": "resources/css/admin.css",
     "isEntry": true,
     "name": "admin",
@@ -41,7 +76,7 @@
     ]
   },
   "resources/css/public.css": {
-    "file": "assets/public-BO9h_xbz.css",
+    "file": "assets/public-CrMkb9Zr.css",
     "src": "resources/css/public.css",
     "isEntry": true,
     "name": "public",
@@ -49,10 +84,31 @@
       "public.css"
     ]
   },
+  "resources/fonts/datasheet/Manrope-Bold.ttf": {
+    "file": "assets/Manrope-Bold-DDmhNEeQ.ttf",
+    "src": "resources/fonts/datasheet/Manrope-Bold.ttf"
+  },
+  "resources/fonts/datasheet/Manrope-Regular.ttf": {
+    "file": "assets/Manrope-Regular-Df-xhPHa.ttf",
+    "src": "resources/fonts/datasheet/Manrope-Regular.ttf"
+  },
   "resources/js/app.js": {
     "file": "assets/app-taXXq4rK.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true
+  },
+  "resources/js/datasheet.js": {
+    "file": "assets/datasheet-dNehAABY.js",
+    "name": "datasheet",
+    "src": "resources/js/datasheet.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "_jspdf.es.min-HelNMI9j.js"
+    ],
+    "assets": [
+      "assets/Manrope-Regular-Df-xhPHa.ttf",
+      "assets/Manrope-Bold-DDmhNEeQ.ttf"
+    ]
   }
 }

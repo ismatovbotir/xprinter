@@ -94,6 +94,14 @@ class Product extends Model
             ->values();
     }
 
+    /** The manufacturer's download page, searched by this model ("XP-S300N / XP-S200N" → the first one). */
+    public function officialDownloadsUrl(): string
+    {
+        $model = trim(explode('/', $this->model_number)[0]);
+
+        return config('services.xprinter.model_downloads_url').'?name='.rawurlencode($model);
+    }
+
     public function files(): BelongsToMany
     {
         return $this->belongsToMany(\App\Models\File::class, 'product_file')

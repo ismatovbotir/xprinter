@@ -45,6 +45,11 @@
 <section class="section">
   <div class="container">
 
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-bg-soft px-5 py-4">
+      <div class="text-sm text-ink-soft">{{ __('datasheet.official_drivers_hint') }}</div>
+      <a href="{{ $product->officialDownloadsUrl() }}" target="_blank" rel="noopener" class="pub-btn pub-btn-primary pub-btn-sm">{{ __('datasheet.official_drivers') }} ↗</a>
+    </div>
+
     @if($availableOs->isNotEmpty())
       <nav class="dl-tabs" aria-label="{{ __('drivers.os_filter') }}">
         <span class="dl-tabs-label">{{ __('drivers.os_filter') }}:</span>

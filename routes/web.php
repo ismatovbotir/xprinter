@@ -52,6 +52,7 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/catalog',                   [CatalogController::class, 'index'])->name('catalog');
 Route::get('/catalog/{slug}',            [CatalogController::class, 'category'])->name('catalog.category');
 Route::get('/catalog/{category}/{slug}', [CatalogController::class, 'show'])->name('products.show');
+Route::get('/catalog/{category}/{slug}/datasheet', [CatalogController::class, 'datasheet'])->name('products.datasheet')->middleware('throttle:60,1');
 
 // Public master-catalog feed for other platforms (cached JSON, ETag, CORS *).
 Route::get('/api/v1/catalog.json',    [\App\Http\Controllers\CatalogFeedController::class, 'catalog'])->name('feed.catalog');

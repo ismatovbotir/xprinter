@@ -54,6 +54,12 @@ return [
         'password' => env('HIPPO_PASSWORD'),
     ],
 
+    // Manufacturer's download pages (drivers, utilities), linked from the product and support pages
+    'xprinter' => [
+        'downloads_url'       => 'https://www.xprintertech.com/download.html',
+        'model_downloads_url' => 'https://www.xprintertech.com/download-list.html',
+    ],
+
     // Analytics counters and search console ownership codes; empty = tag not rendered
     'google' => [
         'analytics_id'      => env('GOOGLE_ANALYTICS_ID'),
