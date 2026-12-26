@@ -114,28 +114,12 @@
     </div>
   </div>
 
-  {{-- Analytics --}}
+  {{-- Currency --}}
   <div class="card">
     <div class="card-header">
-      <div class="card-title">Analitika</div>
+      <div class="card-title">Valyuta kursi</div>
     </div>
     <div style="padding:24px">
-
-      <div class="form-group" style="margin-bottom:16px">
-        <label class="form-label">Google Analytics (GA4) ID</label>
-        <input type="text" name="google_analytics_id" class="form-input @error('google_analytics_id') error @enderror"
-               value="{{ old('google_analytics_id', $settings->google_analytics_id) }}" placeholder="G-XXXXXXXXXX">
-        <span class="form-hint">Google Analytics 4 measurement ID</span>
-        @error('google_analytics_id') <span class="form-error">{{ $message }}</span> @enderror
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">Yandex.Metrica raqami</label>
-        <input type="text" name="yandex_metrica_id" class="form-input @error('yandex_metrica_id') error @enderror"
-               value="{{ old('yandex_metrica_id', $settings->yandex_metrica_id) }}" placeholder="12345678">
-        <span class="form-hint">Yandex.Metrica hisoblagich raqami</span>
-        @error('yandex_metrica_id') <span class="form-error">{{ $message }}</span> @enderror
-      </div>
 
       <div class="form-group">
         <label class="form-label">USD kursi (1 USD = ? so'm)</label>

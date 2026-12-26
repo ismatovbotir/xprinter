@@ -31,8 +31,6 @@ class SettingsController extends Controller
             'work_days.*'          => 'in:' . implode(',', array_keys(SiteSetting::WEEK_DAYS)),
             'work_time_from'       => 'nullable|string|max:10',
             'work_time_to'         => 'nullable|string|max:10',
-            'google_analytics_id'  => 'nullable|string|max:50',
-            'yandex_metrica_id'    => 'nullable|string|max:50',
             'usd_rate'             => 'nullable|integer|min:1|max:1000000',
         ]);
 
@@ -40,7 +38,7 @@ class SettingsController extends Controller
             ...$request->only([
                 'phone', 'telegram', 'whatsapp', 'email', 'address',
                 'work_time_from', 'work_time_to',
-                'google_analytics_id', 'yandex_metrica_id', 'usd_rate',
+                'usd_rate',
             ]),
             'work_days' => $request->input('work_days', []),
         ]);

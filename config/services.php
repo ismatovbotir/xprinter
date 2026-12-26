@@ -46,5 +46,15 @@ return [
         'key' => env('ANTHROPIC_API_KEY'),
     ],
 
+    // Analytics counters and search console ownership codes; empty = tag not rendered
+    'google' => [
+        'analytics_id'      => env('GOOGLE_ANALYTICS_ID'),
+        'site_verification' => env('GOOGLE_SITE_VERIFICATION'),
+    ],
+
+    'yandex' => [
+        'metrica_id'   => env('YANDEX_METRICA_ID'),
+        'verification' => env('YANDEX_VERIFICATION'),
+    ],
 
 ];

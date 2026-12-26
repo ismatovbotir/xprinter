@@ -18,6 +18,14 @@
     <meta name="robots" content="@yield('robots', 'index, follow')">
     <link rel="canonical" href="{{ url()->current() }}">
 
+    {{-- ── Search console ownership ── --}}
+    @if(config('services.google.site_verification'))
+    <meta name="google-site-verification" content="{{ config('services.google.site_verification') }}">
+    @endif
+    @if(config('services.yandex.verification'))
+    <meta name="yandex-verification" content="{{ config('services.yandex.verification') }}">
+    @endif
+
     {{-- ── Open Graph ── --}}
     <meta property="og:site_name" content="Xprinter.uz">
     <meta property="og:type" content="@yield('og_type', 'website')">
@@ -90,17 +98,17 @@
     @stack('schema')
 
     {{-- ── Analytics ── --}}
-    @if($siteSettings->google_analytics_id)
-    <script async src="https://www.googletagmanager.com/gtag/js?id={{ $siteSettings->google_analytics_id }}"></script>
+    @if(config('services.google.analytics_id'))
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ config('services.google.analytics_id') }}"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
-        gtag('config', '{{ $siteSettings->google_analytics_id }}');
+        gtag('config', '{{ config('services.google.analytics_id') }}');
     </script>
     @endif
 
-    @if($siteSettings->yandex_metrica_id)
+    @if(config('services.yandex.metrica_id'))
     <script type="text/javascript">
         (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
         m[i].l=1*new Date();
@@ -108,13 +116,13 @@
         k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
         (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
 
-        ym({{ (int) $siteSettings->yandex_metrica_id }}, "init", {
+        ym({{ (int) config('services.yandex.metrica_id') }}, "init", {
             clickmap:true,
             trackLinks:true,
             accurateTrackBounce:true
         });
     </script>
-    <noscript><div><img src="https://mc.yandex.ru/watch/{{ (int) $siteSettings->yandex_metrica_id }}" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <noscript><div><img src="https://mc.yandex.ru/watch/{{ (int) config('services.yandex.metrica_id') }}" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
     @endif
 </head>
 <body>
