@@ -121,8 +121,8 @@ class ChatbotService
             default => 'Mehmon (sayt)',
         };
 
-        $this->telegram->sendMessage(
-            $adminChat,
+        \App\Jobs\SendTelegramMessage::dispatch(
+            (string) $adminChat,
             "🤖 Bot javob bera olmadi\n\n"
             . "Kimdan: {$who}\nKanal: {$channel}\n\n"
             . "Savol: " . mb_substr($question, 0, 1000) . "\n\n"

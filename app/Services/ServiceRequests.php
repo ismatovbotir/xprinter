@@ -83,7 +83,7 @@ class ServiceRequests
         }
 
         $request->loadMissing('region.translations');
-        $this->telegram->sendMessage($chat,
+        \App\Jobs\SendTelegramMessage::dispatch((string) $chat,
             "🛠 Servis so'rovi {$request->code}: viloyatda servis markazi yo'q\n\n"
             ."{$request->name}, {$request->phone}\n"
             .'Model: '.$request->modelLabel().($request->serial ? " · S/N {$request->serial}" : '')."\n"

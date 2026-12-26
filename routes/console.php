@@ -22,3 +22,8 @@ Schedule::command('activitylog:clean')->weekly();
 
 // Yesterday's visits and requests to every active dealer's owner
 Schedule::command('reports:dealer-daily')->dailyAt('09:00')->timezone('Asia/Tashkent')->withoutOverlapping();
+
+// Sends every queued notification (Telegram and email) once a minute, so the server needs only the
+// cron line for schedule:run and no permanent queue worker. The lock expires after 5 minutes in case a run is killed.
+Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3')
+    ->everyMinute()->withoutOverlapping(5)->runInBackground();

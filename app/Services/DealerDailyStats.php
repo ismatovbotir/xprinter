@@ -40,9 +40,9 @@ class DealerDailyStats
         ];
     }
 
-    /** Nothing happened and nothing waits: no report is sent. */
+    /** No visits and no new requests that day: no report, even if older requests still wait. */
     public static function isEmpty(array $stats): bool
     {
-        return ! ($stats['product_views'] || $stats['page_views'] || $stats['leads'] || $stats['waiting'] || $stats['region_open']);
+        return ! ($stats['product_views'] || $stats['page_views'] || $stats['leads']);
     }
 }

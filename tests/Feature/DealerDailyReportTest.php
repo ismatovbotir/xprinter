@@ -56,7 +56,10 @@ class DealerDailyReportTest extends TestCase
         // 00:30 in Tashkent is still the previous day in UTC.
         $lead->forceFill(['created_at' => $day->copy()->startOfDay()->addMinutes(30)->utc()])->save();
 
+        // No activity yesterday, only an old unanswered request: no report.
         $quiet = $this->makeOwnerWithCompany();
+        Lead::create(['company_id' => $quiet->company_id, 'type' => 'dealer', 'source' => 'partner_page', 'name' => 'Old', 'phone' => '+998900000001', 'status' => 'new'])
+            ->forceFill(['created_at' => $day->copy()->subDays(5)->utc()])->save();
         $pending = $this->makeOwnerWithCompany(['status' => 'pending']);
         $optedOut = $this->makeUser('owner', $owner->company, ['daily_report' => false]);
 
