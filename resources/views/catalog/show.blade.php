@@ -394,6 +394,7 @@
                 @else
                   <span class="partner-badge">{{ __('partners.verified') }}</span>
                 @endif
+                @if($offer['options'])<div class="mt-1 text-[13px] text-muted">{{ implode(' · ', $offer['options']) }}</div>@endif
               </td>
               <td data-label="{{ __('offers.col_city') }}">{{ implode(', ', $c->cityLabels()) ?: '—' }}</td>
               <td data-label="{{ __('offers.col_stock') }}">

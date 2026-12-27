@@ -110,7 +110,7 @@ class AssortimentController extends Controller
         $variantParams = $product->category->parameters->filter(fn($p) => $p->pivot->is_variant);
 
         foreach ($variantParams as $param) {
-            if (empty($data['variant_values'][$param->id])) {
+            if (! $param->values()->whereKey($data['variant_values'][$param->id] ?? 0)->exists()) {
                 return back()->withErrors([
                     "variant_values.{$param->id}" => __('cabinet.choose_value'),
                 ])->withInput();
@@ -193,7 +193,7 @@ class AssortimentController extends Controller
         $variantParams = $companyProduct->product->category->parameters->filter(fn($p) => $p->pivot->is_variant);
 
         foreach ($variantParams as $param) {
-            if (empty($data['variant_values'][$param->id])) {
+            if (! $param->values()->whereKey($data['variant_values'][$param->id] ?? 0)->exists()) {
                 return back()->withErrors([
                     "variant_values.{$param->id}" => __('cabinet.choose_value'),
                 ])->withInput();

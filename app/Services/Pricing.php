@@ -130,7 +130,7 @@ class Pricing
     /**
      * Every approved dealer's retail offer for one product, in stock first, then cheapest.
      *
-     * @return Collection<int, array{company: Company, price: ?int, vat: bool, available: bool, quantity: ?int}>
+     * @return Collection<int, array{company: Company, price: ?int, vat: bool, available: bool, quantity: ?int, options: string[]}>
      */
     public static function offersFor(Product $product): Collection
     {
@@ -140,6 +140,7 @@ class Pricing
             ->with([
                 'company' => fn ($q) => $q->select(['id', 'name', 'brand', 'slug', 'logo', 'phone', 'vat_status', 'manufacturer_status'])
                     ->with('addresses.city.translations'),
+                'variantValues.parameter.translations', 'variantValues.parameterValue.translations',
             ])
             ->get()
             ->map(function (CompanyProduct $cp) {
@@ -149,6 +150,8 @@ class Pricing
                     'vat' => $cp->company->vat_status === 'payer',
                     'available' => (bool) $cp->is_available,
                     'quantity' => $cp->quantity,
+                    // What this dealer has: color, interface.
+                    'options' => $cp->variantValues->map(fn ($v) => self::name($v->parameter).': '.self::name($v->parameterValue))->all(),
                 ];
             })
             ->sortBy([
@@ -156,6 +159,11 @@ class Pricing
                 fn ($a, $b) => ($a['price'] ?? PHP_INT_MAX) <=> ($b['price'] ?? PHP_INT_MAX),
             ])
             ->values();
+    }
+
+    private static function name($model): string
+    {
+        return (string) ($model?->translations->firstWhere('lang', app()->getLocale()) ?? $model?->translations->first())?->name;
     }
 
     /**

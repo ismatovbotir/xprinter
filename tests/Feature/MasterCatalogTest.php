@@ -102,6 +102,25 @@ class MasterCatalogTest extends TestCase
         $this->assertSame(['Oq', 'Kulrang', 'Qora', 'Qizil'], $names->all());
     }
 
+    public function test_dealer_has_to_choose_a_color_and_the_buyer_sees_it(): void
+    {
+        $product = $this->makeProduct();
+        $this->seed(\Database\Seeders\ColorSeeder::class);
+        $color = \App\Models\Parameter::sole();
+        $this->assertFalse(Category::whereIn('id', Category::partIds())->whereHas('parameters')->exists());
+        $black = $color->values()->get()->last();
+        $foreign = \App\Models\Parameter::create(['type' => 'string'])->values()->create();
+        $owner = $this->makeOwnerWithCompany(['trial_started_at' => now()]);
+        $add = fn (array $values) => $this->actingAs($owner)->post(route('marketplace.assortiment.store'), [
+            'product_id' => $product->id, 'price_retail' => 100000, 'price_wholesale' => 90000, 'currency' => 'uzs', 'is_available' => 1, 'variant_values' => $values,
+        ]);
+
+        $add([])->assertSessionHasErrors("variant_values.{$color->id}");
+        $add([$color->id => $foreign->id])->assertSessionHasErrors("variant_values.{$color->id}");
+        $add([$color->id => $black->id])->assertSessionHasNoErrors();
+        $this->get(route('products.show', [$product->category->slug, $product->slug]))->assertOk()->assertSee('Rang: Qora');
+    }
+
     public function test_master_catalog_seeder_builds_tree_and_products(): void
     {
         putenv('SEED_DOWNLOAD_IMAGES=false');
