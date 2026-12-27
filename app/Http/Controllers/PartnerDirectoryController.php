@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Public directory of approved dealers, partners and service centers.
+ * Public directory of approved dealers, partners and service centers with a running subscription.
  * Shows only business-facing data — never INN, legal form, VAT status or prices.
  */
 class PartnerDirectoryController extends Controller
@@ -32,9 +32,9 @@ class PartnerDirectoryController extends Controller
             ->paginate(18)
             ->withQueryString();
 
-        // Only regions that actually have an approved partner.
+        // Only regions that actually have a listed partner.
         $regions = Region::with('translations')
-            ->whereHas('cities.addresses.company', fn ($q) => $q->where('status', 'approved'))
+            ->whereHas('cities.addresses.company', fn ($q) => $q->listed())
             ->get();
 
         return view('partners.index', compact('partners', 'regions', 'type', 'regionId', 'search'));
@@ -42,6 +42,12 @@ class PartnerDirectoryController extends Controller
 
     public function show(Request $request, string $slug): View
     {
+        // After the paid period the address keeps working (old links, search engines), without contacts and offers.
+        $closed = Company::where('status', 'approved')->where('slug', $slug)->firstOrFail();
+        if (! $closed->subscriptionActive()) {
+            return view('partners.closed', ['partner' => $closed]);
+        }
+
         $partner = self::publicQuery()
             ->with([
                 'contacts',
@@ -56,11 +62,11 @@ class PartnerDirectoryController extends Controller
         return view('partners.show', compact('partner'));
     }
 
-    /** Approved companies with the relations every public card needs, authorized ones first. */
+    /** Listed companies with the relations every public card needs, authorized ones first. */
     public static function publicQuery(): Builder
     {
         return Company::query()
-            ->where('status', 'approved')
+            ->listed()
             ->select(['id', 'name', 'brand', 'slug', 'logo', 'phone', 'types', 'manufacturer_status'])
             ->with(['addresses.city.translations', 'addresses.city.region.translations'])
             ->withCount(['companyProducts as products_count' => fn ($q) => $q->where('is_available', true)])

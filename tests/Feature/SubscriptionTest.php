@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Models\CompanyProduct;
 use App\Models\Price;
 use App\Models\Product;
+use App\Notifications\SubscriptionNotice;
 use App\Services\Pricing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\Concerns\MakesCompanies;
 use Tests\TestCase;
 
@@ -112,5 +114,57 @@ class SubscriptionTest extends TestCase
         $this->actingAs($owner)->get(route('marketplace.dashboard'))->assertOk()->assertSee('sub-status', false);
         $this->actingAs($this->makeAdmin())->get(route('admin.companies.show', $owner->company))
             ->assertOk()->assertSee("To'lovni qayd etish", false);
+    }
+
+    public function test_company_is_hidden_everywhere_after_the_period_ends_and_returns_after_payment(): void
+    {
+        $cp = $this->offer($this->makeProduct(), ['brand' => 'Late Dealer', 'phone' => '+998907778899', 'trial_started_at' => now()->subDays(120)]);
+        $company = $cp->company;
+        $page = route('partners.show', $company->slug);
+
+        $this->get(route('partners.index'))->assertOk()->assertDontSee('Late Dealer');
+        $this->get('/sitemap.xml')->assertOk()->assertDontSee($page);
+        $this->get($page)->assertOk()->assertSee('Late Dealer')->assertSee('noindex', false)
+            ->assertDontSee('907778899')->assertDontSeeLivewire(\App\Livewire\LeadForm::class);
+
+        $company->recordPayment(1, 500000);
+        \Illuminate\Support\Facades\Cache::flush();
+        $this->get(route('partners.index'))->assertSee('Late Dealer');
+        $this->get('/sitemap.xml')->assertSee($page);
+        $this->get($page)->assertSee('907778899')->assertSeeLivewire(\App\Livewire\LeadForm::class);
+    }
+
+    public function test_owner_is_reminded_once_per_stage_and_told_about_the_payment(): void
+    {
+        Notification::fake();
+        $owner = $this->makeOwnerWithCompany(['trial_started_at' => now()]);
+        $company = $owner->company;
+        $this->makeOwnerWithCompany();   // no products yet: nothing to remind about
+        $count = fn (int $n) => Notification::assertSentTimes(SubscriptionNotice::class, $n);
+        $day = function (int $left) use ($company) {
+            $this->travelTo($company->trialEndsAt()->subDays($left)->setTime(5, 0));
+            $this->artisan('subscription:remind');
+            $this->artisan('subscription:remind');
+        };
+
+        $day(8);
+        $count(0);
+        $day(7);
+        $day(5);
+        $count(1);
+        $day(3);
+        $day(1);
+        $day(0);
+        $count(3);
+        $day(-1);
+        $day(-9);
+        $count(4);
+        Notification::assertSentTo($owner, SubscriptionNotice::class, fn ($n) => $n->event === 'expired');
+
+        $this->actingAs($this->makeAdmin())->post(route('admin.companies.subscription-payments.store', $company), ['months' => 1, 'amount' => 500000]);
+        Notification::assertSentTo($owner, SubscriptionNotice::class, fn ($n) => $n->event === 'paid'
+            && str_contains($n->toTelegram($owner), $company->fresh()->paid_until->format('d.m.Y')));
+        $this->artisan('subscription:remind');
+        $count(5);
     }
 }

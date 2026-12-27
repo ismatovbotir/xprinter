@@ -26,6 +26,9 @@ Schedule::command('reports:dealer-daily')->dailyAt('09:00')->timezone('Asia/Tash
 // Every morning the bot asks admins to update the platform USD rate or keep it
 Schedule::command('rates:ask-admin')->dailyAt('10:00')->timezone('Asia/Tashkent')->withoutOverlapping();
 
+// The free or paid period ends in 7, 3 or 1 days, or has ended: one message each to the owner
+Schedule::command('subscription:remind')->dailyAt('09:30')->timezone('Asia/Tashkent')->withoutOverlapping();
+
 // Region requests no dealer took within 24 hours: one message to admins, in working hours
 Schedule::command('leads:alert-unclaimed')->hourly()->between('9:00', '20:00')->timezone('Asia/Tashkent')->withoutOverlapping();
 

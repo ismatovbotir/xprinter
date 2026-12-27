@@ -57,6 +57,11 @@ class CompanyController extends Controller
 
         $payment = $company->recordPayment($data['months'], $data['amount'], $request->user(), $data['note'] ?? null);
 
+        Notification::send(
+            $company->users()->where('role', 'owner')->get(),
+            new \App\Notifications\SubscriptionNotice('paid', $payment->period_to->format('d.m.Y')),
+        );
+
         activity('subscription')->causedBy($request->user())->performedOn($company)
             ->withProperties($payment->only('months', 'amount', 'period_from', 'period_to'))
             ->log('payment recorded');

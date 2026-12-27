@@ -49,7 +49,7 @@ class SitemapController extends Controller
                 ];
             }
 
-            foreach (\App\Models\Company::where('status', 'approved')->whereNotNull('slug')->get(['slug', 'updated_at']) as $company) {
+            foreach (\App\Models\Company::listed()->whereNotNull('slug')->get(['slug', 'updated_at']) as $company) {
                 $urls[] = [
                     'loc'        => route('partners.show', $company->slug),
                     'lastmod'    => $company->updated_at?->toAtomString(),

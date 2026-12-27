@@ -79,7 +79,7 @@ class KnowledgeBase
     /** @return array<int, array> */
     public function partners(): array
     {
-        return Cache::remember('chatbot:partners', self::TTL, fn () => Company::where('status', 'approved')
+        return Cache::remember('chatbot:partners', self::TTL, fn () => Company::listed()
             ->with(['addresses.city.translations', 'addresses.city.region.translations', 'contacts'])
             ->get()
             ->map(fn (Company $c) => [
