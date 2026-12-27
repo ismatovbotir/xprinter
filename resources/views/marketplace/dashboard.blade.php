@@ -75,13 +75,7 @@
         <div style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:var(--ink);text-transform:uppercase;letter-spacing:0.05em">
             {{ $company->vat_status === 'payer' ? 'NDS to\'lovchi' : 'NDS to\'lovchi emas' }}
         </div>
-        @if($company->vat_status === 'non_payer')
-        <div style="margin-top:8px">
-            <a href="#" style="font-size:12px;color:var(--blue);text-decoration:none;font-weight:500">
-                Tekshiruv so'rash →
-            </a>
-        </div>
-        @endif
+        @include('marketplace.partials.vat-request')
     </div>
 
     <div class="card" style="padding:20px">
@@ -111,20 +105,24 @@
         <div class="card-title">Tezkor harakatlar</div>
     </div>
     <div style="padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
-        <a href="#" style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);transition:border-color 0.15s,background 0.15s" onmouseover="this.style.borderColor='var(--blue)';this.style.background='var(--bg-blue)'" onmouseout="this.style.borderColor='var(--line)';this.style.background=''">
+        @if(auth()->user()->hasPermission('manage_prices'))
+        <a href="{{ route('marketplace.assortiment.create') }}" style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);transition:border-color 0.15s,background 0.15s" onmouseover="this.style.borderColor='var(--blue)';this.style.background='var(--bg-blue)'" onmouseout="this.style.borderColor='var(--line)';this.style.background=''">
             <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             <span style="font-size:13.5px;font-weight:500">Mahsulot qo'shish</span>
         </a>
+        @endif
         @if(auth()->user()->isOwner())
         <a href="{{ route('marketplace.team.create') }}" style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);transition:border-color 0.15s,background 0.15s" onmouseover="this.style.borderColor='var(--blue)';this.style.background='var(--bg-blue)'" onmouseout="this.style.borderColor='var(--line)';this.style.background=''">
             <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
             <span style="font-size:13.5px;font-weight:500">Xodim qo'shish</span>
         </a>
         @endif
-        <a href="#" style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);transition:border-color 0.15s,background 0.15s" onmouseover="this.style.borderColor='var(--blue)';this.style.background='var(--bg-blue)'" onmouseout="this.style.borderColor='var(--line)';this.style.background=''">
+        @if(auth()->user()->isOwner())
+        <a href="{{ route('marketplace.company.show') }}" style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);transition:border-color 0.15s,background 0.15s" onmouseover="this.style.borderColor='var(--blue)';this.style.background='var(--bg-blue)'" onmouseout="this.style.borderColor='var(--line)';this.style.background=''">
             <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             <span style="font-size:13.5px;font-weight:500">Kompaniya profili</span>
         </a>
+        @endif
     </div>
 </div>
 

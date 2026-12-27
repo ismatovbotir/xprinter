@@ -9,11 +9,11 @@ use Illuminate\Notifications\Messages\MailMessage;
 /** A dealer finished onboarding: admins check the INN, confirm VAT and approve or reject. */
 class CompanyApplied extends BaseNotification
 {
-    public function __construct(public Company $company, public User $owner) {}
+    public function __construct(public Company $company, public User $owner, public bool $again = false) {}
 
     private function subject(): string
     {
-        return "Yangi kompaniya arizasi: «{$this->company->displayName()}»";
+        return ($this->again ? 'Qayta yuborilgan' : 'Yangi')." kompaniya arizasi: «{$this->company->displayName()}»";
     }
 
     /** @return string[] */

@@ -19,8 +19,9 @@
         </div>
         <div>
             <div style="font-family:'Manrope',sans-serif;font-size:16px;font-weight:700;color:#9F1239;margin-bottom:4px">Ariza rad etildi</div>
-            <div style="font-size:13px;color:#9F1239;opacity:0.8">Admin bilan bog'laning yoki yangi ariza yuboring</div>
+            <div style="font-size:13px;color:#9F1239;opacity:0.8">Ma'lumotlarni tuzating va arizani qayta yuboring</div>
         </div>
+        <a href="{{ route('marketplace.onboarding') }}" class="btn btn-primary ml-auto shrink-0">Tuzatish va qayta yuborish</a>
     </div>
 
     @else

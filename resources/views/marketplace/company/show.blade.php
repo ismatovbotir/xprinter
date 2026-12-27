@@ -108,12 +108,7 @@
                         <span style="width:6px;height:6px;border-radius:50%;background:var(--faint);display:inline-block"></span>
                         <span style="font-size:12px;font-weight:600;color:var(--muted)">NDS to'lovchi emas</span>
                     </span>
-                    <div style="margin-top:8px">
-                        <a href="#" style="font-size:12px;color:var(--blue);text-decoration:none;font-weight:500;display:inline-flex;align-items:center;gap:4px">
-                            <svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                            Tekshiruv so'rash
-                        </a>
-                    </div>
+                    @include('marketplace.partials.vat-request')
                     @endif
                 </div>
             </div>

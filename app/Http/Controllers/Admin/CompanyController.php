@@ -96,6 +96,10 @@ class CompanyController extends Controller
             $this->notifyOwners($company, 'vat');
         }
 
+        if ($company->vat_status === 'payer') {
+            $company->update(['vat_requested_at' => null]);
+        }
+
         return redirect()->route('admin.companies.show', $company)
             ->with('success', "«{$company->name}» yangilandi");
     }
@@ -156,7 +160,26 @@ class CompanyController extends Controller
         return back()->with('success', "«{$company->name}» servis markazi so'rovi rad etildi");
     }
 
-    /** @param 'approved'|'rejected'|'vat'|'service_approved'|'service_rejected' $event */
+    /** Confirm or refuse the "VAT payer" status the dealer declared. */
+    public function vatRequest(Request $request, Company $company): RedirectResponse
+    {
+        $data = $request->validate(['decision' => ['required', 'in:approve,reject']]);
+        abort_unless($company->hasPendingVatRequest(), 404);
+
+        if ($data['decision'] === 'approve') {
+            $company->update(['vat_status' => 'payer', 'vat_requested_at' => null]);
+            $this->notifyOwners($company, 'vat');
+
+            return back()->with('success', "«{$company->name}» QQS to'lovchi sifatida tasdiqlandi");
+        }
+
+        $company->update(['vat_requested_at' => null, 'vat_claimed' => null]);
+        $this->notifyOwners($company, 'vat_rejected');
+
+        return back()->with('success', "«{$company->name}» QQS so'rovi rad etildi");
+    }
+
+    /** @param 'approved'|'rejected'|'vat'|'vat_rejected'|'service_approved'|'service_rejected' $event */
     private function notifyOwners(Company $company, string $event): void
     {
         Notification::send($company->users()->where('role', 'owner')->get(), new CompanyStatusChanged($company, $event));

@@ -28,7 +28,7 @@ class Company extends Model
 
     protected $fillable = [
         'name', 'brand', 'inn', 'phone', 'legal_form', 'logo', 'slug',
-        'types', 'service_requested_at', 'status', 'vat_status', 'vat_claimed', 'registry_data', 'manufacturer_status', 'admin_note',
+        'types', 'service_requested_at', 'status', 'vat_status', 'vat_claimed', 'vat_requested_at', 'registry_data', 'manufacturer_status', 'admin_note',
         'trial_started_at', 'paid_until',
     ];
 
@@ -36,6 +36,7 @@ class Company extends Model
         'types'            => 'array',
         'registry_data'    => 'array',
         'service_requested_at' => 'datetime',
+        'vat_requested_at' => 'datetime',
         'trial_started_at' => 'datetime',
         'paid_until'       => 'date',
     ];
@@ -108,6 +109,12 @@ class Company extends Model
         return $this->service_requested_at !== null && ! $this->isServiceCenter();
     }
 
+    /** The owner says "VAT payer" and waits for an admin to confirm. */
+    public function hasPendingVatRequest(): bool
+    {
+        return $this->vat_requested_at !== null && $this->vat_status !== 'payer';
+    }
+
     /** Stable code that identifies a dealer without revealing its name (producer panel). */
     public function anonymousCode(): string
     {
@@ -117,6 +124,11 @@ class Company extends Model
     public function isPending(): bool
     {
         return $this->status === 'pending';
+    }
+
+    public function isRejected(): bool
+    {
+        return $this->status === 'rejected';
     }
 
     public function isApproved(): bool

@@ -250,8 +250,8 @@
     <div style="background:#FFF1F2;border-bottom:1px solid #FECDD3;padding:10px 24px;display:flex;align-items:center;gap:10px;font-size:13px;color:#9F1239">
         <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#9F1239;fill:none;stroke-width:2;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
         <strong>Ariza rad etildi.</strong>
-        Admin bilan bog'laning yoki yangi ariza yuboring.
-        <a href="{{ route('marketplace.pending') }}" style="color:#9F1239;text-decoration:underline;margin-left:auto;white-space:nowrap">Batafsil →</a>
+        Ma'lumotlarni tuzating va qayta yuboring.
+        <a href="{{ route('marketplace.onboarding') }}" style="color:#9F1239;text-decoration:underline;margin-left:auto;white-space:nowrap">Batafsil →</a>
     </div>
     @endif
 

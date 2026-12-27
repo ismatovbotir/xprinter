@@ -77,6 +77,9 @@
             <span class="badge badge-{{ $company->status }}">
               {{ match($company->status) { 'pending' => 'Kutilmoqda', 'approved' => 'Tasdiqlangan', 'rejected' => 'Rad etildi', default => $company->status } }}
             </span>
+            @if($company->hasPendingVatRequest())
+            <span class="badge badge-pending mt-1" title="QQS holatini tekshirish so'rovi">NDS?</span>
+            @endif
           </td>
           <td>
             <div class="actions-cell">

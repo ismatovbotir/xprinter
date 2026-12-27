@@ -8,13 +8,13 @@ use Illuminate\Notifications\Messages\MailMessage;
 /** Admin approved or rejected the company, or changed its VAT status. */
 class CompanyStatusChanged extends BaseNotification
 {
-    /** @param 'approved'|'rejected'|'vat'|'service_approved'|'service_rejected' $event */
+    /** @param 'approved'|'rejected'|'vat'|'vat_rejected'|'service_approved'|'service_rejected' $event */
     public function __construct(public Company $company, public string $event) {}
 
     private function text(): array
     {
         $c = $this->company;
-        $key = in_array($this->event, ['approved', 'rejected', 'service_approved', 'service_rejected'], true) ? $this->event : 'vat';
+        $key = in_array($this->event, ['approved', 'rejected', 'vat_rejected', 'service_approved', 'service_rejected'], true) ? $this->event : 'vat';
 
         $body = $key === 'vat'
             ? __($c->vat_status === 'payer' ? 'notify.vat_payer' : 'notify.vat_non_payer')

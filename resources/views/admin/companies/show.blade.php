@@ -138,7 +138,20 @@
           <span class="badge {{ $company->vat_status === 'payer' ? 'badge-approved' : 'badge-pending' }}">
             {{ $company->vat_status === 'payer' ? 'NDS to\'lovchi' : 'NDS to\'lovchi emas' }}
           </span>
-          @if($company->vat_claimed && $company->vat_claimed !== $company->vat_status)
+          @if($company->hasPendingVatRequest())
+          <div class="mt-2 rounded-xl border border-line-hi bg-bg-soft px-3 py-2.5">
+            <div class="mb-2 text-xs text-ink-soft">Diler aytgani: <strong>NDS to'lovchi</strong> · {{ $company->vat_requested_at->format('d.m.Y H:i') }}</div>
+            <div class="flex gap-2">
+              @foreach(['approve' => ['Tasdiqlash', 'btn-success'], 'reject' => ['Rad etish', 'btn-danger']] as $decision => [$text, $class])
+              <form method="POST" action="{{ route('admin.companies.vat-request', $company) }}">
+                @csrf @method('PATCH')
+                <input type="hidden" name="decision" value="{{ $decision }}">
+                <button type="submit" class="btn {{ $class }}">{{ $text }}</button>
+              </form>
+              @endforeach
+            </div>
+          </div>
+          @elseif($company->vat_claimed && $company->vat_claimed !== $company->vat_status)
           <div class="mt-2 text-xs text-ink-soft">
             Diler aytgani: <strong>{{ $company->vat_claimed === 'payer' ? "NDS to'lovchi" : "NDS to'lovchi emas" }}</strong>.
             <a href="{{ route('admin.companies.edit', $company) }}">Tekshirib, tasdiqlang</a>

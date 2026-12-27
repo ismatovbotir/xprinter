@@ -19,6 +19,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class OnboardingController extends Controller
 {
@@ -31,7 +32,7 @@ class OnboardingController extends Controller
     {
         $user = auth()->user();
 
-        if ($user->company) {
+        if ($user->company && ! $user->company->isRejected()) {
             return redirect()->route('marketplace.pending');
         }
 
@@ -42,9 +43,24 @@ class OnboardingController extends Controller
         $terms = PartnerTerm::current();
 
         return view('marketplace.onboarding', compact('countries', 'regions', 'cities', 'terms', 'user') + [
+            // A rejected application is corrected in the same form and sent again.
+            'company' => $user->company,
+            'address' => $user->company?->addresses()->oldest('id')->first(),
             'askPersonal' => $this->needsPersonalData($user),
             'canLookup' => $this->registry->isConfigured(),
         ]);
+    }
+
+    /** Application status; pointless once approved or before anything was sent. */
+    public function pending()
+    {
+        $company = auth()->user()->company;
+
+        return match (true) {
+            ! $company => redirect()->route('marketplace.onboarding'),
+            $company->isApproved() => redirect()->route('marketplace.dashboard'),
+            default => view('marketplace.pending'),
+        };
     }
 
     /** Fills the form from hippo.uz by INN; the owner can still edit everything. */
@@ -74,7 +90,8 @@ class OnboardingController extends Controller
     {
         $user = auth()->user();
 
-        if ($user->company) {
+        $rejected = $user->company;
+        if ($rejected && ! $rejected->isRejected()) {
             return redirect()->route('marketplace.pending');
         }
 
@@ -87,7 +104,7 @@ class OnboardingController extends Controller
             'address' => ['nullable', 'string', 'max:500'],
             'vat_claimed' => ['nullable', 'in:payer,non_payer'],
             'brand'   => ['required', 'string', 'max:255'],
-            'inn'     => ['required', 'regex:'.self::INN, 'unique:companies,inn'],
+            'inn'     => ['required', 'regex:'.self::INN, Rule::unique('companies', 'inn')->ignore($rejected?->id)],
             'phone'   => ['required', 'string', 'max:20'],
             'types'   => ['required', 'array', 'min:1'],
             'types.*' => ['in:retail,partner,service'],
@@ -104,20 +121,27 @@ class OnboardingController extends Controller
         // Our own copy for the admin, never what the browser sent (cached since the form's lookup).
         $registryData = rescue(fn () => $this->registry->find($data['inn']), report: false);
 
-        $company = Company::create([
-            'brand'               => $data['brand'],
-            'inn'                 => $data['inn'],
-            'phone'               => $data['phone'],
-            'types'               => $data['types'],
-            'status'              => 'pending',
-            'vat_status'          => 'non_payer', // confirmed only by an admin
-            'vat_claimed'         => $data['vat_claimed'] ?? null,
-            'registry_data'       => $registryData,
-            'legal_form'          => $data['legal_form'] ?? null,
-            'manufacturer_status' => 'none',
-            'name'                => $data['name'],
-            'slug'                => $this->uniqueSlug($data['brand']),
-        ]);
+        $fields = [
+            'name'             => $data['name'],
+            'brand'            => $data['brand'],
+            'inn'              => $data['inn'],
+            'phone'            => $data['phone'],
+            'legal_form'       => $data['legal_form'] ?? null,
+            'types'            => $data['types'],
+            'status'           => 'pending',
+            'vat_claimed'      => $data['vat_claimed'] ?? null,
+            'vat_requested_at' => ($data['vat_claimed'] ?? null) === 'payer' ? now() : null,
+            'registry_data'    => $registryData,
+        ];
+        // What an admin or the factory confirmed belongs to the legal entity, so a new INN starts from zero.
+        $unverified = ['vat_status' => 'non_payer', 'manufacturer_status' => 'none'];
+
+        if ($rejected) {
+            $rejected->update($fields + ['admin_note' => null] + ($rejected->inn === $data['inn'] ? [] : $unverified));
+            $company = $rejected;
+        } else {
+            $company = Company::create($fields + $unverified + ['slug' => $this->uniqueSlug($data['brand'])]);
+        }
 
         $user->update(['company_id' => $company->id] + (isset($data['mobile']) ? [
             'name' => $data['first_name'],
@@ -129,14 +153,11 @@ class OnboardingController extends Controller
             $company->acceptTerms($terms, $user, $request);
         }
 
-        Address::create([
-            'company_id' => $company->id,
-            'city_id'    => $data['city_id'],
-            'name'       => 'Asosiy manzil',
-            'description' => $data['address'] ?? null,
-        ]);
+        $address = $company->addresses()->oldest('id')->first()
+            ?? new Address(['company_id' => $company->id, 'name' => 'Asosiy manzil']);
+        $address->fill(['city_id' => $data['city_id'], 'description' => $data['address'] ?? null])->save();
 
-        Notification::send(User::where('role', 'admin')->get(), new CompanyApplied($company, $user));
+        Notification::send(User::where('role', 'admin')->get(), new CompanyApplied($company, $user, again: (bool) $rejected));
 
         return redirect()->route('marketplace.pending');
     }

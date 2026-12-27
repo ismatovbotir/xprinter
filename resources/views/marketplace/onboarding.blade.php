@@ -11,6 +11,10 @@
     </div>
 </div>
 
+@if($company?->admin_note)
+<div class="alert alert-danger"><span><strong>Rad etish sababi:</strong> {{ $company->admin_note }}</span></div>
+@endif
+
 {{-- Progress steps --}}
 <div style="display:flex;align-items:center;gap:0;margin-bottom:28px">
     @foreach([
@@ -77,7 +81,7 @@
                 <div class="flex gap-2">
                     <input type="text" id="f-inn" name="inn" inputmode="numeric" maxlength="20" required
                            class="form-input flex-1 font-mono {{ $errors->has('inn') ? 'is-invalid' : '' }}"
-                           value="{{ old('inn') }}" placeholder="123456789">
+                           value="{{ old('inn', $company?->inn) }}" placeholder="123456789">
                     @if($canLookup)
                     <button type="button" id="inn-lookup" class="btn btn-secondary">Ma'lumotni olish</button>
                     @endif
@@ -91,14 +95,14 @@
             <div class="form-group">
                 <label class="form-label" for="f-name">Kompaniyaning rasmiy nomi <span class="text-red">*</span></label>
                 <input type="text" id="f-name" name="name" class="form-input {{ $errors->has('name') ? 'is-invalid' : '' }}"
-                       value="{{ old('name') }}" placeholder="&quot;TECH TRADE&quot; MCHJ" required>
+                       value="{{ old('name', $company?->name) }}" placeholder="&quot;TECH TRADE&quot; MCHJ" required>
                 @error('name')<div class="invalid-feedback block">{{ $message }}</div>@enderror
             </div>
 
             <div class="form-group">
                 <label class="form-label" for="f-brand">Brend nomi <span class="text-red">*</span></label>
                 <input type="text" id="f-brand" name="brand" class="form-input {{ $errors->has('brand') ? 'is-invalid' : '' }}"
-                       value="{{ old('brand') }}" placeholder="Masalan: TechTrade" required>
+                       value="{{ old('brand', $company?->brand) }}" placeholder="Masalan: TechTrade" required>
                 @error('brand')<div class="invalid-feedback block">{{ $message }}</div>@enderror
                 <div class="form-hint">Xaridorlar saytda shu nomni ko&#039;radi</div>
             </div>
@@ -106,21 +110,21 @@
             <div class="form-group">
                 <label class="form-label" for="f-legal_form">Huquqiy shakl</label>
                 <input type="text" id="f-legal_form" name="legal_form" class="form-input {{ $errors->has('legal_form') ? 'is-invalid' : '' }}"
-                       value="{{ old('legal_form') }}" placeholder="MCHJ, YaTT, AJ…">
+                       value="{{ old('legal_form', $company?->legal_form) }}" placeholder="MCHJ, YaTT, AJ…">
                 @error('legal_form')<div class="invalid-feedback block">{{ $message }}</div>@enderror
             </div>
 
             <div class="form-group">
                 <label class="form-label" for="f-address">Manzil</label>
                 <input type="text" id="f-address" name="address" class="form-input {{ $errors->has('address') ? 'is-invalid' : '' }}"
-                       value="{{ old('address') }}" placeholder="Ko&#039;cha, uy">
+                       value="{{ old('address', $address?->description) }}" placeholder="Ko&#039;cha, uy">
                 @error('address')<div class="invalid-feedback block">{{ $message }}</div>@enderror
             </div>
 
             <div class="form-group">
                 <label class="form-label" for="f-phone">Kompaniya telefoni <span class="text-red">*</span></label>
                 <input type="tel" id="f-phone" name="phone" class="form-input {{ $errors->has('phone') ? 'is-invalid' : '' }}"
-                       value="{{ old('phone', $user->phone) }}" placeholder="+998 90 123 45 67" required>
+                       value="{{ old('phone', $company?->phone ?? $user->phone) }}" placeholder="+998 90 123 45 67" required>
                 @error('phone')<div class="invalid-feedback block">{{ $message }}</div>@enderror
             </div>
 
@@ -128,8 +132,8 @@
                 <label class="form-label" for="f-vat_claimed">QQS holati</label>
                 <select id="f-vat_claimed" name="vat_claimed" class="form-input">
                     <option value="">— Tanlang —</option>
-                    <option value="payer" @selected(old('vat_claimed') === 'payer')>QQS to'lovchi</option>
-                    <option value="non_payer" @selected(old('vat_claimed') === 'non_payer')>QQS to'lovchi emas</option>
+                    <option value="payer" @selected(old('vat_claimed', $company?->vat_claimed) === 'payer')>QQS to'lovchi</option>
+                    <option value="non_payer" @selected(old('vat_claimed', $company?->vat_claimed) === 'non_payer')>QQS to'lovchi emas</option>
                 </select>
                 @error('vat_claimed')<div class="invalid-feedback block">{{ $message }}</div>@enderror
                 <div class="form-hint">QQS holatini admin tasdiqlaydi. Shu paytgacha narxlar QQSsiz ko'rsatiladi</div>
@@ -148,7 +152,7 @@
                 ['value' => 'partner', 'label' => 'Hamkorlik (Partner)',       'desc' => 'Integratsiya, ERP/POS yechimlari'],
                 ['value' => 'service', 'label' => 'Servis markazi (Service)',  'desc' => "Ta'mirlash, texnik xizmat"],
             ] as $type)
-            @php $checked = in_array($type['value'], old('types', [])); @endphp
+            @php $checked = in_array($type['value'], old('types', $company?->types ?? [])); @endphp
             <label style="display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid {{ $checked ? 'var(--blue)' : 'var(--line)' }};border-radius:12px;cursor:pointer;transition:all .15s;background:{{ $checked ? 'var(--bg-blue)' : 'var(--surface)' }}">
                 <input type="checkbox" name="types[]" value="{{ $type['value'] }}"
                        {{ $checked ? 'checked' : '' }}
@@ -226,6 +230,7 @@
 </form>
 
 @php
+    $selectedCity = $cities->firstWhere('id', (int) old('city_id', $address?->city_id));
     $allRegionsData = $regions->map(fn($r) => [
         'id'         => $r->id,
         'country_id' => $r->country_id,
@@ -242,8 +247,8 @@ var allRegions = @json($allRegionsData);
 
 var allCities = @json($allCitiesData);
 
-var oldRegion = {{ old('region_id', 'null') }};
-var oldCity   = {{ old('city_id',   'null') }};
+var oldCity   = @json($selectedCity?->id);
+var oldRegion = @json($selectedCity?->region_id);
 
 function filterRegions(countryId) {
     var sel = document.getElementById('sel-region');

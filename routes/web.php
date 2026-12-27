@@ -189,6 +189,7 @@ Route::prefix('admin')
         Route::post('companies/{company}/subscription-payments', [CompanyController::class, 'recordPayment'])->name('companies.subscription-payments.store');
         Route::patch('companies/{company}/reject',  [CompanyController::class, 'reject'])->name('companies.reject');
         Route::patch('companies/{company}/service-request', [CompanyController::class, 'serviceRequest'])->name('companies.service-request');
+        Route::patch('companies/{company}/vat-request', [CompanyController::class, 'vatRequest'])->name('companies.vat-request');
         Route::resource('companies', CompanyController::class);
 
         // Users
@@ -244,7 +245,7 @@ Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:ow
     Route::get('onboarding',  [OnboardingController::class, 'show'])->name('onboarding');
     Route::post('onboarding', [OnboardingController::class, 'store'])->name('onboarding.store');
     Route::get('onboarding/company-info', [OnboardingController::class, 'companyInfo'])->name('onboarding.company-info')->middleware('throttle:15,1');
-    Route::get('pending',     fn() => view('marketplace.pending'))->name('pending');
+    Route::get('pending',     [OnboardingController::class, 'pending'])->name('pending');
 });
 
 // Partnership terms: reachable before acceptance (TermsAccepted redirects owners here)
@@ -288,6 +289,7 @@ Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:ow
         // Company profile
         Route::get('company',                         [MarketplaceCompanyController::class, 'show'])->name('company.show');
         Route::put('company',                         [MarketplaceCompanyController::class, 'update'])->name('company.update');
+        Route::post('company/vat-request',            [MarketplaceCompanyController::class, 'requestVatCheck'])->name('company.vat-request');
 
         // Company locations (list + modal form)
         Route::resource('locations', \App\Http\Controllers\Marketplace\LocationController::class)->only(['index', 'store', 'update', 'destroy']);

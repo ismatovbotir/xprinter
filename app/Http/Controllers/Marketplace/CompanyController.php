@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Marketplace;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Notifications\ServiceCenterRequested;
+use App\Notifications\VatCheckRequested;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Http\Request;
 
@@ -57,5 +58,18 @@ class CompanyController extends Controller
             : 'Kompaniya ma\'lumotlari yangilandi.';
 
         return back()->with('success', $message);
+    }
+
+    /** Only an admin sets vat_status; the owner can ask for a check. */
+    public function requestVatCheck()
+    {
+        $company = $this->company();
+
+        if ($company->vat_status !== 'payer' && ! $company->hasPendingVatRequest()) {
+            $company->update(['vat_requested_at' => now(), 'vat_claimed' => 'payer']);
+            Notification::send(User::where('role', 'admin')->get(), new VatCheckRequested($company));
+        }
+
+        return back()->with('success', __('vat_request.sent'));
     }
 }
