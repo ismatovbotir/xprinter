@@ -1,47 +1,30 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 
-@section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">{{ __('Reset Password') }}</div>
+@section('title', __('auth.reset'))
 
-                <div class="card-body">
-                    @if (session('status'))
-                        <div class="alert alert-success" role="alert">
-                            {{ session('status') }}
-                        </div>
-                    @endif
+@section('form')
+<div class="auth-card">
 
-                    <form method="POST" action="{{ route('password.email') }}">
-                        @csrf
+  <div class="auth-heading">{{ __('auth.reset') }}</div>
+  <div class="auth-subheading">{{ __('auth.reset_sub') }}</div>
 
-                        <div class="row mb-3">
-                            <label for="email" class="col-md-4 col-form-label text-md-end">{{ __('Email Address') }}</label>
+  @if(session('status'))<div class="auth-status" role="status">{{ session('status') }}</div>@endif
 
-                            <div class="col-md-6">
-                                <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autocomplete="email" autofocus>
+  <form method="POST" action="{{ route('password.email') }}">
+    @csrf
 
-                                @error('email')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="row mb-0">
-                            <div class="col-md-6 offset-md-4">
-                                <button type="submit" class="btn btn-primary">
-                                    {{ __('Send Password Reset Link') }}
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
+    <div class="form-group">
+      <label for="email" class="form-label">{{ __('auth.email') }}</label>
+      <input id="email" type="email" name="email" class="form-input {{ $errors->has('email') ? 'is-invalid' : '' }}" value="{{ old('email') }}" placeholder="example@mail.com" autocomplete="email" autofocus required>
+      @error('email')<span class="invalid-feedback">{{ $message }}</span>@enderror
     </div>
+
+    <button type="submit" class="btn-auth">{{ __('auth.reset_send') }}</button>
+  </form>
+
+</div>
+
+<div class="auth-footer">
+  <a href="{{ route('login') }}" class="auth-link">{{ __('auth.back_to_login') }}</a>
 </div>
 @endsection

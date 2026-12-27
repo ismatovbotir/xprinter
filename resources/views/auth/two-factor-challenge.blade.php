@@ -1,18 +1,18 @@
 @extends('layouts.auth')
 
-@section('title', 'Tasdiqlash kodi')
+@section('title', __('auth.code_title'))
 
 @section('form')
 <div class="auth-card">
 
-  <div class="auth-heading">Ikki bosqichli himoya</div>
-  <div class="auth-subheading">Authenticator ilovasidagi 6 xonali kodni kiriting</div>
+  <div class="auth-heading">{{ __('auth.two_factor') }}</div>
+  <div class="auth-subheading">{{ __('auth.two_factor_sub') }}</div>
 
   <form method="POST" action="{{ route('two-factor.verify') }}">
     @csrf
 
     <div class="form-group">
-      <label for="code" class="form-label">Kod</label>
+      <label for="code" class="form-label">{{ __('auth.code') }}</label>
       <input
         id="code"
         type="text"
@@ -32,7 +32,7 @@
       @enderror
     </div>
 
-    <button type="submit" class="btn-auth">Tasdiqlash</button>
+    <button type="submit" class="btn-auth">{{ __('auth.confirm') }}</button>
   </form>
 
 </div>
@@ -40,7 +40,7 @@
 <div class="auth-footer">
   <form method="POST" action="{{ route('logout') }}" style="display:inline">
     @csrf
-    <button type="submit" class="auth-link" style="background:none;border:0;cursor:pointer;font:inherit">Boshqa hisob bilan kirish</button>
+    <button type="submit" class="auth-link" style="background:none;border:0;cursor:pointer;font:inherit">{{ __('auth.other_account') }}</button>
   </form>
 </div>
 @endsection

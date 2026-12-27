@@ -6,8 +6,10 @@ use App\Models\Category;
 use App\Models\City;
 use App\Models\Parameter;
 use Database\Seeders\UzbekistanSeeder;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Notification;
 use Tests\Concerns\MakesCompanies;
 use Tests\TestCase;
 
@@ -17,7 +19,7 @@ class CabinetLanguageTest extends TestCase
 
     public function test_all_languages_have_the_same_keys(): void
     {
-        foreach (['cabinet', 'locations', 'vat_request', 'notify'] as $file) {
+        foreach (['cabinet', 'locations', 'vat_request', 'notify', 'auth', 'passwords'] as $file) {
             $keys = fn ($lang) => array_keys(Arr::dot(require lang_path("{$lang}/{$file}.php")));
             $this->assertSame($keys('uz'), $keys('ru'), $file);
             $this->assertSame($keys('uz'), $keys('en'), $file);
@@ -40,6 +42,30 @@ class CabinetLanguageTest extends TestCase
             }
             $this->get(route('profile.edit'))->assertOk()->assertSee($word)->assertDontSee('cabinet.');
         }
+    }
+
+    public function test_sign_in_pages_and_reset_email_follow_the_language(): void
+    {
+        Notification::fake();
+        $user = $this->makeUser('owner', $this->makeCompany(), ['lang' => 'ru']);
+        $this->get(route('lang.switch', 'ru'));
+
+        foreach (['login' => 'Войдите в свой аккаунт', 'register' => 'Регистрация дилера', 'password.request' => 'Восстановление пароля'] as $route => $text) {
+            $html = $this->get(route($route))->assertOk()->assertSee($text)->getContent();
+            $this->assertDoesNotMatchRegularExpression("/auth\\.[a-z]|Parol|Kirish|Reset Password/", strip_tags(preg_replace('~<(style|script).*?</\\1>~s', '', $html)), $route);
+        }
+        $this->get(route('password.reset', 'token'))->assertOk()->assertSee('Новый пароль');
+
+        $this->post(route('login'), ['email' => $user->email, 'password' => 'wrong-one'])
+            ->assertSessionHasErrors(['email' => 'Неверный email или пароль.']);
+
+        $this->post(route('password.email'), ['email' => $user->email])->assertSessionHas('status', __('passwords.sent', [], 'ru'));
+        Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+            app()->setLocale('ru');
+            $mail = $notification->toMail($user);
+
+            return $mail->subject === 'Восстановление пароля' && str_contains((string) $mail->render(), 'С уважением');
+        });
     }
 
     public function test_form_errors_are_translated(): void

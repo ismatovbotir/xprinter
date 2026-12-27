@@ -1,0 +1,12 @@
+{
+    "Hello!": "Assalomu alaykum!",
+    "Whoops!": "Xatolik!",
+    "Regards,": "Hurmat bilan,",
+    "Reset Password Notification": "Parolni tiklash",
+    "Reset Password": "Parolni tiklash",
+    "You are receiving this email because we received a password reset request for your account.": "Hisobingiz uchun parolni tiklash so'rovi keldi.",
+    "This password reset link will expire in :count minutes.": "Havola :count daqiqa amal qiladi.",
+    "If you did not request a password reset, no further action is required.": "Agar buni siz so'ramagan bo'lsangiz, hech narsa qilish shart emas.",
+    "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\ninto your web browser:": "«:actionText» tugmasi ishlamasa, quyidagi havolani brauzerga nusxalang:",
+    "All rights reserved.": "Barcha huquqlar himoyalangan."
+}

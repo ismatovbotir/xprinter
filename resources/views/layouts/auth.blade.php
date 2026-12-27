@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>@yield('title', 'Kirish') — Xprinter.uz</title>
+  <title>@yield('title', __('auth.login')) — Xprinter.uz</title>
   <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
   <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
@@ -234,6 +234,21 @@
 
     .btn-auth:active { transform: translateY(0); }
 
+    /* ── Language switcher + status message ────── */
+    .auth-langs { display: flex; gap: 4px; margin-bottom: 20px; }
+    .auth-langs a {
+      padding: 8px 12px; border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      color: var(--muted); text-decoration: none;
+    }
+    .auth-langs a:hover { color: var(--blue); }
+    .auth-langs a[aria-current] { background: var(--blue-soft); color: var(--blue-deep); }
+
+    .auth-status {
+      margin-bottom: 18px; padding: 12px 14px; border-radius: 12px;
+      background: #E0FAF3; color: #007A5A; font-size: 13px; font-weight: 600;
+    }
+
     /* ── Footer link ───────────────────────────── */
     .auth-footer {
       margin-top: 24px;
@@ -406,7 +421,7 @@
 
   <!-- ═══ Brand panel (desktop only) ═══════════ -->
   <div class="auth-brand">
-    <a href="{{ route('home') }}" class="brand-logo" style="text-decoration:none;color:inherit" aria-label="Xprinter.uz — bosh sahifa">
+    <a href="{{ route('home') }}" class="brand-logo" style="text-decoration:none;color:inherit" aria-label="Xprinter.uz — {{ __('auth.home') }}">
       <div class="brand-logomark">
         <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h8"/></svg>
       </div>
@@ -417,27 +432,27 @@
     </a>
 
     <div class="brand-body">
-      <div class="brand-headline">Dilerlar uchun&nbsp;platforma</div>
+      <div class="brand-headline">{{ __('auth.brand_headline') }}</div>
       <div class="brand-desc">
-        O'zbekistondagi rasmiy Xprinter distribyutorlari va dilerlari platformasi. Termoprinterlar, kafolat va servis — bir joyda.
+        {{ __('auth.brand_desc') }}
       </div>
       <div class="brand-stats">
         <div class="brand-stat">
           <div class="brand-stat-num">5+</div>
-          <div class="brand-stat-label">Yil bozorda</div>
+          <div class="brand-stat-label">{{ __('auth.stat_years') }}</div>
         </div>
         <div class="brand-stat">
           <div class="brand-stat-num">1000+</div>
-          <div class="brand-stat-label">O'rnatishlar</div>
+          <div class="brand-stat-label">{{ __('auth.stat_installs') }}</div>
         </div>
         <div class="brand-stat">
           <div class="brand-stat-num">12</div>
-          <div class="brand-stat-label">Oy kafolat</div>
+          <div class="brand-stat-label">{{ __('auth.stat_warranty') }}</div>
         </div>
       </div>
     </div>
 
-    <div class="brand-footer-text">Xprinter brendi: ISO 9001:2015 · CE · FCC · RoHS</div>
+    <div class="brand-footer-text">{{ __('auth.brand_certs') }}</div>
   </div>
 
   <!-- ═══ Form panel ════════════════════════════ -->
@@ -449,6 +464,12 @@
       </div>
       <div class="mobile-brand-name">XPRINTER</div>
     </div>
+
+    <nav class="auth-langs" aria-label="{{ __('auth.language') }}">
+      @foreach(['uz', 'ru', 'en'] as $code)
+      <a href="{{ route('lang.switch', $code) }}" rel="nofollow" @if(app()->getLocale() === $code) aria-current="true" @endif>{{ strtoupper($code) }}</a>
+      @endforeach
+    </nav>
 
     @yield('form')
 
