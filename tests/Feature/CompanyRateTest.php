@@ -203,4 +203,29 @@ class CompanyRateTest extends TestCase
 
         $this->assertSame(1299999, CompanyProduct::sole()->showcase_price);
     }
+
+    public function test_preview_lists_dollar_items_with_old_and_new_prices_and_saves_nothing(): void
+    {
+        $owner = $this->makeOwnerWithCompany();
+        $product = $this->makeProduct(['model_number' => 'XP-USD', 'min_price' => 1200000]);
+        $item = $this->offer($owner, $product, 100);
+        $this->offer($this->makeOwnerWithCompany(), $product, 55);   // another company's item
+        $sum = CompanyProduct::create(['company_id' => $owner->company_id, 'product_id' => $this->makeProduct()->id]);
+        $sum->prices()->create(['type' => 'retail', 'value' => 1000000, 'currency' => 'uzs']);
+
+        $this->actingAs($owner)->postJson(route('marketplace.rate.preview'), ['rate' => '12 850', 'round_to' => 10000, 'correction' => '-1'])
+            ->assertOk()->assertExactJson(['items' => [['name' => 'XP-USD', 'model' => 'XP-USD', 'usd' => 100, 'old' => 1280000, 'new' => 1289999]]]);
+        $this->assertDatabaseCount('rates', 0);
+        $this->assertSame(1280000, $item->fresh()->showcase_price);
+
+        $this->postJson(route('marketplace.rate.preview'), ['rate' => 11000, 'round_to' => 10])->assertStatus(422)->assertJsonValidationErrors('rate');
+
+        // Confirmed: exactly the previewed price is stored; "remove" previews the way back.
+        $this->save($owner, []);
+        $this->assertSame(1289999, $item->fresh()->showcase_price);
+        $this->postJson(route('marketplace.rate.preview'), ['remove' => 1])->assertJsonPath('items.0.old', 1289999)->assertJsonPath('items.0.new', 1280000);
+        $this->assertDatabaseCount('rates', 1);
+
+        $this->actingAs($this->makeUser('user', $owner->company))->postJson(route('marketplace.rate.preview'), ['remove' => 1])->assertForbidden();
+    }
 }

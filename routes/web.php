@@ -295,6 +295,7 @@ Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:ow
         // Own USD rate with rounding (valid 3 days)
         Route::get('rate',    [\App\Http\Controllers\Marketplace\RateController::class, 'edit'])->name('rate.edit');
         Route::put('rate',    [\App\Http\Controllers\Marketplace\RateController::class, 'update'])->name('rate.update');
+        Route::post('rate/preview', [\App\Http\Controllers\Marketplace\RateController::class, 'preview'])->name('rate.preview');
         Route::delete('rate', [\App\Http\Controllers\Marketplace\RateController::class, 'destroy'])->name('rate.destroy');
 
         // Company locations (list + modal form)

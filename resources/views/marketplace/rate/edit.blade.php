@@ -78,6 +78,7 @@
             <button type="submit" form="rate-remove" class="btn btn-ghost">{{ __('rate.remove') }}</button>
             @endif
         </div>
+        <div class="text-sm font-semibold text-[#b42318]" id="rate-failed" role="alert" hidden>{{ __('rate.preview_failed') }}</div>
         <div class="text-xs text-muted">{{ __('rate.period', ['days' => $days]) }}</div>
     </div>
 </form>
@@ -85,6 +86,31 @@
 @if($rate)
 <form method="POST" action="{{ route('marketplace.rate.destroy') }}" id="rate-remove">@csrf @method('DELETE')</form>
 @endif
+
+{{-- Prices before and after; the rate is saved only after "confirm". --}}
+<dialog id="rate-dialog" aria-labelledby="rate-dialog-title"
+        class="m-auto w-[calc(100%-2rem)] max-w-2xl rounded-2xl border border-line bg-surface p-0 text-ink shadow-card backdrop:bg-ink/45">
+    <div class="flex max-h-[85vh] flex-col gap-4 p-6">
+        <h2 id="rate-dialog-title" class="m-0 text-lg font-bold text-ink">{{ __('rate.confirm_title') }}</h2>
+        <p class="m-0 text-sm text-muted" data-text="{{ __('rate.confirm_text') }}"></p>
+        <div class="min-h-0 overflow-auto rounded-xl border border-line">
+            <table class="w-full min-w-0">
+                <thead class="sticky top-0">
+                    <tr>
+                        <th class="px-3 sm:px-5">{{ __('rate.item') }}</th>
+                        <th class="whitespace-normal px-2 text-right sm:px-5">{{ __('rate.price_now') }}</th>
+                        <th class="whitespace-normal px-3 text-right sm:px-5">{{ __('rate.price_new') }}</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <div class="flex flex-wrap justify-end gap-3">
+            <button type="button" class="btn btn-ghost" data-cancel>{{ __('rate.cancel') }}</button>
+            <button type="button" class="btn btn-primary" data-confirm-rate>{{ __('rate.confirm') }}</button>
+        </div>
+    </div>
+</dialog>
 
 <script>
 (function () {
@@ -105,6 +131,65 @@
     }
     form.addEventListener('input', render);
     render();
+
+    const dialog = document.getElementById('rate-dialog'), failed = document.getElementById('rate-failed');
+    const text = dialog.querySelector('[data-text]'), rows = dialog.querySelector('tbody');
+    let target = null;   // the form waiting for confirmation
+
+    function cell(value, classes) {
+        const td = document.createElement('td');
+        td.className = classes;
+        td.textContent = value;
+        return td;
+    }
+
+    function show(items) {
+        rows.replaceChildren(...items.map(function (item) {
+            const tr = document.createElement('tr'), changed = item.old !== item.new;
+            const name = cell(item.name, 'px-3 text-sm font-semibold text-ink sm:px-5');
+            const model = document.createElement('div');
+            model.className = 'font-mono text-[11px] font-normal text-muted';
+            model.textContent = item.model + ' · ' + fmt(item.usd) + ' USD';
+            name.append(model);
+            const price = n => n === null ? '—' : fmt(n);
+            tr.append(name,
+                cell(price(item.old), 'whitespace-nowrap px-2 text-right text-sm text-muted sm:px-5'),
+                cell(price(item.new), 'whitespace-nowrap px-3 text-right text-sm font-semibold sm:px-5 ' + (changed ? 'text-blue' : 'text-muted')));
+            return tr;
+        }));
+        text.textContent = text.dataset.text.replace(':count', items.length);
+        dialog.showModal();
+    }
+
+    async function ask(event) {
+        event.preventDefault();
+        target = event.target;
+        failed.hidden = true;
+        const button = event.submitter;
+        if (button) button.disabled = true;
+        const data = new FormData(form);
+        data.delete('_method');
+        if (target !== form) data.set('remove', '1');
+        try {
+            const res = await fetch(@json(route('marketplace.rate.preview')), { method: 'POST', headers: { Accept: 'application/json' }, body: data });
+            // Wrong values: the normal submit is refused too and shows the messages at the fields.
+            if (res.status === 422) return target.submit();
+            if (!res.ok) throw new Error(res.status);
+            const items = (await res.json()).items;
+            // Nothing to confirm when no price on the site changes.
+            if (!items.some(item => item.old !== item.new)) return target.submit();
+            show(items);
+        } catch (e) {
+            failed.hidden = false;
+        } finally {
+            if (button) button.disabled = false;
+        }
+    }
+
+    form.addEventListener('submit', ask);
+    document.getElementById('rate-remove')?.addEventListener('submit', ask);
+    dialog.querySelector('[data-cancel]').addEventListener('click', () => dialog.close());
+    dialog.querySelector('[data-confirm-rate]').addEventListener('click', function () { this.disabled = true; target.submit(); });
 })();
 </script>
 @endsection
