@@ -90,6 +90,18 @@ class MasterCatalogTest extends TestCase
             ->assertSee('1.5 million cuts');
     }
 
+    public function test_color_seeder_adds_the_main_colors_once_and_keeps_others(): void
+    {
+        $this->seed(\Database\Seeders\ColorSeeder::class);
+        $color = \App\Models\Parameter::sole();
+        $color->values()->create()->translations()->create(['lang' => 'uz', 'name' => 'Qizil']);
+        $this->seed(\Database\Seeders\ColorSeeder::class);
+
+        $this->assertSame(1, \App\Models\Parameter::count());
+        $names = $color->values()->with('translations')->get()->map(fn ($v) => $v->translations->firstWhere('lang', 'uz')->name);
+        $this->assertSame(['Oq', 'Kulrang', 'Qora', 'Qizil'], $names->all());
+    }
+
     public function test_master_catalog_seeder_builds_tree_and_products(): void
     {
         putenv('SEED_DOWNLOAD_IMAGES=false');
