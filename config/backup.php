@@ -211,7 +211,7 @@ return [
         'notifiable' => \Spatie\Backup\Notifications\Notifiable::class,
 
         'mail' => [
-            'to' => env('BACKUP_NOTIFY_EMAIL', 'info@xprinter.uz'),
+            'to' => env('BACKUP_NOTIFY_EMAIL') ?: 'info@xprinter.uz', // an empty value would crash every artisan command
 
             'from' => [
                 'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),

@@ -40,7 +40,7 @@ jobs:
           npm run build
 
       - name: Run tests
-        run: php artisan test --parallel --no-coverage
+        run: php artisan test --no-coverage
 
       - name: Code style (Pint, report only)
         run: vendor/bin/pint --test || true
