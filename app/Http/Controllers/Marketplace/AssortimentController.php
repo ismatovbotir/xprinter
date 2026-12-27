@@ -26,6 +26,19 @@ class AssortimentController extends Controller
         });
     }
 
+    /** Live "buyers will see" price for the form: the same calculation as the public site. */
+    public function quote(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $data = $request->validate([
+            'value' => ['required', 'integer', 'min:1', 'max:100000000000'],
+            'currency' => ['required', 'in:uzs,usd'],
+        ]);
+        $company = $this->company();
+        $price = Pricing::publicPrice((int) $data['value'], $data['currency'], $company->vat_status, $company->rate);
+
+        return response()->json(['price' => $price === null ? null : Pricing::format($price).' '.__('cabinet.som')]);
+    }
+
     private function company()
     {
         return auth()->user()->company;
@@ -111,7 +124,7 @@ class AssortimentController extends Controller
         $cp = CompanyProduct::create([
             'company_id'   => $company->id,
             'product_id'   => $data['product_id'],
-            'is_available' => $data['is_available'] ?? true,
+            'is_available' => $data['is_available'] ?? true, // the form always sends 0 or 1
             'quantity'     => $data['quantity'] ?? null,
         ]);
 
@@ -132,12 +145,20 @@ class AssortimentController extends Controller
                 ->withProperties(['ip' => $request->ip(), 'trial_days' => config('subscription.trial_days'), 'monthly_price' => config('subscription.monthly_price')])
                 ->log('trial started: terms accepted with first product');
 
-            return redirect()->route('marketplace.assortiment.index')
+            return $this->afterAdding($request, $product)
                 ->with('success', __('subscription.trial_started', ['date' => $company->trialEndsAt()->format('d.m.Y')]));
         }
 
-        return redirect()->route('marketplace.assortiment.index')
+        return $this->afterAdding($request, $product)
             ->with('success', __('cabinet.product_added'));
+    }
+
+    /** "Save and add another" goes back to the models of the same category. */
+    private function afterAdding(Request $request, Product $product): RedirectResponse
+    {
+        return $request->boolean('again')
+            ? redirect()->route('marketplace.assortiment.create', ['category' => $product->category_id])
+            : redirect()->route('marketplace.assortiment.index');
     }
 
     public function edit(CompanyProduct $companyProduct): View

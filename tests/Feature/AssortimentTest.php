@@ -98,4 +98,32 @@ class AssortimentTest extends TestCase
 
         $this->assertDatabaseHas('company_products', ['id' => $cp->id]);
     }
+
+    public function test_add_form_has_steps_and_returns_to_the_same_category(): void
+    {
+        $owner = $this->makeOwnerWithCompany(['trial_started_at' => now()]);
+        $product = $this->makeProduct();
+        $other = $this->makeProduct();
+
+        $this->actingAs($owner)->get(route('marketplace.assortiment.create'))->assertOk()
+            ->assertSee('data-step-tab="3"', false)->assertSee('data-category="'.$product->category_id.'"', false);
+
+        $this->post(route('marketplace.assortiment.store'), [
+            'product_id' => $product->id, 'price_retail' => 100, 'price_wholesale' => 90, 'currency' => 'uzs', 'is_available' => '0', 'again' => '1',
+        ])->assertRedirect(route('marketplace.assortiment.create', ['category' => $product->category_id]));
+
+        // "In stock" off is saved as off; an added model leaves the list.
+        $this->assertFalse($owner->company->companyProducts()->sole()->is_available);
+        $this->get(route('marketplace.assortiment.create'))->assertSee($other->model_number)->assertDontSee('data-name="'.$product->model_number.'"', false);
+    }
+
+    public function test_quote_shows_the_price_buyers_will_see(): void
+    {
+        $owner = $this->makeOwnerWithCompany(['vat_status' => 'payer']);
+        $url = fn (array $q) => route('marketplace.assortiment.quote', $q);
+
+        $this->assertStringStartsWith('1 120 000', $this->actingAs($owner)->getJson($url(['value' => 1000000, 'currency' => 'uzs']))->assertOk()->json('price'));
+        $this->getJson($url(['value' => 0, 'currency' => 'uzs']))->assertUnprocessable();
+        $this->actingAs($this->makeUser('user', $owner->company, ['permissions' => []]))->getJson($url(['value' => 1, 'currency' => 'uzs']))->assertForbidden();
+    }
 }

@@ -268,6 +268,7 @@ Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:ow
     // Assortiment (owner + user)
     Route::get('assortiment',                        [AssortimentController::class, 'index'])->name('assortiment.index');
     Route::get('assortiment/create',                 [AssortimentController::class, 'create'])->name('assortiment.create');
+    Route::get('assortiment/quote',                  [AssortimentController::class, 'quote'])->name('assortiment.quote')->middleware('throttle:120,1');
     Route::post('assortiment',                       [AssortimentController::class, 'store'])->name('assortiment.store');
     Route::get('assortiment/{companyProduct}/edit',  [AssortimentController::class, 'edit'])->name('assortiment.edit');
     Route::put('assortiment/{companyProduct}',       [AssortimentController::class, 'update'])->name('assortiment.update');

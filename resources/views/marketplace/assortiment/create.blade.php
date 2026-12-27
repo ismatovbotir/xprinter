@@ -2,137 +2,139 @@
 @section('title', __('cabinet.add_product'))
 @section('breadcrumb', __('cabinet.assortment'))
 
-@section('content')
+@php
+    $local = fn ($model) => $model ? (($model->translations->firstWhere('lang', app()->getLocale()) ?? $model->translations->first())?->name ?? $model->slug ?? "#{$model->id}") : null;
+    // Options the dealer picks for its own stock (colour, interface), by category.
+    $variants = $categories->mapWithKeys(fn ($c) => [$c->id => $c->parameters->filter(fn ($p) => $p->pivot->is_variant)->map(fn ($p) => [
+        'id' => $p->id, 'name' => $local($p),
+        'values' => $p->values->map(fn ($v) => ['id' => $v->id, 'name' => $local($v)])->values(),
+    ])->values()]);
+@endphp
 
+@section('content')
 <div class="page-header">
     <div>
         <div class="page-title">{{ __('cabinet.add_product') }}</div>
-        <div class="page-subtitle">{{ __('cabinet.choose_and_price') }}</div>
+        <div class="page-subtitle">{{ __('steps.subtitle') }}</div>
     </div>
-    <a href="{{ route('marketplace.assortiment.index') }}" class="btn btn-secondary">
+    <a href="{{ route('marketplace.assortiment.index') }}" class="btn btn-ghost">
         <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
         {{ __('cabinet.back') }}
     </a>
 </div>
 
-<div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start">
+@if($categories->isEmpty())
+<div class="card p-10 text-center text-muted">{{ __('cabinet.all_added') }}</div>
+@else
+<form method="POST" action="{{ route('marketplace.assortiment.store') }}" id="add-form" class="max-w-4xl"
+      data-start-category="{{ request()->integer('category') ?: '' }}">
+    @csrf
+    @if(!$company->trial_started_at)
+    <input type="hidden" name="subscription_accepted" id="subscription_accepted" value="0">
+    <div class="sub-hint mb-4">{{ __('subscription.status_not_started') }}</div>
+    @endif
 
-    {{-- Left: catalog browse --}}
-    <div style="display:flex;flex-direction:column;gap:16px">
-        @forelse($categories as $category)
-        @php
-            $catName = ($category->translations->firstWhere('lang', app()->getLocale()) ?? $category->translations->first())?->name ?? $category->translations->first()?->name;
-            if ($category->parent) {
-                $catName = (($category->parent->translations->firstWhere('lang', app()->getLocale()) ?? $category->parent->translations->first())?->name ?? $category->parent->slug) . ' › ' . $catName;
-            }
-            $variantParams = $category->parameters->filter(fn($p) => $p->pivot->is_variant)->map(fn($p) => [
-                'id'     => $p->id,
-                'name'   => ($p->translations->firstWhere('lang', app()->getLocale()) ?? $p->translations->first())?->name ?? __('cabinet.parameter', ['id' => $p->id]),
-                'values' => $p->values->map(fn($v) => [
-                    'id'   => $v->id,
-                    'name' => ($v->translations->firstWhere('lang', app()->getLocale()) ?? $v->translations->first())?->name ?? "#{$v->id}",
-                ])->values(),
-            ])->values();
-        @endphp
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title">{{ $catName }}</div>
+    @if($errors->any())
+    <div class="alert alert-danger mb-4">@foreach(array_unique($errors->all()) as $message)<div>{{ $message }}</div>@endforeach</div>
+    @endif
+
+    <ol class="m-0 mb-5 grid list-none grid-cols-3 gap-2 p-0">
+        @foreach([1 => 'steps.category', 2 => 'steps.product', 3 => 'steps.price'] as $n => $text)
+        <li>
+            <button type="button" data-step-tab="{{ $n }}" disabled
+                    class="group flex w-full cursor-pointer flex-col gap-1 rounded-xl border border-line bg-surface px-3 py-2.5 text-left font-sans disabled:cursor-default aria-[current=step]:border-blue aria-[current=step]:bg-bg-blue sm:px-4">
+                <span class="text-[13px] font-bold text-muted group-aria-[current=step]:text-blue-deep">{{ $n }}. {{ __($text) }}</span>
+                <span data-step-value="{{ $n }}" class="block h-4 w-full truncate text-xs text-ink-soft"></span>
+            </button>
+        </li>
+        @endforeach
+    </ol>
+
+    <div id="step-pick">
+        <input type="search" id="product-search" class="form-input mb-4 w-full" placeholder="{{ __('steps.search') }}" aria-label="{{ __('steps.search') }}" autocomplete="off">
+
+        <div id="step-category" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach($categories as $category)
+            <button type="button" data-category="{{ $category->id }}" data-name="{{ $local($category) }}"
+                    class="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4 text-left font-sans transition hover:border-blue hover:bg-bg-blue">
+                <span class="min-w-0">
+                    @if($category->parent)<span class="block text-xs text-muted">{{ $local($category->parent) }}</span>@endif
+                    <span class="block text-[15px] font-semibold text-ink">{{ $local($category) }}</span>
+                </span>
+                <span class="shrink-0 rounded-full bg-blue-soft px-2.5 py-0.5 text-xs font-semibold text-blue-deep">{{ $category->products->count() }}</span>
+            </button>
+            @endforeach
+        </div>
+
+        <div id="step-product" class="hidden! grid gap-3 sm:grid-cols-2">
+            @foreach($categories as $category)
+            @foreach($category->products as $product)
+            @php $name = $product->translation?->name ?? $product->model_number; @endphp
+            <label data-product data-in="{{ $category->id }}" data-find="{{ mb_strtolower($product->model_number.' '.$name) }}"
+                   class="flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-surface p-3 transition hover:border-blue hover:bg-bg-blue has-checked:border-blue has-checked:bg-bg-blue">
+                <input type="radio" name="product_id" value="{{ $product->id }}" class="size-4 shrink-0 accent-blue"
+                       data-name="{{ $product->model_number }}"
+                       data-floor="{{ json_encode(\App\Services\Pricing::floors($product, $company->vat_status, $company->rate)) }}"
+                       @checked((int) old('product_id') === $product->id)>
+                @if($product->photo)<img src="{{ Storage::disk('public')->url($product->photo) }}" alt="" loading="lazy" class="size-12 shrink-0 object-contain">@endif
+                <span class="min-w-0">
+                    <span class="block font-semibold text-ink">{{ $product->model_number }}</span>
+                    @if($name !== $product->model_number)<span class="block truncate text-xs text-muted">{{ $name }}</span>@endif
+                </span>
+            </label>
+            @endforeach
+            @endforeach
+        </div>
+        <p id="nothing-found" class="hidden! py-8 text-center text-muted">{{ __('steps.nothing') }}</p>
+    </div>
+
+    <div id="step-price" class="hidden! card p-6">
+        <div class="flex flex-col gap-4">
+            <div id="variant-fields" class="grid gap-4 empty:hidden sm:grid-cols-2"></div>
+
+            <div class="grid gap-4 sm:grid-cols-3">
+                <div class="form-group">
+                    <label class="form-label" for="p-currency">{{ __('cabinet.currency') }}</label>
+                    <select id="p-currency" name="currency" class="form-input">
+                        <option value="uzs" @selected(old('currency', 'uzs') === 'uzs')>{{ __('cabinet.uzs') }}</option>
+                        <option value="usd" @selected(old('currency') === 'usd')>{{ __('cabinet.usd') }}</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="p-retail">{{ __('cabinet.price_retail') }}</label>
+                    <input id="p-retail" type="number" name="price_retail" class="form-input @error('price_retail') error @enderror" value="{{ old('price_retail') }}" min="1" step="1" required>
+                    @include('marketplace.assortiment._floor', ['floor' => null])
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="p-partner">{{ __('cabinet.price_partner') }}</label>
+                    <input id="p-partner" type="number" name="price_wholesale" class="form-input @error('price_wholesale') error @enderror" value="{{ old('price_wholesale') }}" min="1" step="1" required>
+                </div>
             </div>
-            <div style="padding:0 20px 20px">
-                @foreach($category->products as $product)
-                @php $pName = $product->translation?->name ?? $product->model_number; @endphp
-                <label style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer" id="label-{{ $product->id }}">
-                    <input type="radio" name="product_id" value="{{ $product->id }}" form="add-form"
-                           data-floor="{{ json_encode(\App\Services\Pricing::floors($product, $company->vat_status, $company->rate)) }}"
-                       data-variant-params='{{ json_encode($variantParams) }}'
-                           style="width:16px;height:16px;accent-color:var(--blue);flex-shrink:0"
-                           onchange="selectProduct(this, {{ Js::from($pName) }}, {{ Js::from($product->model_number) }})">
-                    <div style="flex:1;min-width:0">
-                        <div style="font-weight:600;color:var(--ink);font-size:14px">{{ $pName }}</div>
-                        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:2px">{{ $product->model_number }}</div>
-                    </div>
+
+            <div id="quote" class="rounded-xl bg-bg-blue px-4 py-3 hidden! text-sm text-ink-soft">
+                {{ __('steps.buyers_see') }} <b id="quote-price" class="text-ink"></b>@if($company->vat_status === 'payer') <span class="text-muted">({{ __('steps.with_vat') }})</span>@endif
+            </div>
+
+            <div class="grid items-end gap-4 sm:grid-cols-3">
+                <div class="form-group">
+                    <label class="form-label" for="p-quantity">{{ __('cabinet.quantity') }}</label>
+                    <input id="p-quantity" type="number" name="quantity" class="form-input" value="{{ old('quantity') }}" placeholder="{{ __('cabinet.quantity_ph') }}" min="0">
+                </div>
+                <label class="flex cursor-pointer items-center gap-2.5 pb-3 text-sm text-ink sm:col-span-2">
+                    <input type="hidden" name="is_available" value="0">
+                    <input type="checkbox" name="is_available" value="1" class="size-4 accent-blue" @checked(old('is_available', '1') === '1')>
+                    {{ __('steps.in_stock') }}
                 </label>
-                @endforeach
+            </div>
+
+            <div class="flex flex-wrap gap-3 border-t border-line pt-5">
+                <button type="submit" class="btn btn-primary">{{ __('cabinet.add_to_assortment') }}</button>
+                <button type="submit" name="again" value="1" class="btn btn-ghost">{{ __('steps.save_more') }}</button>
             </div>
         </div>
-        @empty
-        <div class="card" style="padding:40px;text-align:center;color:var(--muted)">
-            {{ __('cabinet.all_added') }}
-        </div>
-        @endforelse
     </div>
-
-    {{-- Right: price form --}}
-    <div style="position:sticky;top:20px">
-        <form method="POST" action="{{ route('marketplace.assortiment.store') }}" id="add-form"
-              style="display:flex;flex-direction:column;gap:16px">
-            @csrf
-            <input type="hidden" name="product_id" id="selected_product_id" value="{{ old('product_id') }}">
-            @if(!$company->trial_started_at)
-            <input type="hidden" name="subscription_accepted" id="subscription_accepted" value="0">
-            <div class="sub-hint">{{ __('subscription.status_not_started') }}</div>
-            @error('subscription_accepted')<div class="alert alert-danger" style="margin:0">{{ $message }}</div>@enderror
-            @endif
-
-            <div class="card" style="padding:20px">
-                <div id="selected-label" style="padding:12px 0 16px;border-bottom:1px solid var(--line);margin-bottom:16px">
-                    <div style="font-size:13px;color:var(--muted);text-align:center">
-                        {{ __('cabinet.pick_left') }}
-                    </div>
-                </div>
-
-                <div style="display:flex;flex-direction:column;gap:14px">
-                    <div id="variant-fields" style="display:flex;flex-direction:column;gap:14px"></div>
-
-                    <div class="form-group" style="margin:0">
-                        <label class="form-label">{{ __('cabinet.currency') }}</label>
-                        <select name="currency" class="form-input">
-                            <option value="uzs" {{ old('currency', 'uzs') === 'uzs' ? 'selected' : '' }}>{{ __('cabinet.uzs') }}</option>
-                            <option value="usd" {{ old('currency') === 'usd' ? 'selected' : '' }}>{{ __('cabinet.usd') }}</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group" style="margin:0">
-                        <label class="form-label">{{ __('cabinet.price_retail') }}</label>
-                        <input type="number" name="price_retail" class="form-input @error('price_retail') is-invalid @enderror"
-                               value="{{ old('price_retail') }}" placeholder="0" min="1" step="1">
-                        @error('price_retail')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                        @include('marketplace.assortiment._floor', ['floor' => null])
-                    </div>
-
-                    <div class="form-group" style="margin:0">
-                        <label class="form-label">{{ __('cabinet.price_partner') }}</label>
-                        <input type="number" name="price_wholesale" class="form-input @error('price_wholesale') is-invalid @enderror"
-                               value="{{ old('price_wholesale') }}" placeholder="0" min="1" step="1">
-                        @error('price_wholesale')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-
-                    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)">
-                        <div>
-                            <div style="font-size:13px;font-weight:500;color:var(--ink)">{{ __('cabinet.available') }}</div>
-                            <div style="font-size:11px;color:var(--muted)">{{ __('cabinet.available_hint') }}</div>
-                        </div>
-                        <label style="position:relative;display:inline-block;width:42px;height:24px;cursor:pointer">
-                            <input type="checkbox" name="is_available" value="1" checked style="opacity:0;width:0;height:0">
-                            <span style="position:absolute;inset:0;background:var(--blue);border-radius:24px;transition:.2s"></span>
-                            <span style="position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s"></span>
-                        </label>
-                    </div>
-
-                    <div class="form-group" style="margin:0">
-                        <label class="form-label">{{ __('cabinet.quantity') }}</label>
-                        <input type="number" name="quantity" class="form-input"
-                               value="{{ old('quantity') }}" placeholder="{{ __('cabinet.quantity_ph') }}" min="0">
-                    </div>
-
-                    <button type="submit" class="btn btn-primary" style="width:100%">
-                        {{ __('cabinet.add_to_assortment') }}
-                    </button>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
+</form>
+@endif
 
 @if(!$company->trial_started_at)
 @php
@@ -185,71 +187,173 @@
     var check = document.getElementById('sub-accept');
     var go = document.getElementById('sub-continue');
     check.addEventListener('change', function () { go.disabled = !check.checked; });
+    var button = null;
     form.addEventListener('submit', function (e) {
-        if (accepted.value !== '1' && form.checkValidity()) { e.preventDefault(); modal.showModal(); }
+        if (accepted.value !== '1' && form.checkValidity()) { e.preventDefault(); button = e.submitter; modal.showModal(); }
     });
     go.addEventListener('click', function () {
         accepted.value = '1';
         modal.close();
-        form.requestSubmit ? form.requestSubmit() : form.submit();
+        form.requestSubmit(button);   // keeps "save and add another"
     });
 })();
 </script>
 @endif
 
+@if($categories->isNotEmpty())
 <script>
-function selectProduct(radio, name, model) {
-    document.getElementById('selected_product_id').value = radio.value;
-    document.getElementById('selected-label').innerHTML =
-        '<div style="font-weight:600;color:var(--ink);font-size:15px">' + name + '</div>' +
-        '<div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:var(--muted);margin-top:3px">' + model + '</div>';
-
-    renderVariantFields(JSON.parse(radio.dataset.variantParams || '[]'));
-    showPriceFloor(JSON.parse(radio.dataset.floor || 'null'));
-}
-
-function renderVariantFields(params) {
-    const container = document.getElementById('variant-fields');
-    container.innerHTML = '';
-
-    params.forEach(function (param) {
-        const wrap = document.createElement('div');
-        wrap.className = 'form-group';
-        wrap.style.margin = '0';
-
-        const label = document.createElement('label');
-        label.className = 'form-label';
-        label.textContent = param.name;
-        wrap.appendChild(label);
-
-        const select = document.createElement('select');
-        select.name = 'variant_values[' + param.id + ']';
-        select.className = 'form-input';
-        select.required = true;
-
-        const empty = document.createElement('option');
-        empty.value = '';
-        empty.textContent = @json(__('cabinet.choose'));
-        select.appendChild(empty);
-
-        param.values.forEach(function (value) {
-            const opt = document.createElement('option');
-            opt.value = value.id;
-            opt.textContent = value.name;
-            select.appendChild(opt);
-        });
-
-        wrap.appendChild(select);
-        container.appendChild(wrap);
-    });
-}
-
-// After a failed save, keep the product the dealer had picked.
 (function () {
-    const id = document.getElementById('selected_product_id').value;
-    const radio = id && document.querySelector('input[type="radio"][name="product_id"][value="' + CSS.escape(id) + '"]');
-    if (radio) { radio.checked = true; radio.dispatchEvent(new Event('change')); }
+    const form = document.getElementById('add-form');
+    const search = document.getElementById('product-search');
+    const parts = {pick: 'step-pick', category: 'step-category', product: 'step-product', price: 'step-price', nothing: 'nothing-found'};
+    for (const key in parts) parts[key] = document.getElementById(parts[key]);
+    const cards = [...form.querySelectorAll('[data-product]')];
+    const variants = @json($variants);
+    const oldVariants = {{ Js::from((object) old('variant_values', [])) }};
+    const quote = document.getElementById('quote');
+    let step = 1, category = null;
+
+    const hide = (el, yes) => el.classList.toggle('hidden!', yes);
+    const picked = () => form.querySelector('input[name="product_id"]:checked');
+
+    function show(next) {
+        step = next;
+        const term = search.value.trim().toLowerCase();
+        // Typing on the first step searches in all categories.
+        const listing = step === 2 || (step === 1 && term !== '');
+        hide(parts.pick, step === 3);
+        hide(parts.price, step !== 3);
+        hide(parts.category, listing);
+        hide(parts.product, !listing);
+
+        let found = 0;
+        cards.forEach(function (card) {
+            const fits = (step === 1 || card.dataset.in === category) && card.dataset.find.includes(term);
+            hide(card, !fits);
+            found += fits;
+        });
+        hide(parts.nothing, !listing || found > 0);
+
+        const radio = picked();
+        const chosen = form.querySelector('[data-category="' + category + '"]');
+        form.querySelector('[data-step-value="1"]').textContent = chosen ? chosen.dataset.name : '';
+        form.querySelector('[data-step-value="2"]').textContent = radio ? radio.dataset.name : '';
+        form.querySelectorAll('[data-step-tab]').forEach(function (tab) {
+            const n = +tab.dataset.stepTab;
+            tab.disabled = n === step || (n === 2 && !category) || (n === 3 && !radio);
+            n === step ? tab.setAttribute('aria-current', 'step') : tab.removeAttribute('aria-current');
+        });
+    }
+
+    // The browser's Back button returns to the step before.
+    function go(next) {
+        search.value = '';
+        history.pushState({step: next}, '');
+        show(next);
+        window.scrollTo({top: 0});
+    }
+    window.addEventListener('popstate', function (e) {
+        const back = e.state?.step || 1;
+        show(back === 3 && !picked() ? 1 : back);
+    });
+
+    function chooseCategory(id) {
+        if (category !== id && picked()) picked().checked = false;
+        category = id;
+    }
+
+    function chooseProduct(radio) {
+        category = radio.closest('[data-product]').dataset.in;
+        renderVariants(variants[category] || []);
+        showPriceFloor(JSON.parse(radio.dataset.floor || 'null'));
+    }
+
+    function renderVariants(list) {
+        const box = document.getElementById('variant-fields');
+        box.replaceChildren(...list.map(function (param) {
+            const wrap = document.createElement('div');
+            wrap.className = 'form-group';
+            const label = document.createElement('label');
+            label.className = 'form-label';
+            label.htmlFor = 'variant-' + param.id;
+            label.textContent = param.name;
+            const select = document.createElement('select');
+            select.id = label.htmlFor;
+            select.name = 'variant_values[' + param.id + ']';
+            select.className = 'form-input';
+            select.required = true;
+            select.add(new Option(@json(__('cabinet.choose')), ''));
+            param.values.forEach((value) => select.add(new Option(value.name, value.id)));
+            select.value = oldVariants[param.id] ?? '';
+            if (select.selectedIndex < 0) select.value = '';
+            wrap.append(label, select);
+            return wrap;
+        }));
+    }
+
+    form.querySelectorAll('[data-category]').forEach((button) => button.addEventListener('click', function () {
+        chooseCategory(button.dataset.category);
+        go(2);
+    }));
+    // A click opens the price step; arrow keys only move between models, Enter or Space opens it.
+    cards.forEach(function (card) {
+        const radio = card.querySelector('input');
+        card.addEventListener('click', function (e) {
+            // The browser also sends a click to the radio on arrow keys: that one has no mouse position.
+            if (e.target === radio && e.detail === 0) return show(step);
+            if (e.target !== radio) e.preventDefault();
+            radio.checked = true;
+            chooseProduct(radio);
+            go(3);
+        });
+        radio.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            radio.checked = true;
+            chooseProduct(radio);
+            go(3);
+        });
+    });
+    form.querySelectorAll('[data-step-tab]').forEach((tab) => tab.addEventListener('click', function () {
+        if (+tab.dataset.stepTab === 3) chooseProduct(picked());
+        go(+tab.dataset.stepTab);
+    }));
+    search.addEventListener('input', () => show(step));
+    search.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+
+    // What buyers will see, calculated by the server like on the public site.
+    let timer, request = 0;
+    function updateQuote() {
+        clearTimeout(timer);
+        const id = ++request;
+        const value = form.elements.price_retail.value;
+        if (!/^[1-9]\d*$/.test(value)) return hide(quote, true);
+        timer = setTimeout(async function () {
+            try {
+                const response = await fetch(@json(route('marketplace.assortiment.quote')) + '?' + new URLSearchParams({value: value, currency: form.elements.currency.value}), {headers: {Accept: 'application/json'}});
+                const price = response.ok ? (await response.json()).price : null;
+                if (id !== request) return;
+                hide(quote, !price);
+                document.getElementById('quote-price').textContent = price || '';
+            } catch (e) { hide(quote, true); }
+        }, 300);
+    }
+    form.elements.price_retail.addEventListener('input', updateQuote);
+    form.elements.currency.addEventListener('change', updateQuote);
+
+    // After a failed save: the price step with what was typed. After "save and add another": the same category.
+    const start = form.dataset.startCategory;
+    if (picked()) {
+        chooseProduct(picked());
+        updateQuote();
+        step = 3;
+    } else if (start && form.querySelector('[data-category="' + CSS.escape(start) + '"]')) {
+        category = start;
+        step = 2;
+    }
+    history.replaceState({step: step}, '');
+    show(step);
 })();
 </script>
-
+@endif
 @endsection
