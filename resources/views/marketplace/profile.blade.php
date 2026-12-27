@@ -1,4 +1,5 @@
-@extends('layouts.marketplace')
+{{-- Dealers and the producer: same page, own panel layout (ProfileController). --}}
+@extends($layout ?? 'layouts.marketplace')
 @section('title', __('cabinet.profile'))
 @section('breadcrumb', __('cabinet.profile'))
 
@@ -109,7 +110,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--bg-soft);border-radius:10px">
           <span style="font-size:13px;color:var(--muted)">{{ __('cabinet.role') }}</span>
           <span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--blue-deep);background:var(--blue-soft);padding:3px 10px;border-radius:20px">
-            {{ $user->isOwner() ? 'OWNER' : 'OPERATOR' }}
+            {{ $user->isProducer() ? 'PRODUCER' : ($user->isOwner() ? 'OWNER' : 'OPERATOR') }}
           </span>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--bg-soft);border-radius:10px">

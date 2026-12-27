@@ -1,107 +1,54 @@
 @extends('layouts.producer')
-@section('title', 'Dashboard')
-@section('breadcrumb', 'Dashboard')
 
 @section('content')
+@php $n = fn ($v) => number_format($v, 0, '.', ' '); @endphp
 
 <div class="page-header">
     <div>
-        <div class="page-title">Producer Dashboard</div>
-        <div class="page-subtitle">Xprinter Group — umumiy ko'rsatkichlar</div>
+        <div class="page-title">{{ __('producer.dashboard') }}</div>
+        <div class="page-subtitle">{{ __('producer.subtitle') }}</div>
     </div>
 </div>
 
-{{-- Dealer stats --}}
-<div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:24px">
-
-    <div class="stat-card">
-        <div class="stat-icon blue">
-            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        </div>
-        <div class="stat-label">Faol dilerlar</div>
-        <div class="stat-value">{{ $dealerCount }}</div>
+<div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+    @foreach(['dealers_active' => $dealerCount, 'dealers_authorized' => $partnerCount, 'dealers_pending' => $pendingCount, 'models' => $productCount] as $label => $value)
+    <div class="card p-5">
+        <div class="text-sm text-muted">{{ __("producer.{$label}") }}</div>
+        <div class="mt-1 text-3xl font-extrabold text-ink">{{ $n($value) }}</div>
     </div>
-
-    <div class="stat-card">
-        <div class="stat-icon green">
-            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-        </div>
-        <div class="stat-label">Authorized hamkorlar</div>
-        <div class="stat-value">{{ $partnerCount }}</div>
-    </div>
-
-    <div class="stat-card">
-        <div class="stat-icon orange">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        </div>
-        <div class="stat-label">Kutilayotgan</div>
-        <div class="stat-value">{{ $pendingCount }}</div>
-    </div>
-
-    <div class="stat-card">
-        <div class="stat-icon cyan">
-            <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-4 0v2M8 7V5a2 2 0 0 0-4 0v2"/></svg>
-        </div>
-        <div class="stat-label">Mahsulot modellari</div>
-        <div class="stat-value">{{ $productCount }}</div>
-    </div>
-
+    @endforeach
 </div>
 
-{{-- Serial stats --}}
-<div class="card" style="margin-bottom:20px">
-    <div class="card-header">
-        <div class="card-title">Seriya raqamlari</div>
-        <a href="{{ route('producer.serials.import') }}" class="btn btn-primary" style="height:34px;font-size:12px;padding:0 14px">
-            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            CSV import
-        </a>
+<div class="grid items-start gap-5 lg:grid-cols-2">
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">{{ __('producer.serials') }}</div>
+            <a href="{{ route('producer.serials.import') }}" class="btn btn-primary">{{ __('producer.import') }}</a>
+        </div>
+        <div class="p-5">
+            @foreach(['' => $serialTotal, 'available' => $serialAvailable, 'sold' => $serialSold, 'registered' => $serialRegistered, 'warranty_claim' => $serialClaims] as $status => $value)
+            <a href="{{ route('producer.serials.index', array_filter(['status' => $status])) }}" class="flex items-center justify-between border-b border-line py-3 text-sm text-ink no-underline last:border-0 hover:text-blue">
+                <span>{{ __($status ? "producer.status_{$status}" : 'producer.total') }}</span>
+                <span class="font-mono font-semibold">{{ $n($value) }}</span>
+            </a>
+            @endforeach
+        </div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));padding:20px;gap:16px">
 
-        <div style="text-align:center">
-            <div style="font-family:'Manrope',sans-serif;font-size:28px;font-weight:800;color:var(--ink)">{{ number_format($serialTotal) }}</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px">Jami</div>
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">{{ __('producer.by_type') }}</div>
+            <a href="{{ route('producer.partners.index') }}" class="btn btn-secondary">{{ __('producer.partners') }}</a>
         </div>
-
-        <div style="text-align:center">
-            <div style="font-family:'Manrope',sans-serif;font-size:28px;font-weight:800;color:var(--blue)">{{ number_format($serialAvailable) }}</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px">Mavjud</div>
+        <div class="p-5">
+            @foreach($byType as $type => $value)
+            <div class="flex items-center justify-between border-b border-line py-3 text-sm text-ink last:border-0">
+                <span>{{ __("producer.type_{$type}") }}</span>
+                <span class="font-mono font-semibold">{{ $n($value) }}</span>
+            </div>
+            @endforeach
+            <div class="mt-3 text-xs text-muted">{{ __('producer.by_type_hint') }}</div>
         </div>
-
-        <div style="text-align:center">
-            <div style="font-family:'Manrope',sans-serif;font-size:28px;font-weight:800;color:var(--green)">{{ number_format($serialSold) }}</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px">Sotilgan</div>
-        </div>
-
-        <div style="text-align:center">
-            <div style="font-family:'Manrope',sans-serif;font-size:28px;font-weight:800;color:var(--cyan)">{{ number_format($serialRegistered) }}</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px">Ro'yxatdan o'tgan</div>
-        </div>
-
     </div>
 </div>
-
-{{-- Quick links --}}
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
-    <a href="{{ route('producer.serials.index') }}" style="display:flex;align-items:center;gap:12px;padding:16px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);transition:border-color 0.15s" onmouseover="this.style.borderColor='var(--blue)'" onmouseout="this.style.borderColor='var(--line)'">
-        <div style="width:40px;height:40px;border-radius:12px;background:var(--blue-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0">
-            <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        </div>
-        <div>
-            <div style="font-weight:600;font-size:14px">Seriya raqamlari</div>
-            <div style="font-size:12px;color:var(--muted)">Ko'rish va filter</div>
-        </div>
-    </a>
-    <a href="{{ route('producer.partners.index') }}" style="display:flex;align-items:center;gap:12px;padding:16px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);transition:border-color 0.15s" onmouseover="this.style.borderColor='var(--blue)'" onmouseout="this.style.borderColor='var(--line)'">
-        <div style="width:40px;height:40px;border-radius:12px;background:#E0FAF3;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-            <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:var(--green);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        </div>
-        <div>
-            <div style="font-weight:600;font-size:14px">Hamkorlar</div>
-            <div style="font-size:12px;color:var(--muted)">Status boshqaruvi</div>
-        </div>
-    </a>
-</div>
-
 @endsection

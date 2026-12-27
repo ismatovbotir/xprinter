@@ -169,6 +169,7 @@
               default                   => 'Oddiy diler',
             } }}
           </span>
+          <div class="mt-1 text-xs text-muted">Zavod vakili uchun kod: <span class="font-mono text-ink">{{ $company->anonymousCode() }}</span></div>
         </div>
         <div>
           <div style="font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:var(--faint);margin-bottom:4px">Ro'yxatdan o'tgan</div>

@@ -20,12 +20,18 @@ class DashboardController extends Controller
         $serialSold      = ProductSerial::where('status', 'sold')->count();
         $serialRegistered= ProductSerial::where('status', 'registered')->count();
 
-        $productCount    = Product::count();
+        $productCount    = Product::printers()->count();
+
+        // Totals only, never which company.
+        $byType = collect(['retail', 'partner', 'service'])->mapWithKeys(fn ($type) => [
+            $type => Company::where('status', 'approved')->whereJsonContains('types', $type)->count(),
+        ]);
+        $serialClaims = ProductSerial::where('status', 'warranty_claim')->count();
 
         return view('producer.dashboard', compact(
             'dealerCount', 'partnerCount', 'pendingCount',
             'serialTotal', 'serialAvailable', 'serialSold', 'serialRegistered',
-            'productCount'
+            'productCount', 'byType', 'serialClaims'
         ));
     }
 }

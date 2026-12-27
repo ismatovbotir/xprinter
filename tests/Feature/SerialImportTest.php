@@ -22,13 +22,13 @@ class SerialImportTest extends TestCase
 
         $this->actingAs($producer)
             ->post(route('producer.serials.store'), ['product_id' => $product->id, 'csv' => $csv])
-            ->assertRedirect(route('producer.serials.index'))
+            ->assertRedirect(route('producer.serials.index', ['product_id' => $product->id]))
             // XP0001 already existed, XP0002 appears twice → 2 created, 2 skipped
-            ->assertSessionHas('success', fn ($msg) => str_contains($msg, '2 ta qo\'shildi') && str_contains($msg, '2 ta o\'tkazib'));
+            ->assertSessionHas('success', __('producer.import_done', ['created' => 2, 'skipped' => 2], 'uz'));
 
         $this->assertSame(3, ProductSerial::count());
         $this->assertDatabaseHas('product_serials', ['serial_number' => 'XP0003', 'status' => 'available', 'company_id' => null]);
-        $this->assertDatabaseHas('activity_log', ['log_name' => 'serials', 'event' => 'created', 'causer_id' => $producer->id]);
+        $this->assertDatabaseHas('activity_log', ['log_name' => 'serials', 'event' => 'imported', 'causer_id' => $producer->id]);
     }
 
     public function test_import_requires_product_and_file(): void

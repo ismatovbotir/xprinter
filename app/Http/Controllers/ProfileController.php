@@ -16,12 +16,14 @@ class ProfileController extends Controller
 
         $view = match(true) {
             $user->isAdmin()              => 'admin.profile',
-            $user->isOwner() || $user->isUser() => 'marketplace.profile',
-            $user->isProducer()           => 'producer.profile',
+            $user->isOwner() || $user->isUser() || $user->isProducer() => 'marketplace.profile',
             default                       => 'profile',
         };
 
-        return view($view, compact('user'));
+        return view($view, [
+            'user' => $user,
+            'layout' => $user->isProducer() ? 'layouts.producer' : 'layouts.marketplace',
+        ]);
     }
 
     public function update(Request $request): RedirectResponse

@@ -5,14 +5,21 @@ namespace App\Http\Controllers\Producer;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\ProductSerial;
+use App\Models\ServiceRequest;
+use App\Services\SerialImport;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class SerialController extends Controller
 {
     public function index(Request $request)
     {
         $query = ProductSerial::with('product.translation')
-            ->latest();
+            ->latest()->orderByDesc('id');
+
+        if ($search = ServiceRequest::normalizeSerial($request->string('q')->toString())) {
+            $query->where('serial_number', 'like', '%'.addcslashes($search, '%_\\').'%');
+        }
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -33,36 +40,34 @@ class SerialController extends Controller
         return view('producer.serials.import', compact('products'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request, SerialImport $import)
     {
         $data = $request->validate([
-            'product_id' => ['required', 'exists:products,id'],
+            'product_id' => ['required', Rule::in(Product::printers()->pluck('id'))],
             'csv'        => ['required', 'file', 'mimes:csv,txt', 'max:2048'],
-        ]);
+        ], [], ['product_id' => __('producer.model'), 'csv' => __('producer.file')]);
 
-        $file    = $request->file('csv');
-        $lines   = array_filter(array_map('trim', file($file->getRealPath())));
-        $created = 0;
-        $skipped = 0;
+        $result = $import->run(Product::findOrFail($data['product_id']), $request->file('csv')->get());
 
-        foreach ($lines as $line) {
-            $serial = trim(str_getcsv($line)[0] ?? '');
-            if (!$serial) continue;
+        $notes = array_values(array_filter([
+            $result['other'] ? __('producer.import_other', ['list' => $this->sample($result['other'])]) : null,
+            $result['invalid'] ? __('producer.import_invalid', ['list' => $this->sample($result['invalid'])]) : null,
+        ]));
 
-            if (ProductSerial::where('serial_number', $serial)->exists()) {
-                $skipped++;
-                continue;
-            }
-
-            ProductSerial::create([
-                'product_id'    => $data['product_id'],
-                'serial_number' => $serial,
-                'status'        => 'available',
-            ]);
-            $created++;
+        if (! $result['created'] && ! $result['skipped'] && ! $result['other']) {
+            return back()->withErrors(['csv' => [__('producer.import_empty'), ...$notes]])->withInput();
         }
 
-        return redirect()->route('producer.serials.index')
-            ->with('success', "Import yakunlandi: {$created} ta qo'shildi, {$skipped} ta o'tkazib yuborildi.");
+        return redirect()->route('producer.serials.index', ['product_id' => $data['product_id']])
+            ->with('success', __('producer.import_done', ['created' => $result['created'], 'skipped' => $result['skipped']]))
+            ->with('error', $notes ? implode(' ', $notes) : null);
+    }
+
+    /** The first ten numbers, then "and N more". */
+    private function sample(array $serials): string
+    {
+        $more = count($serials) - 10;
+
+        return implode(', ', array_slice($serials, 0, 10)).($more > 0 ? ' '.__('producer.and_more', ['count' => $more]) : '');
     }
 }

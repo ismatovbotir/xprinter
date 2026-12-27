@@ -1,62 +1,42 @@
 @extends('layouts.producer')
-@section('title', 'CSV Import')
-@section('breadcrumb', 'Seriya raqamlari')
+@section('title', __('producer.import'))
+@section('breadcrumb', __('producer.import'))
 
 @section('content')
-
 <div class="page-header">
     <div>
-        <div class="page-title">CSV Import</div>
-        <div class="page-subtitle">Seriya raqamlarini CSV orqali yuklash</div>
+        <div class="page-title">{{ __('producer.import') }}</div>
+        <div class="page-subtitle">{{ __('producer.import_sub') }}</div>
     </div>
-    <a href="{{ route('producer.serials.index') }}" class="btn btn-secondary">
-        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-        Orqaga
-    </a>
+    <a href="{{ route('producer.serials.index') }}" class="btn btn-secondary">{{ __('producer.back') }}</a>
 </div>
 
-<div>
-    <div class="card" style="padding:24px">
-        <form method="POST" action="{{ route('producer.serials.store') }}" enctype="multipart/form-data"
-              style="display:flex;flex-direction:column;gap:16px">
-            @csrf
-
-            <div class="form-group">
-                <label class="form-label">Mahsulot</label>
-                <select name="product_id" class="form-input @error('product_id') is-invalid @enderror">
-                    <option value="">Mahsulotni tanlang</option>
-                    @foreach($products as $product)
-                    <option value="{{ $product->id }}" {{ old('product_id') == $product->id ? 'selected' : '' }}>
-                        {{ $product->translation?->name ?? $product->model_number }}
-                        ({{ $product->model_number }})
-                    </option>
-                    @endforeach
-                </select>
-                @error('product_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">CSV fayl</label>
-                <input type="file" name="csv" accept=".csv,.txt"
-                       class="form-input @error('csv') is-invalid @enderror">
-                @error('csv')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                <div style="font-size:12px;color:var(--muted);margin-top:6px">
-                    Har bir qatorda bitta seriya raqam. Maksimal 2MB.
-                </div>
-            </div>
-
-            <div style="background:var(--bg-soft);border-radius:10px;padding:14px 16px;font-size:12.5px;color:var(--muted)">
-                <div style="font-weight:600;color:var(--ink-soft);margin-bottom:6px">CSV format:</div>
-                <code style="font-family:'JetBrains Mono',monospace;font-size:12px;display:block;line-height:1.8">SN123456789<br>SN987654321<br>SN111222333</code>
-                <div style="margin-top:8px">Mavjud seriya raqamlar o'tkazib yuboriladi (dublikat yo'q).</div>
-            </div>
-
-            <button type="submit" class="btn btn-primary" style="align-self:flex-start">
-                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                Yuklash
-            </button>
-        </form>
+<form method="POST" action="{{ route('producer.serials.store') }}" enctype="multipart/form-data" class="card flex flex-col gap-5 p-6">
+    @csrf
+    <div class="form-group">
+        <label class="form-label" for="product_id">{{ __('producer.model') }}</label>
+        <select id="product_id" name="product_id" required class="form-input @error('product_id') error @enderror">
+            <option value="">{{ __('producer.choose_model') }}</option>
+            @foreach($products as $product)
+            <option value="{{ $product->id }}" @selected(old('product_id') == $product->id)>{{ $product->model_number }}</option>
+            @endforeach
+        </select>
+        @error('product_id')<span class="form-error">{{ $message }}</span>@enderror
     </div>
-</div>
 
+    <div class="form-group">
+        <label class="form-label" for="csv">{{ __('producer.file') }}</label>
+        <input id="csv" type="file" name="csv" accept=".csv,.txt" required class="form-input @error('csv') error @enderror">
+        @foreach($errors->get('csv') as $message)<span class="form-error">{{ $message }}</span>@endforeach
+        <span class="form-hint">{{ __('producer.file_hint') }}</span>
+    </div>
+
+    <div class="rounded-xl bg-bg-soft p-4 text-sm text-muted">
+        <div class="mb-1 font-semibold text-ink-soft">{{ __('producer.example') }}</div>
+        <code class="block font-mono text-xs leading-relaxed text-ink">SN123456789<br>SN987654321</code>
+        <div class="mt-2">{{ __('producer.excel_hint') }}</div>
+    </div>
+
+    <div><button type="submit" class="btn btn-primary">{{ __('producer.upload') }}</button></div>
+</form>
 @endsection

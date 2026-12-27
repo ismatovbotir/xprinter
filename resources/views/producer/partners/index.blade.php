@@ -1,67 +1,51 @@
 @extends('layouts.producer')
-@section('title', 'Hamkorlar')
-@section('breadcrumb', 'Hamkorlar')
+@section('title', __('producer.partners'))
+@section('breadcrumb', __('producer.partners'))
 
 @section('content')
-
 <div class="page-header">
     <div>
-        <div class="page-title">Hamkorlar</div>
-        <div class="page-subtitle">{{ $partners->count() }} ta faol diler — faqat status boshqaruvi</div>
+        <div class="page-title">{{ __('producer.partners') }}</div>
+        <div class="page-subtitle">{{ __('producer.partners_sub') }}</div>
     </div>
 </div>
 
 <div class="card">
     @if($partners->isEmpty())
-    <div style="padding:48px;text-align:center;color:var(--muted)">Faol dilerlar yo'q</div>
+    <div class="p-12 text-center text-muted">{{ __('producer.partners_none') }}</div>
     @else
     <div class="table-wrap">
         <table>
             <thead>
                 <tr>
-                    <th>#</th>
-                    <th>Diler</th>
-                    <th>Faoliyat turi</th>
-                    <th>Xodimlar</th>
-                    <th>Hamkorlik statusi</th>
-                    <th style="width:200px">Status o'zgartirish</th>
+                    <th>{{ __('producer.code') }}</th>
+                    <th>{{ __('producer.activity') }}</th>
+                    <th>{{ __('producer.staff') }}</th>
+                    <th>{{ __('producer.badge') }}</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach($partners as $i => $partner)
+                @foreach($partners as $partner)
                 <tr>
-                    <td style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--faint)">{{ $i + 1 }}</td>
+                    {{-- Counts only, never dealer names: a stable anonymous code instead. --}}
+                    <td class="font-mono font-semibold text-ink">{{ $partner->anonymousCode() }}</td>
                     <td>
-                        {{-- Producer sees counts only, never dealer names (CLAUDE.md) — anonymous stable code instead. --}}
-                        <span style="font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--ink);font-size:13px">{{ $partner->anonymousCode() }}</span>
-                    </td>
-                    <td>
-                        <div style="display:flex;gap:5px;flex-wrap:wrap">
+                        <div class="flex flex-wrap gap-1.5">
                             @foreach($partner->types ?? [] as $type)
-                            <span class="type-tag {{ $type }}">{{ ['retail'=>'Chakana','partner'=>'Hamkor','service'=>'Servis'][$type] ?? $type }}</span>
+                            <span class="type-tag {{ $type }}">{{ __("producer.type_{$type}") }}</span>
                             @endforeach
                         </div>
                     </td>
-                    <td style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--ink)">{{ $partner->users_count }}</td>
+                    <td class="font-mono text-ink">{{ $partner->users_count }}</td>
                     <td>
-                        @if($partner->manufacturer_status === 'authorized_distributor')
-                        <span class="badge" style="background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;border:none">Auth. Distributor</span>
-                        @elseif($partner->manufacturer_status === 'authorized_partner')
-                        <span class="badge badge-approved">Auth. Partner</span>
-                        @else
-                        <span class="badge" style="background:var(--bg-soft);color:var(--muted);border:none">—</span>
-                        @endif
-                    </td>
-                    <td>
-                        <form method="POST" action="{{ route('producer.partners.status', $partner) }}"
-                              style="display:flex;gap:8px;align-items:center">
+                        <form method="POST" action="{{ route('producer.partners.status', $partner) }}" class="flex min-w-80 items-center gap-2">
                             @csrf @method('PATCH')
-                            <select name="manufacturer_status" class="form-input" style="font-size:12px;padding:6px 10px;height:auto"
-                                    onchange="this.form.submit()">
-                                <option value="none" {{ $partner->manufacturer_status === 'none' ? 'selected' : '' }}>Oddiy diler</option>
-                                <option value="authorized_partner" {{ $partner->manufacturer_status === 'authorized_partner' ? 'selected' : '' }}>Auth. Partner</option>
-                                <option value="authorized_distributor" {{ $partner->manufacturer_status === 'authorized_distributor' ? 'selected' : '' }}>Auth. Distributor</option>
+                            <select name="manufacturer_status" class="form-input" aria-label="{{ __('producer.badge') }} {{ $partner->anonymousCode() }}">
+                                @foreach(['none', 'authorized_partner', 'authorized_distributor'] as $badge)
+                                <option value="{{ $badge }}" @selected($partner->manufacturer_status === $badge)>{{ __("producer.badge_{$badge}") }}</option>
+                                @endforeach
                             </select>
+                            <button type="submit" class="btn btn-secondary">{{ __('producer.save') }}</button>
                         </form>
                     </td>
                 </tr>
@@ -69,7 +53,7 @@
             </tbody>
         </table>
     </div>
+    <div class="border-t border-line px-5 py-4 text-xs text-muted">{{ __('producer.badge_public') }}</div>
     @endif
 </div>
-
 @endsection

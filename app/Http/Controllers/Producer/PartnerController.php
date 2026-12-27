@@ -31,6 +31,8 @@ class PartnerController extends Controller
 
         $company->update($data);
 
-        return back()->with('success', 'Hamkorlik statusi yangilandi.');
+        return back()->with('success', __('producer.badge_saved', [
+            'code' => $company->anonymousCode(), 'badge' => __('producer.badge_'.$company->manufacturer_status),
+        ]));
     }
 }
