@@ -76,6 +76,7 @@
         function go(d) { i += d; if (i >= steps.length) return finish(); render(); }
         function render() {
             var s = steps[i], el = s.href ? link(s.href) : null, last = i === steps.length - 1;
+            if (el) el.dispatchEvent(new CustomEvent('nav:reveal', { bubbles: true }));   // open its menu group
             if (el && !visible(el)) el.scrollIntoView({ block: 'center' });
             var show = el && visible(el);
             pop.innerHTML = '<div class="ob-step">' + (i + 1) + ' ' + esc(L.of) + ' ' + steps.length + '</div>'

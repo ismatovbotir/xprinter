@@ -40,4 +40,15 @@ class PanelRedirectTest extends TestCase
     {
         $this->get('/panel')->assertRedirect(route('login'));
     }
+
+    public function test_every_panel_has_collapsible_menu_groups(): void
+    {
+        $pages = [
+            [\App\Models\User::factory()->create(['role' => 'admin']), 'admin.dashboard', 'admin'],
+            [\App\Models\User::factory()->create(['role' => 'producer']), 'producer.dashboard', 'producer'],
+        ];
+        foreach ($pages as [$user, $route, $panel]) {
+            $this->actingAs($user)->get(route($route))->assertOk()->assertSee('nav-section-label')->assertSee("'nav-groups:' + \"{$panel}\"", false);
+        }
+    }
 }

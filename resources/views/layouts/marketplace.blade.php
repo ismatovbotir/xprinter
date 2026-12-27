@@ -114,7 +114,7 @@
                 <svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
             </span>
             {{ __('cabinet.leads') }}
-            @if($newLeads)<span class="nav-badge">{{ $newLeads }}</span>@endif
+            @if($newLeads)<span class="nav-badge" data-nav-new>{{ $newLeads }}</span>@endif
         </a>
         @endif
 
@@ -130,7 +130,7 @@
                 <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
             </span>
             {{ __('cabinet.service') }}
-            @if($newService)<span class="nav-badge">{{ $newService }}</span>@endif
+            @if($newService)<span class="nav-badge" data-nav-new>{{ $newService }}</span>@endif
         </a>
         @endif
 
@@ -198,6 +198,7 @@
         @endif
 
     </nav>
+    @include('layouts._nav-groups', ['panel' => 'marketplace', 'open' => true])
 
     <div class="sidebar-footer">
         <a href="{{ route('profile.edit') }}" class="user-card" style="text-decoration:none">

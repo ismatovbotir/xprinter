@@ -57,6 +57,7 @@
                 Hamkorlar
             </a>
         </nav>
+        @include('layouts._nav-groups', ['panel' => 'producer', 'open' => true])
 
         <div class="sidebar-footer">
             <a href="{{ route('profile.edit') }}" class="user-card" style="text-decoration:none">

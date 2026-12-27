@@ -1223,7 +1223,7 @@
                 Xabarlar
                 @php($unreadMessagesCount = \App\Models\ClientMessage::where('sender', 'client')->where('is_read', false)->count())
                 @if($unreadMessagesCount)
-                <span class="nav-badge">{{ $unreadMessagesCount }}</span>
+                <span class="nav-badge" data-nav-new>{{ $unreadMessagesCount }}</span>
                 @endif
             </a>
 
@@ -1247,7 +1247,7 @@
                 Chatbot
                 @php($openBotQuestions = \App\Models\ChatbotQuestion::where('status', 'open')->count())
                 @if($openBotQuestions)
-                <span class="nav-badge">{{ $openBotQuestions }}</span>
+                <span class="nav-badge" data-nav-new>{{ $openBotQuestions }}</span>
                 @endif
             </a>
 
@@ -1331,6 +1331,7 @@
             </a>
 
         </nav>
+        @include('layouts._nav-groups', ['panel' => 'admin', 'open' => false])
 
         {{-- User footer --}}
         <div class="sidebar-footer">
