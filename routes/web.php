@@ -189,6 +189,13 @@ Route::prefix('admin')
         Route::get('companies/pending',             [CompanyController::class, 'pending'])->name('companies.pending');
         Route::patch('companies/{company}/approve', [CompanyController::class, 'approve'])->name('companies.approve');
         Route::post('companies/{company}/subscription-payments', [CompanyController::class, 'recordPayment'])->name('companies.subscription-payments.store');
+        Route::get('billing',                              [\App\Http\Controllers\Admin\BillingController::class, 'index'])->name('billing.index');
+        Route::get('billing/export',                       [\App\Http\Controllers\Admin\BillingController::class, 'export'])->name('billing.export');
+        Route::put('billing/settings',                     [\App\Http\Controllers\Admin\BillingController::class, 'settings'])->name('billing.settings');
+        Route::post('billing/invoices',                    [\App\Http\Controllers\Admin\BillingController::class, 'issue'])->name('billing.invoices.store');
+        Route::get('billing/invoices/{invoice}',           [\App\Http\Controllers\Admin\BillingController::class, 'show'])->name('billing.invoices.show');
+        Route::patch('billing/invoices/{invoice}/cancel',  [\App\Http\Controllers\Admin\BillingController::class, 'cancelInvoice'])->name('billing.invoices.cancel');
+        Route::patch('billing/payments/{payment}/cancel',  [\App\Http\Controllers\Admin\BillingController::class, 'cancelPayment'])->name('billing.payments.cancel');
         Route::patch('companies/{company}/reject',  [CompanyController::class, 'reject'])->name('companies.reject');
         Route::patch('companies/{company}/service-request', [CompanyController::class, 'serviceRequest'])->name('companies.service-request');
         Route::patch('companies/{company}/vat-request', [CompanyController::class, 'vatRequest'])->name('companies.vat-request');
@@ -300,6 +307,10 @@ Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:ow
         Route::get('company',                         [MarketplaceCompanyController::class, 'show'])->name('company.show');
         Route::put('company',                         [MarketplaceCompanyController::class, 'update'])->name('company.update');
         Route::post('company/vat-request',            [MarketplaceCompanyController::class, 'requestVatCheck'])->name('company.vat-request');
+
+        // Subscription: bills and payments
+        Route::get('billing',                    [\App\Http\Controllers\Marketplace\BillingController::class, 'index'])->name('billing.index');
+        Route::get('billing/invoices/{invoice}', [\App\Http\Controllers\Marketplace\BillingController::class, 'show'])->name('billing.invoices.show');
 
         // Own USD rate with rounding (valid 3 days)
         Route::get('rate',    [\App\Http\Controllers\Marketplace\RateController::class, 'edit'])->name('rate.edit');

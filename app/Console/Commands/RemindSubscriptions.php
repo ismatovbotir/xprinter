@@ -4,6 +4,8 @@ namespace App\Console\Commands;
 
 use App\Models\Company;
 use App\Notifications\SubscriptionNotice;
+use App\Services\Billing;
+use App\Services\Pricing;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Notification;
 
@@ -32,9 +34,12 @@ class RemindSubscriptions extends Command
             }
 
             $company->forceFill(['subscription_notice' => $key])->saveQuietly();
+            // The reminder comes with a bill for one month, unless one is already waiting.
+            $bill = $company->invoices()->where('status', 'open')->first() ?? Billing::issue($company, 1, notify: false);
             Notification::send(
                 $company->users()->where('role', 'owner')->get(),
-                new SubscriptionNotice($expired ? 'expired' : 'ending', $company->activeUntil()->format('d.m.Y'), $days),
+                new SubscriptionNotice($expired ? 'expired' : 'ending', $company->activeUntil()->format('d.m.Y'), $days,
+                    ['number' => $bill->number, 'months' => $bill->months, 'sum' => Pricing::format($bill->amount)]),
             );
             $sent++;
         });

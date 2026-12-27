@@ -135,7 +135,7 @@ class StatisticsReport
             ["Ta'mir so'rovlari", $between(ServiceRequest::class)->count(), $between(ServiceRequest::class, true)->count(), ''],
             ['Chat savollari', $chat(false), $comparable ? $chat(true) : null, ''],
             ['Yangi kompaniyalar', $between(Company::class)->count(), $between(Company::class, true)->count(), ''],
-            ["Obuna to'lovlari", (int) $between(SubscriptionPayment::class)->sum('amount'), (int) $between(SubscriptionPayment::class, true)->sum('amount'), "so'm"],
+            ["Obuna to'lovlari", (int) $between(SubscriptionPayment::class)->valid()->sum('amount'), (int) $between(SubscriptionPayment::class, true)->valid()->sum('amount'), "so'm"],
         ];
     }
 

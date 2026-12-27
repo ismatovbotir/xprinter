@@ -51,24 +51,19 @@ class CompanyController extends Controller
     public function recordPayment(Request $request, Company $company): RedirectResponse
     {
         $data = $request->validate([
-            'months' => ['required', 'integer', 'min:1', 'max:24'],
-            'amount' => ['required', 'integer', 'min:0', 'max:1000000000'],
-            'note'   => ['nullable', 'string', 'max:255'],
+            'months'  => ['required', 'integer', 'min:1', 'max:24'],
+            'amount'  => ['required', 'integer', 'min:0', 'max:1000000000'],
+            'note'    => ['nullable', 'string', 'max:255'],
+            'paid_on' => ['nullable', 'date', 'before_or_equal:today'],
+            'method'  => ['nullable', \Illuminate\Validation\Rule::in(array_keys(\App\Models\SubscriptionPayment::METHODS))],
         ]);
 
-        $payment = $company->recordPayment($data['months'], $data['amount'], $request->user(), $data['note'] ?? null);
+        $payment = \App\Services\Billing::pay($company, $data, $request->user());
 
-        Notification::send(
-            $company->users()->where('role', 'owner')->get(),
-            new \App\Notifications\SubscriptionNotice('paid', $payment->period_to->format('d.m.Y')),
-        );
+        $to = $request->boolean('from_billing') ? redirect()->route('admin.billing.index')
+            : redirect()->route('admin.companies.show', $company)->withFragment('subscription');
 
-        activity('subscription')->causedBy($request->user())->performedOn($company)
-            ->withProperties($payment->only('months', 'amount', 'period_from', 'period_to'))
-            ->log('payment recorded');
-
-        return redirect()->route('admin.companies.show', $company)->withFragment('subscription')
-            ->with('success', "To'lov qayd etildi: obuna " . $payment->period_to->format('d.m.Y') . ' gacha.');
+        return $to->with('success', "To'lov qayd etildi: {$company->displayName()}, obuna " . $payment->period_to->format('d.m.Y') . ' gacha.');
     }
 
     public function edit(Company $company): View

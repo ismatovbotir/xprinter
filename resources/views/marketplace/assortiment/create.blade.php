@@ -139,7 +139,7 @@
 
 @if(!$company->trial_started_at)
 @php
-    $subPrice = number_format(config('subscription.monthly_price'), 0, '.', ' ');
+    $subPrice = number_format(\App\Models\SiteSetting::current()->subscriptionPrice(), 0, '.', ' ');
     $subDays  = config('subscription.trial_days');
 @endphp
 {{-- First product = start of the subscription trial: show the short terms before saving. --}}

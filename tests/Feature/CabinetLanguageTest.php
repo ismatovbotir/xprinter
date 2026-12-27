@@ -19,7 +19,7 @@ class CabinetLanguageTest extends TestCase
 
     public function test_all_languages_have_the_same_keys(): void
     {
-        foreach (['cabinet', 'locations', 'vat_request', 'notify', 'auth', 'passwords', 'rate', 'requests', 'subscription_notice', 'staff', 'steps', 'parts'] as $file) {
+        foreach (['cabinet', 'locations', 'vat_request', 'notify', 'auth', 'passwords', 'rate', 'requests', 'subscription_notice', 'staff', 'steps', 'parts', 'billing', 'subscription_notice'] as $file) {
             $keys = fn ($lang) => array_keys(Arr::dot(require lang_path("{$lang}/{$file}.php")));
             $this->assertSame($keys('uz'), $keys('ru'), $file);
             $this->assertSame($keys('uz'), $keys('en'), $file);

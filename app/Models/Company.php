@@ -171,9 +171,15 @@ class Company extends Model
     // ── Subscription ─────────────────────────────────────────────
     // Trial starts with the first product in the assortment; then monthly fee (config/subscription.php).
 
+    /** Payments that count; ones cancelled as a mistake are only on the admin billing page. */
     public function subscriptionPayments(): HasMany
     {
-        return $this->hasMany(SubscriptionPayment::class)->latest('period_to');
+        return $this->hasMany(SubscriptionPayment::class)->whereNull('cancelled_at')->latest('period_to');
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class)->latest('id');
     }
 
     public function trialEndsAt(): ?\Carbon\CarbonInterface

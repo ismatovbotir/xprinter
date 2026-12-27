@@ -3,7 +3,7 @@
     $subStatus = $company->subscriptionStatus();
     $subUntil  = $company->activeUntil()?->format('d.m.Y');
     $subDays   = $company->daysLeft();
-    $subPrice  = number_format(config('subscription.monthly_price'), 0, '.', ' ');
+    $subPrice  = number_format(\App\Models\SiteSetting::current()->subscriptionPrice(), 0, '.', ' ');
     $subUrgent = $subStatus === 'expired' || ($subDays !== null && $subDays <= 7);
     $subText   = match ($subStatus) {
         'not_started' => __('subscription.status_not_started'),

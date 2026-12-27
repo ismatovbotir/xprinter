@@ -275,11 +275,12 @@
         $subLabels   = ['not_started' => ['Boshlanmagan', 'badge-pending'], 'trial' => ['Bepul davr', 'badge-approved'],
                         'active' => ["To'langan", 'badge-approved'], 'expired' => ['Muddati tugagan', 'badge-rejected']];
         $subPayments = $company->subscriptionPayments()->with('recorder')->get();
-        $monthly     = config('subscription.monthly_price');
+        $monthly     = \App\Models\SiteSetting::current()->subscriptionPrice();
     @endphp
     <div class="card" id="subscription">
       <div class="card-header">
         <div class="card-title">Obuna</div>
+        <a href="{{ route('admin.billing.index', ['q' => $company->inn ?: $company->name]) }}" class="ml-auto mr-3 text-[13px]">Hisob va to'lovlar</a>
         <span class="badge {{ $subLabels[$subStatus][1] }}">{{ $subLabels[$subStatus][0] }}</span>
       </div>
       <div style="padding:16px 22px;display:flex;flex-direction:column;gap:14px;font-size:13.5px;color:var(--ink-soft)">
@@ -319,7 +320,7 @@
           <div style="padding:6px 0;border-top:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap">
             <span style="font-family:'JetBrains Mono',monospace;font-weight:600">{{ $pay->period_from->format('d.m.Y') }} — {{ $pay->period_to->format('d.m.Y') }}</span>
             <span>{{ $pay->months }} oy · {{ number_format($pay->amount, 0, '.', ' ') }} so'm</span>
-            <span class="form-hint">{{ $pay->created_at->format('d.m.Y') }} · {{ $pay->recorder?->name ?? '—' }}{{ $pay->note ? ' · ' . $pay->note : '' }}</span>
+            <span class="form-hint">{{ ($pay->paid_on ?? $pay->created_at)->format('d.m.Y') }} · {{ $pay->recorder?->name ?? '—' }}{{ $pay->note ? ' · ' . $pay->note : '' }}</span>
           </div>
           @endforeach
         </div>
