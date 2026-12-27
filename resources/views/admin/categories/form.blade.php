@@ -277,64 +277,7 @@
       @foreach($category->parameters as $param)
       <div class="param-values-panel" data-parameter-id="{{ $param->id }}" style="display:none">
 
-        @if($param->values->isEmpty())
-        <div style="padding:14px;text-align:center;color:var(--muted);font-size:12px;background:var(--bg-soft);border-radius:8px;margin-bottom:10px">
-          Hali qiymatlar qo'shilmagan
-        </div>
-        @else
-        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
-          @foreach($param->values as $value)
-          <div style="display:flex;gap:6px;align-items:center">
-            <form method="POST" action="{{ route('admin.parameters.values.update', [$param, $value]) }}" style="display:flex;gap:6px;flex:1">
-              @csrf @method('PUT')
-              <input type="hidden" name="category_id" value="{{ $category->id }}">
-              @if($param->type === 'integer')
-              <input type="number" name="value" value="{{ $value->translations->firstWhere('lang','uz')?->name }}" class="form-input" style="font-size:12px;padding:6px 8px" placeholder="Son" required>
-              @else
-              <input type="text" name="name_uz" value="{{ $value->translations->firstWhere('lang','uz')?->name }}" class="form-input" style="font-size:12px;padding:6px 8px" placeholder="UZ" required>
-              <input type="text" name="name_ru" value="{{ $value->translations->firstWhere('lang','ru')?->name }}" class="form-input" style="font-size:12px;padding:6px 8px" placeholder="RU" required>
-              <input type="text" name="name_en" value="{{ $value->translations->firstWhere('lang','en')?->name }}" class="form-input" style="font-size:12px;padding:6px 8px" placeholder="EN" required>
-              @endif
-              <button type="submit" class="action-btn" title="Saqlash" style="flex-shrink:0">
-                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-              </button>
-            </form>
-            <form method="POST" action="{{ route('admin.parameters.values.destroy', [$param, $value]) }}"
-                  data-confirm="Qiymatni o'chirasizmi?">
-              @csrf @method('DELETE')
-              <input type="hidden" name="category_id" value="{{ $category->id }}">
-              <button type="submit" class="action-btn danger" title="O'chirish">
-                <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-              </button>
-            </form>
-          </div>
-          @endforeach
-        </div>
-        @endif
-
-        @if($param->type === 'boolean')
-        <div style="font-size:11px;color:var(--muted)">Ha/Yo'q qiymatlari avtomatik yaratiladi</div>
-        @elseif($param->type === 'integer')
-        <form method="POST" action="{{ route('admin.parameters.values.store', $param) }}" style="display:flex;gap:6px">
-          @csrf
-          <input type="hidden" name="category_id" value="{{ $category->id }}">
-          <input type="number" name="value" class="form-input" style="font-size:12px;padding:6px 8px" placeholder="Son, masalan: 203" required>
-          <button type="submit" class="btn btn-primary" style="padding:0 12px;flex-shrink:0" title="Qiymat qo'shish">
-            <svg viewBox="0 0 24 24" style="width:14px;height:14px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          </button>
-        </form>
-        @else
-        <form method="POST" action="{{ route('admin.parameters.values.store', $param) }}" style="display:flex;gap:6px">
-          @csrf
-          <input type="hidden" name="category_id" value="{{ $category->id }}">
-          <input type="text" name="name_uz" class="form-input" style="font-size:12px;padding:6px 8px" placeholder="UZ" required>
-          <input type="text" name="name_ru" class="form-input" style="font-size:12px;padding:6px 8px" placeholder="RU" required>
-          <input type="text" name="name_en" class="form-input" style="font-size:12px;padding:6px 8px" placeholder="EN" required>
-          <button type="submit" class="btn btn-primary" style="padding:0 12px;flex-shrink:0" title="Qiymat qo'shish">
-            <svg viewBox="0 0 24 24" style="width:14px;height:14px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          </button>
-        </form>
-        @endif
+        @include('admin.parameters._values', ['param' => $param, 'categoryId' => $category->id])
       </div>
       @endforeach
 

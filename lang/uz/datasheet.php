@@ -23,7 +23,7 @@ return [
     'terms' => [
         'weight' => 'Og\'irligi',
         'gross_weight' => 'Brutto og\'irligi',
-        'resolution' => 'Ruxsat',
+        'resolution' => 'Tiniqlik',
         'interface' => 'Interfeys',
         'interfaces' => 'Interfeys',
         'printing_method' => 'Chop etish usuli',

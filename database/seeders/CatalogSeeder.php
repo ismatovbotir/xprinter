@@ -63,7 +63,7 @@ class CatalogSeeder extends Seeder
                 ],
             ],
             // Integer type — bare numeric values, no per-language variation needed.
-            'dpi' => ['uz' => 'Ruxsat', 'ru' => 'Разрешение', 'en' => 'Resolution', 'type' => 'integer',
+            'dpi' => ['uz' => 'Tiniqlik', 'ru' => 'Разрешение', 'en' => 'Resolution', 'type' => 'integer',
                 'values' => [
                     ['uz' => '203', 'ru' => '203', 'en' => '203'],
                     ['uz' => '300', 'ru' => '300', 'en' => '300'],

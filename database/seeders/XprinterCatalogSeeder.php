@@ -71,7 +71,7 @@ class XprinterCatalogSeeder extends Seeder
     private const PARAMETER_NAMES = [
         'paper_width'  => 'Qog\'oz kengligi',
         'print_speed'  => 'Chop etish tezligi',
-        'dpi'          => 'Ruxsat',
+        'dpi'          => 'Tiniqlik',
         'interface'    => 'Interfeys',
         'connectivity' => 'Ulanish',
         'autocutter'   => 'Avtokesuvchi',
@@ -205,7 +205,7 @@ class XprinterCatalogSeeder extends Seeder
         $facts = fn (string $lang) => array_filter([
             isset($p['paper_width']) ? ['uz' => "qog'oz kengligi {$p['paper_width']}", 'ru' => 'ширина бумаги ' . $this->ru($p['paper_width'])][$lang] : null,
             isset($p['print_speed']) ? ['uz' => "tezlik {$p['print_speed']} gacha", 'ru' => 'скорость до ' . $this->ru($p['print_speed'])][$lang] : null,
-            isset($p['dpi']) ? ['uz' => "ruxsat {$p['dpi']} dpi", 'ru' => "разрешение {$p['dpi']} dpi"][$lang] : null,
+            isset($p['dpi']) ? ['uz' => "tiniqlik {$p['dpi']} dpi", 'ru' => "разрешение {$p['dpi']} dpi"][$lang] : null,
             isset($p['interface']) ? ['uz' => 'interfeyslar: ' . implode(', ', $p['interface']), 'ru' => 'интерфейсы: ' . implode(', ', $p['interface'])][$lang] : null,
             isset($p['connectivity']) ? ['uz' => 'ulanish: ' . implode(', ', $p['connectivity']), 'ru' => 'подключение: ' . implode(', ', $p['connectivity'])][$lang] : null,
             ($p['autocutter'] ?? null) === 'yes' ? ['uz' => 'avtokesuvchi bor', 'ru' => 'с автообрезчиком'][$lang] : null,

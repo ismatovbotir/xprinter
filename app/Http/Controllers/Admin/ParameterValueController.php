@@ -20,7 +20,7 @@ class ParameterValueController extends Controller
             $value->translations()->create(['lang' => $lang, 'name' => $name]);
         }
 
-        return $this->redirectBack($request, success: "«{$label}» qiymati qo'shildi");
+        return $this->redirectBack($request, $parameter, success: "«{$label}» qiymati qo'shildi");
     }
 
     public function update(Request $request, Parameter $parameter, ParameterValue $value): RedirectResponse
@@ -31,7 +31,7 @@ class ParameterValueController extends Controller
             $value->translations()->updateOrCreate(['lang' => $lang], ['name' => $name]);
         }
 
-        return $this->redirectBack($request, success: "«{$label}» yangilandi");
+        return $this->redirectBack($request, $parameter, success: "«{$label}» yangilandi");
     }
 
     public function destroy(Request $request, Parameter $parameter, ParameterValue $value): RedirectResponse
@@ -39,12 +39,12 @@ class ParameterValueController extends Controller
         $name = $value->translations->firstWhere('lang', 'uz')?->name ?? "#{$value->id}";
 
         if ($value->products()->exists() || $value->companyProductSelections()->exists()) {
-            return $this->redirectBack($request, error: "«{$name}» qiymatini o'chirib bo'lmaydi — u mahsulotlarda yoki dilerlar assortimentida ishlatilmoqda");
+            return $this->redirectBack($request, $parameter, error: "«{$name}» qiymatini o'chirib bo'lmaydi — u mahsulotlarda yoki dilerlar assortimentida ishlatilmoqda");
         }
 
         $value->delete();
 
-        return $this->redirectBack($request, success: "«{$name}» o'chirildi");
+        return $this->redirectBack($request, $parameter, success: "«{$name}» o'chirildi");
     }
 
     /**
@@ -75,12 +75,12 @@ class ParameterValueController extends Controller
         ];
     }
 
-    private function redirectBack(Request $request, ?string $success = null, ?string $error = null): RedirectResponse
+    private function redirectBack(Request $request, Parameter $parameter, ?string $success = null, ?string $error = null): RedirectResponse
     {
         $categoryId = $request->input('category_id');
         $redirect = $categoryId
             ? redirect()->route('admin.categories.edit', $categoryId)
-            : redirect()->route('admin.parameters.index');
+            : redirect()->route('admin.parameters.edit', $parameter);
 
         return $error ? $redirect->with('error', $error) : $redirect->with('success', $success);
     }

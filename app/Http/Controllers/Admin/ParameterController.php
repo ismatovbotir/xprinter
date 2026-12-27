@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Category;
 use App\Models\Parameter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,8 +12,7 @@ class ParameterController extends Controller
 {
     public function index(Request $request): View
     {
-        $parameters = Parameter::with('translations')
-            ->withCount('categories')
+        $parameters = Parameter::with('translations', 'values.translations')
             ->when($request->search, fn($q) =>
                 $q->whereHas('translations', fn($t) =>
                     $t->where('name', 'like', "%{$request->search}%")
@@ -29,8 +27,7 @@ class ParameterController extends Controller
 
     public function create(): View
     {
-        $categories = Category::with('translations')->get();
-        return view('admin.parameters.form', compact('categories'));
+        return view('admin.parameters.form');
     }
 
     public function store(Request $request): RedirectResponse
@@ -38,6 +35,7 @@ class ParameterController extends Controller
         $request->validate([
             'name_uz'       => 'required|string|max:255',
             'name_ru'       => 'required|string|max:255',
+            'name_en'       => 'required|string|max:255',
             'type'          => 'nullable|in:' . implode(',', Parameter::TYPES),
             'category_ids'  => 'nullable|array',
             'category_ids.*'=> 'exists:categories,id',
@@ -69,15 +67,15 @@ class ParameterController extends Controller
                 ->with('success', "«{$request->name_uz}» parametri qo'shildi");
         }
 
-        return redirect()->route('admin.parameters.index')
-            ->with('success', "«{$request->name_uz}» parametri qo'shildi");
+        // Straight to the edit page: its values are added there.
+        return redirect()->route('admin.parameters.edit', $parameter)
+            ->with('success', "«{$request->name_uz}» parametri qo'shildi. Endi qiymatlarini kiriting");
     }
 
     public function edit(Parameter $parameter): View
     {
-        $parameter->load('translations', 'categories');
-        $categories = Category::with('translations')->get();
-        return view('admin.parameters.form', compact('parameter', 'categories'));
+        $parameter->load('translations', 'values.translations');
+        return view('admin.parameters.form', compact('parameter'));
     }
 
     public function update(Request $request, Parameter $parameter): RedirectResponse
@@ -85,9 +83,8 @@ class ParameterController extends Controller
         $request->validate([
             'name_uz'       => 'required|string|max:255',
             'name_ru'       => 'required|string|max:255',
+            'name_en'       => 'required|string|max:255',
             'type'          => 'nullable|in:' . implode(',', Parameter::TYPES),
-            'category_ids'  => 'nullable|array',
-            'category_ids.*'=> 'exists:categories,id',
         ]);
 
         foreach (['uz', 'ru', 'en'] as $lang) {
@@ -103,17 +100,6 @@ class ParameterController extends Controller
             if ($parameter->type === 'boolean' && $parameter->values()->count() === 0) {
                 $this->seedBooleanValues($parameter);
             }
-        }
-
-        // Only the standalone parameter form submits every category checkbox at once —
-        // the quick-edit slide-over on the category page must not wipe out this
-        // parameter's other category attachments just because it didn't resend them.
-        if ($request->boolean('sync_categories')) {
-            $sync = [];
-            foreach ($request->category_ids ?? [] as $i => $catId) {
-                $sync[$catId] = ['sort_order' => $i];
-            }
-            $parameter->categories()->sync($sync);
         }
 
         if ($request->filled('category_id')) {

@@ -35,7 +35,9 @@
         <tr>
           <th>Nomi (UZ)</th>
           <th>Nomi (RU)</th>
-          <th style="width:130px;text-align:center">Kategoriyalar</th>
+          <th>Nomi (EN)</th>
+          <th class="w-28">Turi</th>
+          <th>Qiymatlar</th>
           <th style="width:80px"></th>
         </tr>
       </thead>
@@ -48,10 +50,10 @@
           <td style="color:var(--ink-soft)">
             {{ $parameter->translations->firstWhere('lang','ru')?->name ?? '—' }}
           </td>
-          <td style="text-align:center">
-            <span style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--blue)">
-              {{ $parameter->categories_count }}
-            </span>
+          <td class="text-ink-soft">{{ $parameter->translations->firstWhere('lang','en')?->name ?? '—' }}</td>
+          <td class="font-mono text-xs text-muted">{{ $parameter->type }}</td>
+          <td class="max-w-xs text-xs text-ink-soft">
+            {{ $parameter->values->take(4)->map(fn ($v) => $v->translations->firstWhere('lang', 'uz')?->name)->filter()->join(', ') ?: '—' }}@if($parameter->values->count() > 4)<span class="text-muted"> +{{ $parameter->values->count() - 4 }}</span>@endif
           </td>
           <td>
             <div class="actions-cell">
@@ -70,7 +72,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="4" style="text-align:center;color:var(--muted);padding:48px 20px">
+          <td colspan="6" style="text-align:center;color:var(--muted);padding:48px 20px">
             @if(request('search'))
               «{{ request('search') }}» bo'yicha natija topilmadi
             @else

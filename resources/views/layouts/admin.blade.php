@@ -1058,7 +1058,7 @@
 
             <a href="{{ route('admin.categories.index') }}" @class([
                 'nav-item',
-                'active' => request()->routeIs('admin.categories.*') || request()->routeIs('admin.parameters.*'),
+                'active' => request()->routeIs('admin.categories.*'),
             ])>
                 <div class="nav-icon">
                     <svg viewBox="0 0 24 24">
@@ -1066,6 +1066,18 @@
                     </svg>
                 </div>
                 Kategoriyalar
+            </a>
+
+            <a href="{{ route('admin.parameters.index') }}" @class([
+                'nav-item',
+                'active' => request()->routeIs('admin.parameters.*'),
+            ])>
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+                    </svg>
+                </div>
+                Parametrlar
             </a>
 
             <a href="{{ route('admin.products.index') }}" @class([
