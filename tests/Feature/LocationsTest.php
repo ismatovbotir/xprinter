@@ -85,4 +85,22 @@ class LocationsTest extends TestCase
         $this->assertSame('https://yandex.uz/maps/?text=Chilonzor+1', (new Address(['location' => 'Chilonzor 1']))->mapUrl());
         $this->assertNull((new Address)->mapUrl());
     }
+
+    public function test_a_pasted_yandex_link_becomes_coordinates(): void
+    {
+        $long = 'https://yandex.uz/maps/10335/tashkent/?ll=69.200000%2C41.200000&whatshere%5Bpoint%5D=69.279737%2C41.311158&z=17&x='.str_repeat('a', 300);
+        $this->assertSame('41.311158, 69.279737', \App\Models\Address::normalizeMapPoint($long));
+        $this->assertSame('41.2, 69.2', \App\Models\Address::normalizeMapPoint('https://yandex.uz/maps/?ll=69.2%2C41.2&z=12'));
+        $this->assertSame('41.3, 69.2', \App\Models\Address::normalizeMapPoint(' 41.3, 69.2 '));
+
+        $short = 'https://yandex.uz/maps/-/CDabc123';
+        $this->assertSame($short, (new \App\Models\Address)->forceFill(['location' => \App\Models\Address::normalizeMapPoint($short)])->mapUrl());
+        // Any other address is searched for, never opened as a link.
+        $this->assertStringStartsWith('https://yandex.uz/maps/?text=', (new \App\Models\Address)->forceFill(['location' => 'https://yandex.uz.evil.com/maps/'])->mapUrl());
+
+        $city = $this->makeCity();
+        $owner = $this->makeOwnerWithCompany();
+        $this->actingAs($owner)->post(route('marketplace.locations.store'), ['name' => 'Do\'kon', 'city_id' => $city->id, 'description' => 'Navoiy 1', 'location' => $long])->assertSessionHasNoErrors();
+        $this->assertSame('41.311158, 69.279737', $owner->company->addresses()->sole()->location);
+    }
 }

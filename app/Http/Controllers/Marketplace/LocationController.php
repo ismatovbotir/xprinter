@@ -57,6 +57,11 @@ class LocationController extends Controller
 
     private function validated(Request $request): array
     {
+        // A copied Yandex link can be longer than the column; its coordinates are not.
+        if (is_string($request->input('location'))) {
+            $request->merge(['location' => Address::normalizeMapPoint($request->input('location'))]);
+        }
+
         return $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'city_id' => ['required', 'integer', 'exists:cities,id'],

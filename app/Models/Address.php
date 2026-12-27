@@ -12,10 +12,39 @@ class Address extends Model
     ];
 
     /** Yandex Maps link: a pin for "41.285, 69.203" (latitude first), a search for older text values. */
+    /**
+     * What the owner pasted => what we store: "lat, lng" when a Yandex Maps link holds a point,
+     * otherwise the text as it is (short links have no coordinates and stay links).
+     */
+    public static function normalizeMapPoint(?string $value): ?string
+    {
+        $value = trim((string) $value);
+        if (self::isYandexMapsLink($value)) {
+            parse_str((string) parse_url($value, PHP_URL_QUERY), $query);
+            // A marked point first; "ll" is only the middle of the opened map. Yandex writes longitude first.
+            foreach ([$query['whatshere']['point'] ?? null, $query['poi']['point'] ?? null, $query['pt'] ?? null, $query['ll'] ?? null] as $point) {
+                if (is_string($point) && preg_match('/^(-?\d{1,3}(?:\.\d+)?),(-?\d{1,2}(?:\.\d+)?)(?:,|~|$)/', $point, $m)) {
+                    return round((float) $m[2], 6).', '.round((float) $m[1], 6);
+                }
+            }
+        }
+
+        return $value === '' ? null : $value;
+    }
+
+    private static function isYandexMapsLink(string $value): bool
+    {
+        return (bool) preg_match('~^https://(?:www\.)?(?:yandex\.(?:uz|ru|com|kz)/(?:maps|navi)|maps\.yandex\.(?:uz|ru|com|kz))(?:[/?]|$)~i', $value);
+    }
+
     public function mapUrl(): ?string
     {
         if (! $this->location) {
             return null;
+        }
+
+        if (self::isYandexMapsLink($this->location)) {
+            return $this->location;
         }
 
         return preg_match('/^\s*(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/', $this->location, $m)

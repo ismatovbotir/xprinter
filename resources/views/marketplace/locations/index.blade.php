@@ -129,7 +129,10 @@
             @if(config('services.yandex.maps_key'))
             <div id="loc-map-box" class="mb-2 h-64 overflow-hidden rounded-xl border border-line bg-bg-soft" hidden></div>
             @endif
-            <input id="loc-map" name="location" maxlength="255" class="form-input @error('location') error @enderror" value="{{ old('location') }}">
+            <div class="flex flex-col gap-2 sm:flex-row">
+                <input id="loc-map" name="location" maxlength="2000" class="form-input min-w-0 flex-1 @error('location') error @enderror" value="{{ old('location') }}" placeholder="41.311100, 69.279700">
+                <a id="loc-yandex" href="https://yandex.uz/maps/" target="_blank" rel="noopener" class="btn btn-ghost shrink-0 justify-center">{{ __('locations.open_yandex') }}</a>
+            </div>
             <div class="form-hint" id="loc-map-hint" data-pin="{{ __('locations.map_pin_hint') }}">{{ __('locations.map_hint') }}</div>
             @error('location')<div class="form-error" data-error>{{ $message }}</div>@enderror
         </div>
@@ -164,6 +167,13 @@
         button.addEventListener('click', () => open(button.dataset.locationEdit, JSON.parse(button.dataset.values)));
     });
     dialog.querySelector('[data-location-close]').addEventListener('click', () => dialog.close());
+
+    // Opens Yandex Maps on the city and street typed in the form.
+    document.getElementById('loc-yandex').addEventListener('click', function () {
+        const city = form.elements.city_id.selectedOptions[0];
+        const text = city?.value ? [city.parentElement.label, city.text, form.elements.description.value].filter(Boolean).join(', ') : '';
+        this.href = 'https://yandex.uz/maps/' + (text ? '?' + new URLSearchParams({text: text}) : '');
+    });
 
     @if($errors->any()) dialog.showModal(); @endif
 })();
