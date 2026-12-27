@@ -124,6 +124,17 @@ class User extends Authenticatable implements HasLocalePreference
         return in_array($key, $this->permissions, true);
     }
 
+    /** After a password change: ends other sessions and "remember me" on every device. */
+    public function signOutEverywhere(?string $exceptSession = null): void
+    {
+        $this->forceFill(['remember_token' => \Illuminate\Support\Str::random(60)])->saveQuietly();
+
+        if (config('session.driver') === 'database') {
+            \Illuminate\Support\Facades\DB::table(config('session.table', 'sessions'))->where('user_id', $this->id)
+                ->when($exceptSession, fn ($q) => $q->where('id', '!=', $exceptSession))->delete();
+        }
+    }
+
     // ── Two-factor auth ──────────────────────────────────────
 
     public function hasTwoFactorEnabled(): bool

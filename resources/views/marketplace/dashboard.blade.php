@@ -105,6 +105,12 @@
         <div class="card-title">{{ __('cabinet.quick_actions') }}</div>
     </div>
     <div style="padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+        @if(auth()->user()->hasPermission('view_leads'))
+        <a href="{{ route('marketplace.leads.index') }}" class="flex items-center gap-3 rounded-xl border-[1.5px] border-line px-4 py-3.5 text-ink no-underline transition hover:border-blue hover:bg-bg-blue">
+            <svg viewBox="0 0 24 24" class="size-5 shrink-0 fill-none stroke-blue stroke-[1.8]"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+            <span class="text-[13.5px] font-medium">{{ __('cabinet.leads') }}</span>
+        </a>
+        @endif
         @if(auth()->user()->hasPermission('manage_prices'))
         <a href="{{ route('marketplace.assortiment.create') }}" style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);transition:border-color 0.15s,background 0.15s" onmouseover="this.style.borderColor='var(--blue)';this.style.background='var(--bg-blue)'" onmouseout="this.style.borderColor='var(--line)';this.style.background=''">
             <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>

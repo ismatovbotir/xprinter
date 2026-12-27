@@ -31,9 +31,9 @@
                 <tr>
                     <th>{{ __('cabinet.employee') }}</th>
                     <th>Email</th>
-                    <th>{{ __('cabinet.language') }}</th>
+                    <th>{{ __('cabinet.permissions') }}</th>
                     <th>{{ __('cabinet.added') }}</th>
-                    <th style="width:60px"></th>
+                    <th class="w-24"></th>
                 </tr>
             </thead>
             <tbody>
@@ -44,17 +44,28 @@
                             <div class="user-avatar" style="width:32px;height:32px;font-size:11px;border-radius:8px">
                                 {{ strtoupper(substr($operator->name, 0, 1)) }}
                             </div>
-                            <span style="font-weight:500;color:var(--ink)">{{ $operator->name }}</span>
+                            <div>
+                                <div class="font-medium text-ink">{{ trim($operator->name.' '.$operator->last_name) }}</div>
+                                @if($operator->phone)<div class="font-mono text-xs text-muted">{{ $operator->phone }}</div>@endif
+                            </div>
                         </div>
                     </td>
                     <td style="color:var(--muted);font-size:13px">{{ $operator->email }}</td>
                     <td>
-                        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;background:var(--bg-soft);padding:3px 8px;border-radius:6px;color:var(--ink-soft)">
-                            {{ strtoupper($operator->lang) }}
-                        </span>
+                        <div class="flex flex-wrap gap-1.5">
+                            @forelse(array_filter($company->grantablePermissions(), fn ($key) => $operator->hasPermission($key)) as $key)
+                            <span class="rounded-md bg-blue-soft px-2 py-0.5 text-xs text-blue-deep">{{ __("cabinet.permission.{$key}") }}</span>
+                            @empty
+                            <span class="text-muted">—</span>
+                            @endforelse
+                        </div>
                     </td>
                     <td style="color:var(--muted);font-size:13px">{{ $operator->created_at->format('d.m.Y') }}</td>
                     <td>
+                        <div class="flex justify-end gap-2">
+                        <a href="{{ route('marketplace.team.edit', $operator) }}" class="action-btn" title="{{ __('staff.edit') }}" aria-label="{{ __('staff.edit') }}">
+                            <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                        </a>
                         <form method="POST" action="{{ route('marketplace.team.destroy', $operator) }}"
                               data-confirm="{{ __('cabinet.operator_delete', ['name' => $operator->name]) }}">
                             @csrf @method('DELETE')
@@ -62,6 +73,7 @@
                                 <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
                             </button>
                         </form>
+                        </div>
                     </td>
                 </tr>
                 @endforeach

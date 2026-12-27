@@ -90,6 +90,7 @@ Route::middleware(['auth', '2fa'])->group(function () {
     Route::post('onboarding/state',   [\App\Http\Controllers\OnboardingController::class, 'state'])->name('onboarding.state')->middleware('throttle:120,1');
     Route::post('onboarding/restart', [\App\Http\Controllers\OnboardingController::class, 'restart'])->name('onboarding.restart');
     Route::put('profile',  [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('profile/password', [ProfileController::class, 'password'])->name('profile.password')->middleware('throttle:6,1');
 
     // Telegram notifications: QR card status and unlink
     Route::get('telegram/link/status', [\App\Http\Controllers\TelegramLinkController::class, 'status'])->name('telegram.link.status')->middleware('throttle:60,1');
@@ -286,6 +287,8 @@ Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:ow
         Route::get('team',             [TeamController::class, 'index'])->name('team.index');
         Route::get('team/create',      [TeamController::class, 'create'])->name('team.create');
         Route::post('team',            [TeamController::class, 'store'])->name('team.store');
+        Route::get('team/{user}/edit', [TeamController::class, 'edit'])->name('team.edit');
+        Route::put('team/{user}',      [TeamController::class, 'update'])->name('team.update');
         Route::delete('team/{user}',   [TeamController::class, 'destroy'])->name('team.destroy');
 
         // Company profile

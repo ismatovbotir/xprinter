@@ -125,6 +125,16 @@ class Company extends Model
         return in_array('service', $this->types ?? [], true);
     }
 
+    /** Permissions an owner can give: serial sales are not in use yet, repairs are only for service centers. */
+    public function grantablePermissions(): array
+    {
+        return array_values(array_diff(
+            array_keys(User::PERMISSIONS),
+            ['manage_serials'],
+            $this->isServiceCenter() ? [] : ['manage_service'],
+        ));
+    }
+
     /** Waiting for admin review of the "service" type. */
     public function hasPendingServiceRequest(): bool
     {

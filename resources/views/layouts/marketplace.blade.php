@@ -174,7 +174,8 @@
         @endif
         @endif
 
-        {{-- ── Assortiment ── --}}
+        {{-- ── Assortiment (hidden from an operator without this permission) ── --}}
+        @if(! $approved || $authUser?->hasPermission('manage_prices'))
         <div class="nav-section-label">{{ __('cabinet.assortment') }}</div>
         @if($approved && $authUser?->hasPermission('manage_prices'))
         <a href="{{ route('marketplace.assortiment.index') }}"
@@ -195,6 +196,7 @@
         @endif
         @else
         @include('layouts._nav-locked', ['label' => __('cabinet.products'), 'icon' => '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>'])
+        @endif
         @endif
 
     </nav>

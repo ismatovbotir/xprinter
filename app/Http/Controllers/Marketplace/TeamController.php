@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Marketplace;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Rules\UzPhone;
+use App\Services\Leads;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class TeamController extends Controller
@@ -35,46 +37,82 @@ class TeamController extends Controller
 
     public function store(Request $request)
     {
-        $company = $this->ownerCompany();
-
-        $data = $request->validate([
-            'name'          => ['required', 'string', 'max:255'],
-            'email'         => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password'      => ['required', Password::defaults(), 'confirmed'],
-            'lang'          => ['required', 'in:uz,ru,en'],
-            'permissions'   => ['nullable', 'array'],
-            'permissions.*' => ['in:' . implode(',', array_keys(User::PERMISSIONS))],
-        ]);
+        $data = $this->validated($request);
 
         User::create([
-            'name'        => $data['name'],
-            'email'       => $data['email'],
-            'password'    => Hash::make($data['password']),
             'role'        => 'user',
-            'company_id'  => $company->id,
-            'lang'        => $data['lang'],
+            'company_id'  => $this->ownerCompany()->id,
             'permissions' => array_values($data['permissions'] ?? []),
-        ]);
+        ] + $data);
 
         return redirect()->route('marketplace.team.index')
             ->with('success', __('cabinet.operator_added'));
     }
 
+    public function edit(User $user)
+    {
+        $this->authorizeOperator($user);
+
+        return view('marketplace.team.edit', ['company' => $this->ownerCompany(), 'operator' => $user]);
+    }
+
+    public function update(Request $request, User $user)
+    {
+        $this->authorizeOperator($user);
+        $data = $this->validated($request, $user);
+
+        // Permissions the form doesn't offer (not in use, or not for this company) stay as they were.
+        $hidden = array_diff($user->permissions ?? array_keys(User::PERMISSIONS), $this->ownerCompany()->grantablePermissions());
+        $data['permissions'] = array_values(array_unique([...($data['permissions'] ?? []), ...$hidden]));
+
+        $newPassword = filled($data['password'] ?? null);
+        if (! $newPassword) {
+            unset($data['password']);
+        }
+        $user->update($data);
+
+        if ($newPassword) {
+            $user->signOutEverywhere();
+        }
+
+        return redirect()->route('marketplace.team.index')->with('success', __('staff.updated'));
+    }
+
+    private function validated(Request $request, ?User $user = null): array
+    {
+        $data = $request->validate([
+            'name'          => ['required', 'string', 'max:255'],
+            'last_name'     => ['nullable', 'string', 'max:255'],
+            'phone'         => ['nullable', new UzPhone],
+            'email'         => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user?->id)],
+            'password'      => [$user ? 'nullable' : 'required', Password::defaults(), 'confirmed'],
+            'lang'          => ['required', 'in:uz,ru,en'],
+            'permissions'   => ['nullable', 'array'],
+            'permissions.*' => [Rule::in($this->ownerCompany()->grantablePermissions())],
+        ]);
+        $data['phone'] = filled($data['phone'] ?? null) ? Leads::normalizePhone($data['phone']) : null;
+
+        return $data;
+    }
+
+    /** Only an operator of the owner's own company. */
+    private function authorizeOperator(User $user): void
+    {
+        abort_unless($user->role === 'user' && $user->company_id === $this->ownerCompany()->id, 403);
+    }
+
     public function destroy(User $user)
     {
         $owner   = auth()->user();
-        $company = $this->ownerCompany();
-
-        // Guard: target must be an operator in the same company
-        if ($user->role !== 'user' || $user->company_id !== $company->id) {
-            abort(403);
-        }
+        $this->authorizeOperator($user);
 
         DB::transaction(function () use ($user, $owner) {
             // Transfer all user_id references to the owner
             DB::table('addresses')->where('user_id', $user->id)->update(['user_id' => $owner->id]);
             DB::table('contacts')->where('user_id', $user->id)->update(['user_id' => $owner->id]);
             DB::table('rates')->where('user_id', $user->id)->update(['user_id' => $owner->id]);
+            DB::table('leads')->where('assigned_user_id', $user->id)->update(['assigned_user_id' => $owner->id]);
+            DB::table('service_requests')->where('assigned_user_id', $user->id)->update(['assigned_user_id' => $owner->id]);
 
             $user->delete();
         });
