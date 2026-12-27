@@ -7,12 +7,16 @@ use App\Models\Lead;
 use App\Models\User;
 use App\Notifications\NewLead;
 use App\Notifications\RegionLeadAvailable;
+use App\Notifications\UnclaimedLeads;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Notification;
 
 /**
  * Buyer contacts. A dealer lead goes straight to that dealer. A region lead goes to
- * every approved dealer with an address in the region; the first to accept owns it.
+ * every approved dealer with an address in the region and a running subscription;
+ * the first to accept owns it. With no such dealer the admins are told at once.
  */
 class Leads
 {
@@ -33,7 +37,14 @@ class Leads
         $lead = Lead::create($data + ['status' => 'new']);
 
         if ($lead->type === 'region') {
-            Notification::send($this->regionDealers($lead), new RegionLeadAvailable($lead));
+            $dealers = $this->regionDealers($lead);
+
+            if ($dealers->isEmpty()) {
+                $lead->forceFill(['unclaimed_notified_at' => now()])->save();
+                Notification::send(User::where('role', 'admin')->get(), new UnclaimedLeads(new EloquentCollection([$lead]), noDealers: true));
+            } else {
+                Notification::send($dealers, new RegionLeadAvailable($lead));
+            }
         } else {
             Notification::send($this->recipients($lead->company), new NewLead($lead));
         }
@@ -79,17 +90,18 @@ class Leads
             return collect();
         }
 
-        return Company::where('status', 'approved')
-            ->whereHas('addresses.city', fn ($q) => $q->where('region_id', $lead->region_id))
-            ->get()
+        return self::inRegion($lead->region_id)->get()
             ->flatMap(fn (Company $c) => $this->recipients($c));
     }
 
     /** Companies a buyer in this region would be sent to (for the confirmation text). */
     public static function dealersInRegion(int $regionId): int
     {
-        return Company::where('status', 'approved')
-            ->whereHas('addresses.city', fn ($q) => $q->where('region_id', $regionId))
-            ->count();
+        return self::inRegion($regionId)->count();
+    }
+
+    private static function inRegion(int $regionId): Builder
+    {
+        return Company::listed()->whereHas('addresses.city', fn ($q) => $q->where('region_id', $regionId));
     }
 }

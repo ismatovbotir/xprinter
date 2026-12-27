@@ -612,7 +612,7 @@ class UiTranslationSeeder extends Seeder
                 'message_placeholder' => ['uz' => "Nechta kerak, qaysi shahar, savollaringiz…", 'ru' => 'Сколько нужно, какой город, ваши вопросы…', 'en' => 'How many, which city, your questions…'],
                 'send'              => ['uz' => 'Yuborish',         'ru' => 'Отправить',         'en' => 'Send'],
                 'sending'           => ['uz' => 'Yuborilmoqda…',    'ru' => 'Отправляем…',       'en' => 'Sending…'],
-                'privacy'           => ['uz' => "Raqamingizni faqat tanlangan diler ko'radi.", 'ru' => 'Ваш номер увидит только выбранный дилер.', 'en' => 'Only the chosen dealer sees your number.'],
+                'privacy'           => ['uz' => "Raqamingizni faqat so'rovni olgan diler va platforma administratori ko'radi.", 'ru' => 'Ваш номер увидят только дилер, принявший заявку, и администратор платформы.', 'en' => 'Only the dealer who takes your request and the platform administrator see your number.'],
                 'thanks'            => ['uz' => "So'rov yuborildi", 'ru' => 'Заявка отправлена', 'en' => 'Request sent'],
                 'sent_dealer'       => ['uz' => "Diler tez orada siz bilan bog'lanadi.", 'ru' => 'Дилер скоро свяжется с вами.', 'en' => 'The dealer will contact you soon.'],
                 'sent_dealer_named' => ['uz' => ":name tez orada siz bilan bog'lanadi.", 'ru' => ':name скоро свяжется с вами.', 'en' => ':name will contact you soon.'],

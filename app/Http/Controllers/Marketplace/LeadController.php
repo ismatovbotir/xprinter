@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Marketplace;
 
 use App\Http\Controllers\Controller;
 use App\Models\Lead;
+use App\Models\Company;
 use App\Models\User;
+use App\Notifications\NewLead;
 use App\Services\Leads;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -22,7 +25,7 @@ class LeadController extends Controller
     {
         $this->authorizeInbox();
         $company = auth()->user()->company;
-        $status = array_key_exists($request->query('status'), Lead::STATUSES) ? $request->query('status') : null;
+        $status = in_array($request->query('status'), array_keys(Lead::STATUSES), true) ? $request->query('status') : null;
 
         $leads = Lead::where('company_id', $company->id)
             ->with(['product', 'assignedUser'])
@@ -40,17 +43,21 @@ class LeadController extends Controller
         return view('marketplace.leads.index', compact('leads', 'open', 'counts', 'status'));
     }
 
-    public function show(Lead $lead): View
+    public function show(Lead $lead): View|RedirectResponse
     {
         $this->authorizeInbox();
         $company = auth()->user()->company;
         $isOpen = $lead->isOpenRegionRequest() && Lead::openForCompany($company)->whereKey($lead->id)->exists();
 
-        abort_unless($lead->company_id === $company->id || $isOpen, 404);
+        if ($lead->company_id !== $company->id && ! $isOpen) {
+            // The link from the region message, opened too late: say why instead of "not found".
+            abort_unless($lead->type === 'region' && $company->regionIds()->contains($lead->region_id), 404);
+
+            return redirect()->route('marketplace.leads.index')->with('error', $this->whyClosed($lead));
+        }
 
         $lead->load(['product.category', 'region.translations', 'assignedUser']);
-        $team = $company->users()->whereIn('role', ['owner', 'user'])->get()
-            ->filter(fn (User $u) => $u->hasPermission('view_leads'));
+        $team = $this->team($company);
 
         return view('marketplace.leads.show', compact('lead', 'isOpen', 'team'));
     }
@@ -63,7 +70,7 @@ class LeadController extends Controller
         // Already taken (by anyone, us included) or outside our regions.
         if (! Lead::openForCompany($company)->whereKey($lead->id)->exists() || ! $leads->accept($lead, auth()->user())) {
             return redirect()->route('marketplace.leads.index')
-                ->with('error', __('cabinet.lead_taken'));
+                ->with('error', $this->whyClosed($lead->fresh()));
         }
 
         return redirect()->route('marketplace.leads.show', $lead)
@@ -76,10 +83,9 @@ class LeadController extends Controller
         $company = auth()->user()->company;
         abort_unless($lead->company_id === $company->id, 404);
 
-        $teamIds = $company->users()->pluck('id')->all();
         $data = $request->validate([
             'status' => ['required', Rule::in(array_keys(Lead::STATUSES))],
-            'assigned_user_id' => ['nullable', Rule::in($teamIds)],
+            'assigned_user_id' => ['nullable', Rule::in($this->team($company)->pluck('id')->push($lead->assigned_user_id)->filter()->all())],
         ]);
 
         $closing = in_array($data['status'], ['won', 'lost', 'spam'], true);
@@ -89,6 +95,25 @@ class LeadController extends Controller
             'closed_at' => $closing ? ($lead->closed_at ?? now()) : null,
         ]);
 
+        // A colleague who was just given the request hears about it.
+        if ($lead->wasChanged('assigned_user_id') && $lead->assigned_user_id && $lead->assigned_user_id !== $request->user()->id) {
+            $lead->assignedUser()->first()?->notify(new NewLead($lead));
+        }
+
         return redirect()->route('marketplace.leads.show', $lead)->with('success', __('cabinet.saved'));
+    }
+
+    /** Owner and employees who may see requests. */
+    private function team(Company $company): Collection
+    {
+        return $company->users()->whereIn('role', ['owner', 'user'])->get()
+            ->filter(fn (User $u) => $u->hasPermission('view_leads'))->values();
+    }
+
+    private function whyClosed(Lead $lead): string
+    {
+        return $lead->isOpenRegionRequest() && ! auth()->user()->company->subscriptionActive()
+            ? __('requests.subscription_ended')
+            : __('cabinet.lead_taken');
     }
 }

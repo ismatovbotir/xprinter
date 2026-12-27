@@ -36,6 +36,7 @@ class Lead extends Model
     protected $casts = [
         'accepted_at' => 'datetime',
         'closed_at' => 'datetime',
+        'unclaimed_notified_at' => 'datetime',
     ];
 
     public function getActivitylogOptions(): LogOptions
@@ -67,10 +68,10 @@ class Lead extends Model
         return $this->belongsTo(User::class, 'assigned_user_id');
     }
 
-    /** Region requests nobody has accepted yet, in regions where this company has an address. */
+    /** Region requests nobody has accepted yet, in this company's regions. None after its subscription ends. */
     public function scopeOpenForCompany(Builder $query, Company $company): Builder
     {
-        $regionIds = $company->addresses()->join('cities', 'cities.id', '=', 'addresses.city_id')->pluck('cities.region_id');
+        $regionIds = $company->subscriptionActive() ? $company->regionIds() : [];
 
         return $query->where('type', 'region')->whereNull('company_id')->where('status', 'new')
             ->whereIn('region_id', $regionIds);

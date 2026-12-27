@@ -104,11 +104,12 @@ class LeadForm extends Component
                 'region_id' => (int) $data['regionId'], 'product_id' => $this->productId,
                 'name' => $data['name'], 'phone' => $phone, 'message' => $data['message'] ?: null,
             ]);
-            $this->done = __('leads.sent_region', ['count' => Leads::dealersInRegion((int) $data['regionId'])]);
+            $count = Leads::dealersInRegion((int) $data['regionId']);
+            $this->done = $count ? __('leads.sent_region', ['count' => $count]) : __('requests.sent_no_dealers');
         } else {
             $allowed = $this->fixedCompanyId ? [$this->fixedCompanyId] : array_keys($this->dealers);
             $company = in_array($this->target, $allowed, true)
-                ? Company::where('status', 'approved')->find($this->target)
+                ? Company::listed()->find($this->target)
                 : null;
 
             if (! $company) {

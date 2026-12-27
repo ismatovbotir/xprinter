@@ -16,7 +16,7 @@ class LeadController extends Controller
 
         $leads = Lead::with(['company:id,name,brand', 'product:id,model_number', 'region.translations'])
             ->when($filter === 'unclaimed', fn ($q) => $q->where('type', 'region')->whereNull('company_id'))
-            ->when(array_key_exists($filter, Lead::STATUSES), fn ($q) => $q->where('status', $filter))
+            ->when(in_array($filter, array_keys(Lead::STATUSES), true), fn ($q) => $q->where('status', $filter))
             ->latest()
             ->paginate(50)
             ->withQueryString();

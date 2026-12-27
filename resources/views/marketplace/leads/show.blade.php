@@ -11,10 +11,6 @@
   <a href="{{ route('marketplace.leads.index') }}" class="btn btn-ghost">{{ __('cabinet.list_back') }}</a>
 </div>
 
-@foreach(['success', 'error'] as $flash)
-  @if(session($flash))<div class="alert alert-{{ $flash === 'error' ? 'danger' : 'success' }}" style="margin-bottom:16px">{{ session($flash) }}</div>@endif
-@endforeach
-
 <div style="display:flex;flex-direction:column;gap:16px">
   <div class="card">
     <div style="padding:24px;display:grid;grid-template-columns:160px 1fr;gap:12px 20px;font-size:14px">

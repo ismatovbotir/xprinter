@@ -15,10 +15,6 @@
   </div>
 </div>
 
-@foreach(['success', 'error'] as $flash)
-  @if(session($flash))<div class="alert alert-{{ $flash === 'error' ? 'danger' : 'success' }}" style="margin-bottom:16px">{{ session($flash) }}</div>@endif
-@endforeach
-
 @if($open->isNotEmpty())
 <div class="card" style="margin-bottom:20px;border-color:var(--blue)">
   <div class="card-header"><div class="card-title">🛠 {{ __('cabinet.open_region', ['count' => $open->count()]) }}</div></div>

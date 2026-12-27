@@ -103,6 +103,12 @@ class Company extends Model
         return $this->hasMany(Address::class);
     }
 
+    /** Regions where the company has a location. */
+    public function regionIds(): \Illuminate\Support\Collection
+    {
+        return $this->addresses()->join('cities', 'cities.id', '=', 'addresses.city_id')->pluck('cities.region_id')->unique()->values();
+    }
+
     public function contacts(): HasMany
     {
         return $this->hasMany(Contact::class);
