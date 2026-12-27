@@ -107,13 +107,7 @@ class TeamController extends Controller
         $this->authorizeOperator($user);
 
         DB::transaction(function () use ($user, $owner) {
-            // Transfer all user_id references to the owner
-            DB::table('addresses')->where('user_id', $user->id)->update(['user_id' => $owner->id]);
-            DB::table('contacts')->where('user_id', $user->id)->update(['user_id' => $owner->id]);
-            DB::table('rates')->where('user_id', $user->id)->update(['user_id' => $owner->id]);
-            DB::table('leads')->where('assigned_user_id', $user->id)->update(['assigned_user_id' => $owner->id]);
-            DB::table('service_requests')->where('assigned_user_id', $user->id)->update(['assigned_user_id' => $owner->id]);
-
+            $user->handOverTo($owner);
             $user->delete();
         });
 

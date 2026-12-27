@@ -147,6 +147,17 @@ class Company extends Model
         return $this->vat_requested_at !== null && $this->vat_status !== 'payer';
     }
 
+    public function scopeVatRequested($query)
+    {
+        return $query->whereNotNull('vat_requested_at')->where('vat_status', '!=', 'payer');
+    }
+
+    public function scopeServiceRequested($query)
+    {
+        return $query->whereNotNull('service_requested_at')
+            ->where(fn ($q) => $q->whereNull('types')->orWhereJsonDoesntContain('types', 'service'));
+    }
+
     /** Stable code that identifies a dealer without revealing its name (producer panel). */
     public function anonymousCode(): string
     {

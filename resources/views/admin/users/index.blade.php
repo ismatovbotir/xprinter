@@ -17,7 +17,7 @@
 <form method="GET" action="{{ route('admin.users.index') }}" class="filter-bar">
   <div class="filter-search">
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-    <input type="text" name="search" value="{{ request('search') }}" placeholder="Ism yoki email...">
+    <input type="text" name="search" value="{{ request('search') }}" placeholder="Ism, telefon yoki email...">
   </div>
   <select name="role" class="filter-select" onchange="this.form.submit()">
     <option value="">Barcha rollar</option>
@@ -52,8 +52,8 @@
                 {{ strtoupper(substr($user->name, 0, 1)) }}
               </div>
               <div>
-                <div style="font-weight:600;color:var(--ink)">{{ $user->name }}</div>
-                <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">{{ $user->email }}</div>
+                <div style="font-weight:600;color:var(--ink)">{{ trim($user->name.' '.$user->last_name) }}</div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">{{ $user->email }}@if($user->phone) · {{ $user->phone }}@endif</div>
               </div>
             </div>
           </td>

@@ -199,10 +199,11 @@ Route::prefix('admin')
         Route::patch('companies/{company}/reject',  [CompanyController::class, 'reject'])->name('companies.reject');
         Route::patch('companies/{company}/service-request', [CompanyController::class, 'serviceRequest'])->name('companies.service-request');
         Route::patch('companies/{company}/vat-request', [CompanyController::class, 'vatRequest'])->name('companies.vat-request');
-        Route::resource('companies', CompanyController::class);
+        // Companies come from the owners' sign-up, the admin does not create them.
+        Route::resource('companies', CompanyController::class)->except(['create', 'store']);
 
         // Users
-        Route::resource('users', UserController::class);
+        Route::resource('users', UserController::class)->except('show');
 
         // UI Translations
         Route::get('translations',          [TranslationController::class, 'index'])->name('translations.index');

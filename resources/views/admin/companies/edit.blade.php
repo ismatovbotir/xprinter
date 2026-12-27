@@ -42,6 +42,7 @@
             <input type="text" name="inn" class="form-input"
                    value="{{ old('inn', $company->inn) }}" placeholder="123456789"
                    style="font-family:'JetBrains Mono',monospace">
+            @error('inn') <div class="form-error">{{ $message }}</div> @enderror
           </div>
           <div class="form-group">
             <label class="form-label">Telefon</label>
@@ -77,6 +78,11 @@
             </label>
             @error('vat_status') <div class="form-error">{{ $message }}</div> @enderror
           </div>
+        </div>
+        <div class="form-group mb-4!">
+          <label class="form-label" for="admin_note">Rad etish sababi</label>
+          <textarea id="admin_note" name="admin_note" rows="2" maxlength="1000" class="form-input" placeholder="Faqat rad etilganda. Egasi ko'radi.">{{ old('admin_note', $company->admin_note) }}</textarea>
+          @error('admin_note') <div class="form-error">{{ $message }}</div> @enderror
         </div>
         <div class="form-group">
           <label class="form-label">Ishlab chiqaruvchi holati <span style="color:#D32F2F">*</span></label>

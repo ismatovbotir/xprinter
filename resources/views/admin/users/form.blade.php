@@ -35,13 +35,27 @@
         </div>
       </div>
 
+      <div class="form-grid mb-4">
+        <div class="form-group">
+          <label class="form-label" for="last_name">Familiya</label>
+          <input id="last_name" type="text" name="last_name" class="form-input" value="{{ old('last_name', $user->last_name ?? '') }}">
+          @error('last_name') <div class="form-error">{{ $message }}</div> @enderror
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="phone">Telefon</label>
+          <input id="phone" type="tel" name="phone" class="form-input" value="{{ old('phone', $user->phone ?? '') }}" placeholder="+998 90 123 45 67">
+          <div class="form-hint">Telegram botga ulanish shu raqam bo'yicha tekshiriladi</div>
+          @error('phone') <div class="form-error">{{ $message }}</div> @enderror
+        </div>
+      </div>
+
       <div class="form-grid" style="margin-bottom:16px">
         <div class="form-group">
           <label class="form-label">Rol <span style="color:#D32F2F">*</span></label>
           <select name="role" class="form-input {{ $errors->has('role') ? 'error' : '' }}">
             @foreach(['admin','producer','owner','user','client'] as $r)
             <option value="{{ $r }}" {{ old('role', $user->role ?? 'user') === $r ? 'selected' : '' }}>
-              {{ ucfirst($r) }}
+              {{ ['admin' => 'Admin', 'producer' => 'Zavod vakili', 'owner' => 'Kompaniya egasi', 'user' => 'Operator', 'client' => 'Xaridor'][$r] }}
             </option>
             @endforeach
           </select>
@@ -68,7 +82,8 @@
           </option>
           @endforeach
         </select>
-        <div class="form-hint">Faqat tasdiqlangan kompaniyalar ko'rsatiladi</div>
+        <div class="form-hint">Operator uchun majburiy. Tasdiqlangan kompaniyalar ko'rsatiladi</div>
+        @error('company_id') <div class="form-error">{{ $message }}</div> @enderror
       </div>
 
       <div class="form-group" style="margin-bottom:24px">

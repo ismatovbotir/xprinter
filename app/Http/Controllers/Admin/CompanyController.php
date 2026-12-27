@@ -24,6 +24,8 @@ class CompanyController extends Controller
             ->when($request->status, fn($q) =>
                 $q->where('status', $request->status)
             )
+            ->when($request->waiting === 'vat', fn($q) => $q->vatRequested())
+            ->when($request->waiting === 'service', fn($q) => $q->serviceRequested())
             ->latest()
             ->paginate(20)
             ->withQueryString();
@@ -76,20 +78,22 @@ class CompanyController extends Controller
         $request->validate([
             'name'                => 'required|string|max:255',
             'brand'               => 'nullable|string|max:255',
-            'inn'                 => 'nullable|string|max:20',
+            'inn'                 => ['nullable', 'string', 'max:20', \Illuminate\Validation\Rule::unique('companies', 'inn')->ignore($company->id)],
             'phone'               => 'nullable|string|max:30',
             'legal_form'          => 'nullable|string|max:100',
             'status'              => 'required|in:pending,approved,rejected',
             'vat_status'          => 'required|in:non_payer,payer',
             'manufacturer_status' => 'required|in:none,authorized_partner,authorized_distributor',
-        ]);
+            // The owner has to know what to fix.
+            'admin_note'          => [$request->input('status') === 'rejected' && $company->status !== 'rejected' ? 'required' : 'nullable', 'string', 'max:1000'],
+        ], ['inn.unique' => 'Bu INN boshqa kompaniyada bor.', 'admin_note.required' => 'Rad etish sababini yozing: uni egasi ko\'radi.']);
 
         $before = $company->only(['status', 'vat_status']);
 
         $company->update($request->only([
             'name', 'brand', 'inn', 'phone', 'legal_form',
             'status', 'vat_status', 'manufacturer_status',
-        ]));
+        ]) + ['admin_note' => $request->input('status') === 'rejected' ? ($request->input('admin_note') ?: $company->admin_note) : null]);
 
         if ($company->status !== $before['status'] && in_array($company->status, ['approved', 'rejected'], true)) {
             $this->notifyOwners($company, $company->status);
@@ -108,7 +112,16 @@ class CompanyController extends Controller
     public function destroy(Company $company): RedirectResponse
     {
         $name = $company->name;
-        $company->delete();
+
+        // Deleting takes offers, bills and payments with it, so only applications can be deleted.
+        if ($company->isApproved() || \App\Models\SubscriptionPayment::where('company_id', $company->id)->exists()) {
+            return back()->with('error', "«{$name}» o'chirilmaydi: kompaniya tasdiqlangan yoki to'lovlari bor. Savdoni to'xtatish uchun statusini \"Rad etildi\" qiling.");
+        }
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($company) {
+            $company->users()->update(['company_id' => null]);
+            $company->delete();
+        });
 
         return redirect()->route('admin.companies.index')
             ->with('success', "«{$name}» o'chirildi");
@@ -116,6 +129,11 @@ class CompanyController extends Controller
 
     public function approve(Request $request, Company $company): RedirectResponse
     {
+        // A second click or an old tab must not send the message again.
+        if ($company->isApproved()) {
+            return back()->with('success', "«{$company->name}» allaqachon tasdiqlangan");
+        }
+
         $company->update([
             'status'     => 'approved',
             'admin_note' => $request->input('admin_note') ?: null,
