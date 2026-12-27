@@ -21,8 +21,8 @@ class CompanyRateExpired extends BaseNotification
     {
         $global = Pricing::usdRate();
 
-        return __('rate.expired_body', ['rate' => Pricing::format($this->rate)]).' '
-            .($global ? __('rate.expired_global', ['rate' => Pricing::format($global)]) : __('rate.expired_no_global'));
+        return __('rate.expired_body', ['rate' => Pricing::format($this->rate)])
+            .($global ? ' '.__('rate.expired_global', ['rate' => Pricing::format($global)]) : '');
     }
 
     public function toMail(object $notifiable): MailMessage

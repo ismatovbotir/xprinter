@@ -9,7 +9,8 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
  * A company's own USD rate with its rounding rule (one row per company).
- * The platform-wide rate is SiteSetting::usd_rate; it applies again once this one expires.
+ * It replaces the platform rate (SiteSetting::usd_rate) until the owner removes it. Expiry only
+ * reminds the owner to update it: prices stay as they are.
  */
 class Rate extends Model
 {

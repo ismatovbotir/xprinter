@@ -39,7 +39,7 @@ class CompanyRateTest extends TestCase
         return $this->actingAs($owner)->put(route('marketplace.rate.update'), $data + ['rate' => 12850, 'round_to' => 10000, 'correction' => '-1']);
     }
 
-    public function test_own_rate_rounds_and_corrects_public_prices_until_it_expires(): void
+    public function test_own_rate_sets_public_prices_and_they_stay_after_it_expires(): void
     {
         $owner = $this->makeOwnerWithCompany();
         $other = $this->makeOwnerWithCompany();
@@ -59,7 +59,17 @@ class CompanyRateTest extends TestCase
         $this->travel(Rate::VALID_DAYS)->days();
         $this->travel(1)->minutes();
         $this->artisan('rates:notify-expired');
-        $this->assertSame(1292800, $prices()[$owner->company_id]);
+        $this->assertSame(1299999, $prices()[$owner->company_id]);
+
+        // Neither a platform rate change nor a new item brings back another rate...
+        SiteSetting::current()->update(['usd_rate' => 13000]);
+        $this->assertSame(1299999, $prices()[$owner->company_id]);
+        $this->assertSame(1313000, $prices()[$other->company_id]);
+        $this->assertSame(1299999, $this->offer($owner, $this->makeProduct(), 101)->fresh()->showcase_price);
+
+        // ...only the owner's update does.
+        $this->save($owner, ['rate' => 13100]);
+        $this->assertSame(1319999, $prices()[$owner->company_id]);
     }
 
     public function test_from_price_uses_the_own_rate_and_vat_is_rounded_in(): void

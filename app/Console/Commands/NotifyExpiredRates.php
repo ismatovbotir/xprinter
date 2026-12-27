@@ -11,7 +11,7 @@ class NotifyExpiredRates extends Command
 {
     protected $signature = 'rates:notify-expired';
 
-    protected $description = 'Return prices with an expired own USD rate to the platform rate and tell the owner once';
+    protected $description = 'Remind company owners, once per period, to update their expired USD rate';
 
     public function handle(): int
     {
@@ -20,6 +20,7 @@ class NotifyExpiredRates extends Command
         Rate::query()
             ->where('expires_at', '<=', now())
             ->whereNull('expired_notified_at')
+            ->whereHas('company', fn ($q) => $q->where('status', 'approved'))
             ->with('company')
             ->get()
             ->each(function (Rate $rate) use (&$sent) {
@@ -27,13 +28,6 @@ class NotifyExpiredRates extends Command
                 $claimed = Rate::whereKey($rate->id)->where('expires_at', '<=', now())
                     ->whereNull('expired_notified_at')->update(['expired_notified_at' => now()]);
                 if (! $claimed) {
-                    return;
-                }
-
-                // The own rate no longer counts: prices on the site move to the platform rate.
-                $rate->refreshShowcase();
-
-                if (! $rate->company->isApproved()) {
                     return;
                 }
 

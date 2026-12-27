@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\DB;
  * Single source of truth for public dealer prices.
  *
  * Dealers store a net retail price in UZS or USD. Buyers always see sum:
- * USD is converted with the company's own rate while it is valid (then rounded by its rule),
- * otherwise with the platform rate; VAT payers add 12% VAT.
+ * USD is converted with the company's own rate if it has one (then rounded by its rule),
+ * otherwise with the platform rate. An expired own rate stays in use until the owner updates it; VAT payers add 12% VAT.
  * The result is stored in company_products.showcase_price (refreshShowcase) and public pages read it from there.
  * The price floor (products.min_price) is compared against that same buyer price.
  */
@@ -33,11 +33,11 @@ class Pricing
     /**
      * Buyer-facing price in UZS, or null when a USD price can't be converted.
      *
-     * @param  Rate|null  $own  the company's own rate; ignored once expired and for UZS prices
+     * @param  Rate|null  $own  the company's own rate, expired or not; ignored for UZS prices
      */
     public static function publicPrice(int $value, string $currency, string $vatStatus, ?Rate $own = null): ?int
     {
-        $own = $currency === 'usd' && $own?->isActive() ? $own : null;
+        $own = $currency === 'usd' ? $own : null;
 
         if ($currency === 'usd') {
             $rate = $own?->rate ?? self::usdRate();
@@ -54,7 +54,7 @@ class Pricing
 
     /**
      * Recalculate the stored showcase price of the given items. Called from model events when a price,
-     * the company's rate or VAT status, or the platform rate changes, and by cron when an own rate expires.
+     * the company's rate or VAT status or the platform rate changes.
      *
      * @param  \Illuminate\Database\Eloquent\Builder<CompanyProduct>  $items
      */
@@ -86,7 +86,7 @@ class Pricing
             return null;
         }
 
-        if ($currency === 'usd' && $own?->isActive()) {
+        if ($currency === 'usd' && $own) {
             // Rounding has no exact inverse: start safely below the answer and step up by 1 USD.
             $perUsd = $own->rate * ($vatStatus === 'payer' ? 1 + self::VAT_RATE : 1);
             $usd = max(1, (int) floor(($product->min_price - 2 * $own->round_to) / $perUsd));

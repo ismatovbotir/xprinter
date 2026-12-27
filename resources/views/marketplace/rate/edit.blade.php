@@ -26,15 +26,15 @@
     <div class="card p-5">
         <div class="text-[13px] text-muted">{{ __('rate.global') }}</div>
         <div class="mt-1 text-2xl font-bold text-ink">{{ $globalRate ? $fmt($globalRate).' '.__('rate.som') : __('rate.not_set') }}</div>
-        @if($globalRate && ! $active)<div class="mt-1 text-xs font-semibold text-blue">{{ __('rate.in_use') }}</div>@endif
+        @if($globalRate && ! $rate)<div class="mt-1 text-xs font-semibold text-blue">{{ __('rate.in_use') }}</div>@endif
     </div>
     <div class="card p-5">
         <div class="text-[13px] text-muted">{{ __('rate.own') }}</div>
-        <div class="mt-1 text-2xl font-bold {{ $active ? 'text-ink' : 'text-muted' }}">{{ $rate ? $fmt($rate->rate).' '.__('rate.som') : __('rate.not_set') }}</div>
+        <div class="mt-1 text-2xl font-bold {{ $rate ? 'text-ink' : 'text-muted' }}">{{ $rate ? $fmt($rate->rate).' '.__('rate.som') : __('rate.not_set') }}</div>
         @if($active)
         <div class="mt-1 text-xs font-semibold text-blue">{{ __('rate.in_use') }}, {{ __('rate.until', ['date' => $rate->expires_at->timezone(\App\Services\PageViews::TIMEZONE)->format('d.m.Y H:i')]) }}</div>
         @elseif($rate)
-        <div class="mt-1 text-xs font-semibold text-[#b42318]">{{ __('rate.expired') }}</div>
+        <div class="mt-1 text-xs font-semibold text-[#b42318]">{{ __('rate.in_use') }}, {{ __('rate.expired') }}</div>
         @endif
     </div>
 </div>
