@@ -1,6 +1,6 @@
 @extends('layouts.marketplace')
-@section('title', 'Tasdiq kutilmoqda')
-@section('breadcrumb', 'Ariza holati')
+@section('title', __('cabinet.awaiting'))
+@section('breadcrumb', __('cabinet.app_status'))
 
 @section('content')
 
@@ -18,10 +18,10 @@
             </svg>
         </div>
         <div>
-            <div style="font-family:'Manrope',sans-serif;font-size:16px;font-weight:700;color:#9F1239;margin-bottom:4px">Ariza rad etildi</div>
-            <div style="font-size:13px;color:#9F1239;opacity:0.8">Ma'lumotlarni tuzating va arizani qayta yuboring</div>
+            <div style="font-family:'Manrope',sans-serif;font-size:16px;font-weight:700;color:#9F1239;margin-bottom:4px">{{ __('cabinet.app_rejected') }}</div>
+            <div style="font-size:13px;color:#9F1239;opacity:0.8">{{ __('cabinet.fix_and_resend') }}</div>
         </div>
-        <a href="{{ route('marketplace.onboarding') }}" class="btn btn-primary ml-auto shrink-0">Tuzatish va qayta yuborish</a>
+        <a href="{{ route('marketplace.onboarding') }}" class="btn btn-primary ml-auto shrink-0">{{ __('cabinet.fix_button') }}</a>
     </div>
 
     @else
@@ -34,9 +34,9 @@
             </svg>
         </div>
         <div>
-            <div style="font-family:'Manrope',sans-serif;font-size:16px;font-weight:700;color:#92400E;margin-bottom:4px">Ko'rib chiqilmoqda</div>
+            <div style="font-family:'Manrope',sans-serif;font-size:16px;font-weight:700;color:#92400E;margin-bottom:4px">{{ __('cabinet.reviewing') }}</div>
             <div style="font-size:13px;color:#92400E;opacity:0.8">
-                Odatda <strong>1–2 ish kuni</strong> davom etadi. Tasdiq haqida email{{ auth()->user()->telegram_chat_id ? ' va Telegram' : '' }} orqali xabar olasiz.
+                {{ __(auth()->user()->telegram_chat_id ? 'cabinet.review_time_tg' : 'cabinet.review_time') }}
             </div>
         </div>
     </div>
@@ -49,7 +49,7 @@
     <div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:14px;padding:16px 20px;margin-bottom:20px">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:#9F1239;fill:none;stroke-width:2;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:#9F1239;font-weight:600">Admin izohi</span>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:#9F1239;font-weight:600">{{ __('cabinet.admin_note') }}</span>
         </div>
         <div style="font-size:14px;color:var(--ink-soft);line-height:1.6">{{ $company->admin_note }}</div>
     </div>
@@ -58,13 +58,13 @@
     {{-- Company info card --}}
     @if($company)
     <div class="card" style="margin-bottom:20px">
-        <div class="card-header"><div class="card-title">Ariza ma'lumotlari</div></div>
+        <div class="card-header"><div class="card-title">{{ __('cabinet.app_data') }}</div></div>
         <div style="padding:8px 0">
             @foreach([
-                ['Rasmiy nomi', $company->name],
-                ['Brend', $company->brand ?? '—'],
-                ['INN', $company->inn],
-                ['Telefon', $company->phone ?? '—'],
+                [__('cabinet.official_name'), $company->name],
+                [__('cabinet.brand_short'), $company->brand ?? '—'],
+                [__('cabinet.inn'), $company->inn],
+                [__('cabinet.phone'), $company->phone ?? '—'],
             ] as [$lbl, $val])
             <div style="display:flex;justify-content:space-between;padding:11px 20px;border-bottom:1px solid var(--line)">
                 <span style="font-size:13px;color:var(--muted)">{{ $lbl }}</span>
@@ -72,15 +72,15 @@
             </div>
             @endforeach
             <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 20px">
-                <span style="font-size:13px;color:var(--muted)">Holat</span>
+                <span style="font-size:13px;color:var(--muted)">{{ __('cabinet.status') }}</span>
                 @if($company->status === 'pending')
                 <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;background:#FEF3C7;color:#92400E;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600">
                     <span style="width:6px;height:6px;border-radius:50%;background:#F59E0B;animation:pulse-dot 1.5s infinite;display:inline-block"></span>
-                    Ko'rib chiqilmoqda
+                    {{ __('cabinet.reviewing') }}
                 </span>
                 @elseif($company->status === 'rejected')
                 <span style="padding:4px 12px;border-radius:20px;background:#FFE4E6;color:#9F1239;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600">
-                    Rad etildi
+                    {{ __('cabinet.rejected') }}
                 </span>
                 @endif
             </div>
@@ -91,9 +91,9 @@
     {{-- Progress steps --}}
     <div style="display:flex;align-items:center;gap:0;margin-bottom:24px">
         @foreach([
-            ['num' => '✓', 'label' => "Ro'yxatdan o'tish", 'done' => true],
-            ['num' => '✓', 'label' => 'Ariza yuborildi',   'done' => true],
-            ['num' => '3', 'label' => 'Admin tasdiq',      'done' => false],
+            ['num' => '✓', 'label' => __('cabinet.step_register'), 'done' => true],
+            ['num' => '✓', 'label' => __('cabinet.step_sent'),   'done' => true],
+            ['num' => '3', 'label' => __('cabinet.step_approve'),      'done' => false],
         ] as $i => $step)
         @if($i > 0)
         <div style="flex:1;height:2px;background:{{ ($i === 1 || $step['done']) ? 'var(--green)' : 'var(--line)' }}"></div>
@@ -116,7 +116,7 @@
        onmouseover="this.style.borderColor='var(--blue)'"
        onmouseout="this.style.borderColor='var(--line)'">
         <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:var(--blue);fill:none;stroke-width:2;flex-shrink:0"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        <span>Savolingiz bormi? <strong style="color:var(--blue)">info@xprinter.uz</strong></span>
+        <span>{{ __('cabinet.question') }} <strong style="color:var(--blue)">info@xprinter.uz</strong></span>
     </a>
 
 </div>

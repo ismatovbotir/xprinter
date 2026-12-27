@@ -32,7 +32,7 @@ class TwoFactorController extends Controller
         $user = $request->user();
 
         if ($user->hasTwoFactorEnabled()) {
-            return redirect()->route('profile.edit')->with('success', 'Ikki bosqichli himoya allaqachon yoqilgan.');
+            return redirect()->route('profile.edit')->with('success', __('cabinet.2fa_already'));
         }
 
         $secret = $request->session()->get(self::PENDING_KEY) ?? $this->google2fa->generateSecretKey();
@@ -56,11 +56,11 @@ class TwoFactorController extends Controller
         $secret = $request->session()->get(self::PENDING_KEY);
 
         if (!$secret) {
-            return redirect()->route('two-factor.setup')->withErrors(['code' => 'Sessiya muddati tugadi, qaytadan boshlang.']);
+            return redirect()->route('two-factor.setup')->withErrors(['code' => __('cabinet.2fa_expired')]);
         }
 
         if (!$this->google2fa->verifyKey($secret, $request->code)) {
-            return back()->withErrors(['code' => 'Kod noto\'g\'ri. Ilovadagi joriy kodni kiriting.']);
+            return back()->withErrors(['code' => __('cabinet.2fa_wrong')]);
         }
 
         $user->forceFill([
@@ -71,7 +71,7 @@ class TwoFactorController extends Controller
         $request->session()->forget(self::PENDING_KEY);
         $request->session()->put(TwoFactorVerified::SESSION_KEY, true);
 
-        return redirect()->route('profile.edit')->with('success', 'Ikki bosqichli himoya yoqildi.');
+        return redirect()->route('profile.edit')->with('success', __('cabinet.2fa_enabled'));
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -85,7 +85,7 @@ class TwoFactorController extends Controller
 
         $request->session()->forget(TwoFactorVerified::SESSION_KEY);
 
-        return redirect()->route('profile.edit')->with('success', 'Ikki bosqichli himoya o\'chirildi.');
+        return redirect()->route('profile.edit')->with('success', __('cabinet.2fa_disabled'));
     }
 
     public function challenge(Request $request): View|RedirectResponse
@@ -109,7 +109,7 @@ class TwoFactorController extends Controller
         $lastKey  = "2fa:last_timestep:{$user->id}";
         $timestep = $this->google2fa->verifyKeyNewer($user->two_factor_secret, $request->code, \Illuminate\Support\Facades\Cache::get($lastKey));
         if ($timestep === false) {
-            return back()->withErrors(['code' => 'Kod noto\'g\'ri yoki muddati tugagan.']);
+            return back()->withErrors(['code' => __('cabinet.2fa_wrong_or_old')]);
         }
         \Illuminate\Support\Facades\Cache::put($lastKey, $timestep, now()->addMinutes(10));
 

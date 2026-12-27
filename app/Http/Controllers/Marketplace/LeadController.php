@@ -63,11 +63,11 @@ class LeadController extends Controller
         // Already taken (by anyone, us included) or outside our regions.
         if (! Lead::openForCompany($company)->whereKey($lead->id)->exists() || ! $leads->accept($lead, auth()->user())) {
             return redirect()->route('marketplace.leads.index')
-                ->with('error', "Bu so'rovni boshqa diler allaqachon qabul qildi.");
+                ->with('error', __('cabinet.lead_taken'));
         }
 
         return redirect()->route('marketplace.leads.show', $lead)
-            ->with('success', "So'rov sizniki. Mijozga hoziroq qo'ng'iroq qiling.");
+            ->with('success', __('cabinet.lead_yours'));
     }
 
     public function update(Request $request, Lead $lead): RedirectResponse
@@ -89,6 +89,6 @@ class LeadController extends Controller
             'closed_at' => $closing ? ($lead->closed_at ?? now()) : null,
         ]);
 
-        return redirect()->route('marketplace.leads.show', $lead)->with('success', 'Saqlandi');
+        return redirect()->route('marketplace.leads.show', $lead)->with('success', __('cabinet.saved'));
     }
 }

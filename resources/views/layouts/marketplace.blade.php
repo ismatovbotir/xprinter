@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="{{ auth()->user()?->lang ?? 'uz' }}">
+<html lang="{{ app()->getLocale() }}">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
-    <title>@yield('title', 'Kabinet') — Xprinter</title>
+    <title>@yield('title', __('cabinet.cabinet')) — Xprinter</title>
 
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
@@ -43,7 +43,7 @@
         </div>
         <div>
             <div class="sidebar-logo-text">Xprinter</div>
-            <div class="sidebar-logo-sub">{{ $company?->brand ?? 'Kabinet' }}</div>
+            <div class="sidebar-logo-sub">{{ $company?->brand ?? __('cabinet.cabinet') }}</div>
         </div>
     </div>
 
@@ -51,7 +51,7 @@
 
         {{-- ── Onboarding step (visible only when not approved) ── --}}
         @if($locked)
-        <div class="nav-section-label">Boshlash</div>
+        <div class="nav-section-label">{{ __('cabinet.nav_start') }}</div>
 
         @if($noCompany)
         {{-- Step 1: fill in company info --}}
@@ -60,7 +60,7 @@
             <span class="nav-icon">
                 <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             </span>
-            Kompaniyani ro'yxatdan o'tkazish
+            {{ __('cabinet.register_company') }}
         </a>
         @else
         {{-- Step 2: waiting for approval --}}
@@ -74,7 +74,7 @@
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                 @endif
             </span>
-            {{ $rejected ? 'Ariza rad etildi' : "Tasdiq kutilmoqda" }}
+            {{ $rejected ? __('cabinet.app_rejected') : __('cabinet.awaiting') }}
             @if($pending)
             <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#F59E0B;margin-left:auto;animation:pulse-dot 1.5s infinite;flex-shrink:0"></span>
             @endif
@@ -84,22 +84,22 @@
         <div style="height:1px;background:var(--line);margin:12px 0"></div>
         <div style="padding:0 12px;font-size:11px;color:var(--faint);display:flex;align-items:center;gap:6px;margin-bottom:6px">
             <svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:var(--faint);fill:none;stroke-width:2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            Tasdiqdan keyin ochiladi
+            {{ __('cabinet.locked_hint') }}
         </div>
         @endif
 
         {{-- ── Dashboard ── --}}
-        <div class="nav-section-label">Asosiy</div>
+        <div class="nav-section-label">{{ __('cabinet.main') }}</div>
         @if($approved)
         <a href="{{ route('marketplace.dashboard') }}"
            class="nav-item {{ request()->routeIs('marketplace.dashboard') ? 'active' : '' }}">
             <span class="nav-icon">
                 <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
             </span>
-            Dashboard
+            {{ __('cabinet.dashboard') }}
         </a>
         @else
-        @include('layouts._nav-locked', ['label' => 'Dashboard', 'icon' => '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>'])
+        @include('layouts._nav-locked', ['label' => __('cabinet.dashboard'), 'icon' => '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>'])
         @endif
 
         {{-- ── Leads ── --}}
@@ -113,7 +113,7 @@
             <span class="nav-icon">
                 <svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
             </span>
-            So'rovlar
+            {{ __('cabinet.leads') }}
             @if($newLeads)<span class="nav-badge">{{ $newLeads }}</span>@endif
         </a>
         @endif
@@ -129,21 +129,21 @@
             <span class="nav-icon">
                 <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
             </span>
-            Servis
+            {{ __('cabinet.service') }}
             @if($newService)<span class="nav-badge">{{ $newService }}</span>@endif
         </a>
         @endif
 
         {{-- ── Company & Team (owner only) ── --}}
         @if($authUser?->isOwner())
-        <div class="nav-section-label">Kompaniya</div>
+        <div class="nav-section-label">{{ __('cabinet.company') }}</div>
         @if($approved)
         <a href="{{ route('marketplace.company.show') }}"
            class="nav-item {{ request()->routeIs('marketplace.company.*') ? 'active' : '' }}">
             <span class="nav-icon">
                 <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             </span>
-            Kompaniya profili
+            {{ __('cabinet.company_profile') }}
         </a>
         <a href="{{ route('marketplace.locations.index') }}"
            class="nav-item {{ request()->routeIs('marketplace.locations.*') ? 'active' : '' }}">
@@ -157,7 +157,7 @@
             <span class="nav-icon">
                 <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             </span>
-            Jamoa
+            {{ __('cabinet.team') }}
         </a>
         @if(\App\Models\PartnerTerm::current())
         <a href="{{ route('marketplace.terms.show') }}"
@@ -165,27 +165,27 @@
             <span class="nav-icon">
                 <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 17 15 13"/></svg>
             </span>
-            Hamkorlik shartlari
+            {{ __('cabinet.terms') }}
         </a>
         @endif
         @else
-        @include('layouts._nav-locked', ['label' => 'Kompaniya profili', 'icon' => '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'])
-        @include('layouts._nav-locked', ['label' => 'Jamoa', 'icon' => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>'])
+        @include('layouts._nav-locked', ['label' => __('cabinet.company_profile'), 'icon' => '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'])
+        @include('layouts._nav-locked', ['label' => __('cabinet.team'), 'icon' => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>'])
         @endif
         @endif
 
         {{-- ── Assortiment ── --}}
-        <div class="nav-section-label">Assortiment</div>
+        <div class="nav-section-label">{{ __('cabinet.assortment') }}</div>
         @if($approved && $authUser?->hasPermission('manage_prices'))
         <a href="{{ route('marketplace.assortiment.index') }}"
            class="nav-item {{ request()->routeIs('marketplace.assortiment.*') ? 'active' : '' }}">
             <span class="nav-icon">
                 <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
             </span>
-            Mahsulotlar
+            {{ __('cabinet.products') }}
         </a>
         @else
-        @include('layouts._nav-locked', ['label' => 'Mahsulotlar', 'icon' => '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>'])
+        @include('layouts._nav-locked', ['label' => __('cabinet.products'), 'icon' => '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>'])
         @endif
 
     </nav>
@@ -201,7 +201,7 @@
             </div>
             <form method="POST" action="{{ route('logout') }}" onclick="event.stopPropagation()">
                 @csrf
-                <button type="submit" style="background:none;border:none;cursor:pointer;padding:4px" title="Chiqish">
+                <button type="submit" style="background:none;border:none;cursor:pointer;padding:4px" title="{{ __('cabinet.logout') }}">
                     <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round">
                         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                         <polyline points="16 17 21 12 16 7"/>
@@ -216,14 +216,14 @@
 {{-- Main --}}
 <div class="main">
     <header class="header">
-        <button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">
+        <button class="hamburger" onclick="toggleSidebar()" aria-label="{{ __('cabinet.menu') }}">
             <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
 
         <div class="breadcrumb">
             <span class="breadcrumb-item">Xprinter</span>
             <span class="breadcrumb-sep">/</span>
-            <span class="breadcrumb-item current">@yield('breadcrumb', 'Kabinet')</span>
+            <span class="breadcrumb-item current">@yield('breadcrumb', __('cabinet.cabinet'))</span>
         </div>
 
         <div class="lang-switch">
@@ -240,26 +240,26 @@
     @if($pending)
     <div style="background:#FFFBEB;border-bottom:1px solid #FDE68A;padding:10px 24px;display:flex;align-items:center;gap:10px;font-size:13px;color:#92400E">
         <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#F59E0B;animation:pulse-dot 1.5s infinite;flex-shrink:0"></span>
-        <strong>Ariza ko'rib chiqilmoqda.</strong>
-        Kompaniyangiz tasdiqlangach barcha bo'limlar ochiladi. Odatda 1–2 ish kuni.
-        <a href="{{ route('marketplace.pending') }}" style="color:#92400E;text-decoration:underline;margin-left:auto;white-space:nowrap">Batafsil →</a>
+        <strong>{{ __('cabinet.reviewing_bold') }}</strong>
+        {{ __('cabinet.reviewing_text') }}
+        <a href="{{ route('marketplace.pending') }}" style="color:#92400E;text-decoration:underline;margin-left:auto;white-space:nowrap">{{ __('cabinet.details') }}</a>
     </div>
     @endif
 
     @if($rejected)
     <div style="background:#FFF1F2;border-bottom:1px solid #FECDD3;padding:10px 24px;display:flex;align-items:center;gap:10px;font-size:13px;color:#9F1239">
         <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#9F1239;fill:none;stroke-width:2;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-        <strong>Ariza rad etildi.</strong>
-        Ma'lumotlarni tuzating va qayta yuboring.
-        <a href="{{ route('marketplace.onboarding') }}" style="color:#9F1239;text-decoration:underline;margin-left:auto;white-space:nowrap">Batafsil →</a>
+        <strong>{{ __('cabinet.rejected_bold') }}</strong>
+        {{ __('cabinet.rejected_fix') }}
+        <a href="{{ route('marketplace.onboarding') }}" style="color:#9F1239;text-decoration:underline;margin-left:auto;white-space:nowrap">{{ __('cabinet.details') }}</a>
     </div>
     @endif
 
     @if($termsDue && ! request()->routeIs('marketplace.terms.*'))
     <div style="background:#FFF8E6;border-bottom:1px solid #FDE3A7;padding:10px 24px;display:flex;align-items:center;gap:10px;font-size:13px;color:#7A4B00">
-        <strong>Hamkorlik shartlari yangilandi.</strong>
-        Kompaniya egasi yangi versiyani qabul qilishi kerak.
-        <a href="{{ route('marketplace.terms.show') }}" style="color:#7A4B00;text-decoration:underline;margin-left:auto;white-space:nowrap">O'qish →</a>
+        <strong>{{ __('cabinet.terms_updated') }}</strong>
+        {{ __('cabinet.terms_owner_must') }}
+        <a href="{{ route('marketplace.terms.show') }}" style="color:#7A4B00;text-decoration:underline;margin-left:auto;white-space:nowrap">{{ __('cabinet.read') }}</a>
     </div>
     @endif
 
@@ -270,8 +270,8 @@
     @if($noCompany)
     <div style="background:#EFF6FF;border-bottom:1px solid #BFDBFE;padding:10px 24px;display:flex;align-items:center;gap:10px;font-size:13px;color:#1E40AF">
         <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#1E40AF;fill:none;stroke-width:2;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        Kabinetdan foydalanish uchun <strong>kompaniyangizni ro'yxatdan o'tkazing.</strong>
-        <a href="{{ route('marketplace.onboarding') }}" style="color:#1E40AF;text-decoration:underline;margin-left:auto;white-space:nowrap">Boshlash →</a>
+        <strong>{{ __('cabinet.no_company') }}</strong>
+        <a href="{{ route('marketplace.onboarding') }}" style="color:#1E40AF;text-decoration:underline;margin-left:auto;white-space:nowrap">{{ __('cabinet.begin') }}</a>
     </div>
     @endif
 

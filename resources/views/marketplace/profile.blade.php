@@ -1,13 +1,13 @@
 @extends('layouts.marketplace')
-@section('title', 'Profil')
-@section('breadcrumb', 'Profil')
+@section('title', __('cabinet.profile'))
+@section('breadcrumb', __('cabinet.profile'))
 
 @section('content')
 
 <div class="page-header">
   <div>
-    <div class="page-title">Mening profilim</div>
-    <div class="page-subtitle">Shaxsiy ma'lumotlar va interfeys sozlamalari</div>
+    <div class="page-title">{{ __('cabinet.my_profile') }}</div>
+    <div class="page-subtitle">{{ __('cabinet.profile_sub') }}</div>
   </div>
 </div>
 
@@ -16,7 +16,7 @@
   {{-- Profile form --}}
   <div class="card">
     <div class="card-header">
-      <div class="card-title">Ma'lumotlarni tahrirlash</div>
+      <div class="card-title">{{ __('cabinet.edit_details') }}</div>
     </div>
     <div style="padding:24px">
       <form method="POST" action="{{ route('profile.update') }}">
@@ -24,18 +24,18 @@
 
         <div class="form-grid" style="margin-bottom:16px">
           <div class="form-group">
-            <label class="form-label">Ism <span style="color:#D32F2F">*</span></label>
+            <label class="form-label">{{ __('cabinet.first_name') }} <span style="color:#D32F2F">*</span></label>
             <input type="text" name="name"
                    class="form-input @error('name') error @enderror"
                    value="{{ old('name', $user->name) }}" required>
             @error('name') <span class="form-error">{{ $message }}</span> @enderror
           </div>
           <div class="form-group">
-            <label class="form-label">Familiya</label>
+            <label class="form-label">{{ __('cabinet.last_name') }}</label>
             <input type="text" name="last_name"
                    class="form-input @error('last_name') error @enderror"
                    value="{{ old('last_name', $user->last_name) }}"
-                   placeholder="Ixtiyoriy">
+                   placeholder="{{ __('cabinet.optional') }}">
             @error('last_name') <span class="form-error">{{ $message }}</span> @enderror
           </div>
         </div>
@@ -45,11 +45,11 @@
           <input type="email" class="form-input"
                  value="{{ $user->email }}" disabled
                  style="background:var(--bg-soft);color:var(--muted);cursor:not-allowed">
-          <span class="form-hint">Email o'zgartirilmaydi</span>
+          <span class="form-hint">{{ __('cabinet.email_fixed') }}</span>
         </div>
 
         <div class="form-group" style="margin-bottom:16px">
-          <label class="form-label">Telefon</label>
+          <label class="form-label">{{ __('cabinet.phone') }}</label>
           <input type="text" name="phone"
                  class="form-input @error('phone') error @enderror"
                  value="{{ old('phone', $user->phone) }}"
@@ -58,7 +58,7 @@
         </div>
 
         <div class="form-group" style="margin-bottom:24px">
-          <label class="form-label">Interfeys tili</label>
+          <label class="form-label">{{ __('cabinet.ui_language') }}</label>
           <select name="lang" class="form-input">
             <option value="uz" {{ old('lang', $user->lang) === 'uz' ? 'selected' : '' }}>O'zbekcha</option>
             <option value="ru" {{ old('lang', $user->lang) === 'ru' ? 'selected' : '' }}>Русский</option>
@@ -77,7 +77,7 @@
         <div style="display:flex;gap:10px">
           <button type="submit" class="btn btn-primary">
             <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-            Saqlash
+            {{ __('cabinet.save') }}
           </button>
         </div>
       </form>
@@ -87,7 +87,7 @@
   {{-- Account info --}}
   <div class="card" style="align-self:start">
     <div class="card-header">
-      <div class="card-title">Akkaunt</div>
+      <div class="card-title">{{ __('cabinet.account') }}</div>
     </div>
     <div style="padding:24px">
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
@@ -107,19 +107,19 @@
 
       <div style="display:flex;flex-direction:column;gap:10px">
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--bg-soft);border-radius:10px">
-          <span style="font-size:13px;color:var(--muted)">Rol</span>
+          <span style="font-size:13px;color:var(--muted)">{{ __('cabinet.role') }}</span>
           <span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--blue-deep);background:var(--blue-soft);padding:3px 10px;border-radius:20px">
             {{ $user->isOwner() ? 'OWNER' : 'OPERATOR' }}
           </span>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--bg-soft);border-radius:10px">
-          <span style="font-size:13px;color:var(--muted)">Til</span>
+          <span style="font-size:13px;color:var(--muted)">{{ __('cabinet.language') }}</span>
           <span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink)">
             {{ strtoupper($user->lang) }}
           </span>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--bg-soft);border-radius:10px">
-          <span style="font-size:13px;color:var(--muted)">Ro'yxatdan o'tgan</span>
+          <span style="font-size:13px;color:var(--muted)">{{ __('cabinet.registered') }}</span>
           <span style="font-size:13px;color:var(--ink)">{{ $user->created_at->format('d.m.Y') }}</span>
         </div>
       </div>

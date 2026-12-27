@@ -12,7 +12,7 @@ class UzPhone implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! is_string($value) || Leads::normalizePhone($value) === null) {
-            $fail("Telefon raqamini to'liq kiriting: +998 90 123 45 67");
+            $fail(__('cabinet.phone_invalid'));
         }
     }
 }

@@ -1,17 +1,17 @@
 @extends('layouts.marketplace')
-@section('title', 'Assortiment')
-@section('breadcrumb', 'Assortiment')
+@section('title', __('cabinet.assortment'))
+@section('breadcrumb', __('cabinet.assortment'))
 
 @section('content')
 
 <div class="page-header">
     <div>
-        <div class="page-title">Assortiment <x-help-icon section="marketplace.assortiment" /></div>
-        <div class="page-subtitle">{{ $company->brand ?? $company->name }} — mahsulotlar va narxlar</div>
+        <div class="page-title">{{ __('cabinet.assortment') }} <x-help-icon section="marketplace.assortiment" /></div>
+        <div class="page-subtitle">{{ __('cabinet.assortment_sub', ['company' => $company->brand ?? $company->name]) }}</div>
     </div>
     <a href="{{ route('marketplace.assortiment.create') }}" class="btn btn-primary">
         <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Mahsulot qo'shish
+        {{ __('cabinet.add_product') }}
     </a>
 </div>
 
@@ -22,20 +22,20 @@
             <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
             <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
         </svg>
-        <div style="font-size:15px;font-weight:600;color:var(--ink-soft);margin-bottom:6px">Assortiment bo'sh</div>
-        <div style="font-size:13px;margin-bottom:20px">Katalogdan mahsulotlar qo'shing va narxlarini belgilang</div>
-        <a href="{{ route('marketplace.assortiment.create') }}" class="btn btn-primary">Mahsulot qo'shish</a>
+        <div style="font-size:15px;font-weight:600;color:var(--ink-soft);margin-bottom:6px">{{ __('cabinet.assortment_empty') }}</div>
+        <div style="font-size:13px;margin-bottom:20px">{{ __('cabinet.assortment_empty_text') }}</div>
+        <a href="{{ route('marketplace.assortiment.create') }}" class="btn btn-primary">{{ __('cabinet.add_product') }}</a>
     </div>
     @else
     <div class="table-wrap">
         <table>
             <thead>
                 <tr>
-                    <th>Mahsulot</th>
-                    <th>Kategoriya</th>
-                    <th style="text-align:right">Chakana narx</th>
-                    <th style="text-align:right">Ulgurji narx</th>
-                    <th>Holat</th>
+                    <th>{{ __('cabinet.product') }}</th>
+                    <th>{{ __('cabinet.category') }}</th>
+                    <th style="text-align:right">{{ __('cabinet.price_retail') }}</th>
+                    <th style="text-align:right">{{ __('cabinet.price_partner') }}</th>
+                    <th>{{ __('cabinet.status') }}</th>
                     <th style="width:80px"></th>
                 </tr>
             </thead>
@@ -56,7 +56,7 @@
                         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
                             @foreach($item->variantValues as $variant)
                             <span style="font-size:10px;font-weight:600;color:var(--blue-deep);background:var(--blue-soft);padding:2px 8px;border-radius:6px">
-                                {{ $variant->parameter->translations->firstWhere('lang','uz')?->name }}: {{ $variant->parameterValue->translations->firstWhere('lang','uz')?->name }}
+                                {{ ($variant->parameter->translations->firstWhere('lang', app()->getLocale()) ?? $variant->parameter->translations->first())?->name }}: {{ ($variant->parameterValue->translations->firstWhere('lang', app()->getLocale()) ?? $variant->parameterValue->translations->first())?->name }}
                             </span>
                             @endforeach
                         </div>
@@ -83,26 +83,26 @@
                         @if($item->is_available)
                         <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:linear-gradient(135deg,#E8F5E9,#C8E6C9);border-radius:20px">
                             <span style="width:5px;height:5px;border-radius:50%;background:#388E3C;display:inline-block"></span>
-                            <span style="font-size:11px;font-weight:600;color:#1B5E20">Mavjud</span>
+                            <span style="font-size:11px;font-weight:600;color:#1B5E20">{{ __('cabinet.available') }}</span>
                         </span>
                         @else
                         <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:var(--bg-soft);border-radius:20px">
                             <span style="width:5px;height:5px;border-radius:50%;background:var(--faint);display:inline-block"></span>
-                            <span style="font-size:11px;font-weight:600;color:var(--muted)">Yo'q</span>
+                            <span style="font-size:11px;font-weight:600;color:var(--muted)">{{ __('cabinet.unavailable') }}</span>
                         </span>
                         @endif
                         @if($item->quantity !== null)
-                        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--faint);margin-top:3px">{{ $item->quantity }} dona</div>
+                        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--faint);margin-top:3px">{{ __('cabinet.pieces', ['count' => $item->quantity]) }}</div>
                         @endif
                     </td>
                     <td>
                         <div style="display:flex;gap:6px">
-                            <a href="{{ route('marketplace.assortiment.edit', $item) }}" class="action-btn" title="Tahrirlash">
+                            <a href="{{ route('marketplace.assortiment.edit', $item) }}" class="action-btn" title="{{ __('cabinet.edit') }}">
                                 <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                             </a>
-                            <form method="POST" action="{{ route('marketplace.assortiment.destroy', $item) }}" data-confirm="{{ $name }} ni assortimentdan olib tashlaysizmi?">
+                            <form method="POST" action="{{ route('marketplace.assortiment.destroy', $item) }}" data-confirm="{{ __('cabinet.remove_confirm', ['name' => $name]) }}">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="action-btn danger" title="O'chirish">
+                                <button type="submit" class="action-btn danger" title="{{ __('cabinet.delete') }}">
                                     <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
                                 </button>
                             </form>

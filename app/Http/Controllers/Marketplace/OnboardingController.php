@@ -114,8 +114,8 @@ class OnboardingController extends Controller
             'last_name'  => ['required', 'string', 'max:255'],
             'mobile'     => ['required', new UzPhone],
         ] : []) + ($terms ? ['terms' => ['accepted']] : []), [
-            'inn.regex' => "INN 9 ta raqamdan (yakka tartibdagi tadbirkor uchun JShShIR 14 ta raqamdan) iborat bo'lishi kerak.",
-            'terms.accepted' => 'Hamkorlik shartlarini qabul qilish kerak.',
+            'inn.regex' => __('cabinet.inn_bad'),
+            'terms.accepted' => __('cabinet.terms_required'),
         ]);
 
         // Our own copy for the admin, never what the browser sent (cached since the form's lookup).

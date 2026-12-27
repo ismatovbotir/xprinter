@@ -43,7 +43,8 @@ class ProfileController extends Controller
         $user->update($data);
 
         session(['lang' => $data['lang']]);
+        app()->setLocale($data['lang']);
 
-        return back()->with('success', 'Profil yangilandi');
+        return back()->with('success', __('cabinet.profile_saved'));
     }
 }

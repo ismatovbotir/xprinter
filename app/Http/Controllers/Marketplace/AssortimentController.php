@@ -89,7 +89,7 @@ class AssortimentController extends Controller
         }
 
         if ($company->companyProducts()->where('product_id', $data['product_id'])->exists()) {
-            return back()->with('error', 'Bu mahsulot allaqachon assortimentda mavjud.');
+            return back()->with('error', __('cabinet.product_exists'));
         }
 
         $product = Product::with('category.parameters')->findOrFail($data['product_id']);
@@ -98,7 +98,7 @@ class AssortimentController extends Controller
         foreach ($variantParams as $param) {
             if (empty($data['variant_values'][$param->id])) {
                 return back()->withErrors([
-                    "variant_values.{$param->id}" => 'Qiymatni tanlang',
+                    "variant_values.{$param->id}" => __('cabinet.choose_value'),
                 ])->withInput();
             }
         }
@@ -136,7 +136,7 @@ class AssortimentController extends Controller
         }
 
         return redirect()->route('marketplace.assortiment.index')
-            ->with('success', 'Mahsulot assortimentga qo\'shildi.');
+            ->with('success', __('cabinet.product_added'));
     }
 
     public function edit(CompanyProduct $companyProduct): View
@@ -173,7 +173,7 @@ class AssortimentController extends Controller
         foreach ($variantParams as $param) {
             if (empty($data['variant_values'][$param->id])) {
                 return back()->withErrors([
-                    "variant_values.{$param->id}" => 'Qiymatni tanlang',
+                    "variant_values.{$param->id}" => __('cabinet.choose_value'),
                 ])->withInput();
             }
         }
@@ -198,7 +198,7 @@ class AssortimentController extends Controller
         }
 
         return redirect()->route('marketplace.assortiment.index')
-            ->with('success', 'Narxlar yangilandi.');
+            ->with('success', __('cabinet.prices_saved'));
     }
 
     public function destroy(CompanyProduct $companyProduct): RedirectResponse
@@ -208,7 +208,7 @@ class AssortimentController extends Controller
         $companyProduct->variantValues()->delete();
         $companyProduct->delete();
 
-        return back()->with('success', 'Mahsulot assortimentdan olib tashlandi.');
+        return back()->with('success', __('cabinet.product_removed'));
     }
 
     /** Partnership rule: the buyer-facing retail price may not go below the model's floor. */
@@ -219,11 +219,11 @@ class AssortimentController extends Controller
         }
 
         $min      = Pricing::minimumAllowed($product, $data['currency'], $vatStatus);
-        $currency = $data['currency'] === 'usd' ? 'USD' : "so'm";
+        $currency = $data['currency'] === 'usd' ? 'USD' : __('cabinet.som');
 
-        return "Chakana narx minimal narxdan past. Hamkorlik shartlariga ko'ra kamida "
-            . Pricing::format($min) . " {$currency} kiriting"
-            . ($vatStatus === 'payer' ? ' (QQSsiz; xaridor QQS bilan ' . Pricing::format($product->min_price) . " so'm ko'radi)." : '.');
+        return __($vatStatus === 'payer' ? 'cabinet.floor_vat' : 'cabinet.floor', [
+            'min' => Pricing::format($min), 'currency' => $currency, 'gross' => Pricing::format($product->min_price),
+        ]);
     }
 
     private function authorizeItem(CompanyProduct $cp): void

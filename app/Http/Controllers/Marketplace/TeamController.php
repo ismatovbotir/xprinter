@@ -57,7 +57,7 @@ class TeamController extends Controller
         ]);
 
         return redirect()->route('marketplace.team.index')
-            ->with('success', "Operator qo'shildi.");
+            ->with('success', __('cabinet.operator_added'));
     }
 
     public function destroy(User $user)
@@ -80,6 +80,6 @@ class TeamController extends Controller
         });
 
         return redirect()->route('marketplace.team.index')
-            ->with('success', 'Operator o\'chirildi, barcha ma\'lumotlar sizga o\'tkazildi.');
+            ->with('success', __('cabinet.operator_deleted'));
     }
 }

@@ -15,7 +15,7 @@
         {{-- Text --}}
         <div style="padding:20px 32px 28px;text-align:center">
             <div style="font-family:'Manrope',sans-serif;font-size:15px;font-weight:700;color:var(--ink);margin-bottom:10px">
-                Tasdiqlash
+                {{ __('cabinet.confirm') }}
             </div>
             <div id="x-confirm-msg" style="font-size:13.5px;color:var(--muted);line-height:1.6"></div>
         </div>
@@ -25,12 +25,12 @@
             <button id="x-confirm-cancel"
                     style="padding:16px;font-family:'Manrope',sans-serif;font-size:13px;font-weight:600;color:var(--muted);background:none;border:none;border-right:1px solid var(--line);cursor:pointer;transition:background .12s"
                     onmouseover="this.style.background='var(--bg-soft)'" onmouseout="this.style.background='none'">
-                Bekor qilish
+                {{ __('cabinet.cancel') }}
             </button>
             <button id="x-confirm-ok"
                     style="padding:16px;font-family:'Manrope',sans-serif;font-size:13px;font-weight:600;color:#9F1239;background:none;border:none;cursor:pointer;transition:background .12s"
                     onmouseover="this.style.background='#FFF1F2'" onmouseout="this.style.background='none'">
-                O'chirish
+                {{ __('cabinet.delete') }}
             </button>
         </div>
 

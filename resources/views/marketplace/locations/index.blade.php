@@ -100,7 +100,7 @@
                 <option value="">{{ __('locations.choose_city') }}</option>
                 @foreach($regions as $region)
                 <optgroup label="{{ $label($region) }}">
-                    @foreach($region->cities as $city)
+                    @foreach($region->cities->sortBy($label) as $city)
                     <option value="{{ $city->id }}" @selected((int) old('city_id') === $city->id)>{{ $label($city) }}</option>
                     @endforeach
                 </optgroup>

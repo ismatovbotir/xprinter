@@ -53,9 +53,7 @@ class CompanyController extends Controller
             'types' => $types,
         ])->save();
 
-        $message = $company->hasPendingServiceRequest()
-            ? 'Kompaniya ma\'lumotlari yangilandi. Servis markazi so\'rovi administratorga yuborildi.'
-            : 'Kompaniya ma\'lumotlari yangilandi.';
+        $message = __($company->hasPendingServiceRequest() ? 'cabinet.company_saved_service' : 'cabinet.company_saved');
 
         return back()->with('success', $message);
     }

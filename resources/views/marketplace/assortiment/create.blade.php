@@ -1,17 +1,17 @@
 @extends('layouts.marketplace')
-@section('title', 'Mahsulot qo\'shish')
-@section('breadcrumb', 'Assortiment')
+@section('title', __('cabinet.add_product'))
+@section('breadcrumb', __('cabinet.assortment'))
 
 @section('content')
 
 <div class="page-header">
     <div>
-        <div class="page-title">Mahsulot qo'shish</div>
-        <div class="page-subtitle">Katalogdan tanlang va narxini belgilang</div>
+        <div class="page-title">{{ __('cabinet.add_product') }}</div>
+        <div class="page-subtitle">{{ __('cabinet.choose_and_price') }}</div>
     </div>
     <a href="{{ route('marketplace.assortiment.index') }}" class="btn btn-secondary">
         <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-        Orqaga
+        {{ __('cabinet.back') }}
     </a>
 </div>
 
@@ -21,16 +21,16 @@
     <div style="display:flex;flex-direction:column;gap:16px">
         @forelse($categories as $category)
         @php
-            $catName = $category->translations->firstWhere('lang', 'uz')?->name ?? $category->translations->first()?->name;
+            $catName = ($category->translations->firstWhere('lang', app()->getLocale()) ?? $category->translations->first())?->name ?? $category->translations->first()?->name;
             if ($category->parent) {
-                $catName = ($category->parent->translations->firstWhere('lang', 'uz')?->name ?? $category->parent->slug) . ' › ' . $catName;
+                $catName = (($category->parent->translations->firstWhere('lang', app()->getLocale()) ?? $category->parent->translations->first())?->name ?? $category->parent->slug) . ' › ' . $catName;
             }
             $variantParams = $category->parameters->filter(fn($p) => $p->pivot->is_variant)->map(fn($p) => [
                 'id'     => $p->id,
-                'name'   => $p->translations->firstWhere('lang', 'uz')?->name ?? "Parametr #{$p->id}",
+                'name'   => ($p->translations->firstWhere('lang', app()->getLocale()) ?? $p->translations->first())?->name ?? __('cabinet.parameter', ['id' => $p->id]),
                 'values' => $p->values->map(fn($v) => [
                     'id'   => $v->id,
-                    'name' => $v->translations->firstWhere('lang', 'uz')?->name ?? "#{$v->id}",
+                    'name' => ($v->translations->firstWhere('lang', app()->getLocale()) ?? $v->translations->first())?->name ?? "#{$v->id}",
                 ])->values(),
             ])->values();
         @endphp
@@ -56,7 +56,7 @@
         </div>
         @empty
         <div class="card" style="padding:40px;text-align:center;color:var(--muted)">
-            Barcha mavjud mahsulotlar allaqachon assortimentda
+            {{ __('cabinet.all_added') }}
         </div>
         @endforelse
     </div>
@@ -76,7 +76,7 @@
             <div class="card" style="padding:20px">
                 <div id="selected-label" style="padding:12px 0 16px;border-bottom:1px solid var(--line);margin-bottom:16px">
                     <div style="font-size:13px;color:var(--muted);text-align:center">
-                        Chap tarafdan mahsulot tanlang
+                        {{ __('cabinet.pick_left') }}
                     </div>
                 </div>
 
@@ -84,22 +84,22 @@
                     <div id="variant-fields" style="display:flex;flex-direction:column;gap:14px"></div>
 
                     <div class="form-group" style="margin:0">
-                        <label class="form-label">Valyuta</label>
+                        <label class="form-label">{{ __('cabinet.currency') }}</label>
                         <select name="currency" class="form-input">
-                            <option value="uzs" {{ old('currency', 'uzs') === 'uzs' ? 'selected' : '' }}>UZS — So'm</option>
-                            <option value="usd" {{ old('currency') === 'usd' ? 'selected' : '' }}>USD — Dollar</option>
+                            <option value="uzs" {{ old('currency', 'uzs') === 'uzs' ? 'selected' : '' }}>{{ __('cabinet.uzs') }}</option>
+                            <option value="usd" {{ old('currency') === 'usd' ? 'selected' : '' }}>{{ __('cabinet.usd') }}</option>
                         </select>
                     </div>
 
                     <div class="form-group" style="margin:0">
-                        <label class="form-label">Chakana narx</label>
+                        <label class="form-label">{{ __('cabinet.price_retail') }}</label>
                         <input type="number" name="price_retail" class="form-input @error('price_retail') is-invalid @enderror"
                                value="{{ old('price_retail') }}" placeholder="0" min="1" step="1000">
                         @error('price_retail')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
                     <div class="form-group" style="margin:0">
-                        <label class="form-label">Ulgurji narx</label>
+                        <label class="form-label">{{ __('cabinet.price_partner') }}</label>
                         <input type="number" name="price_wholesale" class="form-input @error('price_wholesale') is-invalid @enderror"
                                value="{{ old('price_wholesale') }}" placeholder="0" min="1" step="1000">
                         @error('price_wholesale')<div class="invalid-feedback">{{ $message }}</div>@enderror
@@ -107,8 +107,8 @@
 
                     <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)">
                         <div>
-                            <div style="font-size:13px;font-weight:500;color:var(--ink)">Mavjud</div>
-                            <div style="font-size:11px;color:var(--muted)">Mahsulot sotuvda bormi</div>
+                            <div style="font-size:13px;font-weight:500;color:var(--ink)">{{ __('cabinet.available') }}</div>
+                            <div style="font-size:11px;color:var(--muted)">{{ __('cabinet.available_hint') }}</div>
                         </div>
                         <label style="position:relative;display:inline-block;width:42px;height:24px;cursor:pointer">
                             <input type="checkbox" name="is_available" value="1" checked style="opacity:0;width:0;height:0">
@@ -118,13 +118,13 @@
                     </div>
 
                     <div class="form-group" style="margin:0">
-                        <label class="form-label">Miqdor (ixtiyoriy)</label>
+                        <label class="form-label">{{ __('cabinet.quantity') }}</label>
                         <input type="number" name="quantity" class="form-input"
-                               value="{{ old('quantity') }}" placeholder="Belgilamasangiz ham bo'ladi" min="0">
+                               value="{{ old('quantity') }}" placeholder="{{ __('cabinet.quantity_ph') }}" min="0">
                     </div>
 
                     <button type="submit" class="btn btn-primary" style="width:100%">
-                        Assortimentga qo'shish
+                        {{ __('cabinet.add_to_assortment') }}
                     </button>
                 </div>
             </div>
@@ -226,7 +226,7 @@ function renderVariantFields(params) {
 
         const empty = document.createElement('option');
         empty.value = '';
-        empty.textContent = '— Tanlang —';
+        empty.textContent = @json(__('cabinet.choose'));
         select.appendChild(empty);
 
         param.values.forEach(function (value) {

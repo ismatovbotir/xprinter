@@ -32,11 +32,11 @@ class TermsController extends Controller
         abort_unless($term, 404);
 
         $request->validate(['version' => ['required', 'in:'.$term->version], 'agree' => ['accepted']],
-            ['agree.accepted' => 'Shartlarni qabul qilish uchun belgini qo\'ying.',
-                'version.in' => 'Shartlar yangilandi. Sahifani qayta oching va yangi versiyani o\'qing.']);
+            ['agree.accepted' => __('cabinet.terms_tick'),
+                'version.in' => __('cabinet.terms_stale')]);
 
         $request->user()->company->acceptTerms($term, $request->user(), $request);
 
-        return redirect()->route('marketplace.dashboard')->with('success', "Hamkorlik shartlari (v{$term->version}) qabul qilindi");
+        return redirect()->route('marketplace.dashboard')->with('success', __('cabinet.terms_accepted', ['v' => $term->version]));
     }
 }

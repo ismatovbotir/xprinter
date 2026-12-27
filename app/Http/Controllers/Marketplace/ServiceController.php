@@ -71,11 +71,11 @@ class ServiceController extends Controller
 
         if (! ServiceRequest::openForCompany($company)->whereKey($service->id)->exists() || ! $requests->accept($service, auth()->user())) {
             return redirect()->route('marketplace.service.index')
-                ->with('error', "Bu so'rovni boshqa servis markazi allaqachon qabul qildi.");
+                ->with('error', __('cabinet.service_taken'));
         }
 
         return redirect()->route('marketplace.service.show', $service)
-            ->with('success', "So'rov sizniki. Mijozga qo'ng'iroq qilib, qurilmani qabul qilish vaqtini kelishing.");
+            ->with('success', __('cabinet.service_yours'));
     }
 
     public function update(Request $request, ServiceRequest $service): RedirectResponse
@@ -93,7 +93,7 @@ class ServiceController extends Controller
         $closing = in_array($data['status'], ServiceRequest::CLOSED, true);
         $service->update($data + ['closed_at' => $closing ? ($service->closed_at ?? now()) : null]);
 
-        return redirect()->route('marketplace.service.show', $service)->with('success', 'Saqlandi');
+        return redirect()->route('marketplace.service.show', $service)->with('success', __('cabinet.saved'));
     }
 
     /** The receipt is personal data: private disk, only for the center that took the request. */
