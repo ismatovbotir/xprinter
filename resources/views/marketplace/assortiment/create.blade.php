@@ -43,7 +43,8 @@
                 @php $pName = $product->translation?->name ?? $product->model_number; @endphp
                 <label style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer" id="label-{{ $product->id }}">
                     <input type="radio" name="product_id" value="{{ $product->id }}" form="add-form"
-                           data-variant-params='{{ json_encode($variantParams) }}'
+                           data-floor="{{ json_encode(\App\Services\Pricing::floors($product, $company->vat_status)) }}"
+                       data-variant-params='{{ json_encode($variantParams) }}'
                            style="width:16px;height:16px;accent-color:var(--blue);flex-shrink:0"
                            onchange="selectProduct(this, {{ Js::from($pName) }}, {{ Js::from($product->model_number) }})">
                     <div style="flex:1;min-width:0">
@@ -94,14 +95,15 @@
                     <div class="form-group" style="margin:0">
                         <label class="form-label">{{ __('cabinet.price_retail') }}</label>
                         <input type="number" name="price_retail" class="form-input @error('price_retail') is-invalid @enderror"
-                               value="{{ old('price_retail') }}" placeholder="0" min="1" step="1000">
+                               value="{{ old('price_retail') }}" placeholder="0" min="1" step="1">
                         @error('price_retail')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        @include('marketplace.assortiment._floor', ['floor' => null])
                     </div>
 
                     <div class="form-group" style="margin:0">
                         <label class="form-label">{{ __('cabinet.price_partner') }}</label>
                         <input type="number" name="price_wholesale" class="form-input @error('price_wholesale') is-invalid @enderror"
-                               value="{{ old('price_wholesale') }}" placeholder="0" min="1" step="1000">
+                               value="{{ old('price_wholesale') }}" placeholder="0" min="1" step="1">
                         @error('price_wholesale')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
@@ -203,6 +205,7 @@ function selectProduct(radio, name, model) {
         '<div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:var(--muted);margin-top:3px">' + model + '</div>';
 
     renderVariantFields(JSON.parse(radio.dataset.variantParams || '[]'));
+    showPriceFloor(JSON.parse(radio.dataset.floor || 'null'));
 }
 
 function renderVariantFields(params) {
@@ -240,6 +243,13 @@ function renderVariantFields(params) {
         container.appendChild(wrap);
     });
 }
+
+// After a failed save, keep the product the dealer had picked.
+(function () {
+    const id = document.getElementById('selected_product_id').value;
+    const radio = id && document.querySelector('input[type="radio"][name="product_id"][value="' + CSS.escape(id) + '"]');
+    if (radio) { radio.checked = true; radio.dispatchEvent(new Event('change')); }
+})();
 </script>
 
 @endsection

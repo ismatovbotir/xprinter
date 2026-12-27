@@ -268,6 +268,7 @@ return [
     'product_added' => 'Mahsulot assortimentga qo\'shildi.',
     'prices_saved' => 'Narxlar yangilandi.',
     'product_removed' => 'Mahsulot assortimentdan olib tashlandi.',
+    'floor_hint' => 'Minimal narx: :min :currency',
     'floor' => 'Chakana narx minimal narxdan past. Hamkorlik shartlariga ko\'ra kamida :min :currency kiriting.',
     'floor_vat' => 'Chakana narx minimal narxdan past. Hamkorlik shartlariga ko\'ra kamida :min :currency kiriting (QQSsiz; xaridor QQS bilan :gross so\'m ko\'radi).',
     'som' => 'so\'m',

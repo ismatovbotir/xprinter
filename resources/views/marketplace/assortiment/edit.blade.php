@@ -56,14 +56,15 @@
             <div class="form-group" style="margin:0">
                 <label class="form-label">{{ __('cabinet.price_retail') }}</label>
                 <input type="number" name="price_retail" class="form-input @error('price_retail') is-invalid @enderror"
-                       value="{{ old('price_retail', $retail?->value) }}" min="1" step="1000">
+                       value="{{ old('price_retail', $retail?->value) }}" min="1" step="1">
                 @error('price_retail')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        @include('marketplace.assortiment._floor', ['floor' => \App\Services\Pricing::floors($companyProduct->product, $companyProduct->company->vat_status)])
             </div>
 
             <div class="form-group" style="margin:0">
                 <label class="form-label">{{ __('cabinet.price_partner') }}</label>
                 <input type="number" name="price_wholesale" class="form-input @error('price_wholesale') is-invalid @enderror"
-                       value="{{ old('price_wholesale', $wholesale?->value) }}" min="1" step="1000">
+                       value="{{ old('price_wholesale', $wholesale?->value) }}" min="1" step="1">
                 @error('price_wholesale')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
 

@@ -64,6 +64,15 @@ class Pricing
         return (int) ceil(round($min, 4));
     }
 
+    /** Smallest allowed net retail price per currency, for the hint in the dealer's price form. */
+    public static function floors(Product $product, string $vatStatus): array
+    {
+        return [
+            'uzs' => self::minimumAllowed($product, 'uzs', $vatStatus),
+            'usd' => self::minimumAllowed($product, 'usd', $vatStatus),
+        ];
+    }
+
     /** True when the buyer price is below the model's floor. */
     public static function violatesFloor(Product $product, int $value, string $currency, string $vatStatus): bool
     {

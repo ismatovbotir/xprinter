@@ -103,6 +103,18 @@ class PublicPricesTest extends TestCase
         ])->assertSessionHasNoErrors();
     }
 
+    public function test_price_form_shows_the_minimum_and_accepts_round_prices(): void
+    {
+        $owner = $this->makeOwnerWithCompany(['vat_status' => 'payer']);
+        $product = $this->makeProduct(['min_price' => 1120000]);
+        $cp = CompanyProduct::create(['company_id' => $owner->company_id, 'product_id' => $product->id]);
+
+        $this->assertSame(1000000, Pricing::floors($product, 'payer')['uzs']);
+        $this->actingAs($owner)->get(route('marketplace.assortiment.edit', $cp))->assertOk()
+            ->assertSee('showPriceFloor({"uzs":1000000', false)
+            ->assertDontSee('step="1000"', false);   // with min="1" browsers would reject 1 250 000
+    }
+
     public function test_floor_update_is_blocked_too(): void
     {
         $owner = $this->makeOwnerWithCompany();

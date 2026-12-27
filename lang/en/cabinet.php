@@ -268,6 +268,7 @@ return [
     'product_added' => 'Product added to your assortment.',
     'prices_saved' => 'Prices updated.',
     'product_removed' => 'Product removed from your assortment.',
+    'floor_hint' => 'Minimum price: :min :currency',
     'floor' => 'The retail price is below the minimum. Under the partnership terms, enter at least :min :currency.',
     'floor_vat' => 'The retail price is below the minimum. Under the partnership terms, enter at least :min :currency (without VAT; the buyer sees :gross so\'m with VAT).',
     'som' => 'so\'m',
