@@ -47,7 +47,7 @@
                         <div class="flex gap-3 text-xs text-muted">
                             @if($location->postal_code)<span class="font-mono">{{ $location->postal_code }}</span>@endif
                             @if($location->location)
-                            <a href="https://yandex.uz/maps/?text={{ urlencode($location->location) }}" target="_blank" rel="noopener" class="text-blue">{{ __('locations.on_map') }}</a>
+                            <a href="{{ $location->mapUrl() }}" target="_blank" rel="noopener" class="text-blue">{{ __('locations.on_map') }}</a>
                             @endif
                         </div>
                     </td>
@@ -126,8 +126,11 @@
 
         <div class="form-group">
             <label class="form-label" for="loc-map">{{ __('locations.map') }} ({{ __('locations.optional') }})</label>
+            @if(config('services.yandex.maps_key'))
+            <div id="loc-map-box" class="mb-2 h-64 overflow-hidden rounded-xl border border-line bg-bg-soft" hidden></div>
+            @endif
             <input id="loc-map" name="location" maxlength="255" class="form-input @error('location') error @enderror" value="{{ old('location') }}">
-            <div class="form-hint">{{ __('locations.map_hint') }}</div>
+            <div class="form-hint" id="loc-map-hint" data-pin="{{ __('locations.map_pin_hint') }}">{{ __('locations.map_hint') }}</div>
             @error('location')<div class="form-error" data-error>{{ $message }}</div>@enderror
         </div>
 
@@ -153,6 +156,7 @@
         form.querySelectorAll('.error').forEach((el) => el.classList.remove('error'));
         title.textContent = action ? title.dataset.edit : title.dataset.add;
         dialog.showModal();
+        document.dispatchEvent(new Event('location:open'));
     }
 
     document.querySelector('[data-location-create]').addEventListener('click', () => open(null, {}));
@@ -164,4 +168,7 @@
     @if($errors->any()) dialog.showModal(); @endif
 })();
 </script>
+@if(config('services.yandex.maps_key'))
+@include('marketplace.locations._map')
+@endif
 @endsection

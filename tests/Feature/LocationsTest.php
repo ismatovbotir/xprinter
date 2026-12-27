@@ -66,4 +66,23 @@ class LocationsTest extends TestCase
         $this->actingAs($owner)->delete(route('marketplace.locations.destroy', $location))->assertForbidden();
         $this->actingAs($this->makeUser('user', $owner->company))->get(route('marketplace.locations.index'))->assertForbidden();
     }
+
+    public function test_yandex_map_is_used_only_with_a_key(): void
+    {
+        $this->actingAs($this->makeOwnerWithCompany());
+        $index = route('marketplace.locations.index');
+
+        config(['services.yandex.maps_key' => null]);
+        $this->get($index)->assertOk()->assertSee('id="loc-map"', false)->assertDontSee('api-maps.yandex.ru');
+
+        config(['services.yandex.maps_key' => 'test-key']);
+        $this->get($index)->assertOk()->assertSee('api-maps.yandex.ru')->assertSee('test-key')->assertSee('id="loc-map"', false);
+    }
+
+    public function test_map_link_puts_a_pin_on_coordinates_and_searches_text(): void
+    {
+        $this->assertSame('https://yandex.uz/maps/?pt=69.203,41.285&z=17&l=map', (new Address(['location' => '41.285, 69.203']))->mapUrl());
+        $this->assertSame('https://yandex.uz/maps/?text=Chilonzor+1', (new Address(['location' => 'Chilonzor 1']))->mapUrl());
+        $this->assertNull((new Address)->mapUrl());
+    }
 }

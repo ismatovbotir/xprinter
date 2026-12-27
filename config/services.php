@@ -69,6 +69,7 @@ return [
     'yandex' => [
         'metrica_id'   => env('YANDEX_METRICA_ID'),
         'verification' => env('YANDEX_VERIFICATION'),
+        'maps_key'     => env('YANDEX_MAPS_KEY'), // JavaScript API v3; public in the page, so limit it by HTTP Referer. Empty = text field only
     ],
 
 ];

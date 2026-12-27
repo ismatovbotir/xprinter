@@ -14,6 +14,7 @@ return [
     'postal_code' => 'Postal code',
     'map' => 'Map point',
     'map_hint' => 'Coordinates or an address, e.g. 41.285, 69.203. The buyer\'s map link opens from it.',
+    'map_pin_hint' => 'Tap the place on the map or drag the pin. You can also type the coordinates.',
     'on_map' => 'On the map',
     'optional' => 'optional',
     'save' => 'Save',

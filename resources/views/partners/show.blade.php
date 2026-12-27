@@ -71,7 +71,7 @@
               @if($address->name)<span>{{ $address->name }}</span>@endif
               @if($address->description)<span class="partner-muted">{{ $address->description }}</span>@endif
               @if($address->location)
-                <a href="https://yandex.uz/maps/?text={{ urlencode($address->location) }}" target="_blank" rel="noopener">{{ __('partners.on_map') }}</a>
+                <a href="{{ $address->mapUrl() }}" target="_blank" rel="noopener">{{ __('partners.on_map') }}</a>
               @endif
             </li>
           @endforeach

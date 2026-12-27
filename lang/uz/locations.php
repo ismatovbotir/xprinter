@@ -14,6 +14,7 @@ return [
     'postal_code' => 'Pochta indeksi',
     'map' => 'Xaritadagi joyi',
     'map_hint' => 'Koordinata yoki manzil, masalan: 41.285, 69.203. Xaridor uchun xarita havolasi shundan ochiladi.',
+    'map_pin_hint' => 'Xaritada joyni bosing yoki belgini suring. Koordinatani qo\'lda ham yozish mumkin.',
     'on_map' => 'Xaritada',
     'optional' => 'ixtiyoriy',
     'save' => 'Saqlash',
