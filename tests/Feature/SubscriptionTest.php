@@ -48,7 +48,7 @@ class SubscriptionTest extends TestCase
         $company = $owner->company->fresh();
         $this->assertNotNull($company->trial_started_at);
         $this->assertSame('trial', $company->subscriptionStatus());
-        $this->assertSame(30, $company->daysLeft());
+        $this->assertSame(90, $company->daysLeft());
         $this->assertDatabaseHas('activity_log', ['log_name' => 'subscription', 'causer_id' => $owner->id]);
 
         // Later products don't ask again.
@@ -71,8 +71,8 @@ class SubscriptionTest extends TestCase
     {
         $product = $this->makeProduct();
         $this->offer($product, ['brand' => 'Trial Dealer', 'trial_started_at' => now()->subDays(10)]);
-        $this->offer($product, ['brand' => 'Expired Dealer', 'trial_started_at' => now()->subDays(45)]);
-        $this->offer($product, ['brand' => 'Paid Dealer', 'trial_started_at' => now()->subDays(90), 'paid_until' => now()->addDays(5)->toDateString()]);
+        $this->offer($product, ['brand' => 'Expired Dealer', 'trial_started_at' => now()->subDays(105)]);
+        $this->offer($product, ['brand' => 'Paid Dealer', 'trial_started_at' => now()->subDays(120), 'paid_until' => now()->addDays(5)->toDateString()]);
 
         $brands = Pricing::offersFor($product)->pluck('company.brand')->all();
         $this->assertEqualsCanonicalizing(['Trial Dealer', 'Paid Dealer'], $brands);
@@ -98,7 +98,7 @@ class SubscriptionTest extends TestCase
         $this->assertSame($admin->id, $payment->recorded_by);
 
         // Expired company: payment restarts from today.
-        $late = $this->makeOwnerWithCompany(['status' => 'approved', 'trial_started_at' => now()->subDays(60)])->company;
+        $late = $this->makeOwnerWithCompany(['status' => 'approved', 'trial_started_at' => now()->subDays(120)])->company;
         $this->assertSame('expired', $late->subscriptionStatus());
         $late->recordPayment(1, 500000, $admin);
         $this->assertSame('active', $late->fresh()->subscriptionStatus());
@@ -107,7 +107,7 @@ class SubscriptionTest extends TestCase
 
     public function test_dashboard_shows_status_and_admin_page_shows_subscription_card(): void
     {
-        $owner = $this->makeOwnerWithCompany(['status' => 'approved', 'trial_started_at' => now()->subDays(40)]);
+        $owner = $this->makeOwnerWithCompany(['status' => 'approved', 'trial_started_at' => now()->subDays(100)]);
 
         $this->actingAs($owner)->get(route('marketplace.dashboard'))->assertOk()->assertSee('sub-status', false);
         $this->actingAs($this->makeAdmin())->get(route('admin.companies.show', $owner->company))

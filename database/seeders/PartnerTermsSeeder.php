@@ -28,7 +28,7 @@ class PartnerTermsSeeder extends Seeder
     {
         return [
             'uz' => ['Hamkorlik shartlari', <<<'HTML'
-<p>Ushbu shartlar Xprinter.uz platformasida ro'yxatdan o'tgan barcha kompaniyalarga — dilerlar, hamkorlar va servis markazlariga tegishli. Birinchi oy bepul — birinchi mahsulot assortimentga qo'shilgan kundan boshlab; keyin obuna oyiga 500 000 so'm (bank o'tkazmasi). To'lanmagan davrda kompaniya takliflari saytda ko'rsatilmaydi.</p>
+<p>Ushbu shartlar Xprinter.uz platformasida ro'yxatdan o'tgan barcha kompaniyalarga — dilerlar, hamkorlar va servis markazlariga tegishli. Birinchi 3 oy bepul — birinchi mahsulot assortimentga qo'shilgan kundan boshlab; keyin obuna oyiga 500 000 so'm (bank o'tkazmasi). To'lanmagan davrda kompaniya takliflari saytda ko'rsatilmaydi.</p>
 <h2>1. Faqat rasmiy Xprinter mahsulotlari</h2>
 <ol>
 <li>Platformada faqat rasmiy kanallar orqali olingan original Xprinter qurilmalari sotiladi.</li>
@@ -68,7 +68,7 @@ class PartnerTermsSeeder extends Seeder
 <p>Shartlarning yangi versiyasi e'lon qilinganda kompaniya egasiga xabar yuboriladi. Kabinetdan foydalanishni davom ettirish uchun yangi versiyani qabul qilish kerak.</p>
 HTML],
             'ru' => ['Условия партнёрства', <<<'HTML'
-<p>Эти условия распространяются на все компании, зарегистрированные на платформе Xprinter.uz: дилеров, партнёров и сервис-центры. Первый месяц бесплатно — с даты добавления первого товара в ассортимент; далее подписка 500 000 сум в месяц (банковский перевод). В неоплаченный период предложения компании не показываются на сайте.</p>
+<p>Эти условия распространяются на все компании, зарегистрированные на платформе Xprinter.uz: дилеров, партнёров и сервис-центры. Первые 3 месяца бесплатно — с даты добавления первого товара в ассортимент; далее подписка 500 000 сум в месяц (банковский перевод). В неоплаченный период предложения компании не показываются на сайте.</p>
 <h2>1. Только официальная продукция Xprinter</h2>
 <ol>
 <li>На платформе продаются только оригинальные устройства Xprinter, полученные через официальные каналы.</li>
@@ -108,7 +108,7 @@ HTML],
 <p>При публикации новой версии условий владелец компании получает уведомление. Чтобы продолжить работу в кабинете, новую версию нужно принять.</p>
 HTML],
             'en' => ['Partnership terms', <<<'HTML'
-<p>These terms apply to every company registered on the Xprinter.uz platform: dealers, partners and service centers. The first month is free, starting on the day the first product is added to the assortment; after that the subscription is 500 000 UZS per month (bank transfer). While unpaid, the company's offers are not shown on the site.</p>
+<p>These terms apply to every company registered on the Xprinter.uz platform: dealers, partners and service centers. The first 3 months are free, starting on the day the first product is added to the assortment; after that the subscription is 500 000 UZS per month (bank transfer). While unpaid, the company's offers are not shown on the site.</p>
 <h2>1. Official Xprinter products only</h2>
 <ol>
 <li>Only original Xprinter devices obtained through official channels are sold on the platform.</li>
