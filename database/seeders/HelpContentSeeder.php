@@ -36,9 +36,9 @@ class HelpContentSeeder extends Seeder
             ],
             [
                 'section' => 'marketplace.company', 'placement' => 'modal', 'sort_order' => 1,
-                'uz' => ['title' => 'NDS holati nima uchun kerak', 'content' => 'NDS (QQS) holatingizga qarab, mahsulot narxlari QQS bilan yoki QQSsiz ko\'rsatiladi. Holatni faqat admin o\'zgartira oladi — siz "Tekshirishni so\'rash" tugmasi orqali murojaat qilishingiz mumkin.'],
-                'ru' => ['title' => 'Зачем нужен статус НДС', 'content' => 'В зависимости от статуса плательщика НДС цены товаров показываются с НДС или без. Статус может изменить только администратор — вы можете отправить запрос через кнопку «Запросить проверку».'],
-                'en' => ['title' => 'Why the VAT status matters', 'content' => 'Depending on your VAT payer status, product prices are shown with or without VAT. Only an admin can change this status — you can request a review via the "Request review" button.'],
+                'uz' => ['title' => 'NDS holati nima uchun kerak', 'content' => 'Admin NDS (QQS) holatingizni tasdiqlagach, mahsulot narxlari QQS bilan ko\'rsatiladi. Holatni faqat admin o\'zgartira oladi — siz "Tekshirishni so\'rash" tugmasi orqali murojaat qilishingiz mumkin.'],
+                'ru' => ['title' => 'Зачем нужен статус НДС', 'content' => 'После того как администратор подтвердит статус плательщика НДС, цены товаров показываются с НДС. Статус может изменить только администратор — вы можете отправить запрос через кнопку «Запросить проверку».'],
+                'en' => ['title' => 'Why the VAT status matters', 'content' => 'Once an admin confirms your VAT payer status, product prices are shown with VAT. Only an admin can change this status — you can request a review via the "Request review" button.'],
             ],
             [
                 'section' => 'admin.companies', 'placement' => 'icon', 'sort_order' => 1,

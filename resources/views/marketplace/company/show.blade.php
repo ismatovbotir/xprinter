@@ -104,10 +104,6 @@
                         <span style="font-size:12px;font-weight:600;color:#1B5E20">{{ __('cabinet.vat_payer') }}</span>
                     </span>
                     @else
-                    <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:var(--bg-soft);border-radius:20px">
-                        <span style="width:6px;height:6px;border-radius:50%;background:var(--faint);display:inline-block"></span>
-                        <span style="font-size:12px;font-weight:600;color:var(--muted)">{{ __('cabinet.vat_non_payer') }}</span>
-                    </span>
                     @include('marketplace.partials.vat-request')
                     @endif
                 </div>

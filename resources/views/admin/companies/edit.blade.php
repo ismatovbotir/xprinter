@@ -69,11 +69,12 @@
             @error('status') <div class="form-error">{{ $message }}</div> @enderror
           </div>
           <div class="form-group">
-            <label class="form-label">NDS holati <span style="color:#D32F2F">*</span></label>
-            <select name="vat_status" class="form-input">
-              <option value="non_payer" {{ old('vat_status', $company->vat_status) === 'non_payer' ? 'selected' : '' }}>NDS to'lovchi emas</option>
-              <option value="payer"     {{ old('vat_status', $company->vat_status) === 'payer'     ? 'selected' : '' }}>NDS to'lovchi</option>
-            </select>
+            <span class="form-label">NDS holati</span>
+            <input type="hidden" name="vat_status" value="non_payer">
+            <label class="flex cursor-pointer items-center gap-2 text-sm text-ink">
+              <input type="checkbox" name="vat_status" value="payer" class="size-4 accent-blue" @checked(old('vat_status', $company->vat_status) === 'payer')>
+              NDS to'lovchi (narxlar NDS bilan ko'rsatiladi)
+            </label>
             @error('vat_status') <div class="form-error">{{ $message }}</div> @enderror
           </div>
         </div>

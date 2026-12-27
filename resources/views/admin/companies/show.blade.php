@@ -135,9 +135,11 @@
         </div>
         <div>
           <div style="font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:var(--faint);margin-bottom:4px">NDS holati</div>
-          <span class="badge {{ $company->vat_status === 'payer' ? 'badge-approved' : 'badge-pending' }}">
-            {{ $company->vat_status === 'payer' ? 'NDS to\'lovchi' : 'NDS to\'lovchi emas' }}
-          </span>
+          @if($company->vat_status === 'payer')
+          <span class="badge badge-approved">NDS to'lovchi</span>
+          @else
+          <span class="text-muted">—</span>
+          @endif
           @if($company->hasPendingVatRequest())
           <div class="mt-2 rounded-xl border border-line-hi bg-bg-soft px-3 py-2.5">
             <div class="mb-2 text-xs text-ink-soft">Diler aytgani: <strong>NDS to'lovchi</strong> · {{ $company->vat_requested_at->format('d.m.Y H:i') }}</div>
@@ -151,9 +153,9 @@
               @endforeach
             </div>
           </div>
-          @elseif($company->vat_claimed && $company->vat_claimed !== $company->vat_status)
+          @elseif($company->vat_claimed === 'payer' && $company->vat_status !== 'payer')
           <div class="mt-2 text-xs text-ink-soft">
-            Diler aytgani: <strong>{{ $company->vat_claimed === 'payer' ? "NDS to'lovchi" : "NDS to'lovchi emas" }}</strong>.
+            Diler aytgani: <strong>NDS to'lovchi</strong>.
             <a href="{{ route('admin.companies.edit', $company) }}">Tekshirib, tasdiqlang</a>
           </div>
           @endif
@@ -189,7 +191,7 @@
           'Rasmiy nomi' => $reg['name'] ?? null,
           'Rahbar' => $reg['director'] ?? null,
           'Manzil' => $reg['address'] ?? null,
-          'QQS' => match($reg['vat_payer'] ?? null) { true => "To'lovchi", false => "To'lovchi emas", default => null },
+          'QQS' => ($reg['vat_payer'] ?? null) ? "To'lovchi" : null,
         ] as $label => $value)
         <div>
           <dt class="text-xs text-muted">{{ $label }}</dt>

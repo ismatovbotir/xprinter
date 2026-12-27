@@ -73,7 +73,7 @@
             </div>
         </div>
         <div style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:var(--ink);text-transform:uppercase;letter-spacing:0.05em">
-            {{ $company->vat_status === 'payer' ? __('cabinet.vat_payer') : __('cabinet.vat_non_payer') }}
+            {{ $company->vat_status === 'payer' ? __('cabinet.vat_payer') : '—' }}
         </div>
         @include('marketplace.partials.vat-request')
     </div>

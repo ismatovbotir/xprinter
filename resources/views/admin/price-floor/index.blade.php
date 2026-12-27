@@ -42,7 +42,7 @@
           <td><a href="{{ route('admin.products.edit', $v['item']->product) }}" style="font-family:'JetBrains Mono',monospace;font-weight:600">{{ $v['item']->product->model_number }}</a></td>
           <td>
             <a href="{{ route('admin.companies.show', $v['item']->company) }}">{{ $v['item']->company->displayName() }}</a>
-            <div class="form-hint">{{ $v['item']->company->vat_status === 'payer' ? 'QQS bilan' : 'QQSsiz' }}{{ $v['item']->is_available ? '' : ' · mavjud emas' }}</div>
+            <div class="form-hint">{{ implode(' · ', array_filter([$v['item']->company->vat_status === 'payer' ? 'QQS bilan' : null, $v['item']->is_available ? null : 'mavjud emas'])) }}</div>
           </td>
           <td style="text-align:right;font-family:'JetBrains Mono',monospace">{{ $fmt($v['price']) }}</td>
           <td style="text-align:right;font-family:'JetBrains Mono',monospace">{{ $fmt($v['floor']) }}</td>

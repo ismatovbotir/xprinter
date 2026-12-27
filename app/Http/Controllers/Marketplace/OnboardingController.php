@@ -102,7 +102,7 @@ class OnboardingController extends Controller
             'name'    => ['required', 'string', 'max:255'],
             'legal_form' => ['nullable', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:500'],
-            'vat_claimed' => ['nullable', 'in:payer,non_payer'],
+            'vat_claimed' => ['nullable', 'in:payer'],
             'brand'   => ['required', 'string', 'max:255'],
             'inn'     => ['required', 'regex:'.self::INN, Rule::unique('companies', 'inn')->ignore($rejected?->id)],
             'phone'   => ['required', 'string', 'max:20'],

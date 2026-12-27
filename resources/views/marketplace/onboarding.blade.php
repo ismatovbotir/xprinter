@@ -129,12 +129,12 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label" for="f-vat_claimed">{{ __('cabinet.vat_status2') }}</label>
-                <select id="f-vat_claimed" name="vat_claimed" class="form-input">
-                    <option value="">{{ __('cabinet.choose') }}</option>
-                    <option value="payer" @selected(old('vat_claimed', $company?->vat_claimed) === 'payer')>{{ __('cabinet.vat_payer2') }}</option>
-                    <option value="non_payer" @selected(old('vat_claimed', $company?->vat_claimed) === 'non_payer')>{{ __('cabinet.vat_non_payer2') }}</option>
-                </select>
+                <span class="form-label">{{ __('cabinet.vat_status2') }}</span>
+                <label class="flex cursor-pointer items-center gap-2 text-sm text-ink">
+                    <input type="checkbox" id="f-vat_claimed" name="vat_claimed" value="payer" class="size-4 accent-blue"
+                           @checked(old('_token') ? old('vat_claimed') : $company?->vat_claimed === 'payer')>
+                    {{ __('cabinet.vat_payer2') }}
+                </label>
                 @error('vat_claimed')<div class="invalid-feedback block">{{ $message }}</div>@enderror
                 <div class="form-hint">{{ __('cabinet.vat_hint') }}</div>
             </div>
@@ -345,7 +345,7 @@ function filterCities(regionId) {
                 }
                 put('f-name', d.name);
                 put('f-address', d.address);
-                if (d.vat_payer !== null) put('f-vat_claimed', d.vat_payer ? 'payer' : 'non_payer');
+                if (d.vat_payer !== null) document.getElementById('f-vat_claimed').checked = d.vat_payer;
                 var region = document.getElementById('sel-region');
                 if (d.region_id && !region.value && !region.disabled) {
                     region.value = d.region_id;

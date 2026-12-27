@@ -26,7 +26,7 @@ class CompanyApplied extends BaseNotification
             "INN: {$c->inn}",
             'Egasi: '.trim("{$this->owner->name} {$this->owner->last_name}"),
             'Telefon: '.($this->owner->phone ?: $c->phone),
-            $c->vat_claimed ? 'QQS (diler aytgani): '.($c->vat_claimed === 'payer' ? "to'lovchi" : "to'lovchi emas") : null,
+            $c->vat_claimed === 'payer' ? "QQS (diler aytgani): to'lovchi" : null,
             ($c->registry_data['active'] ?? null) === false ? '⚠️ Reyestrda kompaniya faol emas' : null,
         ]);
     }

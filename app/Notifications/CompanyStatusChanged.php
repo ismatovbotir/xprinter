@@ -17,7 +17,7 @@ class CompanyStatusChanged extends BaseNotification
         $key = in_array($this->event, ['approved', 'rejected', 'vat_rejected', 'service_approved', 'service_rejected'], true) ? $this->event : 'vat';
 
         $body = $key === 'vat'
-            ? __($c->vat_status === 'payer' ? 'notify.vat_payer' : 'notify.vat_non_payer')
+            ? __($c->vat_status === 'payer' ? 'notify.vat_payer' : 'notify.vat_removed')
             : __("notify.{$key}_body");
         if ($key === 'rejected' && $c->admin_note) {
             $body .= ' '.__('notify.reason', ['v' => $c->admin_note]);

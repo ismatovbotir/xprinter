@@ -155,4 +155,27 @@ class PublicPricesTest extends TestCase
         $item->company->update(['vat_status' => 'payer']);
         $this->get($url)->assertOk()->assertSee('1 120 000')->assertSee('offers-vat', false);
     }
+
+    public function test_nothing_says_that_a_company_is_without_vat(): void
+    {
+        $item = $this->offer($this->makeProduct(), [], 1000000);
+        $company = $item->company;
+        $owner = \App\Models\User::factory()->create(['role' => 'owner', 'company_id' => $company->id, 'lang' => 'uz']);
+        $admin = \App\Models\User::factory()->create(['role' => 'admin']);
+
+        $pages = [
+            [$owner, route('marketplace.dashboard')], [$owner, route('marketplace.company.show')],
+            [$admin, route('admin.companies.show', $company)], [$admin, route('admin.companies.edit', $company)],
+        ];
+        foreach ($pages as [$user, $url]) {
+            $this->actingAs($user)->get($url)->assertOk()->assertDontSee("lovchi emas")->assertDontSee('QQSsiz');
+        }
+
+        // The admin's checkbox: ticked = payer, empty = the hidden value.
+        $form = $company->only(['name', 'status', 'manufacturer_status']);
+        $this->actingAs($admin)->put(route('admin.companies.update', $company), $form + ['vat_status' => 'payer'])->assertSessionHasNoErrors();
+        $this->assertSame('payer', $company->fresh()->vat_status);
+        $this->put(route('admin.companies.update', $company), $form + ['vat_status' => 'non_payer'])->assertSessionHasNoErrors();
+        $this->assertSame('non_payer', $company->fresh()->vat_status);
+    }
 }
