@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'title' => 'Locations',
+    'subtitle' => 'Shops, warehouses and service points. Buyers see them on your partner page, and requests come from these regions.',
+    'add' => 'Add location',
+    'edit' => 'Edit location',
+    'delete' => 'Delete',
+    'name' => 'Name',
+    'name_hint' => 'E.g. Chilanzar branch',
+    'city' => 'City / district',
+    'choose_city' => 'Choose',
+    'street' => 'Street, building',
+    'postal_code' => 'Postal code',
+    'map' => 'Map point',
+    'map_hint' => 'Coordinates or an address, e.g. 41.285, 69.203. The buyer\'s map link opens from it.',
+    'on_map' => 'On the map',
+    'optional' => 'optional',
+    'save' => 'Save',
+    'cancel' => 'Cancel',
+    'empty' => 'No locations yet. Add the first one.',
+    'confirm_delete' => 'Delete the location “:name”?',
+    'created' => 'Location added.',
+    'updated' => 'Location updated.',
+    'deleted' => 'Location deleted.',
+    'last_one' => 'The last location can\'t be deleted because requests are routed by its region. Edit it, or add another one first.',
+];

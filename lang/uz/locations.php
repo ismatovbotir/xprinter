@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'title' => 'Manzillar',
+    'subtitle' => 'Do\'kon, ombor va servis nuqtalari. Xaridorlar ularni hamkor sahifasida ko\'radi, so\'rovlar esa shu hududlardan keladi.',
+    'add' => 'Manzil qo\'shish',
+    'edit' => 'Manzilni tahrirlash',
+    'delete' => 'O\'chirish',
+    'name' => 'Nomi',
+    'name_hint' => 'Masalan: Chilonzor filiali',
+    'city' => 'Shahar / tuman',
+    'choose_city' => 'Tanlang',
+    'street' => 'Ko\'cha, uy',
+    'postal_code' => 'Pochta indeksi',
+    'map' => 'Xaritadagi joyi',
+    'map_hint' => 'Koordinata yoki manzil, masalan: 41.285, 69.203. Xaridor uchun xarita havolasi shundan ochiladi.',
+    'on_map' => 'Xaritada',
+    'optional' => 'ixtiyoriy',
+    'save' => 'Saqlash',
+    'cancel' => 'Bekor qilish',
+    'empty' => 'Hali manzil yo\'q. Birinchisini qo\'shing.',
+    'confirm_delete' => '«:name» manzilini o\'chirasizmi?',
+    'created' => 'Manzil qo\'shildi.',
+    'updated' => 'Manzil yangilandi.',
+    'deleted' => 'Manzil o\'chirildi.',
+    'last_one' => 'Oxirgi manzilni o\'chirib bo\'lmaydi: so\'rovlar manzil hududi bo\'yicha keladi. Uni tahrirlang yoki avval yangisini qo\'shing.',
+];

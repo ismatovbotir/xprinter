@@ -288,8 +288,9 @@ Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:ow
         // Company profile
         Route::get('company',                         [MarketplaceCompanyController::class, 'show'])->name('company.show');
         Route::put('company',                         [MarketplaceCompanyController::class, 'update'])->name('company.update');
-        Route::post('company/address',                [MarketplaceCompanyController::class, 'storeAddress'])->name('company.address.store');
-        Route::delete('company/address/{address}',   [MarketplaceCompanyController::class, 'destroyAddress'])->name('company.address.destroy');
+
+        // Company locations (list + modal form)
+        Route::resource('locations', \App\Http\Controllers\Marketplace\LocationController::class)->only(['index', 'store', 'update', 'destroy']);
     });
 });
 

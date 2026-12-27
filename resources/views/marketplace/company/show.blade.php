@@ -66,104 +66,12 @@
             </form>
         </div>
 
-        {{-- Addresses --}}
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title">Manzillar</div>
-            </div>
-
-            @if($company->addresses->isNotEmpty())
-            <div style="padding:0 20px">
-                @foreach($company->addresses as $address)
-                <div style="display:flex;align-items:start;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)">
-                    <div style="width:36px;height:36px;border-radius:10px;background:var(--bg-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px">
-                        <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round">
-                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
-                        </svg>
-                    </div>
-                    <div style="flex:1;min-width:0">
-                        <div style="font-weight:600;color:var(--ink);font-size:14px">{{ $address->name }}</div>
-                        <div style="font-size:13px;color:var(--muted);margin-top:2px">
-                            {{ $address->city->translations->where('lang', app()->getLocale())->first()?->name ?? $address->city->translations->first()?->name }}
-                            @if($address->description)
-                            — {{ $address->description }}
-                            @endif
-                        </div>
-                        @if($address->postal_code)
-                        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--faint);margin-top:2px">{{ $address->postal_code }}</div>
-                        @endif
-                    </div>
-                    <form method="POST" action="{{ route('marketplace.company.address.destroy', $address) }}"
-                          data-confirm="Manzilni o'chirasizmi?">
-                        @csrf @method('DELETE')
-                        <button type="submit" class="action-btn danger" title="O'chirish">
-                            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-                        </button>
-                    </form>
-                </div>
-                @endforeach
-            </div>
-            @endif
-
-            {{-- Add address form --}}
-            <div style="padding:20px;border-top:{{ $company->addresses->isNotEmpty() ? '1px solid var(--line)' : 'none' }}">
-                <div style="font-size:13px;font-weight:600;color:var(--ink-soft);margin-bottom:12px">
-                    {{ $company->addresses->isNotEmpty() ? "Manzil qo'shish" : "Birinchi manzilni qo'shing" }}
-                </div>
-                <form method="POST" action="{{ route('marketplace.company.address.store') }}"
-                      style="display:flex;flex-direction:column;gap:12px">
-                    @csrf
-
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-                        <div class="form-group" style="margin:0">
-                            <label class="form-label">Viloyat</label>
-                            <select id="region_select" class="form-input" onchange="filterCities(this.value)">
-                                <option value="">Viloyatni tanlang</option>
-                                @foreach($regions as $region)
-                                <option value="{{ $region->id }}">
-                                    {{ $region->translations->where('lang', 'uz')->first()?->name ?? $region->translations->first()?->name }}
-                                </option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="form-group" style="margin:0">
-                            <label class="form-label">Shahar / tuman</label>
-                            <select name="city_id" id="city_select" class="form-input @error('city_id') is-invalid @enderror">
-                                <option value="">Avval viloyatni tanlang</option>
-                            </select>
-                            @error('city_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                        </div>
-                    </div>
-
-                    <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px">
-                        <div class="form-group" style="margin:0">
-                            <label class="form-label">Manzil nomi (ko'cha, uy)</label>
-                            <input type="text" name="name" class="form-input @error('name') is-invalid @enderror"
-                                   value="{{ old('name') }}" placeholder="Ko'cha nomi, uy raqami">
-                            @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                        </div>
-                        <div class="form-group" style="margin:0">
-                            <label class="form-label">Pochta indeksi</label>
-                            <input type="text" name="postal_code" class="form-input"
-                                   value="{{ old('postal_code') }}" placeholder="100000">
-                        </div>
-                    </div>
-
-                    <div class="form-group" style="margin:0">
-                        <label class="form-label">Qo'shimcha ma'lumot</label>
-                        <input type="text" name="description" class="form-input"
-                               value="{{ old('description') }}" placeholder="5-qavat, 12-xona va h.k.">
-                    </div>
-
-                    <div>
-                        <button type="submit" class="btn btn-primary">
-                            <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                            Manzil qo'shish
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
+        {{-- Locations live on their own page --}}
+        <a href="{{ route('marketplace.locations.index') }}" class="card flex items-center gap-3 p-5 no-underline hover:border-line-hi">
+            <span class="text-sm font-bold text-ink">{{ __('locations.title') }}</span>
+            <span class="card-count">{{ $company->addresses_count }}</span>
+            <span class="ml-auto text-blue" aria-hidden="true">→</span>
+        </a>
 
     </div>
 
@@ -247,30 +155,5 @@
 
     </div>
 </div>
-
-@php
-    $citiesByRegion = $regions->map(fn($r) => [
-        'id' => $r->id,
-        'cities' => $r->cities->map(fn($c) => [
-            'id' => $c->id,
-            'name' => $c->translations->where('lang', 'uz')->first()?->name ?? $c->translations->first()?->name,
-        ])->values(),
-    ])->keyBy('id');
-@endphp
-<script>
-const citiesByRegion = @json($citiesByRegion);
-
-function filterCities(regionId) {
-    const select = document.getElementById('city_select');
-    select.innerHTML = '<option value="">Shaharni tanlang</option>';
-    if (!regionId || !citiesByRegion[regionId]) return;
-    citiesByRegion[regionId].cities.forEach(city => {
-        const opt = document.createElement('option');
-        opt.value = city.id;
-        opt.textContent = city.name;
-        select.appendChild(opt);
-    });
-}
-</script>
 
 @endsection
