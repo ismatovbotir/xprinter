@@ -18,7 +18,7 @@ class CatalogController extends Controller
     {
         $categories = Category::tree();
         $search = $this->searchTerm($request, 'search');
-        $sort   = $request->input('sort', 'newest');
+        $sort   = $request->input('sort', 'stock');
 
         $products = Product::with(['translations', 'category.translations'])
             // Grouped so the OR doesn't escape the category filter.
@@ -33,7 +33,8 @@ class CatalogController extends Controller
                 'COALESCE((SELECT name FROM product_translations WHERE product_id = products.id AND lang = ? LIMIT 1), model_number)',
                 [app()->getLocale()]
             ))
-            ->when($sort === 'newest' || !in_array($sort, ['model', 'name']), fn($q) => $q->printersFirst()->latest())
+            ->when($sort === 'newest', fn($q) => $q->printersFirst()->latest())
+            ->when(!in_array($sort, ['model', 'name', 'newest'], true), fn($q) => $q->sellingFirst()->printersFirst()->latest())
             ->paginate(12)
             ->withQueryString();
 
@@ -49,7 +50,7 @@ class CatalogController extends Controller
         $categories     = Category::tree();
         $activeCategory = Category::with(['translations', 'parent.translations'])->where('slug', $slug)->firstOrFail();
         $search         = $this->searchTerm($request, 'search');
-        $sort           = $request->input('sort', 'newest');
+        $sort           = $request->input('sort', 'stock');
 
         $products = Product::with(['translations', 'category.translations'])
             ->inCategories($activeCategory->selfAndChildIds())
@@ -65,7 +66,8 @@ class CatalogController extends Controller
                 'COALESCE((SELECT name FROM product_translations WHERE product_id = products.id AND lang = ? LIMIT 1), model_number)',
                 [app()->getLocale()]
             ))
-            ->when($sort === 'newest' || !in_array($sort, ['model', 'name']), fn($q) => $q->printersFirst()->latest())
+            ->when($sort === 'newest', fn($q) => $q->printersFirst()->latest())
+            ->when(!in_array($sort, ['model', 'name', 'newest'], true), fn($q) => $q->sellingFirst()->printersFirst()->latest())
             ->paginate(12)
             ->withQueryString();
 
@@ -94,6 +96,7 @@ class CatalogController extends Controller
         $related = Product::with(['translations', 'category.translations'])
             ->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
+            ->sellingFirst()
             ->limit(3)
             ->get();
 
@@ -115,7 +118,9 @@ class CatalogController extends Controller
             ->limit(6)
             ->get();
 
-        return view('catalog.show', compact('product', 'related', 'offers', 'supportArticles', 'fits', 'partGroups'));
+        $priceSummaries = Pricing::summaries($related->concat($fits)->concat($partGroups->flatten())->pluck('id')->unique()->all());
+
+        return view('catalog.show', compact('product', 'related', 'offers', 'supportArticles', 'fits', 'partGroups', 'priceSummaries'));
     }
 
     /** Data for the PDF that resources/js/datasheet.js builds in the browser. */

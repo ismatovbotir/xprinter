@@ -4,7 +4,7 @@
     $name   = $partner->displayName();
     $cities = $partner->cityLabels();
     $phones = collect([$partner->phone])->merge($partner->contacts->pluck('number'))->filter()->unique()->values();
-    $products = $partner->companyProducts->pluck('product')->filter();
+    $listings = $partner->companyProducts->filter(fn ($item) => $item->product);
 @endphp
 @section('title',       $name . ' — ' . __('partners.title'))
 @section('description', __('partners.show_meta', ['name' => $name, 'city' => $cities[0] ?? "O'zbekiston"]))
@@ -78,40 +78,21 @@
         </ul>
       @endif
 
-      <p class="partner-note">{{ __('partners.note') }}</p>
+      <p class="partner-note">{{ __('front.partner_note') }}</p>
 
       <h3 class="partner-subtitle" id="lead">{{ __('leads.title_dealer') }}</h3>
       <livewire:lead-form source="partner_page" :company-id="$partner->id" />
     </aside>
 
     <section aria-labelledby="partner-products-title">
-      <h2 id="partner-products-title" class="prod-section-title">{{ __('partners.products', ['count' => $products->count()]) }}</h2>
+      <h2 id="partner-products-title" class="prod-section-title">{{ __('partners.products', ['count' => $listings->count()]) }}</h2>
 
-      @if($products->isEmpty())
+      @if($listings->isEmpty())
         <div class="pub-empty"><p>{{ __('partners.no_products') }}</p></div>
       @else
         <div class="prod-grid">
-          @foreach($products as $product)
-            @php
-              $trans    = $product->translations->firstWhere('lang', $locale) ?? $product->translations->first();
-              $catTrans = $product->category?->translations->firstWhere('lang', $locale);
-            @endphp
-            <a href="{{ route('products.show', [$product->category->slug, $product->slug]) }}" class="prod-card">
-              <div class="prod-card-img">
-                @if($product->photo)
-                  <img src="{{ Storage::disk('public')->url($product->photo) }}" alt="{{ $trans?->name ?? $product->model_number }}" width="400" height="300" loading="lazy" decoding="async">
-                @endif
-              </div>
-              <div class="prod-card-body">
-                @if($catTrans)<div class="prod-card-cat">{{ $catTrans->name }}</div>@endif
-                <h3 class="prod-card-name">{{ $trans?->name ?? $product->model_number }}</h3>
-                <div class="prod-card-model">{{ $product->model_number }}</div>
-              </div>
-              <div class="prod-card-footer">
-                <span class="prod-card-more">{{ __('home.details') }}</span>
-                <div class="prod-card-arrow" aria-hidden="true">→</div>
-              </div>
-            </a>
+          @foreach($listings as $listing)
+            @include('catalog._mini-card', ['rel' => $listing->product, 'listing' => $listing, 'vat' => $partner->vat_status === 'payer'])
           @endforeach
         </div>
       @endif
@@ -119,7 +100,7 @@
   </div>
 </div>
 
-<div class="container section-end">
+<div class="container section-end mt-12">
   @include('partials.dealer-cta')
 </div>
 

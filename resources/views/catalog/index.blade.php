@@ -5,23 +5,30 @@
         ? ($activeCategory->translations->firstWhere('lang', $locale)?->name ?? $activeCategory->slug)
         : null;
 
+    $isPart    = (bool) $activeCategory?->isPart();
     $metaTitle = $catName ?? __('nav.catalog');
     $metaDesc  = $catName
         ? "Xprinter {$catName} O'zbekistonda — rasmiy distribyutorlar tarmog'idan sotib oling. 12 oy kafolat, Toshkentga yetkazib berish."
         : "Xprinter termoprinterlari katalogi — chek, etiket va mobil printerlar. O'zbekistondagi rasmiy distribyutorlar va dilerlar tarmog'i.";
+    if ($isPart) {
+        $metaDesc = "{$catName}. ".__('front.parts_sub');
+    }
     $metaKeys  = $catName
         ? "{$catName} toshkent, xprinter {$catName}, termoprinter narxi"
         : 'termoprinter katalog, chek printer, etiket printer, mobil printer, xprinter uzbekistan';
     $ogTitle   = ($catName ? $catName . ' — ' : '') . 'Xprinter.uz ' . __('nav.catalog');
-    $ogDesc    = $catName
+    $ogDesc    = $isPart ? $metaDesc : ($catName
         ? "Xprinter {$catName} — O'zbekistondagi rasmiy distribyutorlardan. 12 oy kafolat, tez yetkazib berish."
-        : "Xprinter termoprinterlari katalogi O'zbekistonda. Rasmiy distribyutorlar va dilerlar tarmog'i — chek, etiket va mobil printerlar.";
+        : "Xprinter termoprinterlari katalogi O'zbekistonda. Rasmiy distribyutorlar va dilerlar tarmog'i — chek, etiket va mobil printerlar.");
 @endphp
 @section('title',          $metaTitle)
 @section('description',    $metaDesc)
 @section('keywords',       $metaKeys)
 @section('og_title',       $ogTitle)
 @section('og_description', $ogDesc)
+@if($products->isEmpty())
+@section('robots', 'noindex, follow')
+@endif
 
 @push('schema')
 @php
@@ -51,7 +58,7 @@
 <div class="pub-page-header">
   <div class="container">
     <h1>{{ $activeCategory ? $catName : __('catalog.title') }}</h1>
-    <p>{{ __('catalog.sub') }}</p>
+    <p>{{ __($isPart ? 'front.parts_sub' : 'catalog.sub') }}</p>
   </div>
 </div>
 
@@ -70,7 +77,7 @@
 
         <fieldset class="cat-sort">
           <legend class="cat-sidebar-title">{{ __('catalog.sort') }}</legend>
-          @foreach(['newest' => __('catalog.sort_newest'), 'name' => __('catalog.sort_name'), 'model' => __('catalog.sort_model')] as $val => $label)
+          @foreach(['stock' => __('front.sort_stock'), 'newest' => __('catalog.sort_newest'), 'name' => __('catalog.sort_name'), 'model' => __('catalog.sort_model')] as $val => $label)
           <label class="cat-sort-option {{ $sort === $val ? 'active' : '' }}">
             <input type="radio" name="sort" value="{{ $val }}" {{ $sort === $val ? 'checked' : '' }} onchange="this.form.submit()">
             {{ $label }}
@@ -130,49 +137,19 @@
       @if($products->isEmpty())
       <div class="pub-empty">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="1"/><path d="M7 7V4h10v3"/></svg>
+        @if($isPart && ! $search)
+        <h2>{{ __('front.parts_empty_title') }}</h2>
+        <p>{{ __('front.parts_empty_text') }}</p>
+        <a href="{{ route('partners.index') }}#lead" class="pub-btn pub-btn-primary mt-5">{{ __('front.parts_empty_cta') }}</a>
+        @else
         <h2>{{ __('catalog.empty_title') }}</h2>
         <p>{{ __('catalog.empty_text') }}</p>
+        @endif
       </div>
       @else
       <div class="prod-grid">
         @foreach($products as $product)
-        @php
-          $trans    = $product->translations->firstWhere('lang', $locale)
-                   ?? $product->translations->firstWhere('lang', 'uz');
-          $catTrans = $product->category?->translations->firstWhere('lang', $locale)
-                   ?? $product->category?->translations->firstWhere('lang', 'uz');
-        @endphp
-        <a href="{{ route('products.show', [$product->category->slug, $product->slug]) }}" class="prod-card">
-          <div class="prod-card-img">
-            @if($product->photo)
-              <img src="{{ Storage::disk('public')->url($product->photo) }}" alt="{{ $trans?->name ?? $product->model_number }}"
-                   width="400" height="300" @if($loop->index >= 3) loading="lazy" @endif decoding="async">
-            @else
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="4" y="7" width="16" height="12" rx="1"/>
-                <path d="M7 7V4h10v3M8 11h8M8 14h8"/>
-              </svg>
-            @endif
-          </div>
-          <div class="prod-card-body">
-            @if($catTrans)
-            <div class="prod-card-cat">{{ $catTrans->name }}</div>
-            @endif
-            <h2 class="prod-card-name">{{ $trans?->name ?? $product->model_number }}</h2>
-            <div class="prod-card-model">{{ $product->model_number }}</div>
-            @php $summary = $priceSummaries[$product->id] ?? null; @endphp
-            @if($summary && $summary['from'])
-              <div class="prod-card-price">{{ __('offers.from') }} <strong>{{ \App\Services\Pricing::format($summary['from']) }} {{ __('offers.sum') }}</strong></div>
-            @endif
-            @if($summary)
-              <div class="prod-card-dealers">{{ __('offers.dealers_count', ['count' => $summary['dealers']]) }}</div>
-            @endif
-          </div>
-          <div class="prod-card-footer">
-            <span class="prod-card-more">{{ __('home.details') }}</span>
-            <div class="prod-card-arrow" aria-hidden="true">→</div>
-          </div>
-        </a>
+        @include('catalog._mini-card', ['rel' => $product, 'summary' => $priceSummaries[$product->id] ?? null, 'heading' => 'h2', 'eager' => $loop->index < 3])
         @endforeach
       </div>
 

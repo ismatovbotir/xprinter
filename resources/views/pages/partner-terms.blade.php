@@ -36,7 +36,8 @@
     <aside class="terms-aside">
       <div class="terms-aside-card">
         <h3>{{ __('terms.join_title') }}</h3>
-        <p>{{ __('terms.join_text') }}</p>
+        <p><strong>{{ __('front.plan_title', ['months' => max(1, intdiv((int) config('subscription.trial_days'), 30))]) }}.</strong>
+          {{ __('front.plan_text', ['price' => \App\Services\Pricing::format($siteSettings->subscriptionPrice())]) }}</p>
         <a href="{{ route('register') }}" class="pub-btn pub-btn-primary pub-btn-sm">{{ __('terms.join_cta') }}</a>
       </div>
       @if($versions->count() > 1)

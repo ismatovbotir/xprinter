@@ -52,7 +52,7 @@ class PartnerDirectoryController extends Controller
             ->with([
                 'contacts',
                 'companyProducts' => fn ($q) => $q->where('is_available', true)
-                    ->with('product.translations', 'product.category.translations'),
+                    ->with('product.translations', 'product.category.translations', 'variantValues.parameter.translations', 'variantValues.parameterValue.translations'),
             ])
             ->where('slug', $slug)
             ->firstOrFail();
@@ -67,7 +67,7 @@ class PartnerDirectoryController extends Controller
     {
         return Company::query()
             ->listed()
-            ->select(['id', 'name', 'brand', 'slug', 'logo', 'phone', 'types', 'manufacturer_status'])
+            ->select(['id', 'name', 'brand', 'slug', 'logo', 'phone', 'types', 'vat_status', 'manufacturer_status'])
             ->with(['addresses.city.translations', 'addresses.city.region.translations'])
             ->withCount(['companyProducts as products_count' => fn ($q) => $q->where('is_available', true)])
             ->orderByRaw("CASE manufacturer_status WHEN 'authorized_distributor' THEN 0 WHEN 'authorized_partner' THEN 1 ELSE 2 END")

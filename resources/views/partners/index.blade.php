@@ -81,7 +81,7 @@
   </section>
 </div>
 
-<div class="container section-end">
+<div class="container section-end mt-12">
   @include('partials.dealer-cta', ['title' => __('partners.cta_title'), 'text' => __('partners.cta_text')])
 </div>
 

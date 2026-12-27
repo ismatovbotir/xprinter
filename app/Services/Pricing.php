@@ -151,8 +151,7 @@ class Pricing
                     'available' => (bool) $cp->is_available,
                     'quantity' => $cp->quantity,
                     // What this dealer has: color, interface.
-                    'options' => $cp->variantValues->groupBy('parameter_id')->map(fn ($values) => self::name($values->first()->parameter)
-                        .': '.$values->map(fn ($v) => self::name($v->parameterValue))->implode(', '))->values()->all(),
+                    'options' => self::options($cp),
                 ];
             })
             ->sortBy([
@@ -160,6 +159,13 @@ class Pricing
                 fn ($a, $b) => ($a['price'] ?? PHP_INT_MAX) <=> ($b['price'] ?? PHP_INT_MAX),
             ])
             ->values();
+    }
+
+    /** What this dealer has, e.g. ["Color: White, Black", "Interface: USB"]. Expects variantValues with both translations. */
+    public static function options(CompanyProduct $listing): array
+    {
+        return $listing->variantValues->groupBy('parameter_id')->map(fn ($values) => self::name($values->first()->parameter)
+            .': '.$values->map(fn ($v) => self::name($v->parameterValue))->implode(', '))->values()->all();
     }
 
     private static function name($model): string

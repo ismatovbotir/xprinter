@@ -67,7 +67,7 @@
     "isDynamicEntry": true
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-NRXJ78xd.css",
+    "file": "assets/admin-cPtC31mH.css",
     "src": "resources/css/admin.css",
     "isEntry": true,
     "name": "admin",
@@ -76,7 +76,7 @@
     ]
   },
   "resources/css/public.css": {
-    "file": "assets/public-CPNtz8Wd.css",
+    "file": "assets/public-BfKxidVl.css",
     "src": "resources/css/public.css",
     "isEntry": true,
     "name": "public",

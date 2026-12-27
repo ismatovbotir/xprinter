@@ -6,7 +6,7 @@
     </div>
     <div class="dealer-cta-body">
         <h2 class="dealer-cta-title" id="dealer-cta-title">{{ $title ?? __('home.dealers_title') }}</h2>
-        <p class="dealer-cta-text">{{ $text ?? __('home.dealers_sub') }}</p>
+        <p class="dealer-cta-text">{{ $text ?? __('front.dealer_sub') }}</p>
     </div>
     <div class="dealer-cta-actions">
         @guest

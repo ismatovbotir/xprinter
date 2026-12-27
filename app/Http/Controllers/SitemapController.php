@@ -22,7 +22,8 @@ class SitemapController extends Controller
                 ['loc' => route('contact'), 'priority' => '0.5', 'changefreq' => 'monthly'],
             ];
 
-            foreach (Category::all() as $category) {
+            $withProducts = Category::tree()->flatMap(fn ($root) => collect([$root])->concat($root->children))->where('products_count', '>', 0);
+            foreach ($withProducts as $category) {
                 $urls[] = [
                     'loc'        => route('catalog.category', $category->slug),
                     'priority'   => '0.8',

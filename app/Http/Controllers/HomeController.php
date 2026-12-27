@@ -6,6 +6,7 @@ use App\Models\Banner;
 use App\Models\Category;
 use App\Models\HomeContent;
 use App\Models\Product;
+use App\Services\Pricing;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
@@ -17,15 +18,21 @@ class HomeController extends Controller
 
         $categories = Category::tree()->where('products_count', '>', 0)->values();
 
-        $featured = Cache::remember('home.featured', 3600, fn() =>
-            Product::printers()->with(['translations', 'category.translations'])->latest()->limit(6)->get()
+        $featured = Cache::remember('home.featured', 600, fn() =>
+            Product::printers()->with(['translations', 'category.translations'])->sellingFirst()->latest()->limit(6)->get()
         );
+        $priceSummaries = Pricing::summaries($featured->pluck('id')->all());
+
+        // With enough models on sale show only those, otherwise the block is about new models.
+        $selling = $featured->filter(fn (Product $p) => isset($priceSummaries[$p->id]));
+        $onSale = $selling->count() >= 3;
+        $featured = $onSale ? $selling->take($selling->count() >= 6 ? 6 : 3) : $featured;   // full rows of three
 
         $content = HomeContent::current();
 
         [$heroSlides, $scenarioModels] = $this->showcase($content, app()->getLocale());
 
-        return view('welcome', compact('banners', 'categories', 'featured', 'content', 'heroSlides', 'scenarioModels'));
+        return view('welcome', compact('banners', 'categories', 'featured', 'content', 'heroSlides', 'scenarioModels', 'priceSummaries', 'onSale'));
     }
 
     /**

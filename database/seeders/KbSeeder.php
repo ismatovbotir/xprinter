@@ -67,7 +67,7 @@ class KbSeeder extends Seeder
 <h3>Qachon kerak emas</h3>
 <p>Kassa dasturi printerga <em>to'g'ridan-to'g'ri</em> ESC/POS buyruq yuborsa (ko'pincha Android kassalar, Poster, Uzum terminallari) — drayver kerak bo'lmaydi: faqat IP yoki Bluetooth orqali ulanish kifoya.</p>
 <h3>Qayerdan olish</h3>
-<p>Har bir model sahifasida <strong>«Drayverlar va fayllar»</strong> bo'limi bor. Faqat o'z modelingiz va operatsion tizimingiz uchun drayverni o'rnating. Noma'lum saytlardan drayver yuklamang — virus va noto'g'ri versiya xavfi bor.</p>"],
+<p>Drayverlar <a href=\"/support/drivers\">«Drayverlar va utilitalar»</a> sahifasida. Faqat o'z modelingiz va operatsion tizimingiz uchun drayverni o'rnating. Noma'lum saytlardan drayver yuklamang — virus va noto'g'ri versiya xavfi bor.</p>"],
                     'ru' => ['Что такое драйвер?',
                         'Драйвер — программа-«переводчик» между компьютером (Windows, Android, Linux) и принтером. Без драйвера операционная система не может отправлять принтеру команды.',
                         "<p><strong>Драйвер</strong> — небольшая программа, которая объясняет операционной системе, как «разговаривать» с принтером. Когда вы нажимаете «Печать» в 1С или Word, драйвер переводит документ в команды, понятные принтеру (ESC/POS или TSPL).</p>
@@ -76,7 +76,7 @@ class KbSeeder extends Seeder
 <h3>Когда не нужен</h3>
 <p>Если кассовая программа отправляет принтеру ESC/POS-команды <em>напрямую</em> (Android-кассы, Poster, терминалы Uzum) — драйвер не требуется: достаточно подключения по IP или Bluetooth.</p>
 <h3>Где взять</h3>
-<p>На странице каждой модели есть раздел <strong>«Драйверы и файлы»</strong>. Ставьте драйвер только для своей модели и своей ОС. Не скачивайте драйверы с незнакомых сайтов — риск вирусов и неподходящей версии.</p>"],
+<p>Драйверы собраны на странице <a href=\"/support/drivers\">«Драйверы и утилиты»</a>. Ставьте драйвер только для своей модели и своей ОС. Не скачивайте драйверы с незнакомых сайтов — риск вирусов и неподходящей версии.</p>"],
                     'en' => ['What is a printer driver?',
                         'A driver is the "translator" program between a computer (Windows, Android, Linux) and the printer. Without it the operating system cannot send commands to the printer.',
                         "<p>A <strong>driver</strong> is a small program that teaches the operating system how to talk to the printer. When you click Print in 1C or Word, the driver converts the document into commands the printer understands (ESC/POS or TSPL).</p>
@@ -85,7 +85,7 @@ class KbSeeder extends Seeder
 <h3>When you don't</h3>
 <p>If your POS software sends ESC/POS commands <em>directly</em> (most Android POS apps, Poster, Uzum terminals) no driver is needed, only an IP or Bluetooth connection.</p>
 <h3>Where to get it</h3>
-<p>Every model page has a <strong>Drivers &amp; files</strong> section. Install only the driver for your model and OS. Avoid unknown download sites: wrong versions and malware are common.</p>"],
+<p>Drivers are on the <a href=\"/support/drivers\">Drivers and utilities</a> page. Install only the driver for your model and OS. Avoid unknown download sites: wrong versions and malware are common.</p>"],
                 ],
             ],
             [
@@ -197,10 +197,10 @@ class KbSeeder extends Seeder
                 'keywords' => "windows drayver o'rnatish, установить драйвер windows, install driver, usb, com port, 80mm, 58mm, 1c printer",
                 't' => [
                     'uz' => ["Chek printeri uchun Windows drayverini o'rnatish",
-                        "Drayverni model sahifasidan yuklab oling, printerni USB orqali ulang, o'rnatuvchida portni (USB001 yoki COM) tanlang va test sahifasini chop eting.",
+                        "Drayverni «Drayverlar va utilitalar» sahifasidan yuklab oling, printerni USB orqali ulang, o'rnatuvchida portni (USB001 yoki COM) tanlang va test sahifasini chop eting.",
                         "<ol>
 <li>Printerni elektrga ulang va yoqing. USB kabelni kompyuterga ulang (yoki LAN kabel — tarmoq orqali ulansa).</li>
-<li>Model sahifasidagi <strong>«Drayverlar va fayllar»</strong> bo'limidan Windows drayverini yuklab oling va arxivni oching.</li>
+<li><a href=\"/support/drivers\">«Drayverlar va utilitalar»</a> sahifasidan Windows drayverini yuklab oling va arxivni oching.</li>
 <li><code>Setup.exe</code> ni <strong>administrator sifatida</strong> ishga tushiring.</li>
 <li>Modelni tanlang (masalan, <em>XP-80C</em> — ko'p 80 mm modellar uchun umumiy drayver; 58 mm uchun <em>XP-58</em>).</li>
 <li>Portni tanlang: USB — <code>USB001</code> (yoki birinchi bo'sh USB), tarmoq — <code>TCP/IP</code> va printer IP manzili, seriya — <code>COM</code> va tezlik <code>9600</code> yoki <code>115200</code>.</li>
@@ -214,7 +214,7 @@ class KbSeeder extends Seeder
                         'Скачайте драйвер со страницы модели, подключите принтер по USB, в установщике выберите порт (USB001 или COM) и напечатайте тестовую страницу.',
                         "<ol>
 <li>Подключите принтер к электросети и включите. Подключите USB-кабель к компьютеру (или LAN-кабель, если принтер сетевой).</li>
-<li>На странице модели в разделе <strong>«Драйверы и файлы»</strong> скачайте драйвер Windows и распакуйте архив.</li>
+<li>На странице <a href=\"/support/drivers\">«Драйверы и утилиты»</a> скачайте драйвер Windows и распакуйте архив.</li>
 <li>Запустите <code>Setup.exe</code> <strong>от имени администратора</strong>.</li>
 <li>Выберите модель (например, <em>XP-80C</em> — общий драйвер для большинства 80-мм моделей; для 58 мм — <em>XP-58</em>).</li>
 <li>Выберите порт: USB — <code>USB001</code> (или первый свободный USB), сеть — <code>TCP/IP</code> и IP-адрес принтера, последовательный — <code>COM</code> и скорость <code>9600</code> или <code>115200</code>.</li>
@@ -225,10 +225,10 @@ class KbSeeder extends Seeder
 <h3>Если принтера нет в списке</h3>
 <p>См. статью <a href=\"/support/article/printer-not-detected-usb\">Компьютер не видит принтер</a>.</p>"],
                     'en' => ['Installing the Windows driver for a receipt printer',
-                        'Download the driver from the model page, connect the printer via USB, pick the port (USB001 or COM) in the installer and print a test page.',
+                        'Download the driver from the Drivers and utilities page, connect the printer via USB, pick the port (USB001 or COM) in the installer and print a test page.',
                         "<ol>
 <li>Plug in and power on the printer. Connect the USB cable to the computer (or a LAN cable for network models).</li>
-<li>Download the Windows driver from the model page's <strong>Drivers &amp; files</strong> section and unzip it.</li>
+<li>Download the Windows driver from the <a href=\"/support/drivers\">Drivers and utilities</a> page and unzip it.</li>
 <li>Run <code>Setup.exe</code> <strong>as administrator</strong>.</li>
 <li>Choose the model (e.g. <em>XP-80C</em> is the shared driver for most 80 mm models; <em>XP-58</em> for 58 mm).</li>
 <li>Choose the port: USB → <code>USB001</code> (or the first free USB), network → <code>TCP/IP</code> with the printer's IP, serial → <code>COM</code> at <code>9600</code> or <code>115200</code>.</li>
@@ -272,7 +272,7 @@ class KbSeeder extends Seeder
                         'After installing the driver, set the label size (e.g. 58×40 mm) and sensor type (gap) in its preferences, otherwise labels will drift.',
                         "<ol>
 <li>Load the label roll, close the lid, power on and connect via USB.</li>
-<li>Download the Windows driver from the model page and run <code>Setup.exe</code> as administrator. Pick the model (XP-420B, XP-365B, etc.), port <code>USB001</code>.</li>
+<li>Download the Windows driver from the <a href=\"/support/drivers\">Drivers and utilities</a> page and run <code>Setup.exe</code> as administrator. Pick the model (XP-420B, XP-365B, etc.), port <code>USB001</code>.</li>
 <li><strong>Devices and Printers → printer → Printing Preferences</strong>.</li>
 <li><strong>Page Setup → New</strong>: enter the label size in mm (e.g. width 58, height 40; for Uzum 75×120 or 58×40 per marketplace requirements).</li>
 <li><strong>Stock → Media type</strong>: <em>Labels with gaps</em> for gapped labels, <em>Labels with marks</em> for black-mark stock, <em>Continuous</em> for continuous rolls.</li>
@@ -332,7 +332,7 @@ class KbSeeder extends Seeder
                 't' => [
                     'uz' => ['Xprinter Printer Setting Tool (Utility) — nima qila oladi',
                         "Chek printerlari uchun asosiy utilita: IP manzil, zichlik, kod sahifasi, tezlik, kesgich, Bluetooth nomi. USB orqali ulab sozlash tavsiya etiladi.",
-                        "<p><strong>Xprinter Printer Setting Tool</strong> — bepul Windows dasturi, model sahifasidagi «Drayverlar va fayllar» bo'limida (<em>Utility</em> turi).</p>
+                        "<p><strong>Xprinter Printer Setting Tool</strong> — bepul Windows dasturi, <a href=\"/support/drivers\">«Drayverlar va utilitalar»</a> sahifasida.</p>
 <h3>Ulanish</h3>
 <ol><li>Printerni USB bilan ulang, dasturni ishga tushiring.</li><li><strong>Port</strong> → <em>USB</em> (yoki tarmoq uchun joriy IP). <strong>Connect / Test</strong> tugmasi test chek chiqarsa — ulangan.</li></ol>
 <h3>Asosiy funksiyalar</h3>
@@ -347,7 +347,7 @@ class KbSeeder extends Seeder
 <p>Har bir o'zgarishdan keyin <strong>Set</strong> bosing va printerni qayta yoqing. Natijani <a href=\"/support/article/print-self-test-page\">test sahifasi</a>da tekshiring.</p>"],
                     'ru' => ['Xprinter Printer Setting Tool (Utility) — что умеет',
                         'Основная утилита для чековых принтеров: IP-адрес, плотность, кодовая страница, скорость, резак, имя Bluetooth. Настраивать лучше по USB.',
-                        "<p><strong>Xprinter Printer Setting Tool</strong> — бесплатная программа для Windows, лежит на странице модели в «Драйверы и файлы» (тип <em>Utility</em>).</p>
+                        "<p><strong>Xprinter Printer Setting Tool</strong> — бесплатная программа для Windows, лежит на странице <a href=\"/support/drivers\">«Драйверы и утилиты»</a>.</p>
 <h3>Подключение</h3>
 <ol><li>Подключите принтер по USB, запустите программу.</li><li><strong>Port</strong> → <em>USB</em> (или текущий IP для сети). Если по кнопке <strong>Connect / Test</strong> вышел тестовый чек — связь есть.</li></ol>
 <h3>Основные функции</h3>
@@ -362,7 +362,7 @@ class KbSeeder extends Seeder
 <p>После каждого изменения нажмите <strong>Set</strong> и перезапустите принтер. Проверьте результат на <a href=\"/support/article/print-self-test-page\">тестовой странице</a>.</p>"],
                     'en' => ['Xprinter Printer Setting Tool (Utility): what it does',
                         'The main utility for receipt printers: IP address, density, codepage, baud rate, cutter, Bluetooth name. Configure over USB when possible.',
-                        "<p><strong>Xprinter Printer Setting Tool</strong> is a free Windows program found on the model page under Drivers &amp; files (type <em>Utility</em>).</p>
+                        "<p><strong>Xprinter Printer Setting Tool</strong> is a free Windows program found on the <a href=\"/support/drivers\">Drivers and utilities</a> page.</p>
 <h3>Connecting</h3>
 <ol><li>Connect the printer by USB and launch the tool.</li><li><strong>Port</strong> → <em>USB</em> (or the current IP for network). If <strong>Connect / Test</strong> prints a test receipt, you are connected.</li></ol>
 <h3>Main functions</h3>
@@ -386,7 +386,7 @@ class KbSeeder extends Seeder
                         "<h3>Qanday vazifa — qanday vosita</h3>
 <table><thead><tr><th>Vazifa</th><th>Vosita</th><th>Izoh</th></tr></thead><tbody>
 <tr><td>Uzum FBS / Yandex Market etiketlari</td><td>Marketplace'dan PDF → Windows drayveri orqali chop etish</td><td>Drayverda etiket o'lchamini PDF o'lchamiga moslang</td></tr>
-<tr><td>Narx yorliqlari, mahsulot etiketlari</td><td>Xprinter Label / <em>XPrinter Label Design</em> (bepul, model sahifasida)</td><td>Matn, shtrix-kod (EAN-13, Code128), QR, logotip; Excel'dan import</td></tr>
+<tr><td>Narx yorliqlari, mahsulot etiketlari</td><td>Xprinter Label / <em>XPrinter Label Design</em> (bepul, <a href=\"/support/drivers\">yuklab olish</a>)</td><td>Matn, shtrix-kod (EAN-13, Code128), QR, logotip; Excel'dan import</td></tr>
 <tr><td>1C dan avtomatik etiketlar</td><td>1C «Etiketlar va narx yorliqlari» shabloni → Windows printer</td><td>Shablon o'lchami = drayver o'lchami</td></tr>
 <tr><td>Ombor va seriyali chop etish</td><td>BarTender, NiceLabel, ZebraDesigner (ZPL emulyatsiyasi)</td><td>Pullik, lekin ma'lumotlar bazasidan ommaviy chop etadi</td></tr>
 <tr><td>Dasturchi uchun</td><td>TSPL buyruqlari to'g'ridan-to'g'ri (USB/IP)</td><td>SDK va buyruq qo'llanmasi — Drayverlar bo'limida</td></tr>
@@ -398,7 +398,7 @@ class KbSeeder extends Seeder
                         "<h3>Какая задача — какой инструмент</h3>
 <table><thead><tr><th>Задача</th><th>Инструмент</th><th>Примечание</th></tr></thead><tbody>
 <tr><td>Этикетки Uzum FBS / Яндекс Маркет</td><td>PDF с маркетплейса → печать через драйвер Windows</td><td>Размер этикетки в драйвере = размер PDF</td></tr>
-<tr><td>Ценники, товарные этикетки</td><td>Xprinter Label / <em>XPrinter Label Design</em> (бесплатно, на странице модели)</td><td>Текст, штрихкод (EAN-13, Code128), QR, логотип; импорт из Excel</td></tr>
+<tr><td>Ценники, товарные этикетки</td><td>Xprinter Label / <em>XPrinter Label Design</em> (бесплатно, <a href=\"/support/drivers\">скачать</a>)</td><td>Текст, штрихкод (EAN-13, Code128), QR, логотип; импорт из Excel</td></tr>
 <tr><td>Автоэтикетки из 1С</td><td>Шаблон 1С «Этикетки и ценники» → Windows-принтер</td><td>Размер шаблона = размер в драйвере</td></tr>
 <tr><td>Склад и серийная печать</td><td>BarTender, NiceLabel, ZebraDesigner (эмуляция ZPL)</td><td>Платные, но печатают массово из базы</td></tr>
 <tr><td>Для разработчика</td><td>Команды TSPL напрямую (USB/IP)</td><td>SDK и справочник команд — в разделе Драйверы</td></tr>
@@ -410,7 +410,7 @@ class KbSeeder extends Seeder
                         "<h3>Task → tool</h3>
 <table><thead><tr><th>Task</th><th>Tool</th><th>Note</th></tr></thead><tbody>
 <tr><td>Uzum FBS / Yandex Market labels</td><td>PDF from the marketplace → print via Windows driver</td><td>Driver label size = PDF size</td></tr>
-<tr><td>Price tags, product labels</td><td>Xprinter Label / <em>XPrinter Label Design</em> (free, on the model page)</td><td>Text, barcodes (EAN-13, Code128), QR, logo; Excel import</td></tr>
+<tr><td>Price tags, product labels</td><td>Xprinter Label / <em>XPrinter Label Design</em> (free, <a href=\"/support/drivers\">download</a>)</td><td>Text, barcodes (EAN-13, Code128), QR, logo; Excel import</td></tr>
 <tr><td>Automatic labels from 1C</td><td>1C \"Labels and price tags\" template → Windows printer</td><td>Template size = driver size</td></tr>
 <tr><td>Warehouse and batch printing</td><td>BarTender, NiceLabel, ZebraDesigner (ZPL emulation)</td><td>Paid, but prints from databases in bulk</td></tr>
 <tr><td>For developers</td><td>Raw TSPL commands (USB/IP)</td><td>SDK and command manual in the Drivers section</td></tr>

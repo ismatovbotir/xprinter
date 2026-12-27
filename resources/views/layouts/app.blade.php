@@ -63,7 +63,9 @@
         "name": "Xprinter.uz",
         "description": "Xprinter termoprinterlari uchun O'zbekistondagi rasmiy distribyutorlar va dilerlar platformasi. Chek, etiket va mobil printerlar.",
         "url": "{{ url('/') }}",
-        "telephone": "{{ $siteSettings->phone ?: '+998901234567' }}",
+        @if($siteSettings->phone)
+        "telephone": "{{ $siteSettings->phone }}",
+        @endif
         "email": "{{ $siteSettings->email ?: 'info@xprinter.uz' }}",
         "logo": "{{ url('/images/logo.png') }}",
         "image": "{{ url('/images/og-default.jpg') }}",
@@ -226,15 +228,20 @@
                     @if(\App\Models\PartnerTerm::current())
                     <li><a href="{{ route('partners.terms') }}">{{ __('terms.title') }}</a></li>
                     @endif
-                    <li><a href="{{ route('support.index') }}">{{ __('nav.support') }}</a></li>
                     <li><a href="{{ route('catalog.category', 'receipt-printers') }}">{{ __('footer.receipt_printers') }}</a></li>
                     <li><a href="{{ route('catalog.category', 'label-printers') }}">{{ __('footer.label_printers') }}</a></li>
                     <li><a href="{{ route('catalog.category', 'mobile-printers') }}">{{ __('footer.mobile_printers') }}</a></li>
+                    @foreach(\App\Models\Category::tree()->whereIn('slug', \App\Models\Category::PART_ROOTS)->where('products_count', '>', 0) as $partRoot)
+                    <li><a href="{{ route('catalog.category', $partRoot->slug) }}">{{ $partRoot->name(app()->getLocale()) }}</a></li>
+                    @endforeach
                 </ul>
             </div>
             <div class="pub-foot-col">
                 <h5>{{ __('footer.company_heading') }}</h5>
                 <ul>
+                    <li><a href="{{ route('support.index') }}">{{ __('nav.support') }}</a></li>
+                    <li><a href="{{ route('support.service') }}">{{ __('front.repair') }}</a></li>
+                    <li><a href="{{ route('support.drivers.index') }}">{{ __('front.drivers') }}</a></li>
                     <li><a href="{{ $aboutHref }}">{{ __('nav.about') }}</a></li>
                     <li><a href="{{ $contactHref }}">{{ __('nav.contact') }}</a></li>
                     <li><a href="{{ route('register') }}">{{ __('footer.dealers_cta') }}</a></li>

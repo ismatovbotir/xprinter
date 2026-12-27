@@ -154,7 +154,7 @@
         $heroFrom   = $heroPriced->min('price');
       @endphp
       @if($heroFrom)
-      <div class="prod-hero-price">{{ __('offers.from') }} <strong>{{ \App\Services\Pricing::format($heroFrom) }} {{ __('offers.sum') }}</strong></div>
+      <div class="prod-hero-price"><strong>{{ __('front.price_from', ['price' => \App\Services\Pricing::format($heroFrom)]) }}</strong></div>
       @endif
       <div class="prod-detail-cta">
         @if($heroFrom)
@@ -370,7 +370,7 @@
       <p class="partner-muted">{{ __('partners.sellers_empty') }} <a href="{{ route('partners.index') }}">{{ __('partners.title') }} →</a></p>
     @else
       @if($inStock->pluck('price')->filter()->isNotEmpty())
-        <p class="offers-from">{{ __('offers.from') }} <strong>{{ \App\Services\Pricing::format($inStock->pluck('price')->filter()->min()) }} {{ __('offers.sum') }}</strong></p>
+        <p class="offers-from"><strong>{{ __('front.price_from', ['price' => \App\Services\Pricing::format($inStock->pluck('price')->filter()->min())]) }}</strong></p>
       @endif
       <div class="offers-table-wrap">
         <table class="offers-table">
@@ -437,7 +437,7 @@
     <h2 class="prod-section-title" id="parts-{{ $group }}">{{ __('parts.for_'.str_replace('-', '_', $group)) }}</h2>
     <div class="prod-grid">
       @foreach($parts as $part)
-      @include('catalog._mini-card', ['rel' => $part])
+      @include('catalog._mini-card', ['rel' => $part, 'summary' => $priceSummaries[$part->id] ?? null])
       @endforeach
     </div>
   </section>
@@ -465,7 +465,7 @@
     <h2 class="prod-section-title" id="related-title">{{ __('product.related') }}</h2>
     <div class="prod-grid">
       @foreach($related as $rel)
-      @include('catalog._mini-card', ['rel' => $rel])
+      @include('catalog._mini-card', ['rel' => $rel, 'summary' => $priceSummaries[$rel->id] ?? null])
       @endforeach
     </div>
   </section>

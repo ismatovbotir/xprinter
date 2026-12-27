@@ -197,26 +197,27 @@
 </div>
 
 {{-- ═══════════════ FOR DEALERS & SERVICE CENTERS (B2B) ═══════════════ --}}
+@php $trialMonths = max(1, intdiv((int) config('subscription.trial_days'), 30)); @endphp
 <section class="section dealers" id="dealers" aria-labelledby="dealers-title">
     <div class="container">
         <div class="dealers-inner">
             <div class="dealers-intro">
                 <div class="section-tag">{{ __('home.dealers_tag') }}</div>
                 <h2 class="section-title" id="dealers-title">{{ __('home.dealers_title') }}</h2>
-                <p class="section-sub">{{ __('home.dealers_sub') }}</p>
+                <p class="section-sub">{{ __('front.dealer_sub') }}</p>
 
                 <div class="dealer-benefits">
                     @foreach([
-                        ['benefit1', '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="14" y2="13"/>'],
-                        ['benefit2', '<line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'],
-                        ['benefit3', '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'],
-                        ['benefit4', '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>'],
-                    ] as [$key, $icon])
+                        ['home.benefit1_title', 'home.benefit1_text', '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="14" y2="13"/>'],
+                        ['home.benefit2_title', 'front.benefit_prices_text', '<line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'],
+                        ['front.benefit_leads_title', 'front.benefit_leads_text', '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'],
+                        ['home.benefit4_title', 'home.benefit4_text', '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>'],
+                    ] as [$title, $text, $icon])
                     <div class="dealer-benefit">
                         <div class="dealer-benefit-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icon !!}</svg></div>
                         <div>
-                            <h3 class="dealer-benefit-title">{{ __("home.{$key}_title") }}</h3>
-                            <p class="dealer-benefit-text">{{ __("home.{$key}_text") }}</p>
+                            <h3 class="dealer-benefit-title">{{ __($title) }}</h3>
+                            <p class="dealer-benefit-text">{{ __($text) }}</p>
                         </div>
                     </div>
                     @endforeach
@@ -230,12 +231,16 @@
                     <li class="dealer-step">
                         <span class="dealer-step-num" aria-hidden="true">0{{ $n }}</span>
                         <div>
-                            <div class="dealer-step-title">{{ __("home.step{$n}_title") }}</div>
-                            <div class="dealer-step-text">{{ __("home.step{$n}_text") }}</div>
+                            <div class="dealer-step-title">{{ __($n === 2 ? 'front.step2_title' : "home.step{$n}_title") }}</div>
+                            <div class="dealer-step-text">{{ __("front.step{$n}_text") }}</div>
                         </div>
                     </li>
                     @endforeach
                 </ol>
+                <div class="rounded-xl bg-white/10 p-4">
+                    <div class="text-base font-bold text-white">{{ __('front.plan_title', ['months' => $trialMonths]) }}</div>
+                    <div class="mt-1 text-sm text-white/80">{{ __('front.plan_text', ['price' => \App\Services\Pricing::format($siteSettings->subscriptionPrice())]) }}</div>
+                </div>
                 @guest
                 <a href="{{ route('register') }}" class="pub-btn pub-btn-primary pub-btn-lg pub-btn-block">{{ __('home.cta_dealer') }} →</a>
                 @else
@@ -304,8 +309,8 @@
     <div class="container">
         <div class="section-header section-header-row">
             <div>
-                <div class="section-tag">{{ __('home.popular_tag') }}</div>
-                <h2 class="section-title">{{ __('home.popular_title') }}</h2>
+                <div class="section-tag">{{ __($onSale ? 'front.selling_tag' : 'front.new_tag') }}</div>
+                <h2 class="section-title">{{ __($onSale ? 'front.selling_title' : 'front.new_title') }}</h2>
             </div>
             <a href="{{ route('catalog') }}" class="pub-btn pub-btn-ghost">
                 {{ __('home.view_all') }}
@@ -314,37 +319,7 @@
 
         <div class="prod-grid">
             @foreach($featured as $product)
-            @php
-                $locale   = app()->getLocale();
-                $trans    = $product->translations->firstWhere('lang', $locale)
-                         ?? $product->translations->firstWhere('lang', 'uz');
-                $catTrans = $product->category?->translations->firstWhere('lang', $locale)
-                         ?? $product->category?->translations->firstWhere('lang', 'uz');
-            @endphp
-            <a href="{{ route('products.show', [$product->category->slug, $product->slug]) }}" class="prod-card">
-                <div class="prod-card-img">
-                    @if($product->photo)
-                        <img src="{{ Storage::disk('public')->url($product->photo) }}" alt="{{ $trans?->name ?? $product->model_number }}"
-                             width="400" height="300" loading="lazy" decoding="async">
-                    @else
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <rect x="4" y="7" width="16" height="12" rx="1"/>
-                            <path d="M7 7V4h10v3M8 11h8M8 14h5"/>
-                        </svg>
-                    @endif
-                </div>
-                <div class="prod-card-body">
-                    @if($catTrans)
-                    <div class="prod-card-cat">{{ $catTrans->name }}</div>
-                    @endif
-                    <div class="prod-card-name">{{ $trans?->name ?? $product->model_number }}</div>
-                    <div class="prod-card-model">{{ $product->model_number }}</div>
-                </div>
-                <div class="prod-card-footer">
-                    <span class="prod-card-more">{{ __('home.details') }}</span>
-                    <div class="prod-card-arrow" aria-hidden="true">→</div>
-                </div>
-            </a>
+            @include('catalog._mini-card', ['rel' => $product, 'locale' => app()->getLocale(), 'summary' => $priceSummaries[$product->id] ?? null])
             @endforeach
         </div>
     </div>
