@@ -15,13 +15,13 @@
 @section('title',       $trans?->seo_title ?: ($trans?->name ?? $product->model_number))
 @section('description', $trans?->seo_description ?: ($trans?->description
     ? Str::limit(strip_tags($trans->description), 160)
-    : "Xprinter {$product->model_number} — O'zbekistonda rasmiy kafolat bilan sotib oling"))
+    : ($product->isPart() ? "{$product->model_number} — ".__('parts.seo') : "Xprinter {$product->model_number} — O'zbekistonda rasmiy kafolat bilan sotib oling")))
 @section('keywords',    "xprinter {$product->model_number}, {$product->model_number} narxi, {$product->model_number} toshkent, termoprinter sotib olish")
 @section('og_type',     'product')
 @section('og_title',    ($trans?->name ?? $product->model_number) . ' — Xprinter.uz')
 @section('og_description', $trans?->description
     ? Str::limit(strip_tags($trans->description), 160)
-    : "Xprinter {$product->model_number} — O'zbekistondagi rasmiy distribyutorlardan, 12 oy kafolat")
+    : ($product->isPart() ? "{$product->model_number} — ".__('parts.seo') : "Xprinter {$product->model_number} — O'zbekistondagi rasmiy distribyutorlardan, 12 oy kafolat"))
 @section('og_image',    $product->photo ? url(Storage::disk('public')->url($product->photo)) : url('/images/og-default.jpg'))
 
 @push('schema')
@@ -54,14 +54,13 @@
         'url'          => url()->current(),
         'brand'        => ['@type'=>'Brand','name'=>'Xprinter'],
         'manufacturer' => ['@type'=>'Organization','name'=>'Xprinter Group','url'=>'https://www.xprintertech.com'],
-        'offers'       => (function () use ($offers) {
+        'offers'       => (function () use ($offers, $product) {
             $priced = $offers->where('available', true)->pluck('price')->filter();
             $base = [
                 'priceCurrency' => 'UZS',
                 'url'           => url()->current(),
                 'areaServed'    => ['@type' => 'Country', 'name' => 'Uzbekistan'],
-                'warranty'      => '12 months',
-            ];
+            ] + ($product->isPart() ? [] : ['warranty' => '12 months']);
             if ($priced->isEmpty()) {
                 return ['@type' => 'Offer', 'availability' => 'https://schema.org/PreOrder'] + $base;
             }
@@ -179,7 +178,7 @@
         @endif
         @if($product->driverTypes()->isNotEmpty())
         <a href="{{ route('support.drivers.show', $product->slug) }}" class="pub-btn pub-btn-ghost pub-btn-lg">{{ __('driver_types.open') }}</a>
-        @else
+        @elseif(! $product->isPart())
         <a href="{{ $product->officialDownloadsUrl() }}" target="_blank" rel="noopener" class="pub-btn pub-btn-ghost pub-btn-lg" title="{{ __('datasheet.official_drivers_hint') }}">
           {{ __('datasheet.official_drivers') }} ↗
         </a>
@@ -194,13 +193,29 @@
 
       {{-- Warranty note --}}
       <dl class="prod-facts">
-        @foreach([['warranty_val', 'warranty_label'], ['delivery_val', 'delivery_label'], ['parts_val', 'parts_label']] as [$val, $lbl])
+        {{-- The 12-month warranty and "spare parts available" are about printers. --}}
+        @foreach($product->isPart() ? [['delivery_val', 'delivery_label']] : [['warranty_val', 'warranty_label'], ['delivery_val', 'delivery_label'], ['parts_val', 'parts_label']] as [$val, $lbl])
         <div class="prod-fact">
           <dt class="prod-fact-label">{{ __("product.$lbl") }}</dt>
           <dd class="prod-fact-val">{{ __("product.$val") }}</dd>
         </div>
         @endforeach
       </dl>
+
+      @if($packing = $product->packing())
+      <p class="m-0 text-sm text-ink-soft"><b class="text-ink">{{ __('parts.packing') }}:</b> {{ $packing }}</p>
+      @endif
+
+      @if($fits->isNotEmpty())
+      <section aria-labelledby="fits-title">
+        <h2 class="prod-params-title px-0!" id="fits-title">{{ __('parts.fits') }}</h2>
+        <ul class="m-0 mt-3 flex list-none flex-wrap gap-2 p-0">
+          @foreach($fits as $printer)
+          <li><a href="{{ route('products.show', [$printer->category->slug, $printer->slug]) }}" class="inline-block rounded-full border border-line bg-bg-soft px-3 py-1.5 text-[13px] font-semibold text-ink no-underline hover:border-blue hover:text-blue">{{ $printer->model_number }}</a></li>
+          @endforeach
+        </ul>
+      </section>
+      @endif
 
       {{-- Parameters --}}
       @if($specRows->isNotEmpty())
@@ -415,6 +430,18 @@
     @endif
   </section>
 
+  {{-- Accessories and spare parts for this printer --}}
+  @foreach($partGroups as $group => $parts)
+  <section class="prod-section" aria-labelledby="parts-{{ $group }}">
+    <h2 class="prod-section-title" id="parts-{{ $group }}">{{ __('parts.for_'.str_replace('-', '_', $group)) }}</h2>
+    <div class="prod-grid">
+      @foreach($parts as $part)
+      @include('catalog._mini-card', ['rel' => $part])
+      @endforeach
+    </div>
+  </section>
+  @endforeach
+
   {{-- Leave a request: one dealer, or every dealer in the buyer's region --}}
   <section class="prod-section" id="lead" aria-labelledby="lead-title">
     <h2 class="prod-section-title" id="lead-title">{{ __('leads.title') }}</h2>
@@ -437,33 +464,7 @@
     <h2 class="prod-section-title" id="related-title">{{ __('product.related') }}</h2>
     <div class="prod-grid">
       @foreach($related as $rel)
-      @php
-        $relTrans   = $rel->translations->firstWhere('lang', $locale) ?? $rel->translations->firstWhere('lang', 'uz');
-        $relCatTrans = $rel->category?->translations->firstWhere('lang', $locale) ?? $rel->category?->translations->firstWhere('lang', 'uz');
-      @endphp
-      <a href="{{ route('products.show', [$rel->category->slug, $rel->slug]) }}" class="prod-card">
-        <div class="prod-card-img">
-          @if($rel->photo)
-            <img src="{{ Storage::disk('public')->url($rel->photo) }}" alt="{{ $relTrans?->name ?? $rel->model_number }}"
-                 width="400" height="300" loading="lazy" decoding="async">
-          @else
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="4" y="7" width="16" height="12" rx="1"/><path d="M7 7V4h10v3"/>
-            </svg>
-          @endif
-        </div>
-        <div class="prod-card-body">
-          @if($relCatTrans)
-          <div class="prod-card-cat">{{ $relCatTrans->name }}</div>
-          @endif
-          <h3 class="prod-card-name">{{ $relTrans?->name ?? $rel->model_number }}</h3>
-          <div class="prod-card-model">{{ $rel->model_number }}</div>
-        </div>
-        <div class="prod-card-footer">
-          <span class="prod-card-more">{{ __('home.details') }}</span>
-          <div class="prod-card-arrow" aria-hidden="true">→</div>
-        </div>
-      </a>
+      @include('catalog._mini-card', ['rel' => $rel])
       @endforeach
     </div>
   </section>

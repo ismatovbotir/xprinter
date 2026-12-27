@@ -62,7 +62,16 @@ class XprinterCatalogSeeder extends Seeder
         'consumer-pocket'        => ['Cho\'ntak printerlari', 'Карманные принтеры', 'Pocket Printers', 'consumer-electronics', null, ['Cho\'ntak printeri', 'Карманный принтер']],
         'consumer-ai'            => ['AI printerlar', 'AI-принтеры', 'AI Printers', 'consumer-electronics', null, ['AI stiker printeri', 'AI-принтер наклеек']],
 
-        'accessories'            => ['Aksessuarlar', 'Аксессуары', 'Accessories', null, [], ['Aksessuar', 'Аксессуар']],
+        // Things for printers (Category::PART_ROOTS); their products are linked to the printers they fit.
+        'accessories'            => ['Qo\'shimcha qurilmalar', 'Дополнительные устройства', 'Optional accessories', null, [], ['Aksessuar', 'Аксессуар']],
+        'addon-cutter'           => ['Kesgich (cutter)', 'Отрезчик (cutter)', 'Cutter', 'accessories', null, ['Kesgich', 'Отрезчик']],
+        'addon-peeler'           => ['Etiketka ajratgich (peeler)', 'Отделитель этикеток (peeler)', 'Peeler', 'accessories', null, ['Etiketka ajratgich', 'Отделитель этикеток']],
+        'addon-label-holder'     => ['Etiketka rulon ushlagichi', 'Держатель рулона этикеток', 'Label roll holder', 'accessories', null, ['Rulon ushlagichi', 'Держатель рулона']],
+        'spare-parts'            => ['Ehtiyot qismlar', 'Запчасти', 'Spare parts', null, [], ['Ehtiyot qism', 'Запчасть']],
+        'spare-print-heads'      => ['Termogolovkalar', 'Термоголовки', 'Print heads', 'spare-parts', null, ['Termogolovka', 'Термоголовка']],
+        'spare-rollers'          => ['Rezina vallar', 'Прижимные валы', 'Platen rollers', 'spare-parts', null, ['Rezina val', 'Прижимной вал']],
+        'spare-boards'           => ['Platalar', 'Платы', 'Boards', 'spare-parts', null, ['Plata', 'Плата']],
+        'spare-power'            => ['Quvvat bloklari', 'Блоки питания', 'Power supplies', 'spare-parts', null, ['Quvvat bloki', 'Блок питания']],
     ];
 
     /** Interface parameter is picked by the dealer per listing (one model ships in several variants). */

@@ -62,7 +62,7 @@ class CatalogFeedController extends Controller
     private function products(): array
     {
         return Product::with([
-            'category', 'categories:id,slug', 'translations', 'photos',
+            'category', 'categories:id,slug', 'translations', 'photos', 'fits:id,slug', 'units',
             'parameterValues.translations', 'parameterValues.parameter.translations',
         ])->orderBy('id')->get()->map(fn (Product $p) => [
             'id'          => $p->id,
@@ -79,6 +79,8 @@ class CatalogFeedController extends Controller
                 'name'   => $this->names($values->first()->parameter?->translations ?? collect(), 'name'),
                 'values' => $values->map(fn ($v) => $this->names($v->translations, 'name'))->values()->all(),
             ])->values()->all(),
+            'fits'        => $p->fits->pluck('slug')->all(),   // spare parts and accessories only
+            'units'       => ['pcs' => 1] + $p->units->pluck('quantity', 'unit')->all(),
             'specs'       => $p->specs ?? (object) [],
             'updated_at'  => $p->updated_at?->toIso8601String(),
         ])->all();

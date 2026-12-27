@@ -21,7 +21,23 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 class Category extends Model
 {
+    /** Root categories (and their subcategories) with things for printers, not printers. Slugs can't be edited in the panel. */
+    public const PART_ROOTS = ['accessories', 'spare-parts'];
+
     protected $fillable = ['slug', 'parent_id', 'sort_order'];
+
+    public function isPart(): bool
+    {
+        return in_array($this->slug, self::PART_ROOTS, true) || in_array($this->parent?->slug, self::PART_ROOTS, true);
+    }
+
+    /** @return int[] */
+    public static function partIds(): array
+    {
+        $roots = static::whereIn('slug', self::PART_ROOTS)->pluck('id');
+
+        return $roots->merge(static::whereIn('parent_id', $roots)->pluck('id'))->all();
+    }
 
     /** Products whose primary category is this one. */
     public function products(): HasMany

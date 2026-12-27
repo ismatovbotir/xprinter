@@ -42,7 +42,7 @@ class DriverController extends Controller
 
         $active = $request->filled('category') ? $tabs->firstWhere('slug', $request->query('category')) : null;
 
-        $products = Product::with(['translations', 'category.translations'])
+        $products = Product::printers()->with(['translations', 'category.translations'])
             // A search also finds models that have no files of their own but are covered by a driver type.
             ->when($q === '' || $allDrivers->isEmpty(), fn (Builder $b) => $b->whereHas('files'))
             ->withCount('files')

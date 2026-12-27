@@ -25,6 +25,7 @@ class KnowledgeBase
             'parameterValues.translations',
             'parameterValues.parameter.translations',
             'files',
+            'fits:id,model_number',
             'companyProducts' => fn ($q) => $q->where('is_available', true)
                 ->whereHas('company', fn ($c) => $c->listed())
                 ->with('company:id,name,brand,slug,phone'),
@@ -36,7 +37,8 @@ class KnowledgeBase
                 'model'     => (string) $p->model_number,
                 'compact'   => self::compact((string) $p->model_number),
                 'name'      => $t?->name ?: $p->model_number,
-                'text'      => str(strip_tags((string) $t?->description))->squish()->limit(220)->toString(),
+                'text'      => str(strip_tags((string) $t?->description))->squish()->limit(220)->toString()
+                    .($p->fits->isEmpty() ? '' : ' '.__('parts.fits', [], $lang).': '.str($p->fits->pluck('model_number')->implode(', '))->limit(300).'.'),
                 'category'  => $p->category_id,
                 'cat_name'  => $p->category?->translations->firstWhere('lang', $lang)?->name ?? $p->category?->slug,
                 'url'       => $p->category ? route('products.show', [$p->category->slug, $p->slug]) : route('catalog'),

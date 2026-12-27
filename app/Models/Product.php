@@ -21,6 +21,49 @@ class Product extends Model
         return $this->belongsToMany(Category::class, 'category_product');
     }
 
+    /** Without spare parts and accessories. */
+    public function scopePrinters(Builder $query): Builder
+    {
+        return $query->whereNotIn('products.category_id', Category::partIds());
+    }
+
+    /** Printers before spare parts and accessories; combine with another order. */
+    public function scopePrintersFirst(Builder $query): Builder
+    {
+        $ids = implode(',', array_map('intval', Category::partIds()) ?: [0]);
+
+        return $query->orderByRaw("CASE WHEN products.category_id IN ({$ids}) THEN 1 ELSE 0 END");
+    }
+
+    /** A spare part or an accessory. */
+    public function isPart(): bool
+    {
+        return (bool) $this->category?->isPart();
+    }
+
+    /** Printers this part fits. */
+    public function fits(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'product_fits', 'part_id', 'printer_id')->orderBy('model_number');
+    }
+
+    /** Spare parts and accessories for this printer. */
+    public function fittingParts(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'product_fits', 'printer_id', 'part_id')->orderBy('model_number');
+    }
+
+    public function units(): HasMany
+    {
+        return $this->hasMany(ProductUnit::class)->orderBy('quantity');
+    }
+
+    /** "1 box = 24 pcs, 1 pallet = 480 pcs", or null. */
+    public function packing(): ?string
+    {
+        return $this->units->map(fn (ProductUnit $u) => __("parts.packing_{$u->unit}", ['n' => $u->quantity]))->implode(', ') ?: null;
+    }
+
     /** Products in any of the given categories — primary or additional listing. */
     public function scopeInCategories(Builder $query, array $categoryIds): Builder
     {
@@ -117,6 +160,10 @@ class Product extends Model
     /** Drivers and tools uploaded for this kind of printer (/admin/drivers). */
     public function driverTypes(): \Illuminate\Support\Collection
     {
+        if ($this->isPart()) {
+            return collect();
+        }
+
         return File::driverTypes()->ready()
             ->whereIn('printer_type', array_filter([$this->printerType(), 'all']))
             ->orderBy('name')->get();

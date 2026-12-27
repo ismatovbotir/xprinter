@@ -84,6 +84,49 @@
 
             </div>
         </div>
+
+        {{-- Packing: the piece is the main unit --}}
+        <div class="card mb-4">
+            <div class="card-header"><div class="card-title">O'lchov birliklari</div></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Birlik</th><th>Nechta dona</th></tr></thead>
+                    <tbody>
+                        <tr><td class="font-semibold text-ink">Dona <span class="ml-1 text-xs font-normal text-muted">asosiy</span></td><td class="tabular-nums">1</td></tr>
+                        @foreach(['box' => 'Quti', 'pallet' => 'Palet'] as $unit => $label)
+                        <tr>
+                            <td class="font-semibold text-ink"><label for="unit-{{ $unit }}">{{ $label }}</label></td>
+                            <td>
+                                <input id="unit-{{ $unit }}" type="number" min="2" step="1" wire:model="units.{{ $unit }}" class="form-input w-40 {{ $errors->has('units.'.$unit) ? 'is-invalid' : '' }}" placeholder="{{ $unit === 'box' ? 'masalan, 10' : 'ixtiyoriy' }}">
+                                @error('units.'.$unit)<div class="invalid-feedback block!">{{ $message }}</div>@enderror
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @if($this->isPart)
+        {{-- Spare parts and accessories: which printers they fit --}}
+        <div class="card mb-4" wire:key="fits" x-data="{ q: '', fits: $wire.entangle('fits'), seen(m) { return m.includes(this.q.trim().toLowerCase()) } }">
+            <div class="card-header">
+                <div class="card-title">Mos keladigan printerlar</div>
+                <span class="text-xs text-muted"><b x-text="fits.length"></b> ta tanlangan</span>
+            </div>
+            <div class="flex flex-col gap-3 p-5">
+                <input type="search" x-model="q" x-on:keydown.enter.prevent class="form-input" placeholder="Model bo'yicha qidirish">
+                <div class="grid max-h-72 grid-cols-2 gap-x-4 gap-y-2 overflow-y-auto lg:grid-cols-3">
+                    @foreach($this->printers as $id => $model)
+                    <label x-show="seen(@js(mb_strtolower($model)))" class="flex cursor-pointer items-center gap-2 text-[13px] text-ink-soft" wire:key="fit-{{ $id }}">
+                        <input type="checkbox" value="{{ $id }}" x-model="fits" class="size-4 shrink-0 accent-blue"> {{ $model }}
+                    </label>
+                    @endforeach
+                </div>
+                <div class="form-hint">Xaridor bu qismni tanlangan printerlar sahifasida ko'radi.</div>
+            </div>
+        </div>
+        @endif
     </div>
 
     {{-- ═══ TAB: Content ═══ --}}
@@ -200,8 +243,8 @@
         <div class="card" style="padding:24px">
 
             @php $totalPhotos = count($existingPhotos) + count($newPhotos) + count($pickedPhotos); @endphp
-            <div style="font-size:13px;margin-bottom:16px;color:{{ $totalPhotos < \App\Livewire\Admin\ProductForm::MIN_PHOTOS ? 'var(--red)' : 'var(--green)' }}">
-                {{ $totalPhotos }} / {{ \App\Livewire\Admin\ProductForm::MIN_PHOTOS }} ta rasm — kamida {{ \App\Livewire\Admin\ProductForm::MIN_PHOTOS }} ta rasm talab qilinadi
+            <div style="font-size:13px;margin-bottom:16px;color:{{ $totalPhotos < $this->minPhotos() ? 'var(--red)' : 'var(--green)' }}">
+                {{ $totalPhotos }} / {{ $this->minPhotos() }} ta rasm — kamida {{ $this->minPhotos() }} ta rasm talab qilinadi
             </div>
 
             @if(count($existingPhotos))

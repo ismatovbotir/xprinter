@@ -122,7 +122,7 @@ class ServiceRequestForm extends Component
         $locale = app()->getLocale();
         $name = fn ($m) => $m->translations->firstWhere('lang', $locale)?->name ?? $m->translations->firstWhere('lang', 'uz')?->name;
 
-        $products = Product::with('category.translations')->orderBy('model_number')->get(['id', 'model_number', 'category_id'])
+        $products = Product::printers()->with('category.translations')->orderBy('model_number')->get(['id', 'model_number', 'category_id'])
             ->groupBy(fn ($p) => $p->category ? $name($p->category) : '—');
 
         $regions = Region::with('translations')->get()->mapWithKeys(fn ($r) => [$r->id => $name($r) ?? "#{$r->id}"])->sort();

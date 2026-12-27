@@ -6,6 +6,8 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductParameterValue;
 use App\Models\ProductPhoto;
+use App\Models\ProductUnit;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
@@ -59,6 +61,12 @@ class ProductForm extends Component
     // Parameters
     public array $selectedValues = [];
 
+    /** @var array<string, string|int|null> pieces in one box / pallet; empty = not set */
+    public array $units = ['box' => '', 'pallet' => ''];
+
+    /** @var array<int, string|int> printers this spare part or accessory fits */
+    public array $fits = [];
+
     // Photos — at least MIN_PHOTOS required between existing + newly uploaded
     /** @var array<int,\Livewire\Features\SupportFileUploads\TemporaryUploadedFile> */
     public array $newPhotos = [];
@@ -88,6 +96,11 @@ class ProductForm extends Component
                 $this->{'seoTitle' . ucfirst($t->lang)}       = $t->seo_title ?? '';
                 $this->{'seoDescription' . ucfirst($t->lang)} = $t->seo_description ?? '';
             }
+
+            foreach ($product->units as $unit) {
+                $this->units[$unit->unit] = (string) $unit->quantity;
+            }
+            $this->fits = $product->fits()->pluck('products.id')->map(fn ($id) => (string) $id)->all();
 
             $this->selectedValues = $product->parameterValues->pluck('id')->map(fn($id) => (string)$id)->toArray();
         }
@@ -202,10 +215,17 @@ class ProductForm extends Component
             'seoDescriptionRu' => ['nullable', 'string', 'max:170'],
             'seoDescriptionEn' => ['nullable', 'string', 'max:170'],
             'newPhotos.*'    => ['nullable', 'image', 'max:2048'],
+            'units.box'      => ['nullable', 'integer', 'min:2', 'max:100000'],
+            'units.pallet'   => ['nullable', 'integer', 'min:2', 'max:1000000', ...(filled($this->units['box'] ?? null) ? ['gt:units.box'] : [])],
+            'fits'           => ['array', 'max:1000'],
+            'fits.*'         => ['integer'],
+        ], [
+            'units.pallet.gt' => "Paletda qutidagidan ko'p dona bo'lishi kerak.",
+            'units.*'         => "2 yoki undan katta butun son kiriting.",
         ]);
 
-        if ($this->totalPhotoCount() < self::MIN_PHOTOS) {
-            $this->addError('newPhotos', 'Kamida ' . self::MIN_PHOTOS . ' ta rasm yuklang.');
+        if ($this->totalPhotoCount() < $this->minPhotos()) {
+            $this->addError('newPhotos', 'Kamida ' . $this->minPhotos() . ' ta rasm yuklang.');
             return;
         }
 
@@ -253,6 +273,14 @@ class ProductForm extends Component
 
         $product->update(['photo' => $product->photos()->orderBy('sort_order')->value('path')]);
 
+        foreach (ProductUnit::UNITS as $unit) {
+            filled($this->units[$unit] ?? null)
+                ? $product->units()->updateOrCreate(['unit' => $unit], ['quantity' => (int) $this->units[$unit]])
+                : $product->units()->where('unit', $unit)->delete();
+        }
+
+        $product->fits()->sync($this->isPart() ? Product::printers()->whereIn('id', array_map('intval', $this->fits))->pluck('id')->all() : []);
+
         // Sync parameter values
         ProductParameterValue::where('product_id', $product->id)->delete();
         foreach ($this->selectedValues as $valueId) {
@@ -261,6 +289,10 @@ class ProductForm extends Component
                 'parameter_value_id' => (int) $valueId,
             ]);
         }
+
+        // Units and compatibility are stored outside the products table, so its model events don't see them.
+        Cache::forget('catalog.categories');
+        \App\Http\Controllers\CatalogFeedController::forget();
 
         session()->flash('success', "«{$this->modelNumber}» " . ($this->productId ? 'yangilandi' : "qo'shildi"));
         $this->redirect(route('admin.products.index'), navigate: true);
@@ -317,6 +349,25 @@ class ProductForm extends Component
 
         $this->activeTab = 'content';
         $this->aiMessage = "AI qoralamasi tayyor. Tekshirib, \"Saqlash\" tugmasini bosing.";
+    }
+
+    /** The chosen category holds spare parts or accessories. */
+    #[Computed]
+    public function isPart(): bool
+    {
+        return $this->categoryId !== '' && in_array((int) $this->categoryId, Category::partIds(), true);
+    }
+
+    /** One picture is enough for a small part. */
+    public function minPhotos(): int
+    {
+        return $this->isPart() ? 1 : self::MIN_PHOTOS;
+    }
+
+    #[Computed]
+    public function printers()
+    {
+        return Product::printers()->orderBy('model_number')->pluck('model_number', 'id');
     }
 
     #[Computed]

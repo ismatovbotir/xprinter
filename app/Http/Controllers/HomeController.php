@@ -18,7 +18,7 @@ class HomeController extends Controller
         $categories = Category::tree()->where('products_count', '>', 0)->values();
 
         $featured = Cache::remember('home.featured', 3600, fn() =>
-            Product::with(['translations', 'category.translations'])->latest()->limit(6)->get()
+            Product::printers()->with(['translations', 'category.translations'])->latest()->limit(6)->get()
         );
 
         $content = HomeContent::current();

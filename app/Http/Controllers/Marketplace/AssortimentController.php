@@ -69,7 +69,7 @@ class AssortimentController extends Controller
         $categories = Category::orderBy('sort_order')->with([
             'translations',
             'parent.translations',
-            'products' => fn($q) => $q->whereNotIn('id', $addedIds)->with('translation'),
+            'products' => fn($q) => $q->whereNotIn('id', $addedIds)->with('translation', 'units'),
             'parameters.translations',
             'parameters.values.translations',
         ])->get()->filter(fn($c) => $c->products->isNotEmpty());

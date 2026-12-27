@@ -61,11 +61,11 @@ class MasterCatalogTest extends TestCase
             ->assertJsonPath('products.0.specs.Resolution', '203 DPI')
             ->assertJsonPath('products.0.video_url', 'https://www.youtube.com/watch?v=abcdefgh')
             ->assertJsonMissingPath('products.0.min_price');
-        // 3 from tree() + the default category makeProduct() creates.
-        $this->assertCount(4, $response->json('categories'));
+        // 3 from tree() + the default category makeProduct() creates + 9 for spare parts and accessories (migration).
+        $this->assertCount(13, $response->json('categories'));
 
         $this->get('/api/v1/catalog.json', ['If-None-Match' => $response->headers->get('ETag')])->assertStatus(304);
-        $this->get('/api/v1/categories.json')->assertOk()->assertJsonCount(4, 'categories');
+        $this->get('/api/v1/categories.json')->assertOk()->assertJsonCount(13, 'categories');
     }
 
     public function test_feed_cache_is_rebuilt_after_a_catalog_change(): void
@@ -99,7 +99,7 @@ class MasterCatalogTest extends TestCase
         $this->seed(XprinterCatalogSeeder::class);
         $this->seed(XprinterCatalogSeeder::class);   // idempotent
 
-        $this->assertSame(9, Category::whereNull('parent_id')->count());
+        $this->assertSame(10, Category::whereNull('parent_id')->count());
         $this->assertSame('label-printers', Category::where('slug', 'wristband-printers')->first()->parent->slug);
 
         $q890k = Product::where('model_number', 'XP-Q890K')->firstOrFail();

@@ -33,7 +33,7 @@ class CatalogController extends Controller
                 'COALESCE((SELECT name FROM product_translations WHERE product_id = products.id AND lang = ? LIMIT 1), model_number)',
                 [app()->getLocale()]
             ))
-            ->when($sort === 'newest' || !in_array($sort, ['model', 'name']), fn($q) => $q->latest())
+            ->when($sort === 'newest' || !in_array($sort, ['model', 'name']), fn($q) => $q->printersFirst()->latest())
             ->paginate(12)
             ->withQueryString();
 
@@ -65,7 +65,7 @@ class CatalogController extends Controller
                 'COALESCE((SELECT name FROM product_translations WHERE product_id = products.id AND lang = ? LIMIT 1), model_number)',
                 [app()->getLocale()]
             ))
-            ->when($sort === 'newest' || !in_array($sort, ['model', 'name']), fn($q) => $q->latest())
+            ->when($sort === 'newest' || !in_array($sort, ['model', 'name']), fn($q) => $q->printersFirst()->latest())
             ->paginate(12)
             ->withQueryString();
 
@@ -85,6 +85,8 @@ class CatalogController extends Controller
             'parameterValues.translations',
             'files',
             'photos',
+            'units',
+            'category.parent',
         ])->where('slug', $slug)->firstOrFail();
 
         PageViews::record($request, 'product', $product->id);
@@ -94,6 +96,12 @@ class CatalogController extends Controller
             ->where('id', '!=', $product->id)
             ->limit(3)
             ->get();
+
+        // Part page: the printers it fits. Printer page: its accessories and spare parts.
+        $fits = $product->isPart() ? $product->fits()->with('category')->get() : collect();
+        $partGroups = $product->isPart() ? collect() : $product->fittingParts()
+            ->with(['translations', 'category.translations', 'category.parent'])->get()
+            ->groupBy(fn (Product $p) => $p->category->parent?->slug ?? $p->category->slug)->sortKeys();
 
         // Every approved dealer's public retail price, in stock first, cheapest first.
         $offers = Pricing::offersFor($product);
@@ -107,7 +115,7 @@ class CatalogController extends Controller
             ->limit(6)
             ->get();
 
-        return view('catalog.show', compact('product', 'related', 'offers', 'supportArticles'));
+        return view('catalog.show', compact('product', 'related', 'offers', 'supportArticles', 'fits', 'partGroups'));
     }
 
     /** Data for the PDF that resources/js/datasheet.js builds in the browser. */

@@ -73,7 +73,7 @@
             <label data-product data-in="{{ $category->id }}" data-find="{{ mb_strtolower($product->model_number.' '.$name) }}"
                    class="flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-surface p-3 transition hover:border-blue hover:bg-bg-blue has-checked:border-blue has-checked:bg-bg-blue">
                 <input type="radio" name="product_id" value="{{ $product->id }}" class="size-4 shrink-0 accent-blue"
-                       data-name="{{ $product->model_number }}"
+                       data-name="{{ $product->model_number }}" data-packing="{{ $product->packing() }}"
                        data-floor="{{ json_encode(\App\Services\Pricing::floors($product, $company->vat_status, $company->rate)) }}"
                        @checked((int) old('product_id') === $product->id)>
                 @if($product->photo)<img src="{{ Storage::disk('public')->url($product->photo) }}" alt="" loading="lazy" class="size-12 shrink-0 object-contain">@endif
@@ -118,6 +118,7 @@
             <div class="grid items-end gap-4 sm:grid-cols-3">
                 <div class="form-group">
                     <label class="form-label" for="p-quantity">{{ __('cabinet.quantity') }}</label>
+                    <span id="p-packing" class="order-last form-hint empty:hidden"></span>
                     <input id="p-quantity" type="number" name="quantity" class="form-input" value="{{ old('quantity') }}" placeholder="{{ __('cabinet.quantity_ph') }}" min="0">
                 </div>
                 <label class="flex cursor-pointer items-center gap-2.5 pb-3 text-sm text-ink sm:col-span-2">
@@ -265,6 +266,7 @@
     function chooseProduct(radio) {
         category = radio.closest('[data-product]').dataset.in;
         renderVariants(variants[category] || []);
+        document.getElementById('p-packing').textContent = radio.dataset.packing;
         showPriceFloor(JSON.parse(radio.dataset.floor || 'null'));
     }
 

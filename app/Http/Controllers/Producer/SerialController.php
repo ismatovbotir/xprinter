@@ -22,14 +22,14 @@ class SerialController extends Controller
         }
 
         $serials  = $query->paginate(50)->withQueryString();
-        $products = Product::with('translation')->orderBy('model_number')->get();
+        $products = Product::printers()->with('translation')->orderBy('model_number')->get();
 
         return view('producer.serials.index', compact('serials', 'products'));
     }
 
     public function import()
     {
-        $products = Product::with('translation')->orderBy('model_number')->get();
+        $products = Product::printers()->with('translation')->orderBy('model_number')->get();
         return view('producer.serials.import', compact('products'));
     }
 

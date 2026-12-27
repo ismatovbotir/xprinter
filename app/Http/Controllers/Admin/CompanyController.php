@@ -16,9 +16,10 @@ class CompanyController extends Controller
     {
         $companies = Company::with('users')
             ->when($request->search, fn($q) =>
-                $q->where('name', 'like', "%{$request->search}%")
-                  ->orWhere('brand', 'like', "%{$request->search}%")
-                  ->orWhere('inn', 'like', "%{$request->search}%")
+                // Grouped: otherwise the status filter does not apply to the brand and INN matches.
+                $q->where(fn($w) => $w->where('name', 'like', "%{$request->search}%")
+                    ->orWhere('brand', 'like', "%{$request->search}%")
+                    ->orWhere('inn', 'like', "%{$request->search}%"))
             )
             ->when($request->status, fn($q) =>
                 $q->where('status', $request->status)
