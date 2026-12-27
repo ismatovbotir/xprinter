@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Marketplace;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Company;
 use App\Models\CompanyProduct;
 use App\Models\CompanyProductParameterValue;
 use App\Models\Price;
@@ -103,7 +104,7 @@ class AssortimentController extends Controller
             }
         }
 
-        if ($error = $this->floorError($product, $data, $company->vat_status)) {
+        if ($error = $this->floorError($product, $data, $company)) {
             return back()->withErrors(['price_retail' => $error])->withInput();
         }
 
@@ -178,7 +179,7 @@ class AssortimentController extends Controller
             }
         }
 
-        if ($error = $this->floorError($companyProduct->product, $data, $this->company()->vat_status)) {
+        if ($error = $this->floorError($companyProduct->product, $data, $this->company())) {
             return back()->withErrors(['price_retail' => $error])->withInput();
         }
 
@@ -212,13 +213,14 @@ class AssortimentController extends Controller
     }
 
     /** Partnership rule: the buyer-facing retail price may not go below the model's floor. */
-    private function floorError(Product $product, array $data, string $vatStatus): ?string
+    private function floorError(Product $product, array $data, Company $company): ?string
     {
-        if (!Pricing::violatesFloor($product, (int) $data['price_retail'], $data['currency'], $vatStatus)) {
+        $vatStatus = $company->vat_status;
+        if (!Pricing::violatesFloor($product, (int) $data['price_retail'], $data['currency'], $vatStatus, $company->rate)) {
             return null;
         }
 
-        $min      = Pricing::minimumAllowed($product, $data['currency'], $vatStatus);
+        $min      = Pricing::minimumAllowed($product, $data['currency'], $vatStatus, $company->rate);
         $currency = $data['currency'] === 'usd' ? 'USD' : __('cabinet.som');
 
         return __($vatStatus === 'payer' ? 'cabinet.floor_vat' : 'cabinet.floor', [

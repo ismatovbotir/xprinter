@@ -43,7 +43,7 @@
                 @php $pName = $product->translation?->name ?? $product->model_number; @endphp
                 <label style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer" id="label-{{ $product->id }}">
                     <input type="radio" name="product_id" value="{{ $product->id }}" form="add-form"
-                           data-floor="{{ json_encode(\App\Services\Pricing::floors($product, $company->vat_status)) }}"
+                           data-floor="{{ json_encode(\App\Services\Pricing::floors($product, $company->vat_status, $company->rate)) }}"
                        data-variant-params='{{ json_encode($variantParams) }}'
                            style="width:16px;height:16px;accent-color:var(--blue);flex-shrink:0"
                            onchange="selectProduct(this, {{ Js::from($pName) }}, {{ Js::from($product->model_number) }})">

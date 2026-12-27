@@ -184,6 +184,15 @@
             </span>
             {{ __('cabinet.products') }}
         </a>
+        @if($authUser->isOwner())
+        <a href="{{ route('marketplace.rate.edit') }}"
+           class="nav-item {{ request()->routeIs('marketplace.rate.*') ? 'active' : '' }}">
+            <span class="nav-icon">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </span>
+            {{ __('rate.title') }}
+        </a>
+        @endif
         @else
         @include('layouts._nav-locked', ['label' => __('cabinet.products'), 'icon' => '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>'])
         @endif
@@ -226,6 +235,10 @@
             <span class="breadcrumb-item current">@yield('breadcrumb', __('cabinet.cabinet'))</span>
         </div>
 
+        @if($approved)
+        @include('marketplace.partials.rate-bar', ['class' => 'ml-auto mr-4 hidden lg:flex'])
+        @endif
+
         <div class="lang-switch">
             <button class="lang-btn @if(app()->getLocale() === 'uz') active @endif"
                     onclick="window.location='{{ route('lang.switch', 'uz') }}'">UZ</button>
@@ -235,6 +248,9 @@
                     onclick="window.location='{{ route('lang.switch', 'en') }}'">EN</button>
         </div>
     </header>
+    @if($approved)
+    @include('marketplace.partials.rate-bar', ['class' => 'flex lg:hidden border-b border-line bg-white px-5 py-2'])
+    @endif
 
     {{-- ── Status banner ── --}}
     @if($pending)

@@ -55,6 +55,12 @@ class Company extends Model
         return $this->hasMany(User::class);
     }
 
+    /** Own USD rate and rounding rule, valid while Rate::isActive(). */
+    public function rate(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Rate::class);
+    }
+
     public function agreements(): HasMany
     {
         return $this->hasMany(CompanyAgreement::class);

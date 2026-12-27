@@ -292,6 +292,11 @@ Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:ow
         Route::put('company',                         [MarketplaceCompanyController::class, 'update'])->name('company.update');
         Route::post('company/vat-request',            [MarketplaceCompanyController::class, 'requestVatCheck'])->name('company.vat-request');
 
+        // Own USD rate with rounding (valid 3 days)
+        Route::get('rate',    [\App\Http\Controllers\Marketplace\RateController::class, 'edit'])->name('rate.edit');
+        Route::put('rate',    [\App\Http\Controllers\Marketplace\RateController::class, 'update'])->name('rate.update');
+        Route::delete('rate', [\App\Http\Controllers\Marketplace\RateController::class, 'destroy'])->name('rate.destroy');
+
         // Company locations (list + modal form)
         Route::resource('locations', \App\Http\Controllers\Marketplace\LocationController::class)->only(['index', 'store', 'update', 'destroy']);
     });

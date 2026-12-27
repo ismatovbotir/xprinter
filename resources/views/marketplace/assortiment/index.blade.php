@@ -67,6 +67,9 @@
                         @if($retail)
                         <div style="font-weight:600;color:var(--ink);font-size:14px">{{ number_format($retail->value, 0, '.', ' ') }}</div>
                         <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--faint);text-transform:uppercase">{{ $retail->currency }}</div>
+                        @if($retail->currency === 'usd' && $site = \App\Services\Pricing::publicPrice($retail->value, 'usd', $company->vat_status, $company->rate))
+                        <div class="mt-0.5 whitespace-nowrap text-[11px] text-muted">{{ __('rate.on_site', ['price' => \App\Services\Pricing::format($site)]) }}</div>
+                        @endif
                         @else
                         <span style="color:var(--faint)">—</span>
                         @endif
