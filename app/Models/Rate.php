@@ -30,6 +30,20 @@ class Rate extends Model
         'expired_notified_at' => 'datetime',
     ];
 
+    protected static function booted(): void
+    {
+        $refresh = fn (self $rate) => $rate->refreshShowcase();
+
+        static::saved($refresh);
+        static::deleted($refresh);
+    }
+
+    /** Recalculate this company's dollar prices on the site. */
+    public function refreshShowcase(): void
+    {
+        \App\Services\Pricing::refreshShowcase(CompanyProduct::where('company_id', $this->company_id)->pricedInUsd());
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()

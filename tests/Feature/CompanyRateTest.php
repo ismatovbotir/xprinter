@@ -58,6 +58,7 @@ class CompanyRateTest extends TestCase
 
         $this->travel(Rate::VALID_DAYS)->days();
         $this->travel(1)->minutes();
+        $this->artisan('rates:notify-expired');
         $this->assertSame(1292800, $prices()[$owner->company_id]);
     }
 
@@ -145,5 +146,51 @@ class CompanyRateTest extends TestCase
 
         $this->actingAs($owner)->delete(route('marketplace.rate.destroy'))->assertRedirect();
         $this->assertDatabaseCount('rates', 0);
+    }
+
+    public function test_showcase_price_is_stored_and_follows_every_change(): void
+    {
+        $owner = $this->makeOwnerWithCompany();
+        $company = $owner->company;
+        $usd = $this->offer($owner, $this->makeProduct(), 100);
+        $sum = CompanyProduct::create(['company_id' => $company->id, 'product_id' => $this->makeProduct()->id, 'is_available' => true]);
+        $sum->prices()->create(['type' => 'retail', 'value' => 1000000, 'currency' => 'uzs']);
+        $stored = fn () => [$usd->fresh()->showcase_price, $sum->fresh()->showcase_price];
+
+        $this->assertSame([1280000, 1000000], $stored());
+
+        $this->save($owner, []);                                                          // rate and rule
+        $this->assertSame([1289999, 1000000], $stored());
+        $this->save($owner, ['round_to' => 100000, 'correction' => '-111']);              // rule only
+        $this->assertSame([1299889, 1000000], $stored());
+
+        $this->put(route('marketplace.assortiment.update', $usd), [                       // price
+            'price_retail' => 200, 'price_wholesale' => 150, 'currency' => 'usd', 'is_available' => 1,
+        ])->assertSessionHasNoErrors();
+        $this->assertSame(2599889, $stored()[0]);
+
+        SiteSetting::current()->update(['usd_rate' => 13000]);                            // own rate still wins
+        $this->assertSame(2599889, $stored()[0]);
+        $this->delete(route('marketplace.rate.destroy'));                                 // back to the platform rate
+        $this->assertSame(2600000, $stored()[0]);
+        SiteSetting::current()->update(['usd_rate' => 12000]);
+        $this->assertSame([2400000, 1000000], $stored());
+
+        $company->fresh()->update(['vat_status' => 'payer']);
+        $this->assertSame([2688000, 1120000], $stored());
+        $this->get(route('marketplace.assortiment.index'))->assertSee('2 688 000')->assertSee('1 120 000');
+    }
+
+    public function test_adding_a_dollar_item_sets_its_showcase_price(): void
+    {
+        $owner = $this->makeOwnerWithCompany();
+        $this->save($owner, []);
+
+        $this->post(route('marketplace.assortiment.store'), [
+            'subscription_accepted' => 1, 'product_id' => $this->makeProduct()->id,
+            'price_retail' => 101, 'price_wholesale' => 90, 'currency' => 'usd',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame(1299999, CompanyProduct::sole()->showcase_price);
     }
 }

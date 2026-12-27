@@ -26,7 +26,7 @@ return [
     'remove' => 'Platforma kursiga qaytish',
     'removed' => 'Endi platforma kursi ishlatiladi',
     'below_floor' => 'Bu kurs bilan narx minimal narxdan past bo\'lib qoladi: :models',
-    'on_site' => 'Saytda: :price so\'m',
+    'showcase' => 'Vitrina narxi',
     'update' => 'Kursni yangilash',
     'expired_title' => 'Dollar kursingiz muddati tugadi',
     'expired_body' => 'Kompaniyangiz kursi (1 USD = :rate so\'m), yaxlitlash va tuzatish endi ishlamayapti.',

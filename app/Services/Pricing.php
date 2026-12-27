@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
  * Dealers store a net retail price in UZS or USD. Buyers always see sum:
  * USD is converted with the company's own rate while it is valid (then rounded by its rule),
  * otherwise with the platform rate; VAT payers add 12% VAT.
+ * The result is stored in company_products.showcase_price (refreshShowcase) and public pages read it from there.
  * The price floor (products.min_price) is compared against that same buyer price.
  */
 class Pricing
@@ -49,6 +50,30 @@ class Pricing
         $sum = $vatStatus === 'payer' ? $value * (1 + self::VAT_RATE) : $value;
 
         return $own ? $own->applyRounding($sum) : (int) round($sum);
+    }
+
+    /**
+     * Recalculate the stored showcase price of the given items. Called from model events when a price,
+     * the company's rate or VAT status, or the platform rate changes, and by cron when an own rate expires.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder<CompanyProduct>  $items
+     */
+    public static function refreshShowcase(\Illuminate\Database\Eloquent\Builder $items): void
+    {
+        $items->with(['company.rate', 'prices' => fn ($q) => $q->where('type', 'retail')])
+            ->chunkById(500, function ($chunk) {
+                foreach ($chunk as $item) {
+                    $retail = $item->prices->first();
+                    $price = $retail && $item->company
+                        ? self::publicPrice($retail->value, $retail->currency, $item->company->vat_status, $item->company->rate)
+                        : null;
+
+                    if ($price !== $item->showcase_price) {
+                        // Derived value: no model events, audit entry or updated_at change.
+                        CompanyProduct::whereKey($item->id)->toBase()->update(['showcase_price' => $price]);
+                    }
+                }
+            });
     }
 
     /**
@@ -113,17 +138,14 @@ class Pricing
             ->where('product_id', $product->id)
             ->whereHas('company', fn ($q) => $q->listed())   // approved + subscription not expired
             ->with([
-                'prices' => fn ($q) => $q->where('type', 'retail'),
                 'company' => fn ($q) => $q->select(['id', 'name', 'brand', 'slug', 'logo', 'phone', 'vat_status', 'manufacturer_status'])
-                    ->with(['addresses.city.translations', 'rate']),
+                    ->with('addresses.city.translations'),
             ])
             ->get()
             ->map(function (CompanyProduct $cp) {
-                $retail = $cp->prices->first();
-
                 return [
                     'company' => $cp->company,
-                    'price' => $retail ? self::publicPrice($retail->value, $retail->currency, $cp->company->vat_status, $cp->company->rate) : null,
+                    'price' => $cp->showcase_price,
                     'vat' => $cp->company->vat_status === 'payer',
                     'available' => (bool) $cp->is_available,
                     'quantity' => $cp->quantity,
@@ -150,25 +172,15 @@ class Pricing
 
         $rows = DB::table('company_products as cp')
             ->join('companies as c', 'c.id', '=', 'cp.company_id')
-            ->leftJoin('prices as p', fn ($j) => $j->on('p.company_product_id', '=', 'cp.id')->where('p.type', 'retail'))
             ->where('c.status', 'approved')
             ->where(fn ($q) => Company::whereSubscriptionActive($q, 'c'))
             ->where('cp.is_available', true)
             ->whereIn('cp.product_id', $productIds)
-            ->get(['cp.product_id', 'p.value', 'p.currency', 'c.vat_status', 'cp.company_id']);
-
-        $ownRates = Rate::where('expires_at', '>', now())
-            ->whereIn('company_id', $rows->where('currency', 'usd')->pluck('company_id')->unique())
-            ->get()->keyBy('company_id');
+            ->get(['cp.product_id', 'cp.showcase_price']);
 
         $out = [];
         foreach ($rows->groupBy('product_id') as $productId => $group) {
-            $prices = $group
-                ->filter(fn ($r) => $r->value !== null)
-                ->map(fn ($r) => self::publicPrice((int) $r->value, $r->currency, $r->vat_status, $ownRates->get($r->company_id)))
-                ->filter();
-
-            $out[$productId] = ['from' => $prices->min(), 'dealers' => $group->count()];
+            $out[$productId] = ['from' => ($min = $group->min('showcase_price')) === null ? null : (int) $min, 'dealers' => $group->count()];
         }
 
         return $out;

@@ -26,7 +26,7 @@ return [
     'remove' => 'Return to the platform rate',
     'removed' => 'The platform rate is now in use',
     'below_floor' => 'With this rate the price would fall below the minimum: :models',
-    'on_site' => 'On the site: :price sum',
+    'showcase' => 'Showcase price',
     'update' => 'Update the rate',
     'expired_title' => 'Your USD rate has expired',
     'expired_body' => 'Your company rate (1 USD = :rate sum), rounding and correction no longer apply.',

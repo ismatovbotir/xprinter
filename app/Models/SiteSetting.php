@@ -33,6 +33,17 @@ class SiteSetting extends Model
         'work_days' => 'array',
     ];
 
+    protected static function booted(): void
+    {
+        static::saved(function (self $settings) {
+            if ($settings->wasChanged('usd_rate') || ($settings->wasRecentlyCreated && $settings->usd_rate)) {
+                static::forgetCache();
+                // Companies with their own valid rate get the same value back.
+                \App\Services\Pricing::refreshShowcase(CompanyProduct::query()->pricedInUsd());
+            }
+        });
+    }
+
     public static function current(): self
     {
         return Cache::rememberForever('site_settings', fn() => static::query()->firstOrCreate(['id' => 1]));

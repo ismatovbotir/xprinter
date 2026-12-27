@@ -41,6 +41,16 @@ class Company extends Model
         'paid_until'       => 'date',
     ];
 
+    protected static function booted(): void
+    {
+        // Showcase prices include VAT for VAT payers.
+        static::updated(function (self $company): void {
+            if ($company->wasChanged('vat_status')) {
+                \App\Services\Pricing::refreshShowcase(CompanyProduct::where('company_id', $company->id));
+            }
+        });
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()

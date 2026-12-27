@@ -85,7 +85,7 @@ class RateController extends Controller
                 if (! $value = $item->prices->first()?->value) {
                     return false;
                 }
-                $before = Pricing::publicPrice($value, 'usd', $company->vat_status, $company->rate);
+                $before = $item->showcase_price;
                 $after = Pricing::publicPrice($value, 'usd', $company->vat_status, $new);
 
                 return $after < $item->product->min_price && ($before === null || $after < $before);

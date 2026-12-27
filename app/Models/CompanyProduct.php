@@ -16,6 +16,7 @@ class CompanyProduct extends Model
 
     protected $casts = [
         'is_available' => 'boolean',
+        'showcase_price' => 'integer',   // what buyers see, in sum; set only by Pricing::refreshShowcase()
     ];
 
     public function getActivitylogOptions(): LogOptions
@@ -40,6 +41,11 @@ class CompanyProduct extends Model
     public function prices(): HasMany
     {
         return $this->hasMany(Price::class);
+    }
+
+    public function scopePricedInUsd($query)
+    {
+        return $query->whereHas('prices', fn ($q) => $q->where('type', 'retail')->where('currency', 'usd'));
     }
 
     public function variantValues(): HasMany

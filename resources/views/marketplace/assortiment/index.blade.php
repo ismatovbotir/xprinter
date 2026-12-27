@@ -34,6 +34,7 @@
                     <th>{{ __('cabinet.product') }}</th>
                     <th>{{ __('cabinet.category') }}</th>
                     <th style="text-align:right">{{ __('cabinet.price_retail') }}</th>
+                    <th class="text-right">{{ __('rate.showcase') }}</th>
                     <th style="text-align:right">{{ __('cabinet.price_partner') }}</th>
                     <th>{{ __('cabinet.status') }}</th>
                     <th style="width:80px"></th>
@@ -67,11 +68,16 @@
                         @if($retail)
                         <div style="font-weight:600;color:var(--ink);font-size:14px">{{ number_format($retail->value, 0, '.', ' ') }}</div>
                         <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--faint);text-transform:uppercase">{{ $retail->currency }}</div>
-                        @if($retail->currency === 'usd' && $site = \App\Services\Pricing::publicPrice($retail->value, 'usd', $company->vat_status, $company->rate))
-                        <div class="mt-0.5 whitespace-nowrap text-[11px] text-muted">{{ __('rate.on_site', ['price' => \App\Services\Pricing::format($site)]) }}</div>
-                        @endif
                         @else
                         <span style="color:var(--faint)">—</span>
+                        @endif
+                    </td>
+                    <td class="whitespace-nowrap text-right">
+                        @if($item->showcase_price)
+                        <div class="text-sm font-semibold text-blue">{{ \App\Services\Pricing::format($item->showcase_price) }}</div>
+                        <div class="text-[11px] text-muted">{{ __('rate.som') }}</div>
+                        @else
+                        <span class="text-faint">—</span>
                         @endif
                     </td>
                     <td style="text-align:right">

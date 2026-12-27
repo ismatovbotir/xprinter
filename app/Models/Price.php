@@ -13,6 +13,18 @@ class Price extends Model
 
     protected $fillable = ['company_product_id', 'type', 'value', 'currency'];
 
+    protected static function booted(): void
+    {
+        $refresh = function (self $price): void {
+            if ($price->type === 'retail') {
+                \App\Services\Pricing::refreshShowcase(CompanyProduct::whereKey($price->company_product_id));
+            }
+        };
+
+        static::saved($refresh);
+        static::deleted($refresh);
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()

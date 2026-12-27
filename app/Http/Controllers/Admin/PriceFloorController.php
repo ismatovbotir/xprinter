@@ -22,13 +22,10 @@ class PriceFloorController extends Controller
             ->with([
                 'product.translations',
                 'company:id,name,brand,slug,vat_status',
-                'company.rate',
-                'prices' => fn ($q) => $q->where('type', 'retail'),
             ])
             ->get()
             ->map(function (CompanyProduct $cp) {
-                $retail = $cp->prices->first();
-                $price = $retail ? Pricing::publicPrice($retail->value, $retail->currency, $cp->company->vat_status, $cp->company->rate) : null;
+                $price = $cp->showcase_price;
 
                 return $price !== null && $price < $cp->product->min_price
                     ? ['item' => $cp, 'price' => $price, 'floor' => $cp->product->min_price,
