@@ -2,6 +2,7 @@
 
 namespace App\Services\Chatbot;
 
+use App\Services\DailyStats;
 use App\Models\ChatbotQuestion;
 use App\Models\Customer;
 use App\Models\SiteSetting;
@@ -36,6 +37,8 @@ class ChatbotService
         $lang     = self::detectLang($question);
 
         $answer = $this->wantsHuman($question) ? null : $this->answer($question, $lang, $channel, $history, $customer);
+
+        DailyStats::chat($channel, $answer !== null, $user);
 
         if ($answer === null) {
             $this->escalate($question, $channel, $lang, $user, $customer);

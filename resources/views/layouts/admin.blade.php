@@ -1017,6 +1017,13 @@
                 Dashboard
             </a>
 
+            <a href="{{ route('admin.statistics.index') }}" @class(['nav-item', 'active' => request()->routeIs('admin.statistics.*')])>
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-8"/></svg>
+                </div>
+                Statistika
+            </a>
+
             <span class="nav-section-label">Ma'lumotlar</span>
 
             <a href="{{ route('admin.countries.index') }}" @class([

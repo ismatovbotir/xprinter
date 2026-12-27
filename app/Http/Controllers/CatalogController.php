@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\DailyStats;
 use App\Services\PageViews;
 use App\Services\Pricing;
 use App\Services\ProductDatasheet;
@@ -36,6 +37,7 @@ class CatalogController extends Controller
             ->paginate(12)
             ->withQueryString();
 
+        DailyStats::search($request, 'search', $search, $products->total());
         $priceSummaries = Pricing::summaries($products->pluck('id')->all());
 
         return view('catalog.index', compact('products', 'categories', 'search', 'sort', 'priceSummaries'))
@@ -67,6 +69,7 @@ class CatalogController extends Controller
             ->paginate(12)
             ->withQueryString();
 
+        DailyStats::search($request, 'search', $search, $products->total());
         $priceSummaries = Pricing::summaries($products->pluck('id')->all());
 
         return view('catalog.index', compact('products', 'categories', 'activeCategory', 'search', 'sort', 'priceSummaries'));

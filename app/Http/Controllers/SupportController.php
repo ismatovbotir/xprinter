@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\KbArticle;
 use App\Models\Product;
+use App\Services\DailyStats;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -24,6 +25,7 @@ class SupportController extends Controller
                 ->orderByDesc('views_count')
                 ->limit(30)
                 ->get();
+            DailyStats::search($request, 'help', $q, $results->count());
         }
 
         $counts = KbArticle::published()

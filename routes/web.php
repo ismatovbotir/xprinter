@@ -223,6 +223,10 @@ Route::prefix('admin')
         Route::put('usd-rate',  [SettingsController::class, 'updateRate'])->name('usd-rate.update');
         Route::post('settings/telegram-webhook', [SettingsController::class, 'setTelegramWebhook'])->name('settings.telegram-webhook');
 
+        // Platform statistics
+        Route::get('statistics',        [\App\Http\Controllers\Admin\StatisticsController::class, 'index'])->name('statistics.index');
+        Route::get('statistics/export', [\App\Http\Controllers\Admin\StatisticsController::class, 'export'])->name('statistics.export');
+
         // Telegram client messages (support inbox)
         Route::get('messages',           [ClientMessageController::class, 'index'])->name('messages.index');
         Route::get('messages/{user}',    [ClientMessageController::class, 'show'])->name('messages.show');

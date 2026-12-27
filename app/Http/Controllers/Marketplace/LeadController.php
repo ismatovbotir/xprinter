@@ -92,6 +92,8 @@ class LeadController extends Controller
         $lead->update([
             'status' => $data['status'],
             'assigned_user_id' => $data['assigned_user_id'] ?? null,
+            // First move out of "new" = the dealer reacted (response time in the statistics).
+            'accepted_at' => $lead->accepted_at ?? ($data['status'] !== 'new' ? now() : null),
             'closed_at' => $closing ? ($lead->closed_at ?? now()) : null,
         ]);
 

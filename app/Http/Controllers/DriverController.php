@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\File;
 use App\Models\KbArticle;
 use App\Models\Product;
+use App\Services\DailyStats;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -53,6 +54,8 @@ class DriverController extends Controller
             ->paginate(24)
             ->withQueryString();
 
+        DailyStats::search($request, 'help', $q, $products->total() + $drivers->count());
+
         $popular = File::whereHas('products')
             ->with('products')
             ->where('download_count', '>', 0)
@@ -92,11 +95,12 @@ class DriverController extends Controller
         return view('support.drivers.show', compact('product', 'groups', 'os', 'availableOs', 'guides'));
     }
 
-    public function download(File $file): Response
+    public function download(Request $request, File $file): Response
     {
         abort_unless($file->file_path && Storage::disk('public')->exists($file->file_path), 404);
 
         $file->increment('download_count');
+        DailyStats::download($request, $file->id);
 
         return Storage::disk('public')->download($file->file_path, $file->file_name ?: basename($file->file_path));
     }
