@@ -31,7 +31,7 @@ class SettingsController extends Controller
             'work_days.*'          => 'in:' . implode(',', array_keys(SiteSetting::WEEK_DAYS)),
             'work_time_from'       => 'nullable|string|max:10',
             'work_time_to'         => 'nullable|string|max:10',
-            'usd_rate'             => 'nullable|integer|min:1|max:1000000',
+            'usd_rate'             => 'nullable|integer|min:' . SiteSetting::USD_RATE_MIN . '|max:' . SiteSetting::USD_RATE_MAX,
         ]);
 
         SiteSetting::current()->update([
@@ -47,6 +47,22 @@ class SettingsController extends Controller
 
         return redirect()->route('admin.settings.edit')
             ->with('success', "Sozlamalar saqlandi");
+    }
+
+    /** The rate window in the admin header. */
+    public function updateRate(Request $request): RedirectResponse
+    {
+        $rate = SiteSetting::parseUsdRate($request->string('usd_rate')->value());
+
+        if (!$rate) {
+            return back()->withInput($request->only('usd_rate'))->withErrors([
+                'usd_rate' => "Kurs 1 000 dan 1 000 000 gacha butun son bo'lishi kerak.",
+            ], 'usdRate');
+        }
+
+        SiteSetting::saveUsdRate($rate);
+
+        return back()->with('success', 'Platforma kursi saqlandi: 1 USD = ' . \App\Services\Pricing::format($rate) . " so'm");
     }
 
     public function setTelegramWebhook(TelegramBotService $bot): JsonResponse

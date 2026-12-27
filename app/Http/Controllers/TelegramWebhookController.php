@@ -11,6 +11,7 @@ use App\Models\Region;
 use App\Models\User;
 use App\Services\TelegramBotService;
 use App\Services\TelegramLink;
+use App\Services\TelegramRateDialog;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
@@ -22,12 +23,18 @@ class TelegramWebhookController extends Controller
     private const REGISTRATION_TTL_MINUTES = 60 * 24;
     private const ADMIN_TAKEOVER_MINUTES = 30;
 
-    public function __construct(private TelegramBotService $bot) {}
+    public function __construct(private TelegramBotService $bot, private TelegramRateDialog $rateDialog) {}
 
     public function handle(Request $request): Response
     {
         if (!$this->hasValidSecret($request)) {
             abort(403);
+        }
+
+        if (is_array($callback = $request->input('callback_query'))) {
+            $this->rateDialog->button($callback);
+
+            return response()->noContent();
         }
 
         $message = $request->input('message');
@@ -51,6 +58,7 @@ class TelegramWebhookController extends Controller
 
         $text = $message['text'] ?? null;
         if (is_string($text) && ($text === '/start' || str_starts_with($text, '/start '))) {
+            $this->rateDialog->forget($chatId);
             $this->handleStart($chatId, trim(substr($text, 6)));
 
             return response()->noContent();
@@ -178,6 +186,10 @@ class TelegramWebhookController extends Controller
         if ($state) {
             $this->handleRegistrationStep($chatId, $state, trim($text));
 
+            return;
+        }
+
+        if ($this->rateDialog->text($chatId, $text)) {
             return;
         }
 

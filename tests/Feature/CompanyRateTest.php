@@ -154,6 +154,11 @@ class CompanyRateTest extends TestCase
         $this->get(route('marketplace.rate.edit'))->assertForbidden();
         $this->put(route('marketplace.rate.update'), [])->assertForbidden();
 
+        // Expired and not renewed: shown empty in the cabinet, the last rate only in the notice.
+        $this->travel(73)->hours();
+        $this->actingAs($owner)->get(route('marketplace.dashboard'))->assertSee('12 800')->assertDontSee('12 850');
+        $this->get(route('marketplace.rate.edit'))->assertSee('oxirgi kurs (12 850')->assertDontSee('value="12850"', false);
+
         $this->actingAs($owner)->delete(route('marketplace.rate.destroy'))->assertRedirect();
         $this->assertDatabaseCount('rates', 0);
     }

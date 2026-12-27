@@ -19,7 +19,7 @@
 </div>
 
 @if($rate && ! $active)
-<div class="alert alert-danger mb-4">{{ __('rate.expired_notice') }}</div>
+<div class="alert alert-danger mb-4">{{ __('rate.expired_notice', ['rate' => $fmt($rate->rate)]) }}</div>
 @endif
 
 <div class="mb-4 grid gap-4 md:grid-cols-2">
@@ -30,11 +30,11 @@
     </div>
     <div class="card p-5">
         <div class="text-[13px] text-muted">{{ __('rate.own') }}</div>
-        <div class="mt-1 text-2xl font-bold {{ $rate ? 'text-ink' : 'text-muted' }}">{{ $rate ? $fmt($rate->rate).' '.__('rate.som') : __('rate.not_set') }}</div>
+        <div class="mt-1 text-2xl font-bold {{ $active ? 'text-ink' : 'text-muted' }}">{{ $active ? $fmt($rate->rate).' '.__('rate.som') : ($rate ? '—' : __('rate.not_set')) }}</div>
         @if($active)
         <div class="mt-1 text-xs font-semibold text-blue">{{ __('rate.in_use') }}, {{ __('rate.until', ['date' => $rate->expires_at->timezone(\App\Services\PageViews::TIMEZONE)->format('d.m.Y H:i')]) }}</div>
         @elseif($rate)
-        <div class="mt-1 text-xs font-semibold text-[#b42318]">{{ __('rate.in_use') }}, {{ __('rate.expired') }}</div>
+        <div class="mt-1 text-xs font-semibold text-[#b42318]">{{ __('rate.expired') }}</div>
         @endif
     </div>
 </div>
@@ -48,7 +48,7 @@
             <div class="form-group">
                 <label class="form-label" for="rate">{{ __('rate.one_usd') }} *</label>
                 <input id="rate" name="rate" type="text" inputmode="numeric" required class="form-input @error('rate') is-invalid @enderror"
-                       value="{{ old('rate', $rate?->rate ?? $globalRate) }}" placeholder="12850">
+                       value="{{ old('rate', $rate ? ($active ? $rate->rate : '') : $globalRate) }}" placeholder="{{ $rate?->rate ?? 12850 }}">
                 @error('rate')<div class="invalid-feedback block">{{ $message }}</div>@enderror
             </div>
             <div class="form-group">

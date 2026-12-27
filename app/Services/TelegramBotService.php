@@ -76,6 +76,18 @@ class TelegramBotService
         ]);
     }
 
+    /** Confirms an inline button press, so Telegram stops showing it as loading. */
+    public function answerCallback(string $callbackId): void
+    {
+        $this->call('answerCallbackQuery', ['callback_query_id' => $callbackId]);
+    }
+
+    /** Replaces a sent message; its inline buttons disappear. */
+    public function editMessage(int|string $chatId, int $messageId, string $text): void
+    {
+        $this->call('editMessageText', ['chat_id' => $chatId, 'message_id' => $messageId, 'text' => $text, 'parse_mode' => 'HTML']);
+    }
+
     /** Reply keyboard of plain text buttons; $rows = [['A', 'B'], ['C']]. */
     public function sendKeyboard(int|string $chatId, string $text, array $rows): void
     {

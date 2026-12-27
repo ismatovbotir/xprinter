@@ -27,19 +27,34 @@ class SiteSetting extends Model
         'work_time_from',
         'work_time_to',
         'usd_rate',
+        'usd_rate_checked_at',
     ];
+
+    public const USD_RATE_MIN = 1000;
+
+    public const USD_RATE_MAX = 1000000;
 
     protected $casts = [
         'work_days' => 'array',
+        'usd_rate_checked_at' => 'datetime',
     ];
 
     protected static function booted(): void
     {
+        static::saving(function (self $settings) {
+            if ($settings->isDirty('usd_rate')) {
+                $settings->usd_rate_checked_at = now();
+            }
+        });
+
         static::saved(function (self $settings) {
             if ($settings->wasChanged('usd_rate') || ($settings->wasRecentlyCreated && $settings->usd_rate)) {
                 static::forgetCache();
+                activity('rates')->causedBy(auth()->user())->performedOn($settings)
+                    ->withProperties(['usd_rate' => $settings->usd_rate])->log('platform rate changed');
                 // Companies with their own rate get the same value back.
                 \App\Services\Pricing::refreshShowcase(CompanyProduct::query()->pricedInUsd());
+                \App\Services\Ai\SalesAssistant::forgetCache();
             }
         });
     }
@@ -47,6 +62,22 @@ class SiteSetting extends Model
     public static function current(): self
     {
         return Cache::rememberForever('site_settings', fn() => static::query()->firstOrCreate(['id' => 1]));
+    }
+
+    /** Save the platform rate; the same value again only records that it was checked. */
+    public static function saveUsdRate(int $rate): void
+    {
+        static::query()->firstOrCreate(['id' => 1])->update(['usd_rate' => $rate, 'usd_rate_checked_at' => now()]);
+        static::forgetCache();
+    }
+
+    /** "12 850" → 12850; null when it is not a whole number in the allowed range. */
+    public static function parseUsdRate(?string $text): ?int
+    {
+        $digits = preg_replace('/\s+/u', '', (string) $text);
+        $rate = ctype_digit($digits) && strlen($digits) < 10 ? (int) $digits : 0;
+
+        return $rate >= self::USD_RATE_MIN && $rate <= self::USD_RATE_MAX ? $rate : null;
     }
 
     public static function forgetCache(): void

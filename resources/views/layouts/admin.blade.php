@@ -1369,6 +1369,8 @@
                 <span class="breadcrumb-item current">@yield('title', 'Dashboard')</span>
             </div>
 
+            @include('admin.settings._rate-dialog')
+
             {{-- Language switcher --}}
             <div class="lang-switch">
                 <button class="lang-btn @if (app()->getLocale() === 'uz') active @endif"

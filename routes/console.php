@@ -23,6 +23,9 @@ Schedule::command('activitylog:clean')->weekly();
 // Yesterday's visits and requests to every active dealer's owner
 Schedule::command('reports:dealer-daily')->dailyAt('09:00')->timezone('Asia/Tashkent')->withoutOverlapping();
 
+// Every morning the bot asks admins to update the platform USD rate or keep it
+Schedule::command('rates:ask-admin')->dailyAt('10:00')->timezone('Asia/Tashkent')->withoutOverlapping();
+
 // One message to the owner when the company's own USD rate expires
 Schedule::command('rates:notify-expired')->everyFiveMinutes()->withoutOverlapping(5);
 

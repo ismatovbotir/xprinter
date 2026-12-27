@@ -10,9 +10,12 @@
     <span class="whitespace-nowrap">{{ __('rate.global') }}:
         <strong class="font-mono {{ $own ? 'font-medium' : 'text-ink' }}">{{ $global ? $fmt($global) : __('rate.not_set') }}</strong></span>
     <{{ $canEdit ? 'a' : 'span' }} @if($canEdit) href="{{ route('marketplace.rate.edit') }}" @endif class="whitespace-nowrap text-muted no-underline">{{ __('rate.own') }}:
-        @if($own)
+        @if($ownActive)
         <strong class="font-mono text-ink">{{ $fmt($own->rate) }}</strong>
-        <span class="{{ $ownActive ? '' : 'font-semibold text-[#b42318]' }}">{{ $ownActive ? __('rate.until', ['date' => $own->expires_at->timezone(\App\Services\PageViews::TIMEZONE)->format('d.m H:i')]) : __('rate.expired') }}</span>
+        <span>{{ __('rate.until', ['date' => $own->expires_at->timezone(\App\Services\PageViews::TIMEZONE)->format('d.m H:i')]) }}</span>
+        @elseif($own)
+        {{-- Expired and not renewed: shown empty until the owner enters a rate. --}}
+        <strong class="text-[#b42318]" title="{{ __('rate.expired') }}">—</strong>
         @else
         <strong class="{{ $canEdit ? 'text-blue' : '' }} font-medium">{{ __('rate.not_set') }}</strong>
         @endif

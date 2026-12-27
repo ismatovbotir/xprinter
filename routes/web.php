@@ -219,6 +219,7 @@ Route::prefix('admin')
         // Site settings (contacts, work time, analytics tokens)
         Route::get('settings',  [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('settings',  [SettingsController::class, 'update'])->name('settings.update');
+        Route::put('usd-rate',  [SettingsController::class, 'updateRate'])->name('usd-rate.update');
         Route::post('settings/telegram-webhook', [SettingsController::class, 'setTelegramWebhook'])->name('settings.telegram-webhook');
 
         // Telegram client messages (support inbox)

@@ -10,7 +10,7 @@ return [
     'expired' => 'expired',
     'until' => 'until :date',
     'in_use' => 'In use now',
-    'expired_notice' => 'The company rate has expired. Prices on the site have not changed; check and update the rate.',
+    'expired_notice' => 'The company rate has expired. Prices on the site stay at the last rate (:rate sum). Enter a new rate, or the same one to extend it.',
     'form_title' => 'Company rate and rounding',
     'one_usd' => 'Sum for 1 USD',
     'round_to' => 'Rounding',

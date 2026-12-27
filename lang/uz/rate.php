@@ -10,7 +10,7 @@ return [
     'expired' => 'muddati tugagan',
     'until' => ':date gacha',
     'in_use' => 'Hozir ishlatilmoqda',
-    'expired_notice' => 'Kompaniya kursining muddati tugagan. Saytdagi narxlar o\'zgarmadi, kursni tekshirib yangilang.',
+    'expired_notice' => 'Kompaniya kursining muddati tugagan. Saytdagi narxlar oxirgi kurs (:rate so\'m) bo\'yicha qoldi. Yangi kursni kiriting yoki shu kursni qayta kiritib uzaytiring.',
     'form_title' => 'Kompaniya kursi va yaxlitlash',
     'one_usd' => '1 USD necha so\'m',
     'round_to' => 'Yaxlitlash',
