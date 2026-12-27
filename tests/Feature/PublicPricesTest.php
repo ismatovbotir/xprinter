@@ -142,4 +142,17 @@ class PublicPricesTest extends TestCase
             ->assertSee('−20%', false)
             ->assertDontSee('Honest');
     }
+
+    public function test_vat_sign_is_shown_only_for_companies_confirmed_by_an_admin(): void
+    {
+        $product = $this->makeProduct();
+        $item = $this->offer($product, ['vat_claimed' => 'payer', 'vat_requested_at' => now()], 1000000);
+        $url = route('products.show', [$product->category->slug, $product->slug]);
+
+        // Claimed by the owner but not confirmed: price without VAT and no VAT sign at all.
+        $this->get($url)->assertOk()->assertSee('1 000 000')->assertDontSee('offers-vat', false);
+
+        $item->company->update(['vat_status' => 'payer']);
+        $this->get($url)->assertOk()->assertSee('1 120 000')->assertSee('offers-vat', false);
+    }
 }

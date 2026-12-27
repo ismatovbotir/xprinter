@@ -391,7 +391,8 @@
               <td data-label="{{ __('offers.col_price') }}" class="offers-num">
                 @if($offer['price'])
                   <span class="offers-price">{{ \App\Services\Pricing::format($offer['price']) }} {{ __('offers.sum') }}</span>
-                  <span class="offers-vat">{{ $offer['vat'] ? __('offers.with_vat') : __('offers.without_vat') }}</span>
+                  {{-- Only for VAT payers confirmed by an admin; other prices carry no VAT sign. --}}
+                  @if($offer['vat'])<span class="offers-vat">{{ __('offers.with_vat') }}</span>@endif
                 @else
                   <span class="partner-muted">{{ __('offers.ask') }}</span>
                 @endif
