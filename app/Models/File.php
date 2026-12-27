@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Storage;
@@ -29,15 +30,33 @@ class File extends Model
         'ios'     => 'iOS',
     ];
 
+    /** Driver types (/admin/drivers); keys match TYPES so both show in the same groups. */
+    public const KINDS = ['driver', 'utility'];
+
+    public const PRINTER_TYPES = ['receipt', 'label', 'all'];
+
     protected $fillable = [
-        'name', 'description', 'file_path', 'file_name',
+        'name', 'kind', 'printer_type', 'file_updated_at', 'description', 'file_path', 'file_name',
         'file_size', 'file_type', 'version', 'os',
     ];
 
     protected $casts = [
         'os'             => 'array',
         'download_count' => 'integer',
+        'file_updated_at' => 'datetime',
     ];
+
+    /** Entries made in /admin/drivers, as opposed to older files linked to single products. */
+    public function scopeDriverTypes(Builder $query): Builder
+    {
+        return $query->whereNotNull('kind');
+    }
+
+    /** A driver type may be created before its file; only those with a file are public. */
+    public function scopeReady(Builder $query): Builder
+    {
+        return $query->whereNotNull('file_path');
+    }
 
     public function products(): BelongsToMany
     {

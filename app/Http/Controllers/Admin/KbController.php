@@ -150,7 +150,7 @@ class KbController extends Controller
             'types'        => KbArticle::TYPES,
             'difficulties' => KbArticle::DIFFICULTIES,
             'categories'   => Category::with(['translations', 'products' => fn ($q) => $q->orderBy('model_number')])->get(),
-            'fileOptions'  => File::orderBy('name')->get(['id', 'name', 'version', 'file_name']),
+            'fileOptions'  => File::ready()->orderBy('name')->get(['id', 'name', 'version', 'file_name']),
         ];
     }
 }

@@ -84,17 +84,17 @@ class SecurityTest extends TestCase
         $this->assertContains('mimes:jpg,jpeg,png,webp,gif,pdf', config('livewire.temporary_file_upload.rules'));
     }
 
-    public function test_admin_file_library_rejects_web_executable_types(): void
+    public function test_admin_driver_upload_rejects_web_executable_types(): void
     {
         Storage::fake('public');
         $this->actingAs($this->makeAdmin());
 
         foreach (['x.php', 'x.html', 'x.svg', 'x.js'] as $name) {
-            $this->post(route('admin.files.store'), ['name' => $name, 'file' => UploadedFile::fake()->create($name, 1)])
+            $this->post(route('admin.drivers.store'), ['name' => $name, 'kind' => 'driver', 'printer_type' => 'all', 'os' => ['windows'], 'file' => UploadedFile::fake()->create($name, 1)])
                 ->assertSessionHasErrors('file');
         }
 
-        $this->post(route('admin.files.store'), ['name' => 'Driver', 'file' => UploadedFile::fake()->create('driver.zip', 1)])
+        $this->post(route('admin.drivers.store'), ['name' => 'Driver', 'kind' => 'driver', 'printer_type' => 'all', 'os' => ['windows'], 'file' => UploadedFile::fake()->create('driver.zip', 1)])
             ->assertSessionHasNoErrors();
         $this->assertStringEndsWith('.zip', \App\Models\File::firstWhere('name', 'Driver')->file_path);
     }

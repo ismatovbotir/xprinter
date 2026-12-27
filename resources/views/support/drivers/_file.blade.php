@@ -13,11 +13,13 @@
         @if($file->file_type)<span>{{ strtoupper($file->file_type) }}</span>@endif
         <span>{{ $file->size_formatted }}</span>
         @if(isset($file->pivot) && $file->pivot->language)<span>{{ strtoupper($file->pivot->language) }}</span>@endif
+        @if($file->file_updated_at)<span>{{ __('driver_types.updated', ['date' => $file->file_updated_at->format('d.m.Y')]) }}</span>@endif
         @if($file->download_count > 0)<span>↓ {{ number_format($file->download_count, 0, '.', ' ') }}</span>@endif
       </div>
     </div>
     <div class="dl-file-tags">
       @if(!empty($type))<span class="dl-tag dl-tag-type">{{ \App\Models\File::TYPES[$type] ?? strtoupper($type) }}</span>@endif
+      @if($file->kind)<span class="dl-tag">{{ __('driver_types.'.$file->printer_type) }}</span>@endif
       @foreach($file->osLabels() as $os)<span class="dl-tag">{{ $os }}</span>@endforeach
       <span class="dl-file-btn">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>

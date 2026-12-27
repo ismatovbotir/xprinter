@@ -45,7 +45,6 @@
           <th style="width:140px">Model</th>
           <th>Nomi (UZ)</th>
           <th style="width:160px">Kategoriya</th>
-          <th style="width:64px;text-align:center">Fayllar</th>
           <th style="width:80px"></th>
         </tr>
       </thead>
@@ -82,16 +81,6 @@
               {{ $product->category?->translations->firstWhere('lang','uz')?->name ?? '—' }}
             </span>
           </td>
-          <td style="text-align:center">
-            @php $fileCount = $product->files_count ?? $product->files->count(); @endphp
-            @if($fileCount)
-              <span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;background:var(--green);color:#fff;padding:2px 8px;border-radius:10px">
-                {{ $fileCount }}
-              </span>
-            @else
-              <span style="color:var(--faint);font-size:12px">—</span>
-            @endif
-          </td>
           <td>
             <div class="actions-cell">
               <a href="{{ route('admin.products.edit', $product) }}" class="action-btn" title="Tahrirlash">
@@ -109,7 +98,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="6" style="text-align:center;color:var(--muted);padding:48px 20px">
+          <td colspan="5" style="text-align:center;color:var(--muted);padding:48px 20px">
             @if(request('search') || request('category_id'))
               Filtr bo'yicha mahsulot topilmadi
             @else

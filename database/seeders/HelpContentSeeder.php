@@ -41,12 +41,6 @@ class HelpContentSeeder extends Seeder
                 'en' => ['title' => 'Why the VAT status matters', 'content' => 'Depending on your VAT payer status, product prices are shown with or without VAT. Only an admin can change this status — you can request a review via the "Request review" button.'],
             ],
             [
-                'section' => 'admin.products', 'placement' => 'sidebar', 'sort_order' => 1,
-                'uz' => ['title' => 'Mahsulotga fayl biriktirish', 'content' => 'Mahsulotni tahrirlash sahifasida "Qo\'shilgan fayllar" bo\'limidan drayver, qo\'llanma yoki texnik hujjatlarni biriktirishingiz mumkin. Fayllar avval Fayllar kutubxonasiga yuklangan bo\'lishi kerak.'],
-                'ru' => ['title' => 'Прикрепление файлов к товару', 'content' => 'На странице редактирования товара в разделе «Прикреплённые файлы» можно прикрепить драйверы, инструкции или техническую документацию. Файлы должны быть предварительно загружены в библиотеку файлов.'],
-                'en' => ['title' => 'Attaching files to a product', 'content' => 'On the product edit page, the "Attached files" section lets you attach drivers, manuals, or technical documents. Files must first be uploaded to the file library.'],
-            ],
-            [
                 'section' => 'admin.companies', 'placement' => 'icon', 'sort_order' => 1,
                 'uz' => ['title' => 'Kompaniyani tasdiqlash', 'content' => 'Yangi ro\'yxatdan o\'tgan kompaniyalar "Kutilayotganlar" bo\'limida ko\'rinadi. INN bo\'yicha tekshirib, rasmiy nomi va yuridik shaklini kiriting, so\'ng tasdiqlang yoki rad eting.'],
                 'ru' => ['title' => 'Подтверждение компании', 'content' => 'Новые зарегистрированные компании отображаются в разделе «Ожидающие». Проверьте по ИНН, заполните официальное название и правовую форму, затем подтвердите или отклоните.'],
@@ -54,9 +48,9 @@ class HelpContentSeeder extends Seeder
             ],
             [
                 'section' => 'admin.files', 'placement' => 'tooltip', 'sort_order' => 1,
-                'uz' => ['title' => 'Fayl kutubxonasi', 'content' => 'Bu yerga yuklangan har bir fayl bir nechta mahsulotga biriktirilishi mumkin — masalan, umumiy drayverni barcha modellar uchun qayta yuklamasdan ishlatish uchun.'],
-                'ru' => ['title' => 'Библиотека файлов', 'content' => 'Каждый загруженный сюда файл можно прикрепить сразу к нескольким товарам — например, общий драйвер можно использовать для всех моделей без повторной загрузки.'],
-                'en' => ['title' => 'File library', 'content' => 'Every file uploaded here can be attached to multiple products — for example, a shared driver can be reused across all models without re-uploading.'],
+                'uz' => ['title' => 'Fayllar', 'content' => 'Har bir yozuv — bitta drayver yoki utilita (printer turi va OS bo\'yicha). U shu turdagi barcha modellarda avtomatik ko\'rinadi. Yangi versiya chiqsa, faqat faylni almashtiring.'],
+                'ru' => ['title' => 'Файлы', 'content' => 'Каждая запись — один драйвер или утилита (по типу принтера и ОС). Она автоматически показывается у всех моделей этого типа. Когда выйдет новая версия, просто замените файл.'],
+                'en' => ['title' => 'File library', 'content' => 'Each entry is one driver or tool (by printer type and OS). It appears automatically on every model of that type. When a new version comes out, just replace the file.'],
             ],
             [
                 'section' => 'admin.banners', 'placement' => 'icon', 'sort_order' => 1,

@@ -14,13 +14,25 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Public Drivers & Tools: /support/drivers — find a model, download its drivers, utilities, SDK, firmware and manuals.
- * Files live in the admin library (files) and are linked to models through product_file.
+ * Driver types (files.kind) serve every receipt or label printer; older files may still be linked to
+ * single models through product_file. Product documents are the browser-built PDF (ProductDatasheet).
  */
 class DriverController extends Controller
 {
     public function index(Request $request): View
     {
         $q = $this->searchTerm($request);
+
+        // Driver types: filtered by printer type and OS, or by name when searching.
+        $type = in_array($t = $this->searchTerm($request, 'type'), ['receipt', 'label'], true) ? $t : null;
+        $os = array_key_exists($o = $this->searchTerm($request, 'os'), File::OS) ? $o : null;
+        $allDrivers = File::driverTypes()->ready()->orderBy('name')->get();
+        $drivers = $allDrivers
+            ->filter(fn (File $f) => (! $type || in_array($f->printer_type, [$type, 'all'], true))
+                && (! $os || in_array($os, $f->os ?? [], true))
+                && ($q === '' || mb_stripos($f->name, $q) !== false))
+            ->groupBy('kind')->sortKeys();
+        $driverOs = $allDrivers->flatMap(fn (File $f) => $f->os ?? [])->unique()->values();
 
         // Top-level category tabs, only those with at least one model that has files.
         $tabs = Category::tree()
@@ -30,7 +42,8 @@ class DriverController extends Controller
         $active = $request->filled('category') ? $tabs->firstWhere('slug', $request->query('category')) : null;
 
         $products = Product::with(['translations', 'category.translations'])
-            ->whereHas('files')
+            // A search also finds models that have no files of their own but are covered by a driver type.
+            ->when($q === '' || $allDrivers->isEmpty(), fn (Builder $b) => $b->whereHas('files'))
             ->withCount('files')
             ->when($active, fn (Builder $b) => $b->inCategories($active->selfAndChildIds()))
             ->when($q !== '', fn (Builder $b) => $b->where(fn (Builder $w) => $w
@@ -47,25 +60,26 @@ class DriverController extends Controller
             ->limit(6)
             ->get();
 
-        return view('support.drivers.index', compact('q', 'tabs', 'active', 'products', 'popular'));
+        return view('support.drivers.index', compact('q', 'tabs', 'active', 'products', 'popular', 'type', 'os', 'drivers', 'driverOs', 'allDrivers'));
     }
 
     public function show(Request $request, string $slug): View
     {
-        $product = Product::with(['translations', 'category.translations', 'files'])
+        $product = Product::with(['translations', 'category.translations', 'category.parent', 'files'])
             ->where('slug', $slug)
             ->firstOrFail();
 
         $os = array_key_exists($osKey = $this->searchTerm($request, 'os'), File::OS) ? $osKey : null;
 
         // OS filter keeps files with no OS set: manuals and specs work everywhere.
-        $files = $product->files->filter(fn (File $f) => !$os || empty($f->os) || in_array($os, $f->os, true));
+        $all = $product->driverTypes()->concat($product->files)->unique('id');
+        $files = $all->filter(fn (File $f) => !$os || empty($f->os) || in_array($os, $f->os, true));
 
         $groups = collect(File::TYPES)
-            ->map(fn ($label, $type) => $files->filter(fn (File $f) => $f->pivot->type === $type)->values())
+            ->map(fn ($label, $type) => $files->filter(fn (File $f) => ($f->pivot?->type ?? $f->kind) === $type)->values())
             ->filter(fn ($g) => $g->isNotEmpty());
 
-        $availableOs = collect($product->files)->flatMap(fn (File $f) => $f->os ?? [])->unique()->values();
+        $availableOs = $all->flatMap(fn (File $f) => $f->os ?? [])->unique()->values();
 
         $guides = KbArticle::published()
             ->with('translations')

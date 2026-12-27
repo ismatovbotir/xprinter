@@ -177,9 +177,13 @@
           <span data-label aria-live="polite">{{ __('datasheet.button') }}</span>
         </button>
         @endif
+        @if($product->driverTypes()->isNotEmpty())
+        <a href="{{ route('support.drivers.show', $product->slug) }}" class="pub-btn pub-btn-ghost pub-btn-lg">{{ __('driver_types.open') }}</a>
+        @else
         <a href="{{ $product->officialDownloadsUrl() }}" target="_blank" rel="noopener" class="pub-btn pub-btn-ghost pub-btn-lg" title="{{ __('datasheet.official_drivers_hint') }}">
           {{ __('datasheet.official_drivers') }} ↗
         </a>
+        @endif
         @if($product->files->isNotEmpty())
         <a href="#downloads" class="pub-btn pub-btn-ghost pub-btn-lg">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>

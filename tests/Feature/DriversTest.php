@@ -5,9 +5,7 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\File;
 use App\Models\Product;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -101,30 +99,6 @@ class DriversTest extends TestCase
         Storage::disk('public')->delete($file->file_path);
         $this->get(route('support.drivers.download', $file))->assertNotFound();
         $this->assertSame(1, $file->fresh()->download_count);
-    }
-
-    public function test_admin_saves_os_and_links_sdk(): void
-    {
-        $admin = User::factory()->create(['role' => 'admin']);
-        $cat   = Category::create(['slug' => 'receipt-printers']);
-        $p     = Product::create(['category_id' => $cat->id, 'slug' => 'xp-q890k', 'model_number' => 'XP-Q890K']);
-
-        $this->actingAs($admin)->post(route('admin.files.store'), [
-            'name' => 'POS SDK', 'os' => ['android', 'ios'], 'file' => UploadedFile::fake()->create('sdk.zip', 10),
-        ])->assertRedirect(route('admin.files.index'));
-
-        $file = File::firstWhere('name', 'POS SDK');
-        $this->assertSame(['android', 'ios'], $file->os);
-
-        $this->actingAs($admin)->post(route('admin.files.store'), [
-            'name' => 'Bad', 'os' => ['beos'], 'file' => UploadedFile::fake()->create('x.zip', 10),
-        ])->assertSessionHasErrors('os.0');
-
-        $this->actingAs($admin)->post(route('admin.products.files.attach', $p), [
-            'file_id' => $file->id, 'type' => 'sdk', 'language' => 'en',
-        ])->assertSessionHasNoErrors();
-
-        $this->assertSame('sdk', $p->files()->first()->pivot->type);
     }
 
     public function test_support_home_and_sitemap_link_to_drivers(): void

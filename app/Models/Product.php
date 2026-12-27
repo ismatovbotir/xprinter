@@ -102,6 +102,26 @@ class Product extends Model
         return config('services.xprinter.model_downloads_url').'?name='.rawurlencode($model);
     }
 
+    /** "receipt" or "label", from the category or its parent; null for the rest (kiosk, A4…). */
+    public function printerType(): ?string
+    {
+        foreach ([$this->category?->slug, $this->category?->parent?->slug] as $slug) {
+            if ($slug && ! str_starts_with($slug, 'consumer') && preg_match('/receipt|label/', $slug, $m)) {
+                return $m[0];
+            }
+        }
+
+        return null;
+    }
+
+    /** Drivers and tools uploaded for this kind of printer (/admin/drivers). */
+    public function driverTypes(): \Illuminate\Support\Collection
+    {
+        return File::driverTypes()->ready()
+            ->whereIn('printer_type', array_filter([$this->printerType(), 'all']))
+            ->orderBy('name')->get();
+    }
+
     public function files(): BelongsToMany
     {
         return $this->belongsToMany(\App\Models\File::class, 'product_file')

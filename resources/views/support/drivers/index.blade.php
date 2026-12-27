@@ -37,10 +37,43 @@
 <section class="section">
   <div class="container">
 
+    @if($allDrivers->isEmpty())
     <div class="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-bg-soft px-5 py-4">
       <div class="text-sm text-ink-soft">{{ __('datasheet.official_drivers_hint') }}</div>
       <a href="{{ config('services.xprinter.downloads_url') }}" target="_blank" rel="noopener" class="pub-btn pub-btn-primary pub-btn-sm">{{ __('datasheet.official_drivers') }} ↗</a>
     </div>
+    @else
+      <nav class="dl-tabs" aria-label="{{ __('driver_types.printer_filter') }}">
+        @foreach([null, 'receipt', 'label'] as $key)
+          <a href="{{ route('support.drivers.index', array_filter(['type' => $key, 'os' => $os, 'q' => $q])) }}" class="dl-tab {{ $type === $key ? 'active' : '' }}" @if($type === $key) aria-current="page" @endif>{{ __('driver_types.'.($key ?? 'all')) }}</a>
+        @endforeach
+      </nav>
+      <nav class="dl-tabs" aria-label="{{ __('drivers.os_filter') }}">
+        <span class="dl-tabs-label">{{ __('drivers.os_filter') }}:</span>
+        <a href="{{ route('support.drivers.index', array_filter(['type' => $type, 'q' => $q])) }}" class="dl-tab {{ $os ? '' : 'active' }}">{{ __('drivers.all_os') }}</a>
+        @foreach(\App\Models\File::OS as $key => $label)
+          @if($driverOs->contains($key))
+            <a href="{{ route('support.drivers.index', array_filter(['type' => $type, 'os' => $key, 'q' => $q])) }}" class="dl-tab {{ $os === $key ? 'active' : '' }}">{{ $label }}</a>
+          @endif
+        @endforeach
+      </nav>
+
+      @foreach($drivers as $kind => $files)
+        <h2 class="kb-h2" id="{{ $kind }}">{{ __('drivers.group_' . $kind) }}</h2>
+        <ul class="dl-files">
+          @foreach($files as $file)
+            @include('support.drivers._file', ['file' => $file, 'type' => null])
+          @endforeach
+        </ul>
+      @endforeach
+
+      @if($drivers->isEmpty() && $q === '')
+        <div class="pub-empty"><p>{{ __('drivers.no_files_os') }}</p></div>
+      @endif
+      @if($products->isNotEmpty())
+        <h2 class="kb-h2">{{ __('driver_types.models') }}</h2>
+      @endif
+    @endif
 
     @if($tabs->isNotEmpty())
       <nav class="dl-tabs" aria-label="{{ __('drivers.all_models') }}">
@@ -53,10 +86,12 @@
     @endif
 
     @if($products->isEmpty())
+      @if($allDrivers->isEmpty() || ($q !== '' && $drivers->isEmpty()))
       <div class="pub-empty">
         <p>{{ $q !== '' ? __('support.no_results') : __('drivers.no_models') }}</p>
         <a href="{{ $siteSettings->telegram_url ?: 'https://t.me/xprinter_admin_bot' }}" target="_blank" rel="noopener" class="pub-btn pub-btn-primary pub-btn-sm">{{ __('drivers.ask_telegram') }}</a>
       </div>
+      @endif
     @else
       <div class="dl-models">
         @foreach($products as $product)
@@ -75,7 +110,7 @@
               @if($trans?->name && $trans->name !== $product->model_number)<div class="dl-model-name">{{ $trans->name }}</div>@endif
               <div class="dl-model-meta">
                 @if($catName)<span>{{ $catName }}</span>@endif
-                <span class="dl-count">{{ __('drivers.files_count', ['n' => $product->files_count]) }}</span>
+                @if($product->files_count)<span class="dl-count">{{ __('drivers.files_count', ['n' => $product->files_count]) }}</span>@endif
               </div>
             </div>
           </a>

@@ -5,8 +5,6 @@ use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ChatbotController;
 use App\Http\Controllers\Admin\ClientMessageController;
-use App\Http\Controllers\Admin\FileController;
-use App\Http\Controllers\Admin\ProductFileController;
 use App\Http\Controllers\Admin\HelpController;
 use App\Http\Controllers\Admin\HomeContentController;
 use App\Http\Controllers\Admin\KbController;
@@ -181,11 +179,9 @@ Route::prefix('admin')
         Route::resource('products',   ProductController::class);
 
         // File library
-        Route::resource('files', FileController::class);
+        Route::resource('drivers', \App\Http\Controllers\Admin\DriverController::class)->except('show');
+        Route::delete('drivers/{driver}/file', [\App\Http\Controllers\Admin\DriverController::class, 'destroyFile'])->name('drivers.file.destroy');
 
-        // Link files to products
-        Route::post('products/{product}/files',           [ProductFileController::class, 'attach'])->name('products.files.attach');
-        Route::delete('products/{product}/files/{file}',  [ProductFileController::class, 'detach'])->name('products.files.detach');
 
         // Companies
         Route::get('companies/pending',             [CompanyController::class, 'pending'])->name('companies.pending');

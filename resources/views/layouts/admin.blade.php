@@ -41,12 +41,6 @@
             --orange: #FF8C00;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
         body {
             font-family: 'Manrope', sans-serif;
             background: var(--bg-soft);
@@ -1087,7 +1081,7 @@
                 Mahsulotlar
             </a>
 
-            <a href="{{ route('admin.files.index') }}" @class(['nav-item', 'active' => request()->routeIs('admin.files.*')])>
+            <a href="{{ route('admin.drivers.index') }}" @class(['nav-item', 'active' => request()->routeIs('admin.drivers.*')])>
                 <div class="nav-icon">
                     <svg viewBox="0 0 24 24">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -1095,7 +1089,7 @@
                     </svg>
                 </div>
                 Fayllar
-                @php($fileCount = \App\Models\File::count())
+                @php($fileCount = \App\Models\File::driverTypes()->count())
                 @if($fileCount)
                 <span class="nav-badge">{{ $fileCount }}</span>
                 @endif
