@@ -11,7 +11,10 @@ class Parameter extends Model
 {
     public const TYPES = ['string', 'integer', 'boolean'];
 
-    protected $fillable = ['type'];
+    /** is_tag: a dealer may tick several values or none (color); otherwise a dealer option is one of the list. */
+    protected $fillable = ['type', 'is_tag'];
+
+    protected $casts = ['is_tag' => 'boolean'];
 
     public function values(): HasMany
     {

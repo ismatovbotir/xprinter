@@ -6,7 +6,7 @@
     $local = fn ($model) => $model ? (($model->translations->firstWhere('lang', app()->getLocale()) ?? $model->translations->first())?->name ?? $model->slug ?? "#{$model->id}") : null;
     // Options the dealer picks for its own stock (colour, interface), by category.
     $variants = $categories->mapWithKeys(fn ($c) => [$c->id => $c->parameters->filter(fn ($p) => $p->pivot->is_variant)->map(fn ($p) => [
-        'id' => $p->id, 'name' => $local($p),
+        'id' => $p->id, 'name' => $local($p), 'tag' => $p->is_tag,
         'values' => $p->values->map(fn ($v) => ['id' => $v->id, 'name' => $local($v)])->values(),
     ])->values()]);
 @endphp
@@ -273,6 +273,7 @@
     function renderVariants(list) {
         const box = document.getElementById('variant-fields');
         box.replaceChildren(...list.map(function (param) {
+            if (param.tag) return tagBoxes(param);
             const wrap = document.createElement('div');
             wrap.className = 'form-group';
             const label = document.createElement('label');
@@ -291,6 +292,32 @@
             wrap.append(label, select);
             return wrap;
         }));
+    }
+
+    // Color and the like: tick any number.
+    function tagBoxes(param) {
+        const set = document.createElement('fieldset');
+        set.className = 'm-0 border-0 p-0';
+        const legend = document.createElement('legend');
+        legend.className = 'form-label p-0';
+        legend.textContent = param.name;
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap gap-2';
+        const chosen = [].concat(Object.values(oldVariants[param.id] ?? {})).map(String);
+        param.values.forEach(function (value) {
+            const label = document.createElement('label');
+            label.className = 'flex cursor-pointer items-center gap-2 rounded-full border border-line px-3.5 py-2 text-sm text-ink has-checked:border-blue has-checked:bg-bg-blue';
+            const box = document.createElement('input');
+            box.type = 'checkbox';
+            box.name = 'variant_values[' + param.id + '][]';
+            box.value = value.id;
+            box.className = 'size-4 accent-blue';
+            box.checked = chosen.includes(String(value.id));
+            label.append(box, value.name);
+            row.append(label);
+        });
+        set.append(legend, row);
+        return set;
     }
 
     form.querySelectorAll('[data-category]').forEach((button) => button.addEventListener('click', function () {

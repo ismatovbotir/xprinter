@@ -102,7 +102,7 @@ class MasterCatalogTest extends TestCase
         $this->assertSame(['Oq', 'Kulrang', 'Qora', 'Qizil'], $names->all());
     }
 
-    public function test_dealer_has_to_choose_a_color_and_the_buyer_sees_it(): void
+    public function test_dealer_tags_one_listing_with_several_colors_and_the_buyer_sees_them(): void
     {
         $product = $this->makeProduct();
         $this->seed(\Database\Seeders\ColorSeeder::class);
@@ -115,10 +115,20 @@ class MasterCatalogTest extends TestCase
             'product_id' => $product->id, 'price_retail' => 100000, 'price_wholesale' => 90000, 'currency' => 'uzs', 'is_available' => 1, 'variant_values' => $values,
         ]);
 
-        $add([])->assertSessionHasErrors("variant_values.{$color->id}");
-        $add([$color->id => $foreign->id])->assertSessionHasErrors("variant_values.{$color->id}");
-        $add([$color->id => $black->id])->assertSessionHasNoErrors();
-        $this->get(route('products.show', [$product->category->slug, $product->slug]))->assertOk()->assertSee('Rang: Qora');
+        $white = $color->values()->first();
+        $add([$color->id => [$foreign->id]])->assertSessionHasErrors("variant_values.{$color->id}");
+        $add([$color->id => [$white->id, $black->id]])->assertSessionHasNoErrors();
+        $listing = \App\Models\CompanyProduct::sole();
+        $this->get(route('products.show', [$product->category->slug, $product->slug]))->assertOk()->assertSee('Rang: Oq, Qora');
+
+        // A color is only a tag: it may be left out.
+        $this->get(route('marketplace.assortiment.edit', $listing))->assertOk()->assertSee('Kulrang');
+        $this->put(route('marketplace.assortiment.update', $listing), ['price_retail' => 100000, 'price_wholesale' => 90000, 'currency' => 'uzs', 'is_available' => 1])->assertSessionHasNoErrors();
+        $this->assertSame(0, $listing->variantValues()->count());
+
+        // Other options still need exactly one value.
+        $color->update(['is_tag' => false]);
+        $this->put(route('marketplace.assortiment.update', $listing), ['price_retail' => 100000, 'price_wholesale' => 90000, 'currency' => 'uzs'])->assertSessionHasErrors("variant_values.{$color->id}");
     }
 
     public function test_master_catalog_seeder_builds_tree_and_products(): void

@@ -151,7 +151,8 @@ class Pricing
                     'available' => (bool) $cp->is_available,
                     'quantity' => $cp->quantity,
                     // What this dealer has: color, interface.
-                    'options' => $cp->variantValues->map(fn ($v) => self::name($v->parameter).': '.self::name($v->parameterValue))->all(),
+                    'options' => $cp->variantValues->groupBy('parameter_id')->map(fn ($values) => self::name($values->first()->parameter)
+                        .': '.$values->map(fn ($v) => self::name($v->parameterValue))->implode(', '))->values()->all(),
                 ];
             })
             ->sortBy([

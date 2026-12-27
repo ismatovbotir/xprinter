@@ -41,7 +41,7 @@ class ParameterController extends Controller
             'category_ids.*'=> 'exists:categories,id',
         ]);
 
-        $parameter = Parameter::create(['type' => $request->input('type', 'string')]);
+        $parameter = Parameter::create(['type' => $request->input('type', 'string'), 'is_tag' => $request->boolean('is_tag')]);
 
         foreach (['uz', 'ru', 'en'] as $lang) {
             $parameter->translations()->create([
@@ -93,6 +93,8 @@ class ParameterController extends Controller
                 ['name' => $request->{"name_{$lang}"}]
             );
         }
+
+        $parameter->update(['is_tag' => $request->boolean('is_tag')]);
 
         if ($request->filled('type')) {
             $parameter->update(['type' => $request->type]);

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Company;
 use App\Models\CompanyProduct;
-use App\Models\CompanyProductParameterValue;
 use App\Models\Price;
 use App\Models\Product;
 use App\Services\Pricing;
@@ -87,7 +86,6 @@ class AssortimentController extends Controller
             'is_available'      => ['nullable', 'boolean'],
             'quantity'          => ['nullable', 'integer', 'min:0'],
             'variant_values'    => ['nullable', 'array'],
-            'variant_values.*'  => ['nullable', 'integer', 'exists:parameter_values,id'],
         ]);
 
         $company = $this->company();
@@ -109,12 +107,9 @@ class AssortimentController extends Controller
         $product = Product::with('category.parameters')->findOrFail($data['product_id']);
         $variantParams = $product->category->parameters->filter(fn($p) => $p->pivot->is_variant);
 
-        foreach ($variantParams as $param) {
-            if (! $param->values()->whereKey($data['variant_values'][$param->id] ?? 0)->exists()) {
-                return back()->withErrors([
-                    "variant_values.{$param->id}" => __('cabinet.choose_value'),
-                ])->withInput();
-            }
+        $chosen = $this->chosenValues($variantParams, $data['variant_values'] ?? []);
+        if (is_string($chosen)) {
+            return back()->withErrors([$chosen => __('cabinet.choose_value')])->withInput();
         }
 
         if ($error = $this->floorError($product, $data, $company)) {
@@ -131,18 +126,12 @@ class AssortimentController extends Controller
         Price::create(['company_product_id' => $cp->id, 'type' => 'retail',    'value' => $data['price_retail'],    'currency' => $data['currency']]);
         Price::create(['company_product_id' => $cp->id, 'type' => 'wholesale', 'value' => $data['price_wholesale'], 'currency' => $data['currency']]);
 
-        foreach ($variantParams as $param) {
-            CompanyProductParameterValue::create([
-                'company_product_id' => $cp->id,
-                'parameter_id'       => $param->id,
-                'parameter_value_id' => $data['variant_values'][$param->id],
-            ]);
-        }
+        $cp->variantValues()->createMany($chosen);
 
         if (!$company->trial_started_at) {
             $company->startTrial();
             activity('subscription')->causedBy($request->user())->performedOn($company)
-                ->withProperties(['ip' => $request->ip(), 'trial_days' => config('subscription.trial_days'), 'monthly_price' => config('subscription.monthly_price')])
+                ->withProperties(['ip' => $request->ip(), 'trial_days' => config('subscription.trial_days'), 'monthly_price' => \App\Models\SiteSetting::current()->subscriptionPrice()])
                 ->log('trial started: terms accepted with first product');
 
             return $this->afterAdding($request, $product)
@@ -186,18 +175,14 @@ class AssortimentController extends Controller
             'is_available'      => ['nullable', 'boolean'],
             'quantity'          => ['nullable', 'integer', 'min:0'],
             'variant_values'    => ['nullable', 'array'],
-            'variant_values.*'  => ['nullable', 'integer', 'exists:parameter_values,id'],
         ]);
 
         $companyProduct->loadMissing('product.category.parameters');
         $variantParams = $companyProduct->product->category->parameters->filter(fn($p) => $p->pivot->is_variant);
 
-        foreach ($variantParams as $param) {
-            if (! $param->values()->whereKey($data['variant_values'][$param->id] ?? 0)->exists()) {
-                return back()->withErrors([
-                    "variant_values.{$param->id}" => __('cabinet.choose_value'),
-                ])->withInput();
-            }
+        $chosen = $this->chosenValues($variantParams, $data['variant_values'] ?? []);
+        if (is_string($chosen)) {
+            return back()->withErrors([$chosen => __('cabinet.choose_value')])->withInput();
         }
 
         if ($error = $this->floorError($companyProduct->product, $data, $this->company())) {
@@ -212,12 +197,8 @@ class AssortimentController extends Controller
         $companyProduct->prices()->updateOrCreate(['type' => 'retail'],    ['value' => $data['price_retail'],    'currency' => $data['currency']]);
         $companyProduct->prices()->updateOrCreate(['type' => 'wholesale'], ['value' => $data['price_wholesale'], 'currency' => $data['currency']]);
 
-        foreach ($variantParams as $param) {
-            CompanyProductParameterValue::updateOrCreate(
-                ['company_product_id' => $companyProduct->id, 'parameter_id' => $param->id],
-                ['parameter_value_id' => $data['variant_values'][$param->id]]
-            );
-        }
+        $companyProduct->variantValues()->whereIn('parameter_id', $variantParams->pluck('id'))->delete();
+        $companyProduct->variantValues()->createMany($chosen);
 
         return redirect()->route('marketplace.assortiment.index')
             ->with('success', __('cabinet.prices_saved'));
@@ -254,5 +235,28 @@ class AssortimentController extends Controller
         if ($cp->company_id !== $this->company()->id) {
             abort(403);
         }
+    }
+
+    /**
+     * What the dealer picked: exactly one value per option, any number (or none) for a tag such as color.
+     *
+     * @return array<int, array{parameter_id: int, parameter_value_id: int}>|string rows to save, or the form field with a mistake
+     */
+    private function chosenValues($params, array $input): array|string
+    {
+        $rows = [];
+        foreach ($params as $param) {
+            $ids = collect($input[$param->id] ?? [])->flatten()->filter()->unique()->values();
+            $valid = $param->values()->whereKey($ids->all())->pluck('id');
+
+            if ($valid->count() !== $ids->count() || (! $param->is_tag && $ids->count() !== 1)) {
+                return "variant_values.{$param->id}";
+            }
+            foreach ($valid as $id) {
+                $rows[] = ['parameter_id' => $param->id, 'parameter_value_id' => $id];
+            }
+        }
+
+        return $rows;
     }
 }

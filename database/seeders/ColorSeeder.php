@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * The "Color" parameter with the main printer colors. Safe to run again: an existing parameter and
- * its other colors are kept. The dealer picks the color of its own stock (is_variant), so the parameter is
+ * its other colors are kept. The dealer ticks the colors it has (is_variant), so the parameter is
  * linked to every printer category — only the first time, later the admin decides in Kategoriyalar.
  */
 class ColorSeeder extends Seeder
@@ -28,6 +28,8 @@ class ColorSeeder extends Seeder
 
         $color = Parameter::whereHas('translations', $named(self::NAME['uz']))->first()
             ?? $this->translate(Parameter::create(['type' => 'string']), self::NAME);
+
+        $color->update(['is_tag' => true]);   // a tag on the listing, not a separate product
 
         foreach (self::COLORS as $names) {
             if (! $color->values()->whereHas('translations', $named($names['uz']))->exists()) {

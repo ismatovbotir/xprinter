@@ -20,6 +20,7 @@
     $wholesale = $companyProduct->prices->firstWhere('type', 'wholesale');
     $variantParams = $companyProduct->product->category->parameters->filter(fn($p) => $p->pivot->is_variant);
     $currentValues = $companyProduct->variantValues->keyBy('parameter_id');
+    $currentTags = $companyProduct->variantValues->pluck('parameter_value_id')->all();
 @endphp
 
 <div>
@@ -29,7 +30,23 @@
 
         <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:16px">
 
-            @foreach($variantParams as $param)
+            @foreach($variantParams->where('is_tag', true) as $param)
+            @php $ticked = array_map('strval', old() ? (array) old("variant_values.{$param->id}", []) : $currentTags); @endphp
+            <fieldset class="m-0 border-0 p-0">
+                <legend class="form-label p-0">{{ ($param->translations->firstWhere('lang', app()->getLocale()) ?? $param->translations->first())?->name }}</legend>
+                <div class="flex flex-wrap gap-2">
+                    @foreach($param->values as $value)
+                    <label class="flex cursor-pointer items-center gap-2 rounded-full border border-line px-3.5 py-2 text-sm text-ink has-checked:border-blue has-checked:bg-bg-blue">
+                        <input type="checkbox" name="variant_values[{{ $param->id }}][]" value="{{ $value->id }}" class="size-4 accent-blue" @checked(in_array((string) $value->id, $ticked, true))>
+                        {{ ($value->translations->firstWhere('lang', app()->getLocale()) ?? $value->translations->first())?->name ?? "#{$value->id}" }}
+                    </label>
+                    @endforeach
+                </div>
+                @error("variant_values.{$param->id}")<div class="invalid-feedback block!">{{ $message }}</div>@enderror
+            </fieldset>
+            @endforeach
+
+            @foreach($variantParams->where('is_tag', false) as $param)
             @php $selectedValueId = old("variant_values.{$param->id}", $currentValues->get($param->id)?->parameter_value_id); @endphp
             <div class="form-group" style="margin:0">
                 <label class="form-label">{{ ($param->translations->firstWhere('lang', app()->getLocale()) ?? $param->translations->first())?->name ?? __('cabinet.parameter', ['id' => $param->id]) }}</label>
