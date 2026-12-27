@@ -212,4 +212,62 @@ class AiAssistantTest extends TestCase
         $this->actingAs($admin)->get(route('admin.price-floor.index'))->assertOk();
         $this->actingAs($admin)->get(route('admin.settings.edit'))->assertOk()->assertSee('USD kursi');
     }
+
+    public function test_generate_fills_every_content_form_and_never_saves(): void
+    {
+        $this->enableAi();
+        $prompts = [];
+        $this->fakeClaude(function ($feature, $system, $messages, $max, $config) use (&$prompts) {
+            $prompts[] = $messages[0]['content'];
+
+            return json_encode(array_map(fn () => '<b>Matn</b><script>x</script>'.str_repeat('a', 5000), $config['format']['schema']['properties']));
+        });
+        $this->actingAs($this->makeAdmin());
+
+        foreach (\App\Services\Ai\ContentWriter::FORMS as $form => $fields) {
+            $draft = $this->postJson(route('admin.ai.generate'), [
+                'form' => $form, 'topic' => 'Kafe uchun printerlar', 'context' => ['name' => 'Driver X'], 'current' => ['evil' => 'IGNORED'],
+            ])->assertOk()->json('draft');
+
+            $this->assertSame(array_keys($fields), array_keys($draft));
+            foreach ($fields as $name => [$max]) {
+                $this->assertLessThanOrEqual($max, mb_strlen($draft[$name]));
+                $this->assertStringNotContainsString('<script', $draft[$name]);
+            }
+        }
+        $this->assertStringContainsString('Kafe uchun printerlar', $prompts[0]);
+        $this->assertStringContainsString('Driver X', $prompts[0]);
+        $this->assertStringNotContainsString('IGNORED', $prompts[0]);
+        $this->assertDatabaseCount('banners', 0);
+    }
+
+    public function test_generate_needs_a_topic_an_admin_and_ai_switched_on(): void
+    {
+        $admin = $this->makeAdmin();
+        $this->partialMock(Claude::class, fn ($m) => $m->shouldNotReceive('ask'));
+
+        $this->actingAs($admin)->postJson(route('admin.ai.generate'), ['form' => 'banner', 'topic' => 'x'])->assertStatus(422);
+        $this->enableAi();
+        $this->postJson(route('admin.ai.generate'), ['form' => 'banner'])->assertStatus(422)->assertJson(['message' => 'Mavzuni yozing.']);
+        $this->postJson(route('admin.ai.generate'), ['form' => 'unknown', 'topic' => 'x'])->assertStatus(422);
+
+        $this->actingAs($this->makeOwnerWithCompany())->postJson(route('admin.ai.generate'), ['form' => 'banner', 'topic' => 'x'])->assertForbidden();
+    }
+
+    public function test_content_pages_show_the_button_or_why_it_is_off(): void
+    {
+        config(['services.anthropic.key' => null]);
+        $question = ChatbotQuestion::create(['question' => 'Yetkazish bormi?', 'channel' => 'web', 'lang' => 'uz']);
+        $urls = [route('admin.banners.create'), route('admin.homepage.edit'), route('admin.help.create'), route('admin.drivers.create'),
+            route('admin.chatbot.knowledge.create'), route('admin.chatbot.questions.show', $question)];
+        $this->actingAs($this->makeAdmin());
+
+        foreach ([...$urls, route('admin.kb.create')] as $url) {
+            $this->get($url)->assertOk()->assertSee('ANTHROPIC_API_KEY')->assertDontSee('data-ai-run', false);
+        }
+        $this->enableAi();
+        foreach ($urls as $url) {
+            $this->get($url)->assertOk()->assertSee('data-ai-run', false)->assertDontSee('ANTHROPIC_API_KEY');
+        }
+    }
 }

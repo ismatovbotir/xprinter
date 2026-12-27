@@ -17,6 +17,8 @@
     @csrf
     @if(isset($article)) @method('PUT') @endif
 
+    @include('admin.ai._generate', ['form' => 'help', 'placeholder' => "Masalan: mahsulot qo'shish va narx belgilash, minimal narx nima", 'context' => ['section']])
+
     <div class="card" style="margin-bottom:16px">
         <div class="card-header"><div class="card-title">Asosiy ma'lumotlar</div></div>
         <div style="padding:20px;display:flex;flex-direction:column;gap:16px">

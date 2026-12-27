@@ -107,6 +107,77 @@ TXT;
         return $this->clip($data, ['title' => 255]);
     }
 
+    /** Forms with a "Generate" button: form field => [max length, what to write]. */
+    public const FORMS = [
+        'banner' => [
+            'title' => [90, 'banner headline in Uzbek, 3-8 words'],
+            'subtitle' => [160, 'one supporting sentence in Uzbek'],
+            'button_text' => [30, 'button label in Uzbek, 1-3 words, says what opens'],
+        ],
+        'homepage' => [
+            'hero_tag' => [60, 'short label above the headline, in Uzbek'],
+            'hero_line1' => [30, 'first line of the headline (usually the word Xprinter)'],
+            'hero_line2' => [30, 'second, highlighted line of the same headline, in Uzbek'],
+            'hero_line3' => [30, 'third line that completes the headline, in Uzbek'],
+            'hero_subtitle' => [300, '1-2 sentences in Uzbek: what the platform gives the buyer'],
+            'about_title' => [100, 'title of the "About us" section, in Uzbek'],
+            'about_subtitle' => [250, 'one sentence in Uzbek about the platform'],
+        ],
+        'help' => [
+            'title_uz' => [120, 'title in Uzbek'], 'content_uz' => [3000, 'help text in Uzbek'],
+            'title_ru' => [120, 'title in Russian'], 'content_ru' => [3000, 'help text in Russian'],
+            'title_en' => [120, 'title in English'], 'content_en' => [3000, 'help text in English'],
+        ],
+        'driver' => [
+            'description' => [600, '1-3 sentences in Uzbek: what the file is, for which printers and systems, when it is needed'],
+        ],
+        'bot_answer' => [
+            'answer' => [1500, 'the answer itself, plain text, 1-5 short sentences'],
+        ],
+    ];
+
+    private const FORM_NOTES = [
+        'banner' => 'A promotional banner on the home page slider.',
+        'homepage' => 'Texts of the public home page and the "About us" page.',
+        'help' => 'A short in-app help article for the section named in CONTEXT: what the page is for and how to do the main tasks, step by step. Allowed HTML: <b>, <i>, <br>. Describe only functions named in the request or context.',
+        'driver' => 'The description of a driver or utility on the public download page. Use the name, type and systems from CONTEXT.',
+        'bot_answer' => 'An answer the site chatbot will give to the customer question in CONTEXT. Write in the language given there; if both, write Uzbek first, then Russian. If the facts needed are not given, write the general part and put [aniqlashtiring: ...] where the admin has to add the fact.',
+    ];
+
+    /**
+     * Draft for one of the simple content forms.
+     *
+     * @param  array<string, string|null>  $context  other fields of the form (section, name, question...)
+     * @param  array<string, string|null>  $current  texts already in the form
+     * @return array<string, string> form field => text
+     */
+    public function form(string $form, string $topic, array $context = [], array $current = []): array
+    {
+        $fields = self::FORMS[$form];
+        $list = fn (array $items) => collect($items)->filter()->map(fn ($v, $k) => "- {$k}: {$v}")->implode("\n");
+
+        $prompt = self::FORM_NOTES[$form]
+            .($topic !== '' ? "\n\nWhat the admin asks for:\n{$topic}" : '')
+            .($list($context) !== '' ? "\n\nCONTEXT:\n".$list($context) : '')
+            .($list($current) !== '' ? "\n\nCurrent texts (improve them, keep correct facts):\n".$list($current) : '')
+            ."\n\nWrite these fields:\n"
+            .collect($fields)->map(fn ($f, $name) => "- {$name}: {$f[1]}, max {$f[0]} characters")->implode("\n");
+
+        $data = $this->claude->askJson('content', self::BRAND, $prompt, [
+            'type' => 'object',
+            'properties' => array_map(fn () => ['type' => 'string'], $fields),
+            'required' => array_keys($fields),
+            'additionalProperties' => false,
+        ]);
+
+        $draft = [];
+        foreach ($fields as $name => [$max]) {
+            $draft[$name] = mb_substr(trim(strip_tags((string) ($data[$name] ?? ''), $form === 'help' ? '<b><i><br>' : '')), 0, $max);
+        }
+
+        return $draft;
+    }
+
     private function perLanguage(array $lang): array
     {
         return [

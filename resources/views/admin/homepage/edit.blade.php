@@ -22,6 +22,8 @@
   @csrf
   @method('PUT')
 
+  @include('admin.ai._generate', ['form' => 'homepage', 'placeholder' => "Masalan: kafe va do'konlarga urg'u bering, rasmiy kafolatni ayting"])
+
   {{-- Hero --}}
   <div class="card">
     <div class="card-header">

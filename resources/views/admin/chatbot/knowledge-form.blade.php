@@ -16,6 +16,8 @@
   @csrf
   @if($entry->exists) @method('PUT') @endif
 
+  @include('admin.ai._generate', ['form' => 'bot_answer', 'placeholder' => "Javobda bo'lishi kerak bo'lgan faktlar: muddat, telefon, shartlar", 'context' => ['question', 'lang']])
+
   <div class="card" style="margin-bottom:20px">
     <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
       <div class="form-group">

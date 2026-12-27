@@ -139,6 +139,7 @@ Route::prefix('admin')
         Route::get('ai',            [\App\Http\Controllers\Admin\AiController::class, 'edit'])->name('ai.edit');
         Route::put('ai',            [\App\Http\Controllers\Admin\AiController::class, 'update'])->name('ai.update');
         Route::post('ai/test',      [\App\Http\Controllers\Admin\AiController::class, 'test'])->middleware('throttle:20,1')->name('ai.test');
+        Route::post('ai/generate',  [\App\Http\Controllers\Admin\AiController::class, 'generate'])->middleware('throttle:20,1')->name('ai.generate');
         Route::post('ai/kb-draft',  [\App\Http\Controllers\Admin\AiController::class, 'kbDraft'])->middleware('throttle:20,1')->name('ai.kb-draft');
 
         // Buyer requests across all dealers

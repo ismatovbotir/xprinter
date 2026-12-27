@@ -20,6 +20,8 @@
     @csrf
     @if($editing) @method('PUT') @endif
 
+    @include('admin.ai._generate', ['form' => 'banner', 'placeholder' => "Masalan: marketpleys sotuvchilari uchun etiketka printerlari", 'context' => ['button_link']])
+
     <div class="card" style="margin-bottom:16px">
         <div class="card-header"><div class="card-title">Matn</div></div>
         <div style="padding:20px;display:flex;flex-direction:column;gap:16px">

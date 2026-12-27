@@ -88,7 +88,7 @@
 
     {{-- ═══ TAB: Content ═══ --}}
     <div style="{{ $activeTab === 'content' ? '' : 'display:none' }}">
-        @if(\App\Models\AiSetting::current()->content_tools && \App\Models\AiSetting::current()->enabled)
+        @if(\App\Models\AiSetting::current()->content_tools && \App\Models\AiSetting::current()->enabled && \App\Models\AiSetting::current()->resolvedKey())
         <div class="card" style="margin-bottom:16px">
             <div style="padding:16px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
                 <button type="button" wire:click="fillWithAi" wire:loading.attr="disabled" wire:target="fillWithAi" class="btn btn-primary">
@@ -101,6 +101,8 @@
             <div style="padding:0 20px 16px;font-size:13px;color:var(--ink-soft)">{{ $aiMessage }}</div>
             @endif
         </div>
+        @else
+        @include('admin.ai._off')
         @endif
         <div class="card" style="margin-bottom:16px">
             <div class="card-header"><div class="card-title">Nomlar</div></div>

@@ -97,7 +97,7 @@
   </div>
 
   {{-- AI draft --}}
-  @php $aiOn = \App\Models\AiSetting::current()->enabled && \App\Models\AiSetting::current()->content_tools; @endphp
+  @php $aiOn = \App\Models\AiSetting::current()->enabled && \App\Models\AiSetting::current()->content_tools && \App\Models\AiSetting::current()->resolvedKey(); @endphp
   @if($aiOn)
   <div class="card" style="margin-bottom:16px" id="kb-ai">
     <div class="card-header"><div class="card-title">✦ AI qoralama</div></div>
@@ -109,6 +109,8 @@
       </div>
     </div>
   </div>
+  @else
+  @include('admin.ai._off')
   @endif
 
   {{-- Translations --}}

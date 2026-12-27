@@ -93,6 +93,38 @@ class AiController extends Controller
         ]);
     }
 
+    /** Draft texts for a content form (see ContentWriter::FORMS). Nothing is saved: the admin reviews the form. */
+    public function generate(Request $request, ContentWriter $writer): JsonResponse
+    {
+        $data = $request->validate([
+            'form' => ['required', Rule::in(array_keys(ContentWriter::FORMS))],
+            'topic' => ['nullable', 'string', 'max:1000'],
+            'context' => ['nullable', 'array', 'max:10'],
+            'context.*' => ['nullable', 'string', 'max:2000'],
+            'current' => ['nullable', 'array', 'max:10'],
+            'current.*' => ['nullable', 'string', 'max:10000'],
+        ]);
+
+        if (! $writer->available()) {
+            return response()->json(['ok' => false, 'message' => "AI yordamchi o'chiq yoki kunlik limit tugagan. Tekshiring: AI sozlamalari."], 422);
+        }
+
+        $current = array_intersect_key($data['current'] ?? [], ContentWriter::FORMS[$data['form']]);
+
+        if (! array_filter([$data['topic'] ?? null, ...array_values($data['context'] ?? []), ...array_values($current)])) {
+            return response()->json(['ok' => false, 'message' => 'Mavzuni yozing.'], 422);
+        }
+
+        try {
+            $draft = $writer->form($data['form'], trim($data['topic'] ?? ''), $data['context'] ?? [], $current);
+        } catch (AiException) {
+            // Details are already in the log (Claude::ask reports them).
+            return response()->json(['ok' => false, 'message' => "AI javob bermadi. Birozdan keyin qayta urinib ko'ring."], 502);
+        }
+
+        return response()->json(['ok' => true, 'draft' => $draft]);
+    }
+
     /** Draft a knowledge-base article in three languages. */
     public function kbDraft(Request $request, ContentWriter $writer): JsonResponse
     {

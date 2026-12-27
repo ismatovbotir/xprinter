@@ -15,6 +15,8 @@
     @csrf
     @if($editing) @method('PUT') @endif
 
+    @include('admin.ai._generate', ['form' => 'driver', 'placeholder' => "Ixtiyoriy: qaysi modellar uchun, nimaga kerak", 'context' => ['name', 'kind', 'printer_type', 'version', 'os']])
+
     <div class="card mb-5">
         <div class="flex flex-col gap-4 p-5">
             <div class="form-group">

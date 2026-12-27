@@ -22,6 +22,9 @@
     <div style="padding:20px;white-space:pre-wrap;font-size:14px">{{ $question->question }}</div>
   </div>
 
+  @include('admin.ai._generate', ['form' => 'bot_answer', 'placeholder' => "Javobda bo'lishi kerak bo'lgan faktlar: muddat, telefon, shartlar",
+      'facts' => ['question' => $question->question, 'language' => $question->lang === 'ru' ? 'Russian' : 'Uzbek']])
+
   <div class="card" style="margin-bottom:20px">
     <div class="card-header"><div class="card-title">Javob</div></div>
     <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
