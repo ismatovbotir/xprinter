@@ -250,6 +250,7 @@ Route::prefix('admin')
         Route::get('settings',  [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('settings',  [SettingsController::class, 'update'])->name('settings.update');
         Route::put('usd-rate',  [SettingsController::class, 'updateRate'])->name('usd-rate.update');
+        Route::patch('settings/notifications/{channel}', [SettingsController::class, 'notifications'])->whereIn('channel', ['telegram', 'mail'])->name('settings.notifications');
         Route::post('settings/telegram-webhook', [SettingsController::class, 'setTelegramWebhook'])->name('settings.telegram-webhook');
 
         // Platform statistics

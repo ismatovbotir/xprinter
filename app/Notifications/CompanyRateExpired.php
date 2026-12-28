@@ -2,7 +2,6 @@
 
 namespace App\Notifications;
 
-use App\Notifications\Channels\TelegramChannel;
 use App\Services\Pricing;
 use Illuminate\Notifications\Messages\MailMessage;
 
@@ -14,7 +13,7 @@ class CompanyRateExpired extends BaseNotification
     /** Telegram if linked, otherwise email. */
     public function via(object $notifiable): array
     {
-        return $notifiable->telegram_chat_id ? [TelegramChannel::class] : parent::via($notifiable);
+        return $this->telegramOrMail($notifiable);
     }
 
     private function body(): string

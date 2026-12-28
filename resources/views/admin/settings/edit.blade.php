@@ -6,13 +6,31 @@
 <div class="page-header">
   <div>
     <div class="page-title">Asosiy sozlamalar</div>
-    <div class="page-subtitle">Kontaktlar, ish vaqti va analitika tokenlari</div>
+    <div class="page-subtitle">Xabarnomalar, kontaktlar va ish vaqti</div>
   </div>
 </div>
 
-@if(session('success'))
-<div class="alert alert-success" style="margin-bottom:16px">{{ session('success') }}</div>
-@endif
+<div class="card mb-5">
+  <div class="card-header"><div class="card-title">Xabarnomalar</div></div>
+  <div class="flex flex-col gap-5 p-6">
+    @foreach([
+      'telegram' => ['Telegram', $settings->notify_telegram, $botReady ? null : "TELEGRAM_BOT_TOKEN .env faylida yo'q: xabarlar yuborilmaydi."],
+      'mail' => ['Email', $settings->notify_mail, $mailReady ? null : '.env faylida MAIL_MAILER='.config('mail.default').': xatlar yuborilmaydi. Pochta serverini kiriting (MAIL_MAILER=smtp).'],
+    ] as $channel => [$name, $on, $problem])
+    <form method="POST" action="{{ route('admin.settings.notifications', $channel) }}">
+      @csrf @method('PATCH')
+      <label class="flex cursor-pointer items-center gap-3">
+        <input type="checkbox" role="switch" name="on" value="1" class="peer sr-only" autocomplete="off" onchange="this.form.submit()" @checked($on)>
+        <span class="relative h-6 w-11 shrink-0 rounded-full bg-line-hi transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-surface after:transition-transform after:content-[''] peer-checked:bg-blue peer-checked:after:translate-x-5 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue" aria-hidden="true"></span>
+        <span class="font-semibold text-ink">{{ $name }}</span>
+        <span class="text-[13px] text-muted">{{ $on ? 'yoqilgan' : "o'chirilgan" }}</span>
+      </label>
+      @if($problem)<div class="mt-1.5 text-[13px] text-red">{{ $problem }}</div>@endif
+    </form>
+    @endforeach
+    <p class="m-0 text-[13px] text-muted">Barcha xabarnomalarga tegishli: sizga, dilerlarga va xaridorlarga. O'chirilgan paytdagi xabarlar keyin yuborilmaydi. Parolni tiklash xati, botning suhbatdagi javoblari va Telegramni ulash doim ishlaydi.</p>
+  </div>
+</div>
 
 <form method="POST" action="{{ route('admin.settings.update') }}" style="display:flex;flex-direction:column;gap:20px">
   @csrf

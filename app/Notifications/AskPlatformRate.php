@@ -3,7 +3,6 @@
 namespace App\Notifications;
 
 use App\Models\SiteSetting;
-use App\Notifications\Channels\TelegramChannel;
 use App\Services\PageViews;
 use App\Services\Pricing;
 
@@ -12,7 +11,7 @@ class AskPlatformRate extends BaseNotification
 {
     public function via(object $notifiable): array
     {
-        return $notifiable->telegram_chat_id ? [TelegramChannel::class] : [];
+        return $this->telegram($notifiable);
     }
 
     public function toTelegram(object $notifiable): string

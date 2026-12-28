@@ -16,7 +16,10 @@ class SettingsController extends Controller
     {
         $settings = SiteSetting::current();
 
-        return view('admin.settings.edit', compact('settings'));
+        return view('admin.settings.edit', compact('settings') + [
+            'botReady' => app(TelegramBotService::class)->isConfigured(),
+            'mailReady' => ! in_array(config('mail.default'), ['log', 'array'], true),
+        ]);
     }
 
     public function update(Request $request): RedirectResponse
@@ -47,6 +50,18 @@ class SettingsController extends Controller
 
         return redirect()->route('admin.settings.edit')
             ->with('success', "Sozlamalar saqlandi");
+    }
+
+    /** The switches of Telegram and email notifications. */
+    public function notifications(Request $request, string $channel): RedirectResponse
+    {
+        $on = $request->boolean('on');
+        SiteSetting::current()->update(["notify_{$channel}" => $on]);
+        SiteSetting::forgetCache();
+        activity('settings')->causedBy($request->user())->withProperties([$channel => $on])->log('notifications switched');
+
+        return redirect()->route('admin.settings.edit')
+            ->with('success', ($channel === 'mail' ? 'Email' : 'Telegram').' xabarnomalari '.($on ? 'yoqildi' : "o'chirildi"));
     }
 
     /** The rate window in the admin header. */

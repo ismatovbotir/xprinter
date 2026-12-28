@@ -21,6 +21,13 @@
   <a href="{{ route('admin.tasks.index') }}" class="btn btn-ghost">Yangilash</a>
 </div>
 
+@php $off = array_filter(['Telegram' => ! \App\Models\SiteSetting::notifies('telegram'), 'Email' => ! \App\Models\SiteSetting::notifies('mail')]); @endphp
+@if($off)
+<div class="alert alert-warning" role="status">
+  <span><strong>{{ implode(' va ', array_keys($off)) }} xabarnomalari o'chirilgan.</strong> <a href="{{ route('admin.settings.edit') }}" class="font-semibold text-blue">Sozlamalarda yoqish</a></span>
+</div>
+@endif
+
 @unless($cronAlive)
 <div class="alert alert-danger" role="alert">
   <span><strong>Cron ishlamayapti.</strong> {{ $cronSeenAt ? "Oxirgi marta: {$time($cronSeenAt)}." : 'Hali bir marta ham ishga tushmagan.' }} Xabarlar, eslatmalar va zaxira nusxalari to'xtab turibdi.</span>

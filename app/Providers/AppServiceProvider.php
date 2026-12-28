@@ -18,12 +18,27 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configurePasswordPolicy();
         \App\Services\TaskMonitor::listen();
+        $this->respectNotificationSwitches();
         // Our own markup: Laravel's default pagination needs Tailwind, which the public CSS doesn't include.
         Paginator::defaultView('vendor.pagination.xp');
         Paginator::defaultSimpleView('vendor.pagination.xp-simple');
         $this->loadUiTranslations();
         $this->shareSiteSettings();
         $this->flushCatalogFeedOnChange();
+    }
+
+    /**
+     * The super admin's switches also stop what was queued before and messages of packages (backup results).
+     * A password reset is an answer to the person's own request, so it is always sent.
+     */
+    private function respectNotificationSwitches(): void
+    {
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Notifications\Events\NotificationSending::class, fn ($e) => match (true) {
+            $e->notification instanceof \Illuminate\Auth\Notifications\ResetPassword => null,
+            $e->channel === 'mail' => \App\Models\SiteSetting::notifies('mail') ? null : false,
+            $e->channel === \App\Notifications\Channels\TelegramChannel::class => \App\Models\SiteSetting::notifies('telegram') ? null : false,
+            default => null,
+        });
     }
 
     /** Catalog caches (public feed, category tree with counts) are rebuilt after any catalog edit. */

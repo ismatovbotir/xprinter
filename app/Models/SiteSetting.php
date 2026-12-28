@@ -30,6 +30,8 @@ class SiteSetting extends Model
         'usd_rate_checked_at',
         'subscription_price',
         'payment_details',
+        'notify_telegram',
+        'notify_mail',
     ];
 
     public const USD_RATE_MIN = 1000;
@@ -40,6 +42,8 @@ class SiteSetting extends Model
         'work_days' => 'array',
         'subscription_price' => 'integer',
         'usd_rate_checked_at' => 'datetime',
+        'notify_telegram' => 'boolean',
+        'notify_mail' => 'boolean',
     ];
 
     protected static function booted(): void
@@ -65,6 +69,12 @@ class SiteSetting extends Model
     public static function current(): self
     {
         return Cache::rememberForever('site_settings', fn() => static::query()->firstOrCreate(['id' => 1]));
+    }
+
+    /** @param 'telegram'|'mail' $channel switched on by the super admin; both are off on a new site */
+    public static function notifies(string $channel): bool
+    {
+        return (bool) static::current()->{"notify_{$channel}"};
     }
 
     /** UZS per month: set on the billing page, otherwise the default from config. */

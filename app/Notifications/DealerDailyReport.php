@@ -2,7 +2,6 @@
 
 namespace App\Notifications;
 
-use App\Notifications\Channels\TelegramChannel;
 use Illuminate\Notifications\Messages\MailMessage;
 
 /** Yesterday's visits and requests, for the company owner. */
@@ -14,7 +13,7 @@ class DealerDailyReport extends BaseNotification
     /** One channel is enough for a daily message: Telegram if linked, otherwise email. */
     public function via(object $notifiable): array
     {
-        return $notifiable->telegram_chat_id ? [TelegramChannel::class] : parent::via($notifiable);
+        return $this->telegramOrMail($notifiable);
     }
 
     /** @return string[] */
