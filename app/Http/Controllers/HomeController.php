@@ -22,9 +22,13 @@ class HomeController extends Controller
 
         $categories = Category::tree()->where('products_count', '>', 0)->values();
 
-        $featured = Cache::remember('home.featured', 600, fn() =>
-            Product::printers()->with(['translations', 'category.translations'])->sellingFirst()->latest()->limit(6)->get()
-        );
+        $featured = Cache::remember('home.featured', 600, function () {
+            $candidates = Product::printers()->with(['translations', 'category.translations'])->sellingFirst()->latest()->limit(24)->get();
+            $sold = Pricing::summaries($candidates->pluck('id')->all());
+
+            // On sale first, then models with a real photo; otherwise the query's order (most dealers, newest) stays.
+            return $candidates->sortBy(fn (Product $p) => (isset($sold[$p->id]) ? 0 : 2) + ($p->hasRealPhoto() ? 0 : 1))->take(6)->values();
+        });
         $priceSummaries = Pricing::summaries($featured->pluck('id')->all());
 
         // With enough models on sale show only those, otherwise the block is about new models.

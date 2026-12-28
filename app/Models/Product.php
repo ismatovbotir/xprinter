@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Storage;
 
 class Product extends Model
 {
@@ -34,6 +35,14 @@ class Product extends Model
             ->whereColumn('product_id', 'products.id')
             ->where('is_available', true)
             ->whereHas('company', fn ($q) => $q->listed()));
+    }
+
+    /** The photo file exists and is a picture, not the tiny placeholder early models were loaded with (about 3 KB). */
+    public function hasRealPhoto(): bool
+    {
+        $disk = Storage::disk('public');
+
+        return $this->photo && $disk->exists($this->photo) && $disk->size($this->photo) >= 6000;
     }
 
     /** Printers before spare parts and accessories; combine with another order. */

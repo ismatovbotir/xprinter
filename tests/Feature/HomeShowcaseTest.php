@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Tests\Concerns\MakesCompanies;
 use Tests\TestCase;
 
@@ -89,5 +90,26 @@ class HomeShowcaseTest extends TestCase
         $dealer->addresses()->create(['name' => 'Ofis', 'city_id' => $city->id]);
         $this->makeCompany(['brand' => 'Kutayotgan', 'status' => 'pending']);
         $this->get('/')->assertSeeInOrder(['id="dealers"', route('partners.index', ['region' => $city->region_id]), 'Print Pro'], false)->assertDontSee('Kutayotgan');
+    }
+
+    public function test_models_on_sale_with_a_real_photo_come_first(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('products/real.webp', str_repeat('x', 9000));
+        Storage::disk('public')->put('products/stub.png', str_repeat('x', 2600));
+        $cat = Category::create(['slug' => 'label-printers']);
+        $dealer = $this->makeCompany();
+        foreach (['XP-REAL' => 'products/real.webp', 'XP-STUB' => 'products/stub.png', 'XP-GONE' => 'products/gone.png', 'XP-UNSOLD' => 'products/real.webp'] as $model => $photo) {
+            $product = $this->product($model, $cat);
+            $product->update(['photo' => $photo]);
+            if ($model !== 'XP-UNSOLD') {
+                $dealer->companyProducts()->create(['product_id' => $product->id, 'is_available' => true]);
+            }
+        }
+        // Without the photo rule the model with the most dealers would lead.
+        $this->makeCompany()->companyProducts()->create(['product_id' => Product::where('model_number', 'XP-STUB')->value('id'), 'is_available' => true]);
+
+        $featured = $this->get('/')->assertOk()->viewData('featured')->pluck('model_number')->all();
+        $this->assertSame(['XP-REAL', 'XP-STUB', 'XP-GONE'], $featured);
     }
 }
