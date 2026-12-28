@@ -61,11 +61,11 @@ class MasterCatalogTest extends TestCase
             ->assertJsonPath('products.0.specs.Resolution', '203 DPI')
             ->assertJsonPath('products.0.video_url', 'https://www.youtube.com/watch?v=abcdefgh')
             ->assertJsonMissingPath('products.0.min_price');
-        // 3 from tree() + the default category makeProduct() creates + 9 for spare parts and accessories (migration).
-        $this->assertCount(13, $response->json('categories'));
+        // 3 from tree() + the default category makeProduct() creates.
+        $this->assertCount(4, $response->json('categories'));
 
         $this->get('/api/v1/catalog.json', ['If-None-Match' => $response->headers->get('ETag')])->assertStatus(304);
-        $this->get('/api/v1/categories.json')->assertOk()->assertJsonCount(13, 'categories');
+        $this->get('/api/v1/categories.json')->assertOk()->assertJsonCount(4, 'categories');
     }
 
     public function test_feed_cache_is_rebuilt_after_a_catalog_change(): void
@@ -105,6 +105,7 @@ class MasterCatalogTest extends TestCase
     public function test_dealer_tags_one_listing_with_several_colors_and_the_buyer_sees_them(): void
     {
         $product = $this->makeProduct();
+        (new \Database\Seeders\XprinterCatalogSeeder)->seedPartCategories();
         $this->seed(\Database\Seeders\ColorSeeder::class);
         $color = \App\Models\Parameter::sole();
         $this->assertFalse(Category::whereIn('id', Category::partIds())->whereHas('parameters')->exists());

@@ -21,8 +21,10 @@ return new class extends Migration
             $table->json('work_days')->nullable();
             $table->string('work_time_from')->nullable();
             $table->string('work_time_to')->nullable();
-            $table->string('google_analytics_id')->nullable();
-            $table->string('yandex_metrica_id')->nullable();
+            $table->unsignedInteger('usd_rate')->nullable();             // platform USD → UZS rate
+            $table->timestamp('usd_rate_checked_at')->nullable();
+            $table->unsignedInteger('subscription_price')->nullable();   // null = config/subscription.php
+            $table->text('payment_details')->nullable();                 // bank details printed on invoices
             $table->timestamps();
         });
     }

@@ -17,12 +17,20 @@ return new class extends Migration
             $table->string('last_name')->nullable();
             $table->enum('role', ['admin', 'producer', 'owner', 'user', 'client'])->default('owner');
             $table->foreignUuid('company_id')->nullable()->constrained();
+            // Capabilities inside a dealer company for role = user.
+            // null = legacy "everything" (owners always have everything).
+            $table->json('permissions')->nullable();
+            $table->json('ui_state')->nullable();
             $table->string('lang')->default('uz');
             $table->string('email')->unique();
             $table->string('phone')->nullable();
             $table->string('telegram_chat_id')->nullable();
+            $table->boolean('daily_report')->default(true);
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            // TOTP two-factor auth (encrypted at rest via model cast)
+            $table->text('two_factor_secret')->nullable();
+            $table->timestamp('two_factor_confirmed_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

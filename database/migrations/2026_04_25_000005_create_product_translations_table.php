@@ -14,6 +14,9 @@ return new class extends Migration
             $table->enum('lang', ['uz', 'ru', 'en']);
             $table->string('name');
             $table->text('description')->nullable();
+            // SEO overrides (AI can draft them).
+            $table->string('seo_title', 70)->nullable();
+            $table->string('seo_description', 170)->nullable();
             $table->unique(['product_id', 'lang']);
             $table->timestamps();
         });

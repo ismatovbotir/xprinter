@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\User;
 use App\Notifications\PartReviewed;
 use App\Notifications\PartSuggested;
+use Database\Seeders\XprinterCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
@@ -30,6 +31,7 @@ class PartFlowTest extends TestCase
         parent::setUp();
         Storage::fake('public');
         Notification::fake();
+        (new XprinterCatalogSeeder)->seedPartCategories();
         $this->printer = $this->makeProduct(['model_number' => 'XP-365B', 'slug' => 'xp-365b']);
     }
 

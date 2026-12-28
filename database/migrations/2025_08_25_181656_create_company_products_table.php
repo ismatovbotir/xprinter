@@ -14,6 +14,7 @@ return new class extends Migration
             $table->foreignId('product_id')->constrained();
             $table->boolean('is_available')->default(true);
             $table->unsignedInteger('quantity')->nullable();
+            $table->unsignedBigInteger('showcase_price')->nullable();   // UZS, what buyers see
             $table->timestamps();
         });
     }

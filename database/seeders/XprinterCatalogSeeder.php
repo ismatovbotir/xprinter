@@ -119,10 +119,19 @@ class XprinterCatalogSeeder extends Seeder
         $this->command?->info(count($seen) . ' master-catalog products seeded.');
     }
 
-    private function seedTree(): void
+    /** Only the sections for spare parts and accessories (Category::PART_ROOTS). */
+    public function seedPartCategories(): void
+    {
+        $this->seedTree(Category::PART_ROOTS);
+    }
+
+    private function seedTree(?array $roots = null): void
     {
         $order = 0;
         foreach (self::TREE as $slug => [$uz, $ru, $en, $parent]) {
+            if ($roots && ! in_array($parent ?? $slug, $roots, true)) {
+                continue;
+            }
             $category = Category::firstOrCreate(['slug' => $slug]);
             $category->update([
                 'parent_id'  => $parent ? $this->categories[$parent]->id : null,
@@ -180,9 +189,18 @@ class XprinterCatalogSeeder extends Seeder
 
         $this->seedTranslations($product, $def);
         $this->seedParameterValues($product, $def['params'] ?? []);
+        $this->seedBoxUnit($product);
         $this->seedPhotos($product, $def['images'] ?? []);
 
         return $product;
+    }
+
+    /** Factory data "Packing": "24 units/carton". A quantity the admin already set is kept. */
+    private function seedBoxUnit(Product $product): void
+    {
+        if (preg_match('/^(\d+)\s*units\/carton$/i', trim((string) ($product->specs['Packing'] ?? '')), $m) && $m[1] > 1) {
+            $product->units()->firstOrCreate(['unit' => 'box'], ['quantity' => (int) $m[1]]);
+        }
     }
 
     /** Matches by slug, or by any part of a combined model ("XP-V320L / XP-V330L" finds XP-V320L). */

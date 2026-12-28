@@ -20,6 +20,12 @@ return new class extends Migration
             $table->text('hero_subtitle')->nullable();
             $table->json('hero_badges')->nullable();
             $table->json('stats')->nullable();
+            $table->string('about_tag')->nullable();
+            $table->string('about_title')->nullable();
+            $table->string('about_subtitle')->nullable();
+            $table->json('about_cards')->nullable();
+            $table->json('hero_products')->nullable();     // [product_id, …] — hero carousel, in order
+            $table->json('scenario_products')->nullable(); // {"shop": [ids], "cafe": [ids], …}
             $table->timestamps();
         });
     }

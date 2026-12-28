@@ -10,6 +10,8 @@ return new class extends Migration
     {
         Schema::create('parameters', function (Blueprint $table) {
             $table->id();
+            $table->enum('type', ['string', 'integer', 'boolean'])->default('string');
+            $table->boolean('is_tag')->default(false);   // a tag on the listing (color), not a separate product
             $table->timestamps();
         });
     }

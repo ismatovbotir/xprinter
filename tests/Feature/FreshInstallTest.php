@@ -1,0 +1,36 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\Parameter;
+use App\Models\Product;
+use App\Models\ProductUnit;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+/** An empty database after `migrate --seed`: everything the platform needs comes from the seeders, not from migrations. */
+class FreshInstallTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_seeders_fill_an_empty_database(): void
+    {
+        Storage::fake('public');
+        Http::fake(['*' => Http::response('', 404)]);   // no factory photos in tests
+
+        $this->seed();
+
+        $this->assertGreaterThanOrEqual(154, Product::count());
+        $this->assertCount(9, Category::partIds());
+        $this->assertSame(1, Parameter::where('is_tag', true)->count());
+        $this->assertSame(24, Product::where('slug', 'xp-mp10-b')->sole()->units()->sole()->quantity);
+        $this->get(route('home'))->assertOk()->assertSee(__('front.parts_title'));
+
+        $units = ProductUnit::count();
+        $this->seed();
+        $this->assertSame($units, ProductUnit::count());
+    }
+}

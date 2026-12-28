@@ -29,18 +29,10 @@ return new class extends Migration
             $table->enum('status', ['open', 'answered'])->default('open');
             $table->timestamps();
         });
-
-        Schema::table('client_messages', function (Blueprint $table) {
-            $table->enum('sender', ['client', 'admin', 'bot'])->change();
-        });
     }
 
     public function down(): void
     {
-        Schema::table('client_messages', function (Blueprint $table) {
-            $table->enum('sender', ['client', 'admin'])->change();
-        });
-
         Schema::dropIfExists('chatbot_questions');
         Schema::dropIfExists('chatbot_knowledge');
     }

@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('service_requests', function (Blueprint $table) {
             $table->id();
             $table->string('code', 12)->unique();                 // shown to the buyer, e.g. S-7K4P2Q
+            $table->string('kind', 20)->default('repair')->index();
             $table->foreignUuid('company_id')->nullable()->constrained()->nullOnDelete();   // service center
             $table->foreignUuid('assigned_user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('product_id')->nullable()->constrained()->nullOnDelete();
@@ -33,6 +34,13 @@ return new class extends Migration
             $table->text('center_note')->nullable();               // internal note of the service center
             $table->timestamp('accepted_at')->nullable();
             $table->timestamp('closed_at')->nullable();
+
+            // The buyer follows the request on /requests/{token}, without an account.
+            $table->string('token', 40)->nullable()->unique();
+            $table->string('lang', 2)->default('uz');
+            $table->string('telegram_chat_id', 32)->nullable();
+            $table->text('reply')->nullable();
+            $table->timestamp('replied_at')->nullable();
             $table->timestamps();
 
             $table->index(['company_id', 'status']);

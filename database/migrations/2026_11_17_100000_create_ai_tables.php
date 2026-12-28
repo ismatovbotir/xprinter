@@ -12,13 +12,14 @@ return new class extends Migration
         Schema::create('ai_settings', function (Blueprint $table) {
             $table->id();
             $table->boolean('enabled')->default(false);          // master switch
-            $table->text('api_key')->nullable();                  // encrypted; falls back to ANTHROPIC_API_KEY
             $table->string('model', 64)->default('claude-haiku-5-5');
             $table->boolean('bot_telegram')->default(true);       // answer Telegram clients
             $table->boolean('bot_web')->default(true);            // answer the website chat widget
             $table->boolean('content_tools')->default(true);      // admin writing helpers
             $table->text('bot_instructions')->nullable();         // extra rules from the admin
             $table->unsignedInteger('daily_limit')->default(500); // max AI calls per day, all features
+            $table->decimal('daily_budget_usd', 8, 2)->default(5);
+            $table->unsignedSmallInteger('customer_daily_messages')->default(30);
             $table->timestamps();
         });
 
@@ -34,17 +35,10 @@ return new class extends Migration
             $table->boolean('ok')->default(true);
             $table->timestamp('created_at')->useCurrent()->index();
         });
-
-        // SEO overrides per product and language (AI can draft them).
-        Schema::table('product_translations', function (Blueprint $table) {
-            $table->string('seo_title', 70)->nullable();
-            $table->string('seo_description', 170)->nullable();
-        });
     }
 
     public function down(): void
     {
-        Schema::table('product_translations', fn (Blueprint $t) => $t->dropColumn(['seo_title', 'seo_description']));
         Schema::dropIfExists('ai_usages');
         Schema::dropIfExists('ai_settings');
     }

@@ -30,18 +30,10 @@ return new class extends Migration
             $table->timestamps();
             $table->index(['region_id', 'created_at']);
         });
-
-        Schema::table('ai_settings', function (Blueprint $table) {
-            $table->decimal('daily_budget_usd', 8, 2)->default(5)->after('daily_limit');
-            $table->unsignedSmallInteger('customer_daily_messages')->default(30)->after('daily_budget_usd');
-        });
     }
 
     public function down(): void
     {
-        Schema::table('ai_settings', function (Blueprint $table) {
-            $table->dropColumn(['daily_budget_usd', 'customer_daily_messages']);
-        });
         Schema::dropIfExists('customers');
     }
 };

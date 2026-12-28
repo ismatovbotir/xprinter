@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignUuid('user_id')->constrained()->cascadeOnDelete();
             $table->foreignUuid('admin_id')->nullable()->constrained('users')->nullOnDelete();
-            $table->enum('sender', ['client', 'admin']);
+            $table->enum('sender', ['client', 'admin', 'bot']);
             $table->text('body');
             $table->boolean('is_read')->default(false);
             $table->timestamps();

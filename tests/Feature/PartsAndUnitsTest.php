@@ -6,6 +6,7 @@ use App\Livewire\Admin\ProductForm;
 use App\Livewire\ServiceRequestForm;
 use App\Models\Category;
 use App\Models\Product;
+use Database\Seeders\XprinterCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -16,6 +17,12 @@ use Tests\TestCase;
 class PartsAndUnitsTest extends TestCase
 {
     use MakesCompanies, RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        (new XprinterCatalogSeeder)->seedPartCategories();
+    }
 
     private function part(string $category = 'addon-cutter', string $model = 'CUTTER-1'): Product
     {

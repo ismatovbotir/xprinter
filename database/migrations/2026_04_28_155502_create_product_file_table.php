@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('product_id')->constrained()->cascadeOnDelete();
             $table->foreignId('file_id')->constrained()->cascadeOnDelete();
-            $table->enum('type', ['driver', 'manual', 'spec', 'firmware', 'utility', 'other'])->default('driver');
+            $table->string('type', 20)->default('driver');
             $table->enum('language', ['uz', 'ru', 'en'])->default('uz');
             $table->unsignedSmallInteger('sort_order')->default(0);
             $table->unique(['product_id', 'file_id', 'type', 'language']);

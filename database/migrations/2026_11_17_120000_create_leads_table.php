@@ -24,6 +24,17 @@ return new class extends Migration
             $table->enum('status', ['new', 'in_progress', 'won', 'lost', 'spam'])->default('new')->index();
             $table->timestamp('accepted_at')->nullable();
             $table->timestamp('closed_at')->nullable();
+            $table->timestamp('unclaimed_notified_at')->nullable();
+
+            // The buyer follows the request on /requests/{token}, without an account.
+            $table->string('token', 40)->nullable()->unique();
+            $table->string('lang', 2)->default('uz');
+            $table->string('telegram_chat_id', 32)->nullable();
+            $table->text('reply')->nullable();
+            $table->timestamp('replied_at')->nullable();
+            $table->timestamp('reminded_at')->nullable();    // the dealer was reminded
+            $table->timestamp('nudged_at')->nullable();      // the buyer was told that nobody answered
+            $table->timestamp('passed_on_at')->nullable();   // the buyer sent the request to other dealers
             $table->timestamps();
 
             $table->index(['company_id', 'status']);

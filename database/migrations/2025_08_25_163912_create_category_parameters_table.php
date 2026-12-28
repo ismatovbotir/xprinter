@@ -13,6 +13,7 @@ return new class extends Migration
             $table->foreignId('category_id')->constrained();
             $table->foreignId('parameter_id')->constrained();
             $table->unsignedSmallInteger('sort_order')->default(0);
+            $table->boolean('is_variant')->default(false);
             $table->timestamps();
         });
     }
