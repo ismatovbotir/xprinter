@@ -68,4 +68,5 @@ return [
     'parts_tag' => '// For your printer',
     'parts_title' => 'Accessories and spare parts',
     'parts_home_sub' => 'Cutter, label peeler, print head and more. If a part is not in the catalog, send a request to dealers.',
+    'features' => 'Features',
 ];

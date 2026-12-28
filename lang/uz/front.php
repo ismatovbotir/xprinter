@@ -68,4 +68,5 @@ return [
     'parts_tag' => '// Printer uchun',
     'parts_title' => 'Qo\'shimcha qurilmalar va ehtiyot qismlar',
     'parts_home_sub' => 'Kesgich, etiketka ajratgich, termogolovka va boshqalar. Kerakli qism katalogda bo\'lmasa, dilerlarga so\'rov yuboring.',
+    'features' => 'Imkoniyatlar',
 ];

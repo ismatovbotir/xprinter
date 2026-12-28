@@ -276,8 +276,10 @@ class XprinterCatalogSeeder extends Seeder
             }
         }
 
-        // Master data owns specs: replace, don't accumulate.
-        ProductParameterValue::where('product_id', $product->id)->delete();
+        // Master data owns these parameters: replace, don't accumulate. Others (linerless, …) are kept.
+        ProductParameterValue::where('product_id', $product->id)
+            ->whereIn('parameter_value_id', ParameterValue::whereIn('parameter_id', collect($this->parameters)->pluck('id'))->select('id'))
+            ->delete();
         foreach (array_unique($ids) as $id) {
             ProductParameterValue::create(['product_id' => $product->id, 'parameter_value_id' => $id]);
         }

@@ -29,8 +29,27 @@ class FreshInstallTest extends TestCase
         $this->assertSame(24, Product::where('slug', 'xp-mp10-b')->sole()->units()->sole()->quantity);
         $this->get(route('home'))->assertOk()->assertSee(__('front.parts_title'));
 
+        // Linerless: a filter in label sections, ticked models only, none where it would not narrow the list.
+        $linerless = Parameter::whereHas('translations', fn ($q) => $q->where('name', 'Linerless printing'))->sole();
+        $name = 'Tagliksiz etiketka (linerless)';
+        foreach (['label-printers', 'label-3inch'] as $slug) {
+            $this->get(route('catalog.category', $slug))->assertOk()->assertSee($name);
+            $products = $this->get(route('catalog.category', ['slug' => $slug, 'has' => [$linerless->id]]))->assertOk()->viewData('products');
+            $this->assertEqualsCanonicalizing(['XP-Q302F', 'XP-Q303F'], $products->pluck('model_number')->all());
+        }
+        foreach (['linerless-printers', 'label-4inch', 'receipt-printers', 'wristband-printers'] as $slug) {
+            $this->get(route('catalog.category', $slug))->assertOk()->assertDontSee($name);
+        }
+        $this->get(route('catalog.category', ['slug' => 'label-printers', 'has' => 'abc']))->assertOk();
+        $this->get(route('products.show', ['linerless-printers', 'xp-q302f']))->assertOk()->assertSee($name);
+
+        $extra = Product::where('slug', 'xp-q304f')->sole();
+        $extra->parameterValues()->attach($linerless->yesValueId());
+
         $units = ProductUnit::count();
         $this->seed();
         $this->assertSame($units, ProductUnit::count());
+        $this->assertSame(1, $extra->parameterValues()->where('parameter_id', $linerless->id)->count());   // the admin's "Yes" is kept
+        $this->assertSame(1, Parameter::whereHas('translations', fn ($q) => $q->where('name', 'Linerless printing'))->count());
     }
 }

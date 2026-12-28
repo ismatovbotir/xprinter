@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Parameter;
 use App\Models\Product;
 use App\Services\DailyStats;
 use App\Services\PageViews;
@@ -10,6 +11,7 @@ use App\Services\Pricing;
 use App\Services\ProductDatasheet;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class CatalogController extends Controller
@@ -53,12 +55,16 @@ class CatalogController extends Controller
         // Parts are looked for by printer: "what fits my XP-365B?"
         $printers = $activeCategory->isPart() ? Product::whereHas('fittingParts')->orderBy('model_number')->get(['id', 'slug', 'model_number']) : collect();
         $printer = $printers->firstWhere('slug', $request->query('printer'));
+        $features = $this->features($request, $activeCategory);
         $search         = $this->searchTerm($request, 'search');
         $sort           = $request->input('sort', 'stock');
 
         $products = Product::with(['translations', 'category.translations'])
             ->inCategories($activeCategory->selfAndChildIds())
             ->when($printer, fn ($q) => $q->whereHas('fits', fn ($f) => $f->whereKey($printer->id)))
+            ->tap(fn ($q) => $features->where('active', true)->each(
+                fn (array $f) => $q->whereHas('parameterValues', fn ($v) => $v->whereKey($f['value']))
+            ))
             // Grouped so the OR doesn't escape the category filter.
             ->when($search, fn($q) => $q->where(fn($w) =>
                 $w->where('model_number', 'like', "%{$search}%")
@@ -79,7 +85,32 @@ class CatalogController extends Controller
         DailyStats::search($request, 'search', $search, $products->total());
         $priceSummaries = Pricing::summaries($products->pluck('id')->all());
 
-        return view('catalog.index', compact('products', 'categories', 'activeCategory', 'search', 'sort', 'priceSummaries', 'printers', 'printer'));
+        return view('catalog.index', compact('products', 'categories', 'activeCategory', 'search', 'sort', 'priceSummaries', 'printers', 'printer', 'features'));
+    }
+
+    /**
+     * Checkboxes of a section: its yes/no parameters (linerless, auto-cutter). One that every model
+     * or no model here has would not narrow the list, so it is left out unless it is ticked.
+     *
+     * @return Collection<int, array{id: int, name: string, value: int, count: int, active: bool}>
+     */
+    private function features(Request $request, Category $category): Collection
+    {
+        $ticked = array_filter((array) $request->query('has'), 'is_scalar');
+        $here = fn () => Product::inCategories($category->selfAndChildIds());
+        $total = $here()->count();
+
+        return $category->parameters()->where('type', 'boolean')->with('translations')->get()
+            ->map(function (Parameter $p) use ($ticked, $here) {
+                $yes = $p->yesValueId();
+
+                return [
+                    'id' => $p->id, 'name' => $p->name(), 'value' => (int) $yes,
+                    'count' => $yes ? $here()->whereHas('parameterValues', fn ($q) => $q->whereKey($yes))->count() : 0,
+                    'active' => in_array((string) $p->id, array_map('strval', $ticked), true),
+                ];
+            })
+            ->filter(fn (array $f) => $f['active'] || ($f['count'] > 0 && $f['count'] < $total))->values();
     }
 
     public function show(Request $request, string $category, string $slug): View

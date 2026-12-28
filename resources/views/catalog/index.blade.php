@@ -85,6 +85,19 @@
         </div>
         @endif
 
+        @if(($features ?? collect())->isNotEmpty())
+        <fieldset class="cat-sort">
+          <legend class="cat-sidebar-title">{{ __('front.features') }}</legend>
+          @foreach($features as $feature)
+          <label class="cat-sort-option {{ $feature['active'] ? 'active' : '' }}">
+            <input type="checkbox" name="has[]" value="{{ $feature['id'] }}" @checked($feature['active']) onchange="this.form.submit()">
+            {{ $feature['name'] }}
+            <span class="ml-auto font-mono text-xs text-muted">{{ $feature['count'] }}</span>
+          </label>
+          @endforeach
+        </fieldset>
+        @endif
+
         <fieldset class="cat-sort">
           <legend class="cat-sidebar-title">{{ __('catalog.sort') }}</legend>
           @foreach(['stock' => __('front.sort_stock'), 'newest' => __('catalog.sort_newest'), 'name' => __('catalog.sort_name'), 'model' => __('catalog.sort_model')] as $val => $label)

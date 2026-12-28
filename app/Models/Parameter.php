@@ -21,6 +21,17 @@ class Parameter extends Model
         return $this->hasMany(ParameterValue::class);
     }
 
+    /** "Yes" of a yes/no parameter; the panel creates its two values by itself. */
+    public function yesValueId(): ?int
+    {
+        return $this->values()->whereHas('translations', fn ($q) => $q->where('lang', 'en')->where('name', 'Yes'))->value('id');
+    }
+
+    public function name(): string
+    {
+        return ($this->translations->firstWhere('lang', app()->getLocale()) ?? $this->translations->firstWhere('lang', 'uz'))?->name ?? '';
+    }
+
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(Category::class, 'category_parameters')->withPivot('sort_order', 'is_variant');
