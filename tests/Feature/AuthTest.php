@@ -11,6 +11,27 @@ class AuthTest extends TestCase
 {
     use RefreshDatabase, MakesCompanies;
 
+    public function test_admin_hears_about_a_new_registration(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+        $admin = $this->makeUser('admin', null, ['telegram_chat_id' => '900']);
+        $data = ['name' => 'Dilshod', 'last_name' => 'Karimov', 'phone' => '90 123-45-67', 'email' => 'dilshod@example.com',
+            'password' => 'Str0ng-pass-91!', 'password_confirmation' => 'Str0ng-pass-91!', 'lang' => 'uz'];
+
+        $this->post('/register', ['phone' => 'x'] + $data)->assertSessionHasErrors('phone');
+        \Illuminate\Support\Facades\Notification::assertNothingSent();
+
+        $this->post('/register', $data);
+        $user = User::where('email', 'dilshod@example.com')->sole();
+        \Illuminate\Support\Facades\Notification::assertSentTo($admin, \App\Notifications\NewRegistration::class, function ($n, $channels) use ($admin, $user) {
+            $text = $n->toTelegram($admin);
+
+            return in_array(\App\Notifications\Channels\TelegramChannel::class, $channels, true)
+                && str_contains($text, 'Dilshod Karimov') && str_contains($text, '+998901234567') && str_contains($text, route('admin.users.edit', $user))
+                && $n->toMail($admin)->actionUrl === route('admin.users.edit', $user);
+        });
+    }
+
     public function test_registration_creates_owner_and_sends_to_onboarding(): void
     {
         $response = $this->post('/register', [

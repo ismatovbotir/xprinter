@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Notifications\NewRegistration;
 use App\Rules\UzPhone;
 use App\Services\Leads;
 use App\Services\TelegramAccountOffer;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 
@@ -57,6 +59,7 @@ class RegisterController extends Controller
             'lang'     => $data['lang'] ?? 'uz',
         ]);
         TelegramAccountOffer::send($user);
+        Notification::send(User::where('role', 'admin')->get(), new NewRegistration($user));
 
         return $user;
     }
