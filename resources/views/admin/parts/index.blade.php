@@ -65,7 +65,7 @@
         @foreach($rootParts as $part)
         <tr>
           <td class="font-mono text-xs font-bold text-ink">{{ $part->model_number }}</td>
-          <td class="text-ink">{{ $part->translations->firstWhere('lang', 'uz')?->name ?? '—' }}</td>
+          <td class="text-ink">{{ $part->translations->firstWhere('lang', 'uz')?->name ?? '—' }} @unless($part->is_published)<span class="rounded-md bg-bg-soft px-2 py-0.5 text-xs font-semibold text-muted">Qoralama</span>@endunless</td>
           <td class="text-[13px] text-muted">{{ $part->category->name('uz') }}</td>
           <td class="text-[13px]">
             @if($part->fits->isEmpty())

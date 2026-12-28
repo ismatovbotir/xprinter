@@ -74,7 +74,7 @@ class PartWizard extends Component
     #[Computed]
     public function existing()
     {
-        return Product::where('category_id', (int) $this->categoryId)->with('translations')->orderBy('model_number')->get();
+        return Product::published()->where('category_id', (int) $this->categoryId)->with('translations')->orderBy('model_number')->get();
     }
 
     #[Computed]
@@ -126,7 +126,7 @@ class PartWizard extends Component
             'article' => trim($this->article) ?: null,
             'note' => trim($this->note) ?: null,
             'photo' => $this->photo->store('products', 'public'),
-            'printer_ids' => Product::printers()->whereIn('products.id', array_map('intval', $this->fits))->pluck('id')->all(),
+            'printer_ids' => Product::published()->printers()->whereIn('products.id', array_map('intval', $this->fits))->pluck('id')->all(),
         ] + ($this->hasPriceStep ? [
             'currency' => $this->currency,
             'price_retail' => (int) $this->retail,
@@ -150,7 +150,7 @@ class PartWizard extends Component
                 'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             ],
             3 => ['fits' => ['required', 'array', 'max:1000', function ($attribute, $value, $fail) {
-                if (! Product::printers()->whereIn('products.id', array_map('intval', $value))->exists()) {
+                if (! Product::published()->printers()->whereIn('products.id', array_map('intval', $value))->exists()) {
                     $fail(__('part_flow.choose_printer'));
                 }
             }]],

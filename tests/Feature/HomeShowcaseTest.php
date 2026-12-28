@@ -19,7 +19,7 @@ class HomeShowcaseTest extends TestCase
 
     private function product(string $model, Category $cat): Product
     {
-        $p = Product::create(['category_id' => $cat->id, 'slug' => strtolower($model), 'model_number' => $model]);
+        $p = Product::create(['is_published' => true, 'category_id' => $cat->id, 'slug' => strtolower($model), 'model_number' => $model]);
         $p->translations()->create(['lang' => 'uz', 'name' => "Printer {$model}", 'description' => '']);
 
         return $p;

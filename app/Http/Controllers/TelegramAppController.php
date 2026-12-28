@@ -20,7 +20,7 @@ class TelegramAppController extends Controller
             $activeCategory = Category::where('slug', $slug)->first();
 
             if ($activeCategory) {
-                $products = Product::with(['translations', 'photos'])
+                $products = Product::published()->with(['translations', 'photos'])
                     ->inCategories($activeCategory->selfAndChildIds())
                     ->get();
             }

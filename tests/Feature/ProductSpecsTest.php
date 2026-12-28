@@ -37,7 +37,7 @@ class ProductSpecsTest extends TestCase
         $cat->parameters()->attach($speed->id, ['sort_order' => 2, 'is_variant' => false]);
         $cat->parameters()->attach($iface->id, ['sort_order' => 0, 'is_variant' => true]);
 
-        $p = Product::create(['category_id' => $cat->id, 'slug' => 'xp-q890k', 'model_number' => 'XP-Q890K']);
+        $p = Product::create(['is_published' => true, 'category_id' => $cat->id, 'slug' => 'xp-q890k', 'model_number' => 'XP-Q890K']);
         // Inserted out of order on purpose.
         $p->parameterValues()->attach([$s250->id, $usbLan->id, $w80->id, $usb->id]);
 

@@ -19,13 +19,13 @@ class KnowledgeBase
     /** @return array<int, array> */
     public function products(string $lang): array
     {
-        return Cache::remember("chatbot:products:{$lang}", self::TTL, fn () => Product::with([
+        return Cache::remember("chatbot:products:{$lang}", self::TTL, fn () => Product::published()->with([
             'translations',
             'category.translations',
             'parameterValues.translations',
             'parameterValues.parameter.translations',
             'files',
-            'fits:id,model_number',
+            'fits' => fn ($q) => $q->published(),
             'companyProducts' => fn ($q) => $q->where('is_available', true)
                 ->whereHas('company', fn ($c) => $c->listed())
                 ->with('company:id,name,brand,slug,phone'),

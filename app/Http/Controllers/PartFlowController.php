@@ -18,7 +18,7 @@ class PartFlowController extends Controller
 
         return view('parts.index', [
             'panel' => $user->isProducer() ? 'producer' : 'marketplace',
-            'parts' => Product::whereIn('category_id', Category::partIds())->with(['translations', 'category.translations', 'fits'])->orderBy('model_number')->get(),
+            'parts' => Product::published()->whereIn('category_id', Category::partIds())->with(['translations', 'category.translations', 'fits'])->orderBy('model_number')->get(),
             'listed' => $user->company?->companyProducts()->pluck('product_id')->flip() ?? collect(),
             'requests' => PartRequest::with('category.translations')
                 ->when($user->company_id, fn ($q) => $q->where('company_id', $user->company_id), fn ($q) => $q->whereNull('company_id'))

@@ -179,7 +179,7 @@ class CatalogSeeder extends Seeder
 
             $product = Product::firstOrCreate(
                 ['slug' => Str::slug($def['model'])],
-                ['category_id' => $category->id, 'model_number' => $def['model']]
+                ['category_id' => $category->id, 'model_number' => $def['model'], 'is_published' => true]
             );
             $product->update(['category_id' => $category->id, 'model_number' => $def['model']]);
 

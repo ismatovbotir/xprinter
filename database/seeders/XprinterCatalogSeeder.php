@@ -173,7 +173,8 @@ class XprinterCatalogSeeder extends Seeder
     private function seedProduct(array $def): Product
     {
         $category = $this->categories[$def['category']];
-        $product  = $this->findProduct($def['model']) ?? new Product(['slug' => $this->uniqueSlug($def['model'])]);
+        // The starter catalog is ready to show; a product the admin has hidden stays hidden on a repeat run.
+        $product  = $this->findProduct($def['model']) ?? new Product(['slug' => $this->uniqueSlug($def['model']), 'is_published' => true]);
 
         $product->fill([
             'category_id'  => $category->id,

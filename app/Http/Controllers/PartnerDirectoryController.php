@@ -51,7 +51,7 @@ class PartnerDirectoryController extends Controller
         $partner = self::publicQuery()
             ->with([
                 'contacts',
-                'companyProducts' => fn ($q) => $q->where('is_available', true)
+                'companyProducts' => fn ($q) => $q->where('is_available', true)->whereHas('product', fn ($p) => $p->published())
                     ->with('product.translations', 'product.category.translations', 'variantValues.parameter.translations', 'variantValues.parameterValue.translations'),
             ])
             ->where('slug', $slug)
@@ -69,7 +69,7 @@ class PartnerDirectoryController extends Controller
             ->listed()
             ->select(['id', 'name', 'brand', 'slug', 'logo', 'phone', 'types', 'vat_status', 'manufacturer_status'])
             ->with(['addresses.city.translations', 'addresses.city.region.translations'])
-            ->withCount(['companyProducts as products_count' => fn ($q) => $q->where('is_available', true)])
+            ->withCount(['companyProducts as products_count' => fn ($q) => $q->where('is_available', true)->whereHas('product', fn ($p) => $p->published())])
             ->orderByRaw("CASE manufacturer_status WHEN 'authorized_distributor' THEN 0 WHEN 'authorized_partner' THEN 1 ELSE 2 END")
             ->orderByRaw('COALESCE(brand, name)');
     }

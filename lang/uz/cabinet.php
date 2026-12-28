@@ -100,6 +100,7 @@ return [
     'product' => 'Mahsulot',
     'category' => 'Kategoriya',
     'unavailable' => 'Yo\'q',
+    'product_hidden' => 'Platforma bu mahsulotni saytdan vaqtincha yashirgan, xaridorlar uni ko\'rmaydi',
     'leads_sub' => 'Xaridorlar saytdan yuborgan so\'rovlar. Tez qo\'ng\'iroq qilgan diler mijozni yutadi.',
     'open_leads_text' => 'Xaridor viloyatdagi istalgan dilerni so\'radi. Birinchi qabul qilgan diler kontaktni oladi.',
     'when' => 'Qachon',

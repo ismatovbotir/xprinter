@@ -78,15 +78,16 @@ class Category extends Model
     /**
      * Root categories with their children and product counts, cached as 'catalog.categories'.
      * A count covers the category, its subcategories and extra listings (category_product),
-     * each product counted once.
+     * each published product counted once.
      */
     public static function tree(): Collection
     {
         return Cache::remember('catalog.categories', 3600, function () {
             $all = static::with('translations')->orderBy('sort_order')->orderBy('id')->get();
 
-            $byCategory = DB::table('products')->select('category_id', 'id as product_id')->get()
-                ->concat(DB::table('category_product')->select('category_id', 'product_id')->get())
+            $byCategory = DB::table('products')->where('is_published', true)->select('category_id', 'id as product_id')->get()
+                ->concat(DB::table('category_product')->join('products', 'products.id', '=', 'category_product.product_id')
+                    ->where('products.is_published', true)->select('category_product.category_id', 'category_product.product_id')->get())
                 ->groupBy('category_id')
                 ->map(fn ($rows) => $rows->pluck('product_id'));
 

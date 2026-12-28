@@ -36,9 +36,9 @@ class DriversTest extends TestCase
         $r80     = Category::create(['slug' => 'receipt-80mm', 'parent_id' => $receipt->id]);
         $label   = Category::create(['slug' => 'label-printers']);
 
-        $q890 = Product::create(['category_id' => $r80->id, 'slug' => 'xp-q890k', 'model_number' => 'XP-Q890K']);
-        $l420 = Product::create(['category_id' => $label->id, 'slug' => 'xp-420b', 'model_number' => 'XP-420B']);
-        Product::create(['category_id' => $label->id, 'slug' => 'xp-nofiles', 'model_number' => 'XP-NOFILES']);
+        $q890 = Product::create(['is_published' => true, 'category_id' => $r80->id, 'slug' => 'xp-q890k', 'model_number' => 'XP-Q890K']);
+        $l420 = Product::create(['is_published' => true, 'category_id' => $label->id, 'slug' => 'xp-420b', 'model_number' => 'XP-420B']);
+        Product::create(['is_published' => true, 'category_id' => $label->id, 'slug' => 'xp-nofiles', 'model_number' => 'XP-NOFILES']);
 
         $q890->files()->attach($this->file('pos-driver', ['windows'])->id, ['type' => 'driver', 'language' => 'en']);
         $l420->files()->attach($this->file('label-driver', ['windows'])->id, ['type' => 'driver', 'language' => 'en']);
@@ -58,7 +58,7 @@ class DriversTest extends TestCase
     public function test_model_page_groups_files_by_type_and_filters_by_os(): void
     {
         $cat = Category::create(['slug' => 'receipt-printers']);
-        $p   = Product::create(['category_id' => $cat->id, 'slug' => 'xp-q890k', 'model_number' => 'XP-Q890K']);
+        $p   = Product::create(['is_published' => true, 'category_id' => $cat->id, 'slug' => 'xp-q890k', 'model_number' => 'XP-Q890K']);
 
         $p->files()->attach($this->file('Windows driver', ['windows'])->id, ['type' => 'driver', 'language' => 'en']);
         $p->files()->attach($this->file('Android SDK', ['android'])->id, ['type' => 'sdk', 'language' => 'en']);
@@ -80,7 +80,7 @@ class DriversTest extends TestCase
     public function test_model_without_files_shows_empty_state_and_unknown_model_404s(): void
     {
         $cat = Category::create(['slug' => 'receipt-printers']);
-        Product::create(['category_id' => $cat->id, 'slug' => 'xp-58iih', 'model_number' => 'XP-58IIH']);
+        Product::create(['is_published' => true, 'category_id' => $cat->id, 'slug' => 'xp-58iih', 'model_number' => 'XP-58IIH']);
 
         $this->get(route('support.drivers.show', 'xp-58iih'))->assertOk()->assertSee('Telegram');
         $this->get(route('support.drivers.show', 'nope'))->assertNotFound();
@@ -104,7 +104,7 @@ class DriversTest extends TestCase
     public function test_support_home_and_sitemap_link_to_drivers(): void
     {
         $cat = Category::create(['slug' => 'receipt-printers']);
-        $p   = Product::create(['category_id' => $cat->id, 'slug' => 'xp-q890k', 'model_number' => 'XP-Q890K']);
+        $p   = Product::create(['is_published' => true, 'category_id' => $cat->id, 'slug' => 'xp-q890k', 'model_number' => 'XP-Q890K']);
         $p->files()->attach($this->file('pos-driver')->id, ['type' => 'driver', 'language' => 'en']);
 
         $this->get(route('support.index'))->assertOk()->assertSee(route('support.drivers.index'));

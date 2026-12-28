@@ -74,6 +74,7 @@ trait MakesCompanies
             'category_id'  => $category->id,
             'slug'         => "xp-test-{$n}",
             'model_number' => "XP-TEST-{$n}",
+            'is_published' => true,
         ]);
     }
 

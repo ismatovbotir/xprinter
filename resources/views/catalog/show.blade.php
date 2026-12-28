@@ -78,7 +78,19 @@
 <script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>$breadcrumbs], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}</script>
 @endpush
 
+@unless($product->is_published)
+@section('robots', 'noindex, nofollow')
+@endunless
+
 @section('content')
+@unless($product->is_published)
+<div class="container pt-5">
+  <div class="rounded-xl border border-line bg-bg-blue px-5 py-3 text-sm text-ink" role="status">
+    <b>Qoralama.</b> Bu sahifani faqat administrator ko'radi.
+    <a href="{{ route('admin.products.edit', $product) }}" class="font-semibold text-blue">Tahrirlash</a>
+  </div>
+</div>
+@endunless
 
 @php
   $productName = $trans?->name ?? $product->model_number;

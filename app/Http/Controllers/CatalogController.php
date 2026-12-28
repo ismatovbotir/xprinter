@@ -22,7 +22,7 @@ class CatalogController extends Controller
         $search = $this->searchTerm($request, 'search');
         $sort   = $request->input('sort', 'stock');
 
-        $products = Product::with(['translations', 'category.translations'])
+        $products = Product::published()->with(['translations', 'category.translations'])
             // Grouped so the OR doesn't escape the category filter.
             ->when($search, fn($q) => $q->where(fn($w) =>
                 $w->where('model_number', 'like', "%{$search}%")
@@ -53,13 +53,13 @@ class CatalogController extends Controller
         $activeCategory = Category::with(['translations', 'parent.translations'])->where('slug', $slug)->firstOrFail();
 
         // Parts are looked for by printer: "what fits my XP-365B?"
-        $printers = $activeCategory->isPart() ? Product::whereHas('fittingParts')->orderBy('model_number')->get(['id', 'slug', 'model_number']) : collect();
+        $printers = $activeCategory->isPart() ? Product::published()->whereHas('fittingParts', fn ($q) => $q->published())->orderBy('model_number')->get(['id', 'slug', 'model_number']) : collect();
         $printer = $printers->firstWhere('slug', $request->query('printer'));
         $features = $this->features($request, $activeCategory);
         $search         = $this->searchTerm($request, 'search');
         $sort           = $request->input('sort', 'stock');
 
-        $products = Product::with(['translations', 'category.translations'])
+        $products = Product::published()->with(['translations', 'category.translations'])
             ->inCategories($activeCategory->selfAndChildIds())
             ->when($printer, fn ($q) => $q->whereHas('fits', fn ($f) => $f->whereKey($printer->id)))
             ->tap(fn ($q) => $features->where('active', true)->each(
@@ -97,7 +97,7 @@ class CatalogController extends Controller
     private function features(Request $request, Category $category): Collection
     {
         $ticked = array_filter((array) $request->query('has'), 'is_scalar');
-        $here = fn () => Product::inCategories($category->selfAndChildIds());
+        $here = fn () => Product::published()->inCategories($category->selfAndChildIds());
         $total = $here()->count();
 
         return $category->parameters()->where('type', 'boolean')->with('translations')->get()
@@ -127,10 +127,13 @@ class CatalogController extends Controller
             'units',
             'category.parent',
         ])->where('slug', $slug)->firstOrFail();
+        abort_unless($product->visibleTo($request->user()), 404);
 
-        PageViews::record($request, 'product', $product->id);
+        if ($product->is_published) {
+            PageViews::record($request, 'product', $product->id);
+        }
 
-        $related = Product::with(['translations', 'category.translations'])
+        $related = Product::published()->with(['translations', 'category.translations'])
             ->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
             ->sellingFirst()
@@ -138,8 +141,8 @@ class CatalogController extends Controller
             ->get();
 
         // Part page: the printers it fits. Printer page: its accessories and spare parts.
-        $fits = $product->isPart() ? $product->fits()->with('category')->get() : collect();
-        $partGroups = $product->isPart() ? collect() : $product->fittingParts()
+        $fits = $product->isPart() ? $product->fits()->published()->with('category')->get() : collect();
+        $partGroups = $product->isPart() ? collect() : $product->fittingParts()->published()
             ->with(['translations', 'category.translations', 'category.parent'])->get()
             ->groupBy(fn (Product $p) => $p->category->parent?->slug ?? $p->category->slug)->sortKeys();
 
@@ -167,6 +170,7 @@ class CatalogController extends Controller
             'translations', 'photos', 'category.translations', 'category.parameters',
             'parameterValues.parameter.translations', 'parameterValues.translations', 'leaflets',
         ])->where('slug', $slug)->firstOrFail();
+        abort_unless($product->visibleTo($request->user()), 404);
         $lang = in_array($request->query('lang'), ProductDatasheet::LANGS, true) ? $request->query('lang') : app()->getLocale();
 
         return response()->json(ProductDatasheet::data($product, $lang))->header('X-Robots-Tag', 'noindex');

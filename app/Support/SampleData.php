@@ -54,7 +54,7 @@ class SampleData
         return Model::withoutEvents(function () use ($role, $lang) {
             $company = $this->companies();
             $this->users($lang);
-            $products = Product::printers()->orderByRaw('photo is null')->orderBy('id')->limit(3)->get();
+            $products = Product::published()->printers()->orderByRaw('photo is null')->orderBy('id')->limit(3)->get();
             $region = $this->address($company);
             $this->assortment($company, $products);
             $this->requests($company, $products, $region);

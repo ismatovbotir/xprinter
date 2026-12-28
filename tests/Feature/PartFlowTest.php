@@ -79,6 +79,7 @@ class PartFlowTest extends TestCase
         $this->publish($request);
         $part = Product::where('model_number', 'HEAD-365')->sole();
         $this->assertSame(['approved', $part->id], [$request->fresh()->status, $request->fresh()->product_id]);
+        $this->assertTrue($part->fresh()->is_published);
         $this->assertSame([$this->printer->id], $part->fits->pluck('id')->all());
         $this->assertSame(300000, $owner->company->companyProducts()->sole()->showcase_price);
         Notification::assertSentTo($owner, PartReviewed::class, fn ($n) => $n->listed);

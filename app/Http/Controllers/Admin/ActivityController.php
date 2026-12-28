@@ -33,7 +33,7 @@ class ActivityController extends Controller
 
         $activities = $query->paginate(50)->withQueryString();
 
-        $logs   = ['companies', 'assortiment', 'prices', 'serials', 'users'];
+        $logs   = ['companies', 'products', 'assortiment', 'prices', 'serials', 'users'];
         $events = ['created', 'updated', 'deleted'];
 
         return view('admin.activity.index', compact('activities', 'logs', 'events'));

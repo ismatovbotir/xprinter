@@ -37,12 +37,12 @@ class DriverController extends Controller
 
         // Top-level category tabs, only those with at least one model that has files.
         $tabs = Category::tree()
-            ->filter(fn (Category $root) => Product::whereHas('files')->inCategories($root->selfAndChildIds())->exists())
+            ->filter(fn (Category $root) => Product::published()->whereHas('files')->inCategories($root->selfAndChildIds())->exists())
             ->values();
 
         $active = $request->filled('category') ? $tabs->firstWhere('slug', $request->query('category')) : null;
 
-        $products = Product::printers()->with(['translations', 'category.translations'])
+        $products = Product::published()->printers()->with(['translations', 'category.translations'])
             // A search also finds models that have no files of their own but are covered by a driver type.
             ->when($q === '' || $allDrivers->isEmpty(), fn (Builder $b) => $b->whereHas('files'))
             ->withCount('files')
@@ -56,8 +56,8 @@ class DriverController extends Controller
 
         DailyStats::search($request, 'help', $q, $products->total() + $drivers->count());
 
-        $popular = File::whereHas('products')
-            ->with('products')
+        $popular = File::whereHas('products', fn ($p) => $p->published())
+            ->with(['products' => fn ($p) => $p->published()])
             ->where('download_count', '>', 0)
             ->orderByDesc('download_count')
             ->limit(6)
@@ -68,7 +68,7 @@ class DriverController extends Controller
 
     public function show(Request $request, string $slug): View
     {
-        $product = Product::with(['translations', 'category.translations', 'category.parent', 'files'])
+        $product = Product::published()->with(['translations', 'category.translations', 'category.parent', 'files'])
             ->where('slug', $slug)
             ->firstOrFail();
 

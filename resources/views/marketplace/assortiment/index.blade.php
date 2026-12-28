@@ -53,6 +53,9 @@
                     <td>
                         <div style="font-weight:600;color:var(--ink);font-size:14px">{{ $name }}</div>
                         <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:2px">{{ $item->product->model_number }}</div>
+                        @unless($item->product->is_published)
+                        <div class="mt-1 text-xs font-semibold text-orange">{{ __('cabinet.product_hidden') }}</div>
+                        @endunless
                         @if($item->variantValues->isNotEmpty())
                         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
                             @foreach($item->variantValues as $variant)

@@ -61,8 +61,8 @@ class CatalogFeedController extends Controller
 
     private function products(): array
     {
-        return Product::with([
-            'category', 'categories:id,slug', 'translations', 'photos', 'fits:id,slug', 'units',
+        return Product::published()->with([
+            'category', 'categories:id,slug', 'translations', 'photos', 'units', 'fits' => fn ($q) => $q->published(),
             'parameterValues.translations', 'parameterValues.parameter.translations',
         ])->orderBy('id')->get()->map(fn (Product $p) => [
             'id'          => $p->id,

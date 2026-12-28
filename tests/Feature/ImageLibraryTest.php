@@ -35,7 +35,7 @@ class ImageLibraryTest extends TestCase
 
     private function productWithPhotos(string $model, array $paths): Product
     {
-        $p = Product::create(['category_id' => $this->category->id, 'slug' => strtolower($model), 'model_number' => $model, 'photo' => $paths[0] ?? null]);
+        $p = Product::create(['is_published' => true, 'category_id' => $this->category->id, 'slug' => strtolower($model), 'model_number' => $model, 'photo' => $paths[0] ?? null]);
         foreach ($paths as $i => $path) {
             $p->photos()->create(['path' => $path, 'sort_order' => $i]);
         }
@@ -103,6 +103,53 @@ class ImageLibraryTest extends TestCase
         $this->assertSame($paths, $product->photos()->pluck('path')->all());
         $this->assertSame($paths[0], $product->photo);
         $this->assertCount(4, Storage::disk('public')->files('products'));
+    }
+
+    public function test_deleting_one_or_selected_images_removes_files_and_product_links(): void
+    {
+        [$main, $second, $free, $mine] = array_map(fn ($n) => $this->image("{$n}.png"), ['main', 'second', 'free', 'mine']);
+        $p = $this->productWithPhotos('XP-A', [$main, $second]);
+
+        $c = Livewire::test(ImageLibrary::class)->call('show', exclude: [$mine])
+            ->call('askDelete', $free)->assertSet('deleting', [$free])->assertDontSee('ulardan ham olib tashlanadi');
+        Storage::disk('public')->assertExists($free);   // nothing is deleted before the answer
+        $c->call('cancelDelete')->assertSet('deleting', []);
+        $c->call('deleteConfirmed');
+        Storage::disk('public')->assertExists($free);
+
+        $c->call('toggle', $main)->call('toggle', $free)->call('askDelete')
+            ->assertSee('ulardan ham olib tashlanadi')->assertSee('XP-A')
+            ->call('deleteConfirmed')
+            ->assertSet('selected', [])->assertSet('deleting', [])->assertSee("2 ta rasm o'chirildi");
+
+        Storage::disk('public')->assertMissing([$main, $free]);
+        Storage::disk('public')->assertExists([$second, $mine]);
+        $this->assertSame($second, $p->fresh()->photo);
+        $this->assertSame([$second], $p->photos()->pluck('path')->all());
+    }
+
+    public function test_delete_refuses_files_outside_the_library_current_product_and_pending_parts(): void
+    {
+        $mine = $this->image('mine.png');
+        $part = $this->image('part.png');
+        Storage::disk('public')->put('banners/x.png', 'x');
+        \App\Models\PartRequest::create(['category_id' => $this->category->id, 'name' => 'Cutter', 'photo' => $part, 'printer_ids' => [], 'status' => 'pending']);
+
+        Livewire::test(ImageLibrary::class)->call('show', exclude: [$mine])
+            ->set('deleting', [$mine, $part, 'banners/x.png', 'products/../banners/x.png'])
+            ->call('deleteConfirmed')->assertSee('tekshiruv kutayotgan');
+
+        Storage::disk('public')->assertExists([$mine, $part, 'banners/x.png']);
+    }
+
+    public function test_select_shown_takes_all_unused_images(): void
+    {
+        $used = $this->image('used.png');
+        $free = [$this->image('f1.png'), $this->image('f2.png')];
+        $this->productWithPhotos('XP-A', [$used]);
+
+        $c = Livewire::test(ImageLibrary::class)->call('show')->set('unusedOnly', true)->call('selectShown');
+        $this->assertEqualsCanonicalizing($free, $c->get('selected'));
     }
 
     public function test_removing_shared_photo_keeps_file_used_elsewhere(): void

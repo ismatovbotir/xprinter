@@ -57,7 +57,7 @@ class PartnerDirectoryTest extends TestCase
     public function test_show_page_and_product_sellers_block(): void
     {
         $category = Category::create(['slug' => 'receipt']);
-        $product  = Product::create(['category_id' => $category->id, 'slug' => 'xp-q890k', 'model_number' => 'XP-Q890K']);
+        $product  = Product::create(['is_published' => true, 'category_id' => $category->id, 'slug' => 'xp-q890k', 'model_number' => 'XP-Q890K']);
         $seller   = $this->company(['brand' => 'Q Seller', 'manufacturer_status' => 'authorized_partner']);
         CompanyProduct::create(['company_id' => $seller->id, 'product_id' => $product->id, 'is_available' => true]);
 

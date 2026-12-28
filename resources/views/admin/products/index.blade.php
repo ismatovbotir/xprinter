@@ -6,17 +6,13 @@
 <div class="page-header">
   <div>
     <div class="page-title">Mahsulotlar <x-help-icon section="admin.products" /></div>
-    <div class="page-subtitle">Jami {{ $products->total() }} ta mahsulot</div>
+    <div class="page-subtitle">Jami {{ $products->total() }} ta mahsulot. @if($draftCount)<a href="{{ route('admin.products.index', ['status' => 'draft']) }}" class="font-semibold text-blue">Qoralamalar: {{ $draftCount }} ta</a>@endif</div>
   </div>
   <a href="{{ route('admin.products.create') }}" class="btn btn-primary">
     <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
     Mahsulot qo'shish
   </a>
 </div>
-
-@if(session('success'))
-<div class="alert alert-success" style="margin-bottom:16px">{{ session('success') }}</div>
-@endif
 
 <form method="GET" action="{{ route('admin.products.index') }}" class="filter-bar">
   <div class="filter-search">
@@ -31,7 +27,12 @@
     </option>
     @endforeach
   </select>
-  @if(request('search') || request('category_id'))
+  <select name="status" class="filter-select" onchange="this.form.submit()" aria-label="Holati">
+    <option value="">Barcha holatlar</option>
+    <option value="published" @selected(request('status') === 'published')>Chop etilgan</option>
+    <option value="draft" @selected(request('status') === 'draft')>Qoralama</option>
+  </select>
+  @if(request('search') || request('category_id') || request('status'))
     <a href="{{ route('admin.products.index') }}" class="btn btn-ghost">Tozalash</a>
   @endif
 </form>
@@ -45,6 +46,7 @@
           <th style="width:140px">Model</th>
           <th>Nomi (UZ)</th>
           <th style="width:160px">Kategoriya</th>
+          <th class="w-[190px]">Holati</th>
           <th style="width:80px"></th>
         </tr>
       </thead>
@@ -82,6 +84,15 @@
             </span>
           </td>
           <td>
+            <form method="POST" action="{{ route('admin.products.publish', $product) }}" class="flex flex-wrap items-center gap-2">
+              @csrf @method('PATCH')
+              <input type="hidden" name="published" value="{{ $product->is_published ? 0 : 1 }}">
+              <span class="rounded-md px-2 py-0.5 text-xs font-semibold {{ $product->is_published ? 'bg-blue-soft text-blue-deep' : 'bg-bg-soft text-muted' }}">{{ $product->is_published ? 'Chop etilgan' : 'Qoralama' }}</span>
+              <button type="submit" class="cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-blue underline"
+                      aria-label="{{ $product->model_number }}: {{ $product->is_published ? 'yashirish' : 'chop etish' }}">{{ $product->is_published ? 'Yashirish' : 'Chop etish' }}</button>
+            </form>
+          </td>
+          <td>
             <div class="actions-cell">
               <a href="{{ route('admin.products.leaflet.edit', $product) }}" title="PDF varaqa: {{ $product->leaflets_count ? 'tahrirlangan' : 'avtomatik' }}"
                  class="action-btn w-auto! px-2! text-[11px] font-bold no-underline {{ $product->leaflets_count ? 'text-blue!' : '' }}">PDF</a>
@@ -100,8 +111,8 @@
         </tr>
         @empty
         <tr>
-          <td colspan="5" style="text-align:center;color:var(--muted);padding:48px 20px">
-            @if(request('search') || request('category_id'))
+          <td colspan="6" style="text-align:center;color:var(--muted);padding:48px 20px">
+            @if(request('search') || request('category_id') || request('status'))
               Filtr bo'yicha mahsulot topilmadi
             @else
               Hali mahsulotlar qo'shilmagan

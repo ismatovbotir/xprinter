@@ -95,8 +95,8 @@ class SupportTest extends TestCase
     public function test_product_page_lists_articles_for_model_or_category(): void
     {
         $category = Category::create(['slug' => 'receipt-printers']);
-        $product  = Product::create(['category_id' => $category->id, 'slug' => 'xp-q890k', 'model_number' => 'XP-Q890K']);
-        $other    = Product::create(['category_id' => Category::create(['slug' => 'label-printers'])->id, 'slug' => 'xp-420b', 'model_number' => 'XP-420B']);
+        $product  = Product::create(['is_published' => true, 'category_id' => $category->id, 'slug' => 'xp-q890k', 'model_number' => 'XP-Q890K']);
+        $other    = Product::create(['is_published' => true, 'category_id' => Category::create(['slug' => 'label-printers'])->id, 'slug' => 'xp-420b', 'model_number' => 'XP-420B']);
 
         $byModel    = $this->article([], ['uz' => ['lang' => 'uz', 'title' => 'Model maqola', 'excerpt' => null, 'body' => '<p>x</p>']]);
         $byModel->products()->attach($product->id);

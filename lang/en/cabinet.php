@@ -100,6 +100,7 @@ return [
     'product' => 'Product',
     'category' => 'Category',
     'unavailable' => 'Out of stock',
+    'product_hidden' => 'The platform has hidden this product from the site for now, buyers do not see it',
     'leads_sub' => 'Requests buyers sent from the site. The dealer who calls first wins the customer.',
     'open_leads_text' => 'The buyer will take any dealer in the region. The first to accept gets the contact.',
     'when' => 'When',

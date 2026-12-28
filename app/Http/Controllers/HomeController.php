@@ -25,7 +25,7 @@ class HomeController extends Controller
         $categories = $categories->where('products_count', '>', 0)->values();
 
         $featured = Cache::remember('home.featured', 600, function () {
-            $candidates = Product::printers()->with(['translations', 'category.translations'])->sellingFirst()->latest()->limit(24)->get();
+            $candidates = Product::published()->printers()->with(['translations', 'category.translations'])->sellingFirst()->latest()->limit(24)->get();
             $sold = Pricing::summaries($candidates->pluck('id')->all());
 
             // On sale first, then models with a real photo; otherwise the query's order (most dealers, newest) stays.
@@ -58,7 +58,7 @@ class HomeController extends Controller
     private function categoryPhotos(Collection $categories): array
     {
         return Cache::remember('home.category-photos', 600, fn () => $categories->mapWithKeys(fn (Category $c) => [
-            $c->id => Product::inCategories($c->selfAndChildIds())->whereNotNull('photo')
+            $c->id => Product::published()->inCategories($c->selfAndChildIds())->whereNotNull('photo')
                 // Photos imported from the factory ("xpt-") are real; other early ones may be placeholders.
                 ->orderByRaw("CASE WHEN photo LIKE 'products/xpt-%' THEN 0 ELSE 1 END")
                 ->sellingFirst()->orderBy('id')->limit(4)->pluck('photo')
@@ -76,7 +76,7 @@ class HomeController extends Controller
             $heroIds     = $content->heroProductIds();
             $scenarioIds = $content->scenarioProductIds();
 
-            $products = Product::with([
+            $products = Product::published()->with([
                 'translations',
                 'category.translations',
             ])

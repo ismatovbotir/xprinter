@@ -8,13 +8,56 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class Product extends Model
 {
-    protected $fillable = ['category_id', 'slug', 'model_number', 'min_price', 'photo', 'video_url', 'source_url', 'specs'];
+    protected $fillable = ['category_id', 'slug', 'model_number', 'is_published', 'min_price', 'photo', 'video_url', 'source_url', 'specs'];
 
-    protected $casts = ['specs' => 'array'];
+    protected $casts = ['specs' => 'array', 'is_published' => 'boolean'];
+
+    /** A new product is a draft until the admin publishes it. */
+    protected $attributes = ['is_published' => false];
+
+    protected static function booted(): void
+    {
+        static::saved(function (self $product) {
+            if ($product->wasChanged('is_published')) {
+                self::forgetPublicCaches();
+                if (auth()->check()) {
+                    activity('products')->causedBy(auth()->user())->performedOn($product)
+                        ->log($product->is_published ? 'published' : 'unpublished');
+                }
+            } elseif ($product->wasRecentlyCreated && $product->is_published) {
+                self::forgetPublicCaches();
+            }
+        });
+        static::deleted(fn () => self::forgetPublicCaches());
+    }
+
+    /** Lists that are kept in cache for a while: a hidden product must leave them at once. */
+    public static function forgetPublicCaches(): void
+    {
+        Cache::forget('home.featured');
+        Cache::forget('sitemap.xml');
+        \App\Http\Controllers\HomeController::forgetShowcase();
+        foreach (['uz', 'ru', 'en'] as $lang) {
+            Cache::forget("chatbot:products:{$lang}");
+        }
+    }
+
+    /** What visitors, dealers and other systems see. Admin pages and serial numbers use every product. */
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('products.is_published', true);
+    }
+
+    /** The page of a draft opens for the admin only, as a preview. */
+    public function visibleTo(?User $user): bool
+    {
+        return $this->is_published || ($user?->isAdmin() ?? false);
+    }
 
     /** Extra categories the model is listed in, besides its primary one. */
     public function categories(): BelongsToMany
@@ -38,9 +81,9 @@ class Product extends Model
     }
 
     /** Printers for the "fits" picker: catalog section name in the current language => [id => model]. */
-    public static function printerGroups(): \Illuminate\Support\Collection
+    public static function printerGroups(bool $publishedOnly = true): \Illuminate\Support\Collection
     {
-        return static::printers()->with('category.translations')->orderBy('model_number')->get(['id', 'model_number', 'category_id'])
+        return static::printers()->when($publishedOnly, fn ($q) => $q->published())->with('category.translations')->orderBy('model_number')->get(['id', 'model_number', 'category_id'])
             ->groupBy(fn (self $p) => $p->category->name())->sortKeys()
             ->map(fn ($group) => $group->pluck('model_number', 'id'));
     }

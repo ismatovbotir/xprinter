@@ -32,7 +32,7 @@ class SitemapController extends Controller
                 ];
             }
 
-            foreach (Product::with('category')->get() as $product) {
+            foreach (Product::published()->with('category')->get() as $product) {
                 $urls[] = [
                     'loc'        => route('products.show', ['category' => $product->category->slug, 'slug' => $product->slug]),
                     'lastmod'    => $product->updated_at?->toAtomString(),
@@ -42,7 +42,7 @@ class SitemapController extends Controller
             }
 
             $urls[] = ['loc' => route('support.drivers.index'), 'priority' => '0.7', 'changefreq' => 'weekly'];
-            foreach (Product::whereHas('files')->get(['slug', 'updated_at']) as $product) {
+            foreach (Product::published()->whereHas('files')->get(['slug', 'updated_at']) as $product) {
                 $urls[] = [
                     'loc'        => route('support.drivers.show', $product->slug),
                     'lastmod'    => $product->updated_at?->toAtomString(),

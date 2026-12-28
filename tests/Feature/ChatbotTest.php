@@ -43,7 +43,7 @@ class ChatbotTest extends TestCase
             ['lang' => 'uz', 'name' => 'Chek printerlar'],
             ['lang' => 'ru', 'name' => 'Принтеры чеков'],
         ]);
-        $p = Product::create(['category_id' => $cat->id, 'slug' => 'xp-q890k', 'model_number' => 'XP-Q890K']);
+        $p = Product::create(['is_published' => true, 'category_id' => $cat->id, 'slug' => 'xp-q890k', 'model_number' => 'XP-Q890K']);
         $p->translations()->createMany([
             ['lang' => 'uz', 'name' => 'Chek printeri XP-Q890K', 'description' => '80 mm'],
             ['lang' => 'ru', 'name' => 'Чековый принтер XP-Q890K', 'description' => '80 мм'],

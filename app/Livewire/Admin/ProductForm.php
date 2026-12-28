@@ -45,6 +45,7 @@ class ProductForm extends Component
     public bool   $slugLocked  = false;
     public string $minPrice    = '';
     public string $videoUrl    = '';
+    public bool   $isPublished = false;
 
     // Content (translations)
     public string $nameUz        = '';
@@ -102,6 +103,7 @@ class ProductForm extends Component
             $this->slugLocked  = true;
             $this->minPrice    = $product->min_price ? (string) $product->min_price : '';
             $this->videoUrl    = (string) $product->video_url;
+            $this->isPublished = $product->is_published;
 
             $this->existingPhotos = $product->photos()->get()
                 ->map(fn(ProductPhoto $p) => ['id' => $p->id, 'url' => $p->url, 'path' => $p->path])
@@ -252,6 +254,8 @@ class ProductForm extends Component
             'slug'         => $this->slug,
             'min_price'    => $this->minPrice !== '' ? (int) $this->minPrice : null,
             'video_url'    => $this->videoUrl !== '' ? $this->videoUrl : null,
+            // Approving a suggested part tells its author that it is in the catalog, so it is published.
+            'is_published' => $this->partRequestId ? true : $this->isPublished,
         ];
 
         if ($this->productId) {
@@ -388,7 +392,7 @@ class ProductForm extends Component
     #[Computed]
     public function printerGroups()
     {
-        return Product::printerGroups();
+        return Product::printerGroups(publishedOnly: false);
     }
 
     #[Computed]

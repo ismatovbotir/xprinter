@@ -20,7 +20,7 @@ class SupportController extends Controller
         $results = null;
         if ($q !== '') {
             $results = KbArticle::published()
-                ->with(['translations', 'products'])
+                ->with(['translations', 'products' => fn ($p) => $p->published()])
                 ->search($q)
                 ->orderByDesc('views_count')
                 ->limit(30)
@@ -63,11 +63,11 @@ class SupportController extends Controller
         abort_unless(array_key_exists($type, KbArticle::TYPES), 404);
 
         $product = $request->filled('product')
-            ? Product::with('translations')->where('slug', $request->product)->first()
+            ? Product::published()->with('translations')->where('slug', $request->product)->first()
             : null;
 
         $articles = KbArticle::published()
-            ->with(['translations', 'products'])
+            ->with(['translations', 'products' => fn ($p) => $p->published()])
             ->ofType($type)
             ->when($product, fn ($q) => $q->forProduct($product))
             ->orderBy('sort_order')
@@ -81,7 +81,7 @@ class SupportController extends Controller
     public function show(string $slug): View
     {
         $article = KbArticle::published()
-            ->with(['translations', 'products.translations', 'products.category', 'files', 'category.translations'])
+            ->with(['translations', 'products' => fn ($p) => $p->published()->with(['translations', 'category']), 'files', 'category.translations'])
             ->where('slug', $slug)
             ->firstOrFail();
 

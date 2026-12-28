@@ -93,7 +93,7 @@ class DriverTypesTest extends TestCase
         $this->driver('AnyTool', 'all', ['windows'], 'utility');
         $root = Category::create(['slug' => 'receipt-printers']);
         $cat = Category::create(['slug' => 'receipt-80mm', 'parent_id' => $root->id]);
-        $product = Product::create(['category_id' => $cat->id, 'slug' => 'xp-q801k', 'model_number' => 'XP-Q801K']);
+        $product = Product::create(['is_published' => true, 'category_id' => $cat->id, 'slug' => 'xp-q801k', 'model_number' => 'XP-Q801K']);
 
         $this->get(route('support.drivers.index'))->assertOk()->assertSee('ReceiptWin')->assertSee('LabelMac')->assertSee('AnyTool')->assertDontSee('xprintertech.com');
         $this->get(route('support.drivers.index', ['type' => 'label']))->assertSee('LabelMac')->assertSee('AnyTool')->assertDontSee('ReceiptWin');

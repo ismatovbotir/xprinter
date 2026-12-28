@@ -68,7 +68,7 @@ class AssortimentController extends Controller
         $categories = Category::orderBy('sort_order')->with([
             'translations',
             'parent.translations',
-            'products' => fn($q) => $q->whereNotIn('id', $addedIds)->with('translation', 'units'),
+            'products' => fn($q) => $q->published()->whereNotIn('id', $addedIds)->with('translation', 'units'),
             'parameters.translations',
             'parameters.values.translations',
         ])->get()->filter(fn($c) => $c->products->isNotEmpty());
@@ -79,7 +79,7 @@ class AssortimentController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'product_id'        => ['required', 'exists:products,id'],
+            'product_id'        => ['required', \Illuminate\Validation\Rule::exists('products', 'id')->where('is_published', true)],
             'price_retail'      => ['required', 'integer', 'min:1'],
             'price_wholesale'   => ['required', 'integer', 'min:1'],
             'currency'          => ['required', 'in:uzs,usd'],

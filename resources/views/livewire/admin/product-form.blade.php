@@ -309,6 +309,22 @@
         </div>
     </div>
 
+    {{-- ═══ Publishing ═══ --}}
+    <div class="card mt-5 p-5">
+        @if($partRequestId)
+        <div class="text-sm font-semibold text-ink">Saqlangach, qism saytda chop etiladi</div>
+        <div class="form-hint">Taklif muallifiga qism katalogga qo'shilgani haqida xabar boradi.</div>
+        @else
+        <label class="flex cursor-pointer items-start gap-3">
+            <input type="checkbox" wire:model="isPublished" class="mt-0.5 size-4 shrink-0 accent-blue">
+            <span>
+                <span class="block text-sm font-semibold text-ink">Saytda chop etish</span>
+                <span class="form-hint block">Belgilanmasa, mahsulot qoralama bo'lib qoladi: uni saytda xaridorlar, kabinetda dilerlar ko'rmaydi.</span>
+            </span>
+        </label>
+        @endif
+    </div>
+
     {{-- ═══ Actions ═══ --}}
     <div style="display:flex;align-items:center;gap:12px;margin-top:20px">
         <button type="submit" class="btn btn-primary" wire:loading.attr="disabled">

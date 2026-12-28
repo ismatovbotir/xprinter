@@ -32,11 +32,25 @@ class ProductController extends Controller
             ->when($categoryId && ($category = Category::find($categoryId)), fn($q) =>
                 $q->inCategories($category->selfAndChildIds())
             )
+            ->when(in_array($request->input('status'), ['published', 'draft'], true), fn ($q) =>
+                $q->where('is_published', $request->input('status') === 'published')
+            )
             ->latest()
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.products.index', compact('products', 'categories'));
+        $draftCount = Product::where('is_published', false)->count();
+
+        return view('admin.products.index', compact('products', 'categories', 'draftCount'));
+    }
+
+    /** Show on the site or hide. The wanted state is sent, so a double click changes nothing. */
+    public function publish(Request $request, Product $product): RedirectResponse
+    {
+        $data = $request->validate(['published' => ['required', 'boolean']]);
+        $product->update(['is_published' => (bool) $data['published']]);
+
+        return back()->with('success', "«{$product->model_number}» " . ($product->is_published ? 'saytda chop etildi' : 'saytdan yashirildi'));
     }
 
     public function create(): View

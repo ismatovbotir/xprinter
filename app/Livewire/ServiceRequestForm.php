@@ -62,7 +62,7 @@ class ServiceRequestForm extends Component
 
     public function mount(?string $model = null): void
     {
-        if ($model && ($id = Product::where('slug', $model)->value('id'))) {
+        if ($model && ($id = Product::published()->where('slug', $model)->value('id'))) {
             $this->productId = (string) $id;
         }
     }
@@ -116,7 +116,7 @@ class ServiceRequestForm extends Component
             return;
         }
 
-        $productId = $data['productId'] !== 'other' ? Product::whereKey($data['productId'])->value('id') : null;
+        $productId = $data['productId'] !== 'other' ? Product::published()->whereKey($data['productId'])->value('id') : null;
         $boughtId = $data['boughtFrom'] && $data['boughtFrom'] !== 'other'
             ? Company::where('status', 'approved')->whereKey($data['boughtFrom'])->value('id')
             : null;
@@ -149,7 +149,7 @@ class ServiceRequestForm extends Component
         $locale = app()->getLocale();
         $name = fn ($m) => $m->translations->firstWhere('lang', $locale)?->name ?? $m->translations->firstWhere('lang', 'uz')?->name;
 
-        $products = Product::printers()->with('category.translations')->orderBy('model_number')->get(['id', 'model_number', 'category_id'])
+        $products = Product::published()->printers()->with('category.translations')->orderBy('model_number')->get(['id', 'model_number', 'category_id'])
             ->groupBy(fn ($p) => $p->category ? $name($p->category) : '—');
 
         $regions = Region::with('translations')->get()->mapWithKeys(fn ($r) => [$r->id => $name($r) ?? "#{$r->id}"])->sort();
