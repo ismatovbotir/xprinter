@@ -15,7 +15,7 @@ return [
     'map' => 'Xaritadagi joyi',
     'map_hint' => 'Yandex xaritada joyni toping, havolasini yoki koordinatasini nusxalab, shu yerga qo\'ying.',
     'open_yandex' => 'Yandex xaritani ochish',
-    'map_pin_hint' => 'Xaritada joyni bosing yoki belgini suring. Koordinatani qo\'lda ham yozish mumkin.',
+    'map_pin_hint' => 'Joyni xaritada bosing yoki belgini suring: manzil o\'zi to\'ladi, uni tekshirib oling.',
     'on_map' => 'Xaritada',
     'optional' => 'ixtiyoriy',
     'save' => 'Saqlash',
@@ -26,4 +26,8 @@ return [
     'updated' => 'Manzil yangilandi.',
     'deleted' => 'Manzil o\'chirildi.',
     'last_one' => 'Oxirgi manzilni o\'chirib bo\'lmaydi: so\'rovlar manzil hududi bo\'yicha keladi. Uni tahrirlang yoki avval yangisini qo\'shing.',
+    'region' => 'Viloyat',
+    'all_regions' => 'Barcha viloyatlar',
+    'from_pin' => 'Xaritadagi manzil:',
+    'use' => 'Shuni yozish',
 ];

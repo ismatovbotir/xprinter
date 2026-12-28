@@ -4,6 +4,7 @@
 
 @php
     $label = fn ($model) => $model?->translations->firstWhere('lang', app()->getLocale())?->name ?? $model?->translations->first()?->name;
+    $uz = fn ($model) => $model->translations->firstWhere('lang', 'uz')?->name;   // the map's addresses come in Uzbek
     // After a failed save the modal reopens with what the owner typed.
     $editing = $errors->any() && old('editing_id') ? $locations->firstWhere('id', (int) old('editing_id')) : null;
 @endphp
@@ -94,19 +95,31 @@
             @error('name')<div class="form-error" data-error>{{ $message }}</div>@enderror
         </div>
 
+        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="form-group">
+            <label class="form-label" for="loc-region">{{ __('locations.region') }}</label>
+            <select id="loc-region" class="form-input" autocomplete="off">
+                <option value="">{{ __('locations.all_regions') }}</option>
+                @foreach($regions->sortBy($label) as $region)
+                <option value="{{ $region->id }}" data-name="{{ $uz($region) }}">{{ $label($region) }}</option>
+                @endforeach
+            </select>
+        </div>
+
         <div class="form-group">
             <label class="form-label" for="loc-city">{{ __('locations.city') }}</label>
             <select id="loc-city" name="city_id" required class="form-input @error('city_id') error @enderror">
                 <option value="">{{ __('locations.choose_city') }}</option>
-                @foreach($regions as $region)
-                <optgroup label="{{ $label($region) }}">
+                @foreach($regions->sortBy($label) as $region)
+                <optgroup label="{{ $label($region) }}" data-region="{{ $region->id }}" data-name="{{ $uz($region) }}">
                     @foreach($region->cities->sortBy($label) as $city)
-                    <option value="{{ $city->id }}" @selected((int) old('city_id') === $city->id)>{{ $label($city) }}</option>
+                    <option value="{{ $city->id }}" data-name="{{ $uz($city) }}" @selected((int) old('city_id') === $city->id)>{{ $label($city) }}</option>
                     @endforeach
                 </optgroup>
                 @endforeach
             </select>
             @error('city_id')<div class="form-error" data-error>{{ $message }}</div>@enderror
+        </div>
         </div>
 
         <div class="grid gap-4 sm:grid-cols-[2fr_1fr]">
@@ -115,6 +128,8 @@
                 <input id="loc-street" name="description" required maxlength="500" class="form-input @error('description') error @enderror"
                        value="{{ old('description') }}">
                 @error('description')<div class="form-error" data-error>{{ $message }}</div>@enderror
+                <div id="loc-suggestion" class="form-hint" role="status" hidden>{{ __('locations.from_pin') }} <span data-text class="text-ink"></span>
+                    <button type="button" class="cursor-pointer border-0 bg-transparent p-0 font-semibold text-blue underline">{{ __('locations.use') }}</button></div>
             </div>
             <div class="form-group">
                 <label class="form-label" for="loc-postal">{{ __('locations.postal_code') }}</label>

@@ -15,7 +15,7 @@ return [
     'map' => 'Map point',
     'map_hint' => 'Find the place on Yandex Maps, copy its link or coordinates and paste them here.',
     'open_yandex' => 'Open Yandex Maps',
-    'map_pin_hint' => 'Tap the place on the map or drag the pin. You can also type the coordinates.',
+    'map_pin_hint' => 'Tap the place on the map or drag the pin: the address fills in by itself, please check it.',
     'on_map' => 'On the map',
     'optional' => 'optional',
     'save' => 'Save',
@@ -26,4 +26,8 @@ return [
     'updated' => 'Location updated.',
     'deleted' => 'Location deleted.',
     'last_one' => 'The last location can\'t be deleted because requests are routed by its region. Edit it, or add another one first.',
+    'region' => 'Region',
+    'all_regions' => 'All regions',
+    'from_pin' => 'Address on the map:',
+    'use' => 'Use it',
 ];

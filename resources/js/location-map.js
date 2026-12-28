@@ -1,7 +1,8 @@
 /*
  * Map in the location window: a tap or a drag sets the pin, the field keeps "latitude, longitude".
  * Yandex Maps (API v3) when YANDEX_MAPS_KEY is set and accepted; otherwise OpenStreetMap, which needs no key.
- * Search only moves the map: what we save is always the owner's own point.
+ * Region, city and street move the map; the pin fills in the address.
+ * Yandex search only moves the map: the saved point is the owner's own, the address comes from OpenStreetMap.
  * Points here are [latitude, longitude]. The map is loaded when the window first opens.
  */
 const TASHKENT = [41.3111, 69.2797];
@@ -13,7 +14,19 @@ const input = document.getElementById('loc-map');
 const hint = document.getElementById('loc-map-hint');
 const city = document.getElementById('loc-city');
 const street = document.getElementById('loc-street');
-let map, loading;
+const region = document.getElementById('loc-region');
+const postal = document.getElementById('loc-postal');
+const suggestion = document.getElementById('loc-suggestion');
+const placeholder = city.options[0];
+const groups = [...city.querySelectorAll('optgroup')];
+// Region part of ISO 3166-2:UZ → how the region's Uzbek name begins, without apostrophes.
+const REGIONS = {
+    AN: 'andijon', BU: 'buxoro', FA: 'fargona', JI: 'jizzax', NG: 'namangan', NW: 'navoiy', QA: 'qashqadaryo', QR: 'qoraqalpogiston',
+    SA: 'samarqand', SI: 'sirdaryo', SU: 'surxondaryo', TK: 'toshkent shahri', TO: 'toshkent viloyati', XO: 'xorazm',
+};
+let map, loading, described = 0;
+let settled = true; // false: the pin's city could not be found in the list, so the owner chooses it for this pin
+let filled = {}; // what the pin has written into the fields: that may be replaced, the owner's own text may not
 
 function point() {
     const m = input.value.match(/^\s*(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/);
@@ -23,6 +36,8 @@ function point() {
 function picked([lat, lng]) {
     input.value = lat.toFixed(6) + ', ' + lng.toFixed(6);
     map.pin(point());
+    settled = false;
+    describe(point());
 }
 
 function yandexScript() {
@@ -111,24 +126,92 @@ function load() {
     })();
 }
 
-/** Moves the map to the chosen city and street while there is no pin yet. */
+/** Moves the map to the chosen region, city or street. A pin that is already set stays where it is. */
 async function look() {
-    if (!map || point() || !city.value) return;
-    const option = city.selectedOptions[0];
-    const place = [option.text, option.parentElement.label];
-    const queries = [[...place], [option.text]];
-    if (street.value.trim()) queries.unshift([street.value.trim(), ...place]);
-    const asked = city.value + street.value;
-    for (const query of queries) {
+    if (!map || point()) return;
+    const area = region.value && region.selectedOptions[0].text;
+    const town = city.value && city.selectedOptions[0].text;
+    const typed = street.value.trim();
+    const queries = [];
+    if (town && typed) queries.push([16, [typed, town, area]]);
+    if (town) queries.push([12, [town, area]], [12, [town]]);
+    if (area) queries.push([region.selectedOptions[0].dataset.name.includes('shahri') ? 11 : 9, [area]]);
+    const asked = region.value + '|' + city.value + '|' + street.value;
+    for (const [zoom, query] of queries) {
         try {
             const at = await map.find(query.filter(Boolean).join(', '));
-            if (point() || asked !== city.value + street.value) return;
-            if (at) return map.move(at, query.length === 3 ? 16 : 12);
+            if (point() || asked !== region.value + '|' + city.value + '|' + street.value) return;
+            if (at) return map.move(at, zoom);
         } catch (e) { return; /* no search: the owner moves the map by hand */ }
     }
 }
 
+/** Only the cities of the chosen region stay in the list. */
+function showCities() {
+    const chosen = city.value;
+    city.replaceChildren(placeholder, ...groups.filter((g) => !region.value || g.dataset.region === region.value));
+    city.value = chosen;
+    if (city.selectedIndex < 0) city.value = '';
+}
+
+/** Lower case without apostrophes: ' ’ ʻ ʼ, the last two count as letters for \p{L}. */
+function letters(name) {
+    return (name || '').toLowerCase().replace(/[^\p{L}\p{N}\s-]|\p{Lm}/gu, '');
+}
+
+/** "Chilonzor Tumani", "Farg‘ona shahri" → "chilonzor", "fargona" */
+function plain(name) {
+    return letters(name).replace(/\s+(shahri|shahar|tumani|hokimiyati)(?=\s|$)/g, '').trim();
+}
+
+/**
+ * The address of the pin. From OpenStreetMap whichever map is shown: its data may be saved, Yandex search results may not.
+ * Region and city are chosen in the lists; the street is filled in unless the owner typed their own.
+ */
+async function describe(at) {
+    const mine = ++described;
+    suggestion.hidden = true;
+    let found;
+    try {
+        const answer = await fetch('https://nominatim.openstreetmap.org/reverse?' + new URLSearchParams({ format: 'jsonv2', zoom: 18, lat: at[0], lon: at[1], 'accept-language': 'uz' }));
+        found = (await answer.json()).address;
+    } catch (e) { return; /* the owner types the address */ }
+    if (mine !== described || found?.country_code !== 'uz') return;
+
+    const code = Object.entries(found).find(([key]) => key.startsWith('ISO3166-2'))?.[1].slice(3);
+    const group = REGIONS[code] && groups.find((g) => letters(g.dataset.name).startsWith(REGIONS[code]));
+    let known = false;
+    if (group) {
+        const names = [found.city, found.town, found.district, found.village, found.county, found.suburb].map(plain).filter(Boolean);
+        const options = [...group.children];
+        const match = names.map((name) => options.find((o) => plain(o.dataset.name) === name)).find(Boolean);
+        region.value = group.dataset.region;
+        showCities();
+        if (match) city.value = match.value;
+        known = settled = !!match;
+    }
+
+    const place = found.road || found.square || found.pedestrian || found.locality || found.neighbourhood || found.residential || found.suburb;
+    const village = known ? null : (found.village || found.town || found.city);
+    const text = [village, place, found.house_number].filter((part, i, all) => part && all.indexOf(part) === i).join(', ');
+    if (!text) {
+        if (street.value === filled.street) street.value = '';   // the previous pin's address
+    } else if (!street.value.trim() || street.value === filled.street) {
+        street.value = filled.street = text;
+    } else if (street.value.trim() !== text) {
+        suggestion.querySelector('[data-text]').textContent = text;
+        suggestion.hidden = false;
+    }
+    if (!postal.value.trim() || postal.value === filled.postal) postal.value = filled.postal = found.postcode || '';
+}
+
 async function show() {
+    filled = {};
+    settled = true;
+    described++;
+    suggestion.hidden = true;
+    region.value = city.selectedOptions[0]?.parentElement.dataset.region ?? '';
+    showCities();
     box.hidden = false;
     try {
         map = await load();
@@ -145,10 +228,36 @@ async function show() {
 
 document.addEventListener('location:open', show);
 if (dialog.open) show();
-city.addEventListener('change', look);
+// The next open sets the city by its number, so every city must be in the list again.
+dialog.addEventListener('close', () => { region.value = ''; showCities(); });
+
+/** Another region or city was chosen by hand: the old pin and the address it gave are not about this place. */
+function elsewhere() {
+    if (point() && !settled) return;
+    described++;
+    suggestion.hidden = true;
+    input.value = '';
+    map?.pin(null);
+    if (street.value === filled.street) street.value = '';
+    if (postal.value === filled.postal) postal.value = '';
+    look();
+}
+region.addEventListener('change', () => { showCities(); elsewhere(); });
+city.addEventListener('change', () => {
+    region.value = city.selectedOptions[0]?.parentElement.dataset.region ?? region.value;
+    elsewhere();
+    settled = true;
+});
+suggestion.querySelector('button').addEventListener('click', () => {
+    street.value = filled.street = suggestion.querySelector('[data-text]').textContent;
+    suggestion.hidden = true;
+});
 street.addEventListener('change', look);
 input.addEventListener('change', () => {
     if (!map) return;
     map.pin(point());
-    if (point()) map.move(point(), 16);
+    if (point()) {
+        map.move(point(), 16);
+        describe(point());
+    }
 });

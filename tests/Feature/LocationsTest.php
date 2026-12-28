@@ -79,6 +79,21 @@ class LocationsTest extends TestCase
         $this->get($index)->assertOk()->assertSee('data-yandex-key="test-key"', false)->assertSee('id="loc-map-box"', false);
     }
 
+    public function test_form_lists_regions_and_uzbek_names_for_the_pin(): void
+    {
+        $city = $this->makeCity();
+        $city->region->translations()->updateOrCreate(['lang' => 'uz'], ['name' => "Farg'ona viloyati"]);
+        $city->translations()->updateOrCreate(['lang' => 'uz'], ['name' => 'Quva']);
+        $city = $city->fresh();
+        $owner = $this->makeOwnerWithCompany();
+        $owner->update(['lang' => 'ru']);
+
+        $this->actingAs($owner)->get(route('marketplace.locations.index'))->assertOk()
+            ->assertSee('id="loc-region"', false)
+            ->assertSee('data-region="'.$city->region_id.'" data-name="'.e($city->region->translations->firstWhere('lang', 'uz')->name).'"', false)
+            ->assertSee('<option value="'.$city->id.'" data-name="'.e($city->translations->firstWhere('lang', 'uz')->name).'"', false);
+    }
+
     public function test_map_link_puts_a_pin_on_coordinates_and_searches_text(): void
     {
         $this->assertSame('https://yandex.uz/maps/?pt=69.203,41.285&z=17&l=map', (new Address(['location' => '41.285, 69.203']))->mapUrl());
