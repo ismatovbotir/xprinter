@@ -21,7 +21,11 @@ class FreshInstallTest extends TestCase
         Storage::fake('public');
         Http::fake(['*' => Http::response('', 404)]);   // no factory photos in tests
 
+        config(['services.telegram.chat_id' => '-100200300']);   // a group
         $this->seed();
+        $admin = \App\Models\User::where('role', 'admin')->sole();
+        $this->assertNull($admin->telegram_chat_id);
+        config(['services.telegram.chat_id' => '555001']);
 
         $this->assertGreaterThanOrEqual(154, Product::count());
         $this->assertCount(9, Category::partIds());
@@ -57,6 +61,7 @@ class FreshInstallTest extends TestCase
         $units = ProductUnit::count();
         $this->seed();
         $this->assertSame($units, ProductUnit::count());
+        $this->assertSame('555001', $admin->fresh()->telegram_chat_id);
         $this->assertSame(1, $extra->parameterValues()->where('parameter_id', $linerless->id)->count());   // the admin's "Yes" is kept
         $this->assertSame(1, Parameter::whereHas('translations', fn ($q) => $q->where('name', 'Linerless printing'))->count());
     }

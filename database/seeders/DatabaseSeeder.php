@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
             throw new \RuntimeException('Set ADMIN_PASSWORD (and ADMIN_EMAIL) in .env before seeding production.');
         }
 
-        User::firstOrCreate(
+        $admin = User::firstOrCreate(
             ['email' => $email],
             [
                 'name'     => env('ADMIN_NAME', 'Admin'),
@@ -30,6 +30,8 @@ class DatabaseSeeder extends Seeder
                 'password' => env('ADMIN_PASSWORD', 'changeme'),
             ]
         );
+
+        $this->linkTelegram($admin);
 
         $this->call(UiTranslationSeeder::class);
         $this->call(UzbekistanSeeder::class);
@@ -44,5 +46,30 @@ class DatabaseSeeder extends Seeder
         $this->call(HelpContentSeeder::class);
         $this->call(KbSeeder::class);
         $this->call(PartnerTermsSeeder::class);
+    }
+
+    /**
+     * The super admin gets Telegram messages from the first day: TELEGRAM_CHAT_ID in .env is their own chat with the bot.
+     * A group (negative id) is not recorded: whoever is in it could change the dollar rate as the admin.
+     */
+    private function linkTelegram(User $admin): void
+    {
+        $chatId = trim((string) config('services.telegram.chat_id'));
+
+        if ($chatId === '' || $admin->telegram_chat_id) {
+            return;
+        }
+        if (! preg_match('/^[1-9]\d*$/', $chatId)) {
+            $this->command?->warn('TELEGRAM_CHAT_ID is not a personal chat, so it is not recorded for the super admin.');
+
+            return;
+        }
+        if (User::where('telegram_chat_id', $chatId)->exists()) {
+            $this->command?->warn('TELEGRAM_CHAT_ID already belongs to another account, so it is not recorded for the super admin.');
+
+            return;
+        }
+
+        $admin->update(['telegram_chat_id' => $chatId]);
     }
 }
