@@ -9,6 +9,7 @@ use App\Models\Country;
 use App\Models\Customer;
 use App\Models\Region;
 use App\Models\User;
+use App\Services\TelegramAccountOffer;
 use App\Services\TelegramBotService;
 use App\Services\TelegramLink;
 use App\Services\TelegramRateDialog;
@@ -23,7 +24,7 @@ class TelegramWebhookController extends Controller
     private const REGISTRATION_TTL_MINUTES = 60 * 24;
     private const ADMIN_TAKEOVER_MINUTES = 30;
 
-    public function __construct(private TelegramBotService $bot, private TelegramRateDialog $rateDialog) {}
+    public function __construct(private TelegramBotService $bot, private TelegramRateDialog $rateDialog, private TelegramAccountOffer $accountOffer) {}
 
     public function handle(Request $request): Response
     {
@@ -32,7 +33,9 @@ class TelegramWebhookController extends Controller
         }
 
         if (is_array($callback = $request->input('callback_query'))) {
-            $this->rateDialog->button($callback);
+            str_starts_with((string) ($callback['data'] ?? ''), 'acc:')
+                ? $this->accountOffer->button($callback)
+                : $this->rateDialog->button($callback);
 
             return response()->noContent();
         }
@@ -120,6 +123,7 @@ class TelegramWebhookController extends Controller
 
         if ($user) {
             $this->sendMenu($chatId, $user->lang ?: 'uz');
+            $this->accountOffer->askPending($user);
 
             return;
         }

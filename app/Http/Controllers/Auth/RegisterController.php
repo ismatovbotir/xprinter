@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Rules\UzPhone;
 use App\Services\Leads;
+use App\Services\TelegramAccountOffer;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -46,7 +47,7 @@ class RegisterController extends Controller
 
     protected function create(array $data)
     {
-        return User::create([
+        $user = User::create([
             'name'     => $data['name'],
             'last_name' => $data['last_name'],
             'phone'    => Leads::normalizePhone($data['phone']),
@@ -55,6 +56,9 @@ class RegisterController extends Controller
             'role'     => 'owner',
             'lang'     => $data['lang'] ?? 'uz',
         ]);
+        TelegramAccountOffer::send($user);
+
+        return $user;
     }
 
     protected function redirectTo(): string

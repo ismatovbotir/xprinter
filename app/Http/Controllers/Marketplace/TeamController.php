@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Rules\UzPhone;
 use App\Services\Leads;
+use App\Services\TelegramAccountOffer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -39,11 +40,12 @@ class TeamController extends Controller
     {
         $data = $this->validated($request);
 
-        User::create([
+        $operator = User::create([
             'role'        => 'user',
             'company_id'  => $this->ownerCompany()->id,
             'permissions' => array_values($data['permissions'] ?? []),
         ] + $data);
+        TelegramAccountOffer::send($operator);
 
         return redirect()->route('marketplace.team.index')
             ->with('success', __('cabinet.operator_added'));
@@ -70,6 +72,9 @@ class TeamController extends Controller
             unset($data['password']);
         }
         $user->update($data);
+        if ($user->wasChanged('phone')) {
+            TelegramAccountOffer::send($user);
+        }
 
         if ($newPassword) {
             $user->signOutEverywhere();

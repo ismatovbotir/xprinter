@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\Leads;
+use App\Services\TelegramAccountOffer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Password;
@@ -44,6 +45,9 @@ class ProfileController extends Controller
         }
 
         $user->update($data);
+        if ($user->wasChanged('phone')) {
+            TelegramAccountOffer::send($user);
+        }
 
         session(['lang' => $data['lang']]);
         app()->setLocale($data['lang']);

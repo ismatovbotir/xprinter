@@ -115,4 +115,53 @@ class TelegramAccountLinkTest extends TestCase
         $this->assertStringContainsString('Новая заявка', $text);
         $this->assertStringContainsString('A &lt;3', $text);
     }
+
+    private function press(string $data, int $from = 77): void
+    {
+        $this->postJson(route('telegram.webhook'), ['callback_query' => ['id' => '1', 'data' => $data, 'from' => ['id' => $from],
+            'message' => ['message_id' => 5, 'chat' => ['id' => $from]]]])->assertNoContent();
+    }
+
+    public function test_buyer_of_the_bot_who_registers_a_cabinet_is_asked_and_linked_on_yes(): void
+    {
+        $buyer = $this->makeUser('client', null, ['telegram_chat_id' => '77', 'phone' => '+998901234567', 'lang' => 'uz']);
+        $this->post(route('register'), ['name' => 'Ali', 'last_name' => 'Valiyev', 'phone' => '90 123 45 67', 'email' => 'dealer@example.com',
+            'password' => 'Str0ng-pass-91!', 'password_confirmation' => 'Str0ng-pass-91!', 'lang' => 'ru'])->assertSessionHasNoErrors();
+        $owner = User::where('email', 'dealer@example.com')->firstOrFail();
+
+        $this->assertStringContainsString('de***@example.com', $this->lastText());
+        $this->assertNull($owner->telegram_chat_id);
+
+        $this->press("acc:yes:{$owner->id}", 88);   // another chat can't confirm
+        $this->assertNull($owner->fresh()->telegram_chat_id);
+
+        $this->press("acc:yes:{$owner->id}");
+        $this->assertSame(['77', 'ru'], [$owner->fresh()->telegram_chat_id, $owner->fresh()->lang]);
+        $this->assertNull($buyer->fresh()->telegram_chat_id);
+    }
+
+    public function test_after_no_the_bot_does_not_ask_again(): void
+    {
+        $this->makeUser('client', null, ['telegram_chat_id' => '77', 'phone' => '+998901234567', 'lang' => 'uz']);
+        $owner = $this->makeUser('owner', $this->makeCompany(), ['phone' => '+998901234567', 'email' => 'dealer@example.com']);
+
+        $this->send(['text' => '/start']);
+        $this->assertStringContainsString('Bu sizmisiz?', $this->lastText());
+
+        $this->press("acc:no:{$owner->id}");
+        $this->assertNull($owner->fresh()->telegram_chat_id);
+        $this->send(['text' => '/start']);
+        $this->assertStringNotContainsString('Bu sizmisiz?', $this->lastText());
+    }
+
+    public function test_a_different_number_is_never_asked_or_linked(): void
+    {
+        $this->makeUser('client', null, ['telegram_chat_id' => '77', 'phone' => '+998901111111']);
+        $owner = $this->makeUser('owner', $this->makeCompany(), ['phone' => '+998901234567']);
+
+        $this->send(['text' => '/start']);
+        $this->assertStringNotContainsString('Bu sizmisiz?', $this->lastText());
+        $this->press("acc:yes:{$owner->id}");
+        $this->assertNull($owner->fresh()->telegram_chat_id);
+    }
 }
