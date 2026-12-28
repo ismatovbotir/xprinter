@@ -48,13 +48,11 @@
 
       {{-- Type tiles --}}
       <div class="kb-types">
-        {{-- Until we host our own files, the tile goes straight to the manufacturer's page. --}}
-        @php $ownDrivers = \App\Models\File::ready()->where(fn ($w) => $w->whereNotNull('kind')->orWhereHas('products'))->exists(); @endphp
-        <a href="{{ $ownDrivers ? route('support.drivers.index') : config('services.xprinter.downloads_url') }}" @unless($ownDrivers) target="_blank" rel="noopener" @endunless class="kb-type-card kb-type-card-downloads">
+        <a href="{{ route('support.drivers.index') }}" class="kb-type-card kb-type-card-downloads">
           <div class="kb-type-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           </div>
-          <div class="kb-type-title">{{ __('drivers.title') }}{{ $ownDrivers ? '' : ' ↗' }}</div>
+          <div class="kb-type-title">{{ __('drivers.title') }}</div>
           <div class="kb-type-desc">{{ __('drivers.tile_desc') }}</div>
         </a>
         @foreach($types as $type)

@@ -661,7 +661,6 @@ class UiTranslationSeeder extends Seeder
                 'play_video'     => ['uz' => 'Videoni ko\'rish', 'ru' => 'Смотреть видео', 'en' => 'Play video'],
                 'downloads'      => ['uz' => 'Drayverlar va fayllar', 'ru' => 'Драйверы и файлы', 'en' => 'Drivers & files'],
                 'related'        => ['uz' => "O'xshash mahsulotlar", 'ru' => 'Похожие товары', 'en' => 'Similar products'],
-                'ask_price'      => ['uz' => "Narx so'rash (Telegram)", 'ru' => 'Узнать цену (Telegram)', 'en' => 'Request a price (Telegram)'],
                 'photo_n'        => ['uz' => ':n-rasm',       'ru' => 'Фото :n',        'en' => 'Photo :n'],
                 'warranty_val'   => ['uz' => 'Zavod kafolati', 'ru' => 'Заводская', 'en' => 'Factory warranty'],
                 'warranty_label' => ['uz' => "Kafolat, ishlab chiqarilgan sanadan", 'ru' => 'Гарантия, с даты производства', 'en' => 'Warranty, from the production date'],

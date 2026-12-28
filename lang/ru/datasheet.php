@@ -16,8 +16,6 @@ return [
     'section_environment' => 'Условия эксплуатации',
     'section_reliability' => 'Надёжность',
     'section_software' => 'Программное обеспечение',
-    'official_drivers' => 'Официальные драйверы',
-    'official_drivers_hint' => 'Драйверы и утилиты на сайте производителя xprintertech.com, откроется в новой вкладке',
 
     // Factory spec names (products.specs keys, slugged)
     'terms' => [

@@ -37,12 +37,7 @@
 <section class="section">
   <div class="container">
 
-    @if($allDrivers->isEmpty())
-    <div class="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-bg-soft px-5 py-4">
-      <div class="text-sm text-ink-soft">{{ __('datasheet.official_drivers_hint') }}</div>
-      <a href="{{ config('services.xprinter.downloads_url') }}" target="_blank" rel="noopener" class="pub-btn pub-btn-primary pub-btn-sm">{{ __('datasheet.official_drivers') }} ↗</a>
-    </div>
-    @else
+    @if($allDrivers->isNotEmpty())
       <nav class="dl-tabs" aria-label="{{ __('driver_types.printer_filter') }}">
         @foreach([null, 'receipt', 'label'] as $key)
           <a href="{{ route('support.drivers.index', array_filter(['type' => $key, 'os' => $os, 'q' => $q])) }}" class="dl-tab {{ $type === $key ? 'active' : '' }}" @if($type === $key) aria-current="page" @endif>{{ __('driver_types.'.($key ?? 'all')) }}</a>

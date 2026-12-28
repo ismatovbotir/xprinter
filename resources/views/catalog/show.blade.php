@@ -148,7 +148,7 @@
       <div class="prod-detail-desc">{{ $trans->description }}</div>
       @endif
 
-      {{-- CTA: dealer prices first when there are any; otherwise ask on Telegram --}}
+      {{-- CTA: the dealers' offers; with no offers, a request to dealers --}}
       @php
         $heroPriced = $offers->where('available', true)->whereNotNull('price');
         $heroFrom   = $heroPriced->min('price');
@@ -157,12 +157,11 @@
       <div class="prod-hero-price"><strong>{{ __('front.price_from', ['price' => \App\Services\Pricing::format($heroFrom)]) }}</strong></div>
       @endif
       <div class="prod-detail-cta">
-        @if($heroFrom)
-        <a href="#offers" class="pub-btn pub-btn-primary pub-btn-lg">{{ __('offers.title', ['count' => $heroPriced->count()]) }}</a>
+        @if($offers->isNotEmpty())
+        <a href="#offers" class="pub-btn pub-btn-primary pub-btn-lg">{{ __('offers.title', ['count' => $offers->count()]) }}</a>
+        @else
+        <a href="#lead" class="pub-btn pub-btn-primary pub-btn-lg">{{ __('leads.title') }}</a>
         @endif
-        <a href="{{ $siteSettings->telegram_url ?: 'https://t.me/xprinter_admin_bot' }}" target="_blank" rel="noopener" class="pub-btn {{ $heroFrom ? 'pub-btn-ghost' : 'pub-btn-primary' }} pub-btn-lg">
-          {{ __('product.ask_price') }}
-        </a>
         @if($siteSettings->phone)
         <a href="tel:{{ preg_replace('/\s+/', '', $siteSettings->phone) }}" class="pub-btn pub-btn-ghost pub-btn-lg">
           {{ __('home.cta_phone_btn') }}
@@ -175,19 +174,6 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
           <span data-label aria-live="polite">{{ __('datasheet.button') }}</span>
         </button>
-        @endif
-        @if($product->driverTypes()->isNotEmpty())
-        <a href="{{ route('support.drivers.show', $product->slug) }}" class="pub-btn pub-btn-ghost pub-btn-lg">{{ __('driver_types.open') }}</a>
-        @elseif(! $product->isPart())
-        <a href="{{ $product->officialDownloadsUrl() }}" target="_blank" rel="noopener" class="pub-btn pub-btn-ghost pub-btn-lg" title="{{ __('datasheet.official_drivers_hint') }}">
-          {{ __('datasheet.official_drivers') }} ↗
-        </a>
-        @endif
-        @if($product->files->isNotEmpty())
-        <a href="#downloads" class="pub-btn pub-btn-ghost pub-btn-lg">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          {{ __('product.downloads') }}
-        </a>
         @endif
       </div>
 
@@ -261,125 +247,57 @@
     </div>
   </div>
 
-  {{-- Video: a static YouTube preview; the player loads only on click (keeps the page fast). --}}
-  @if($ytId = $product->youtubeId())
-  <section class="prod-section" id="video" aria-labelledby="video-title">
-    <h2 class="prod-section-title" id="video-title">{{ __('product.video') }}</h2>
-    <button type="button" class="prod-video" data-yt="{{ $ytId }}" aria-label="{{ __('product.play_video') }}: {{ $product->model_number }}">
-      <img src="https://i.ytimg.com/vi/{{ $ytId }}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
-      <span class="prod-video-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-    </button>
-  </section>
-  @push('scripts')
-  <script>
-    document.querySelectorAll('.prod-video[data-yt]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var f = document.createElement('iframe');
-        f.src = 'https://www.youtube-nocookie.com/embed/' + btn.dataset.yt + '?autoplay=1&rel=0';
-        f.title = btn.getAttribute('aria-label');
-        f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
-        f.allowFullscreen = true;
-        var box = document.createElement('div');
-        box.className = 'prod-video';
-        box.appendChild(f);
-        btn.replaceWith(box);
-      }, { once: true });
-    });
-  </script>
-  @endpush
-  @endif
-
-  {{-- Full manufacturer spec sheet (master data) --}}
-  @if(!empty($product->specs))
-  <section class="prod-section" id="full-specs" aria-labelledby="full-specs-title">
-    <details class="prod-fullspecs">
-      <summary><h2 class="prod-section-title" id="full-specs-title">{{ __('product.full_specs') }}</h2></summary>
-      <table class="prod-fullspecs-table">
-        @foreach($product->specs as $key => $value)
-        <tr><th scope="row">{{ $key }}</th><td>{{ $value }}</td></tr>
-        @endforeach
-      </table>
-    </details>
-  </section>
-  @endif
-
-  {{-- Downloads --}}
+  {{-- Tabs: dealers' offers, factory specs, files uploaded in /admin/drivers. #offers, #specs and #files open a tab. --}}
   @php
-    $filesByType = $product->files->groupBy(fn($f) => $f->pivot->type);
-    $typeLabels  = \App\Models\File::TYPES;
-    $langLabels  = ['uz'=>'UZ','ru'=>'RU','en'=>'EN'];
+    $inStock = $offers->where('available', true);
+    $specs = $product->publicSpecs();
+    $files = $product->driverTypes()->concat($product->files->whereNotNull('file_path'))->unique('id');
+    $tabs = array_filter([
+        'offers' => __('offers.title', ['count' => $offers->count()]),
+        'specs'  => $specs ? __('front.tab_specs') : null,
+        'files'  => $files->isNotEmpty() || ! $product->isPart() ? __('front.tab_files').($files->isNotEmpty() ? " ({$files->count()})" : '') : null,
+    ]);
   @endphp
-  @if($filesByType->isNotEmpty())
-  <section class="prod-section" id="downloads" aria-labelledby="downloads-title">
-    <h2 class="prod-section-title" id="downloads-title">{{ __('product.downloads') }}</h2>
-    <ul class="prod-files">
-      @foreach($filesByType as $type => $files)
-        @foreach($files as $file)
-        <li>
-        <a href="{{ $file->download_url }}" rel="nofollow" class="prod-file">
-          <div class="prod-file-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-              <line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/>
-            </svg>
-          </div>
-          <div class="prod-file-info">
-            <div class="prod-file-name">{{ $file->name }}</div>
-            <div class="prod-file-meta">
-              @if($file->version)<span>v{{ $file->version }}</span>@endif
-              {{ $file->size_formatted }}
-            </div>
-          </div>
-          <div class="prod-file-tags">
-            <span class="prod-file-type">{{ $typeLabels[$type] ?? strtoupper($type) }}</span>
-            <span class="prod-file-lang">{{ $langLabels[$file->pivot->language] ?? strtoupper($file->pivot->language) }}</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-          </div>
-        </a>
-        </li>
-        @endforeach
-      @endforeach
-    </ul>
-    <p class="kb-more"><a href="{{ route('support.drivers.show', $product->slug) }}">{{ __('drivers.all_for_model') }} →</a></p>
-  </section>
-  @endif
-
-  {{-- Knowledge base: setup & troubleshooting for this model --}}
-  @if(isset($supportArticles) && $supportArticles->isNotEmpty())
-  <section class="prod-section" id="support" aria-labelledby="support-title">
-    <h2 class="prod-section-title" id="support-title">{{ __('support.product_block_title') }}</h2>
-    <div class="kb-product-block">
-      @foreach($supportArticles as $article)
-        @include('support._card', ['article' => $article])
+  <section class="prod-section" aria-label="{{ $product->model_number }}"
+    x-data="{
+      tab: 'offers',
+      open(hash) {
+        const name = (hash || '').slice(1);
+        if (! {{ Js::from(array_keys($tabs)) }}.includes(name)) return;
+        this.tab = name;
+        this.$nextTick(() => this.$root.scrollIntoView());
+      },
+      move(step) {
+        const all = [...this.$root.querySelectorAll('[role=tab]')];
+        const next = all[(all.indexOf(document.activeElement) + step + all.length) % all.length];
+        next.focus(); next.click();
+      },
+    }"
+    x-init="open(location.hash)"
+    x-on:hashchange.window="open(location.hash)"
+    x-on:click.window="$event.target.closest('a[href=\'#offers\']') && open('#offers')">
+    <div class="mb-6 flex gap-1 overflow-x-auto border-b border-line" role="tablist">
+      @foreach($tabs as $key => $label)
+      <button type="button" role="tab" id="tab-{{ $key }}" aria-controls="{{ $key }}"
+        aria-selected="{{ $loop->first ? 'true' : 'false' }}" tabindex="{{ $loop->first ? 0 : -1 }}"
+        x-bind:aria-selected="(tab === '{{ $key }}').toString()" x-bind:tabindex="tab === '{{ $key }}' ? 0 : -1"
+        x-on:click="tab = '{{ $key }}'" x-on:keydown.right.prevent="move(1)" x-on:keydown.left.prevent="move(-1)"
+        class="-mb-px shrink-0 cursor-pointer whitespace-nowrap border-0 border-b-2 border-solid border-transparent bg-transparent px-4 py-3 font-[inherit] text-[15px] font-bold text-muted hover:text-ink aria-selected:border-blue aria-selected:text-blue">{{ $label }}</button>
       @endforeach
     </div>
-    <p class="kb-more"><a href="{{ route('support.type', ['type' => 'troubleshooting', 'product' => $product->slug]) }}">{{ __('support.product_block_all') }} →</a>
-      · <a href="{{ route('support.service', ['model' => $product->slug]) }}">{{ __('service.cta') }} →</a></p>
-  </section>
-  @endif
 
-  {{-- Dealers and prices --}}
-  @php $inStock = $offers->where('available', true); @endphp
-  <section class="prod-section" id="offers" aria-labelledby="offers-title">
-    <h2 class="prod-section-title" id="offers-title">{{ __('offers.title', ['count' => $offers->count()]) }}</h2>
+    <div class="scroll-mt-40" role="tabpanel" id="offers" aria-labelledby="tab-offers" x-show="tab === 'offers'">
     @if($offers->isEmpty())
       <p class="partner-muted">{{ __('partners.sellers_empty') }} <a href="{{ route('partners.index') }}">{{ __('partners.title') }} →</a></p>
     @else
-      @if($inStock->pluck('price')->filter()->isNotEmpty())
-        <p class="offers-from"><strong>{{ __('front.price_from', ['price' => \App\Services\Pricing::format($inStock->pluck('price')->filter()->min())]) }}</strong></p>
-      @endif
       <div class="offers-table-wrap">
         <table class="offers-table">
           <thead>
             <tr>
               <th scope="col">{{ __('offers.col_dealer') }}</th>
-              <th scope="col">{{ __('offers.col_city') }}</th>
+              <th scope="col">{{ __('front.territory') }}</th>
               <th scope="col">{{ __('offers.col_stock') }}</th>
-              <th scope="col" class="offers-num">{{ __('offers.col_price') }}</th>
+              <th scope="col" class="text-right">{{ __('offers.col_price') }}</th>
               <th scope="col"><span class="sr-only">{{ __('offers.col_contact') }}</span></th>
             </tr>
           </thead>
@@ -396,7 +314,7 @@
                 @endif
                 @if($offer['options'])<div class="mt-1 text-[13px] text-muted">{{ implode(' · ', $offer['options']) }}</div>@endif
               </td>
-              <td data-label="{{ __('offers.col_city') }}">{{ implode(', ', $c->cityLabels()) ?: '—' }}</td>
+              <td data-label="{{ __('front.territory') }}">{{ implode(', ', $c->cityLabels()) ?: '—' }}</td>
               <td data-label="{{ __('offers.col_stock') }}">
                 @if($offer['available'])
                   <span class="offers-stock offers-stock-in">{{ $offer['quantity'] ? __('offers.in_stock_qty', ['n' => $offer['quantity']]) : __('offers.in_stock') }}</span>
@@ -429,7 +347,74 @@
       <p class="partner-muted offers-note">{{ __('offers.note') }}</p>
       <p class="partner-sellers-more"><a href="{{ route('partners.index') }}">{{ __('partners.all_partners') }} →</a></p>
     @endif
+    </div>
+
+    @if(isset($tabs['specs']))
+    <div class="scroll-mt-40" role="tabpanel" id="specs" aria-labelledby="tab-specs" x-show="tab === 'specs'" x-cloak>
+      <table class="prod-fullspecs-table">
+        @foreach($specs as $key => $value)
+        <tr><th scope="row">{{ $key }}</th><td>{{ $value }}</td></tr>
+        @endforeach
+      </table>
+    </div>
+    @endif
+
+    @if(isset($tabs['files']))
+    <div class="scroll-mt-40" role="tabpanel" id="files" aria-labelledby="tab-files" x-show="tab === 'files'" x-cloak>
+      @if($files->isEmpty())
+      <p class="m-0 text-muted">{{ __('front.files_empty') }}</p>
+      @else
+      <ul class="dl-files">
+        @foreach($files as $file)
+          @include('support.drivers._file', ['file' => $file, 'type' => $file->kind ?? $file->pivot?->type])
+        @endforeach
+      </ul>
+      @endif
+    </div>
+    @endif
   </section>
+
+  {{-- Video: a static YouTube preview; the player loads only on click (keeps the page fast). --}}
+  @if($ytId = $product->youtubeId())
+  <section class="prod-section" id="video" aria-labelledby="video-title">
+    <h2 class="prod-section-title" id="video-title">{{ __('product.video') }}</h2>
+    <button type="button" class="prod-video" data-yt="{{ $ytId }}" aria-label="{{ __('product.play_video') }}: {{ $product->model_number }}">
+      <img src="https://i.ytimg.com/vi/{{ $ytId }}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+      <span class="prod-video-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+    </button>
+  </section>
+  @push('scripts')
+  <script>
+    document.querySelectorAll('.prod-video[data-yt]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + btn.dataset.yt + '?autoplay=1&rel=0';
+        f.title = btn.getAttribute('aria-label');
+        f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        var box = document.createElement('div');
+        box.className = 'prod-video';
+        box.appendChild(f);
+        btn.replaceWith(box);
+      }, { once: true });
+    });
+  </script>
+  @endpush
+  @endif
+
+  {{-- Knowledge base: setup & troubleshooting for this model --}}
+  @if(isset($supportArticles) && $supportArticles->isNotEmpty())
+  <section class="prod-section" id="support" aria-labelledby="support-title">
+    <h2 class="prod-section-title" id="support-title">{{ __('support.product_block_title') }}</h2>
+    <div class="kb-product-block">
+      @foreach($supportArticles as $article)
+        @include('support._card', ['article' => $article])
+      @endforeach
+    </div>
+    <p class="kb-more"><a href="{{ route('support.type', ['type' => 'troubleshooting', 'product' => $product->slug]) }}">{{ __('support.product_block_all') }} →</a>
+      · <a href="{{ route('support.service', ['model' => $product->slug]) }}">{{ __('service.cta') }} →</a></p>
+  </section>
+  @endif
 
   {{-- Accessories and spare parts for this printer --}}
   @foreach($partGroups as $group => $parts)

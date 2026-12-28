@@ -16,6 +16,4 @@ return [
     'section_environment' => 'Environmental requirements',
     'section_reliability' => 'Reliability',
     'section_software' => 'Software',
-    'official_drivers' => 'Official drivers',
-    'official_drivers_hint' => 'Drivers and utilities on the manufacturer\'s site xprintertech.com, opens in a new tab',
 ];

@@ -139,7 +139,7 @@ class Pricing
             ->whereHas('company', fn ($q) => $q->listed())   // approved + subscription not expired
             ->with([
                 'company' => fn ($q) => $q->select(['id', 'name', 'brand', 'slug', 'logo', 'phone', 'vat_status', 'manufacturer_status'])
-                    ->with('addresses.city.translations'),
+                    ->with(['addresses.city.translations', 'addresses.city.region.translations']),
                 'variantValues.parameter.translations', 'variantValues.parameterValue.translations',
             ])
             ->get()

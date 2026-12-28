@@ -45,4 +45,8 @@ return [
     'buy3_text' => 'To one dealer or to every dealer in your region. You agree on payment and delivery with the dealer.',
     'buy_region' => 'Send a request to dealers in my region',
     'stat_models' => 'Models in the catalog',
+    'territory' => 'Territory',
+    'tab_specs' => 'Specifications',
+    'tab_files' => 'Drivers and files',
+    'files_empty' => 'No files have been uploaded for this model yet.',
 ];

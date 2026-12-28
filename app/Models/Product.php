@@ -146,12 +146,10 @@ class Product extends Model
             ->values();
     }
 
-    /** The manufacturer's download page, searched by this model ("XP-S300N / XP-S200N" → the first one). */
-    public function officialDownloadsUrl(): string
+    /** Factory specs for the public page, without the factory's warranty term: ours counts from the production date. */
+    public function publicSpecs(): array
     {
-        $model = trim(explode('/', $this->model_number)[0]);
-
-        return config('services.xprinter.model_downloads_url').'?name='.rawurlencode($model);
+        return array_filter($this->specs ?? [], fn ($key) => stripos((string) $key, 'warranty') === false, ARRAY_FILTER_USE_KEY);
     }
 
     /** "receipt" or "label", from the category or its parent; null for the rest (kiosk, A4…). */

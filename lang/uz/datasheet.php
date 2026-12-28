@@ -16,8 +16,6 @@ return [
     'section_environment' => 'Ish sharoitlari',
     'section_reliability' => 'Ishonchlilik',
     'section_software' => 'Dasturiy ta\'minot',
-    'official_drivers' => 'Rasmiy drayverlar',
-    'official_drivers_hint' => 'Drayver va utilitalar ishlab chiqaruvchining xprintertech.com saytida, yangi oynada ochiladi',
 
     // Factory spec names (products.specs keys, slugged)
     'terms' => [

@@ -81,7 +81,7 @@ class CatalogFeedController extends Controller
             ])->values()->all(),
             'fits'        => $p->fits->pluck('slug')->all(),   // spare parts and accessories only
             'units'       => ['pcs' => 1] + $p->units->pluck('quantity', 'unit')->all(),
-            'specs'       => $p->specs ?? (object) [],
+            'specs'       => $p->publicSpecs() ?: (object) [],
             'updated_at'  => $p->updated_at?->toIso8601String(),
         ])->all();
     }

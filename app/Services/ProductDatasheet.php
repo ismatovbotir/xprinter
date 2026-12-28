@@ -27,7 +27,7 @@ class ProductDatasheet
 
     private const ORDER = ['printing', 'barcode', 'power', 'physical', 'environment', 'reliability', 'software'];
 
-    /** Factory terms we don't repeat: our warranty terms are the dealer's, not the factory's. */
+    /** Factory terms we don't repeat: the factory's term depends on the production date. */
     private const SKIP = ['printer warranty', 'warranty'];
 
     public static function data(Product $product): array

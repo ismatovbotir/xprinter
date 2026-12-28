@@ -44,15 +44,24 @@ class ProductDatasheetTest extends TestCase
         $this->assertSame('Print width', $en['sections'][0]['rows'][0][0]);
     }
 
-    public function test_driver_links_open_the_official_page_in_a_new_tab(): void
+    public function test_product_page_has_tabs_and_never_sends_buyers_to_the_factory_site(): void
     {
-        $product = $this->makeProduct(['model_number' => 'XP-S300N / XP-S200N']);
-        $link = 'href="https://www.xprintertech.com/download-list.html?name=XP-S300N" target="_blank" rel="noopener"';
+        $product = $this->makeProduct(['specs' => ['Print speed' => '250 mm/s', 'Printer Warranty' => '1 Year']]);
+        $url = route('products.show', ['category' => 'receipt', 'slug' => $product->slug]);
 
-        $this->get(route('products.show', ['category' => 'receipt', 'slug' => $product->slug]))->assertOk()
-            ->assertSee($link, false)->assertSee('data-datasheet=', false);
-        $this->get(route('support.drivers.show', $product->slug))->assertOk()->assertSee($link, false);
-        $this->get(route('support.drivers.index'))->assertOk()->assertSee('https://www.xprintertech.com/download.html', false);
-        $this->get(route('support.index'))->assertOk()->assertSee('href="https://www.xprintertech.com/download.html"', false);
+        $this->get($url)->assertOk()->assertSee('data-datasheet=', false)
+            ->assertSeeInOrder(['href="#lead"', 'id="tab-offers"', 'id="tab-specs"', 'id="tab-files"', '250 mm/s', __('front.files_empty', [], 'uz')], false)
+            ->assertDontSee('Printer Warranty')->assertDontSee(__('product.ask_price'));
+
+        foreach ([$url, route('support.drivers.show', $product->slug), route('support.drivers.index'), route('support.index')] as $page) {
+            $this->get($page)->assertOk()->assertDontSee('href="https://www.xprintertech.com', false);
+        }
+
+        $company = $this->makeOwnerWithCompany()->company;
+        $city = $this->makeCity();
+        $city->translations()->firstOrCreate(['lang' => 'uz'], ['name' => 'Chirchiq']);
+        $company->addresses()->create(['name' => 'Ofis', 'city_id' => $city->id]);
+        $company->companyProducts()->create(['product_id' => $product->id, 'is_available' => true]);
+        $this->get($url)->assertOk()->assertSeeInOrder(['href="#offers"', 'id="offers"', __('front.territory', [], 'uz'), $company->displayName(), $company->fresh()->cityLabels()[0]], false);
     }
 }

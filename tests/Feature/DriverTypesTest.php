@@ -103,7 +103,8 @@ class DriverTypesTest extends TestCase
         $this->get(route('support.drivers.show', 'xp-q801k'))->assertOk()
             ->assertSeeInOrder(['id="driver"', 'ReceiptWin', 'id="utility"', 'AnyTool'], false)->assertDontSee('LabelMac');
         $this->get(route('products.show', ['category' => 'receipt-80mm', 'slug' => $product->slug]))->assertOk()
-            ->assertSee(route('support.drivers.show', 'xp-q801k'))->assertDontSee('download-list.html');
+            ->assertSeeInOrder(['id="tab-files"', 'id="files"', 'AnyTool', 'ReceiptWin'], false)->assertDontSee('LabelMac')
+            ->assertDontSee(route('support.drivers.show', 'xp-q801k'));
         $this->get(route('support.index'))->assertSee(route('support.drivers.index'));
     }
 }
