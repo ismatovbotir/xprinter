@@ -45,8 +45,14 @@ class CompanyController extends Controller
 
     public function show(Company $company): View
     {
-        $company->load('users', 'addresses', 'contacts');
+        $company->load('users', 'addresses', 'contacts', 'certificates');
         return view('admin.companies.show', compact('company'));
+    }
+
+    /** Given by the manufacturer's representative; the admin only reads it. */
+    public function certificate(Company $company, int $certificate)
+    {
+        return $company->certificates()->findOrFail($certificate)->download();
     }
 
     /** Offline subscription payment: extends the company's paid period by N months. */

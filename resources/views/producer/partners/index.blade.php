@@ -22,13 +22,14 @@
                     <th>{{ __('producer.activity') }}</th>
                     <th>{{ __('producer.staff') }}</th>
                     <th>{{ __('producer.badge') }}</th>
+                    <th>{{ __('certificates.title') }}</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach($partners as $partner)
                 <tr>
                     {{-- Counts only, never dealer names: a stable anonymous code instead. --}}
-                    <td class="font-mono font-semibold text-ink">{{ $partner->anonymousCode() }}</td>
+                    <td class="font-mono font-semibold"><a href="{{ route('producer.partners.show', $partner) }}" class="text-blue">{{ $partner->anonymousCode() }}</a></td>
                     <td>
                         <div class="flex flex-wrap gap-1.5">
                             @foreach($partner->types ?? [] as $type)
@@ -48,6 +49,7 @@
                             <button type="submit" class="btn btn-secondary">{{ __('producer.save') }}</button>
                         </form>
                     </td>
+                    <td class="whitespace-nowrap"><a href="{{ route('producer.partners.show', $partner) }}" class="text-sm font-semibold text-blue">{{ $partner->certificates_count ? $partner->certificates_count.' · '.__('certificates.open') : __('certificates.attach') }}</a></td>
                 </tr>
                 @endforeach
             </tbody>

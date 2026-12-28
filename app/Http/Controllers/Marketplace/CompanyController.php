@@ -18,9 +18,15 @@ class CompanyController extends Controller
 
     public function show()
     {
-        $company = $this->company()->loadCount('addresses');
+        $company = $this->company()->load('certificates')->loadCount('addresses');
 
         return view('marketplace.company.show', compact('company'));
+    }
+
+    /** Only a certificate of the owner's own company. */
+    public function certificate(int $certificate)
+    {
+        return $this->company()->certificates()->findOrFail($certificate)->download();
     }
 
     public function update(Request $request)

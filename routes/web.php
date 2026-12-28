@@ -222,6 +222,7 @@ Route::prefix('admin')
         Route::patch('companies/{company}/service-request', [CompanyController::class, 'serviceRequest'])->name('companies.service-request');
         Route::patch('companies/{company}/vat-request', [CompanyController::class, 'vatRequest'])->name('companies.vat-request');
         // Companies come from the owners' sign-up, the admin does not create them.
+        Route::get('companies/{company}/certificates/{certificate}', [CompanyController::class, 'certificate'])->name('companies.certificates.file');
         Route::resource('companies', CompanyController::class)->except(['create', 'store']);
 
         // Users
@@ -340,6 +341,7 @@ Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:ow
 
         // Company profile
         Route::get('company',                         [MarketplaceCompanyController::class, 'show'])->name('company.show');
+        Route::get('company/certificates/{certificate}', [MarketplaceCompanyController::class, 'certificate'])->name('company.certificates.file');
         Route::put('company',                         [MarketplaceCompanyController::class, 'update'])->name('company.update');
         Route::post('company/vat-request',            [MarketplaceCompanyController::class, 'requestVatCheck'])->name('company.vat-request');
 
@@ -374,7 +376,13 @@ Route::prefix('producer')->name('producer.')->middleware(['auth', 'role:producer
 
     // Partners (manufacturer_status only)
     Route::get('partners',                    [PartnerController::class, 'index'])->name('partners.index');
+    Route::get('partners/{company}',          [PartnerController::class, 'show'])->name('partners.show');
     Route::patch('partners/{company}/status', [PartnerController::class, 'updateStatus'])->name('partners.status');
+    Route::controller(\App\Http\Controllers\Producer\CertificateController::class)->prefix('partners/{company}/certificates')->name('partners.certificates.')->group(function () {
+        Route::post('/',                 'store')->name('store')->middleware('throttle:20,1');
+        Route::get('{certificate}',      'file')->name('file');
+        Route::delete('{certificate}',   'destroy')->name('destroy');
+    });
 });
 
 // ── Role-based catch-all redirects ────────────────────────

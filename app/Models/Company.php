@@ -194,6 +194,12 @@ class Company extends Model
         return $this->hasMany(SubscriptionPayment::class)->whereNull('cancelled_at')->latest('period_to');
     }
 
+    /** Given by the manufacturer's representative. */
+    public function certificates(): HasMany
+    {
+        return $this->hasMany(CompanyCertificate::class)->latest('id');
+    }
+
     public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class)->latest('id');

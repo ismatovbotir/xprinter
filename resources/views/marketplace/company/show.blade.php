@@ -135,6 +135,13 @@
         </div>
         @endif
 
+        @if($company->certificates->isNotEmpty())
+        <div class="card">
+            <div class="card-header"><div class="card-title">{{ __('certificates.from_xprinter') }}</div></div>
+            @include('partials._certificates', ['certificates' => $company->certificates, 'fileUrl' => fn ($c) => route('marketplace.company.certificates.file', $c)])
+        </div>
+        @endif
+
         {{-- Quick links --}}
         <div class="card" style="padding:16px">
             <div style="display:flex;flex-direction:column;gap:8px">
