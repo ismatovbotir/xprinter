@@ -454,11 +454,6 @@
       :dealers="$inStock->mapWithKeys(fn ($o) => [$o['company']->id => $o['company']->displayName()])->all()" />
   </section>
 
-  {{-- B2B: invite dealers / service centers --}}
-  <div class="prod-section">
-    @include('partials.dealer-cta', ['title' => __('product.dealer_title'), 'text' => __('product.dealer_text')])
-  </div>
-
   {{-- Related products --}}
   @if($related->isNotEmpty())
   <section class="prod-section" aria-labelledby="related-title">

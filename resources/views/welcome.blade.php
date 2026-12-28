@@ -1,9 +1,9 @@
 @extends('layouts.app')
-@section('description', "Termoprinterlari Xprinter — chek, etiket va mobil printerlar. O'zbekistondagi rasmiy distribyutorlar va dilerlar tarmog'i, 12 oy kafolat, servis markazlari.")
-
-@section('og_title',       "Xprinter.uz — distribyutorlar va dilerlar platformasi")
-@section('og_description', "Termoprinterlari Xprinter O'zbekistonda — chek, etiket va mobil printerlar. Rasmiy distribyutorlar va dilerlar tarmog'i, 12 oy kafolat.")
-@section('keywords',       'termoprinter toshkent, xprinter uzbekistan, chek printer sotib olish, etiket printer narxi, termoprinter kafolat')
+@section('title', __('front.home_title'))
+@section('description', __('front.home_description'))
+@section('og_title', __('front.home_title'))
+@section('og_description', __('front.home_description'))
+@section('keywords', 'termoprinter toshkent, xprinter uzbekistan, chek printer sotib olish, etiket printer narxi, termoprinter kafolat')
 
 @push('schema')
 <script type="application/ld+json">
@@ -12,7 +12,7 @@
     "@type": "WebSite",
     "name": "Xprinter.uz",
     "url": "{{ url('/') }}",
-    "description": "Xprinter termoprinterlari uchun O'zbekistondagi rasmiy distribyutorlar va dilerlar platformasi",
+    "description": {!! json_encode(__('front.home_description'), JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!},
     "potentialAction": {
         "@type": "SearchAction",
         "target": {
@@ -64,7 +64,7 @@
             <div class="hero-left">
                 <div class="hero-tag">
                     <span class="hero-tag-dot"></span>
-                    {{ $content->hero_tag ?: __('home.hero_tag') }}
+                    {{ $content->hero_tag ?: __('front.hero_tag') }}
                 </div>
 
                 <h1 class="hero-headline">
@@ -74,7 +74,7 @@
                 </h1>
 
                 <p class="hero-sub">
-                    {{ $content->hero_subtitle ?: __('home.hero_subtitle') }}
+                    {{ $content->hero_subtitle ?: __('front.hero_sub') }}
                 </p>
 
                 <div class="hero-attrs">
@@ -86,19 +86,13 @@
                     @endforeach
                 </div>
 
-                <div class="hero-btns">
-                    <a href="{{ route('catalog') }}" class="pub-btn pub-btn-primary pub-btn-lg">
-                        {{ __('home.cta_catalog') }}
-                    </a>
-                    @guest
-                    <a href="{{ route('register') }}" class="pub-btn pub-btn-ghost pub-btn-lg">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-                        {{ __('home.cta_dealer') }}
-                    </a>
-                    @else
-                    <a href="{{ auth()->user()->redirectPath() }}" class="pub-btn pub-btn-ghost pub-btn-lg">{{ __('nav.cabinet') }}</a>
-                    @endguest
-                </div>
+                <form method="GET" action="{{ route('catalog') }}" role="search" class="mb-4 flex max-w-[520px] gap-2 rounded-full border border-solid border-line-hi bg-surface p-1.5 shadow-card focus-within:border-blue">
+                    <label for="home-search" class="sr-only">{{ __('front.search_label') }}</label>
+                    <input type="search" id="home-search" name="search" placeholder="{{ __('front.search_placeholder') }}" enterkeyhint="search" autocomplete="off"
+                           class="min-w-0 flex-1 border-0 bg-transparent px-4 font-sans text-[15px] text-ink outline-none">
+                    <button type="submit" class="pub-btn pub-btn-primary pub-btn-lg">{{ __('front.search') }}</button>
+                </form>
+                <a href="{{ route('catalog') }}" class="text-sm font-semibold text-blue hover:underline">{{ __('home.cta_catalog') }}</a>
             </div>
 
             {{-- Right: product carousel (products picked in Admin → Bosh sahifa). Swipe / arrows / pills. --}}
@@ -167,89 +161,6 @@
             </div>
             @endif
 
-        </div>
-    </div>
-</section>
-
-{{-- ═══════════════ STATS ═══════════════ --}}
-@php
-    $stats = collect($content->statList())->filter(fn($s) => !empty($s['value']))->values();
-    if ($stats->isEmpty()) {
-        $stats = collect([
-            ['value' => '5',    'suffix' => '+', 'label' => __('home.stat_years')],
-            ['value' => '1000', 'suffix' => '+', 'label' => __('home.stat_installs')],
-            ['value' => '24',   'suffix' => 'h', 'label' => __('home.stat_delivery')],
-            ['value' => '12',   'suffix' => '',  'label' => __('home.stat_warranty')],
-        ]);
-    }
-@endphp
-<div class="stats-strip">
-    <div class="container">
-        <div class="stats-grid">
-            @foreach($stats as $stat)
-            <div class="stat-cell">
-                <div class="stat-num">{{ $stat['value'] }}<span>{{ $stat['suffix'] }}</span></div>
-                <div class="stat-label">{{ $stat['label'] }}</div>
-            </div>
-            @endforeach
-        </div>
-    </div>
-</div>
-
-{{-- ═══════════════ FOR DEALERS & SERVICE CENTERS (B2B) ═══════════════ --}}
-@php $trialMonths = max(1, intdiv((int) config('subscription.trial_days'), 30)); @endphp
-<section class="section dealers" id="dealers" aria-labelledby="dealers-title">
-    <div class="container">
-        <div class="dealers-inner">
-            <div class="dealers-intro">
-                <div class="section-tag">{{ __('home.dealers_tag') }}</div>
-                <h2 class="section-title" id="dealers-title">{{ __('home.dealers_title') }}</h2>
-                <p class="section-sub">{{ __('front.dealer_sub') }}</p>
-
-                <div class="dealer-benefits">
-                    @foreach([
-                        ['home.benefit1_title', 'home.benefit1_text', '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="14" y2="13"/>'],
-                        ['home.benefit2_title', 'front.benefit_prices_text', '<line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'],
-                        ['front.benefit_leads_title', 'front.benefit_leads_text', '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'],
-                        ['home.benefit4_title', 'home.benefit4_text', '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>'],
-                    ] as [$title, $text, $icon])
-                    <div class="dealer-benefit">
-                        <div class="dealer-benefit-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icon !!}</svg></div>
-                        <div>
-                            <h3 class="dealer-benefit-title">{{ __($title) }}</h3>
-                            <p class="dealer-benefit-text">{{ __($text) }}</p>
-                        </div>
-                    </div>
-                    @endforeach
-                </div>
-            </div>
-
-            <div class="dealer-steps">
-                <h3 class="dealer-steps-title">{{ __('home.steps_title') }}</h3>
-                <ol class="dealer-steps-list">
-                    @foreach([1, 2, 3] as $n)
-                    <li class="dealer-step">
-                        <span class="dealer-step-num" aria-hidden="true">0{{ $n }}</span>
-                        <div>
-                            <div class="dealer-step-title">{{ __($n === 2 ? 'front.step2_title' : "home.step{$n}_title") }}</div>
-                            <div class="dealer-step-text">{{ __("front.step{$n}_text") }}</div>
-                        </div>
-                    </li>
-                    @endforeach
-                </ol>
-                <div class="rounded-xl bg-white/10 p-4">
-                    <div class="text-base font-bold text-white">{{ __('front.plan_title', ['months' => $trialMonths]) }}</div>
-                    <div class="mt-1 text-sm text-white/80">{{ __('front.plan_text', ['price' => \App\Services\Pricing::format($siteSettings->subscriptionPrice())]) }}</div>
-                </div>
-                @guest
-                <a href="{{ route('register') }}" class="pub-btn pub-btn-primary pub-btn-lg pub-btn-block">{{ __('home.cta_dealer') }} →</a>
-                @else
-                <a href="{{ auth()->user()->redirectPath() }}" class="pub-btn pub-btn-primary pub-btn-lg pub-btn-block">{{ __('nav.cabinet') }} →</a>
-                @endguest
-                <a href="{{ $siteSettings->telegram_url ?: 'https://t.me/xprinter_admin_bot' }}" target="_blank" rel="noopener" class="dealer-steps-link">
-                    {{ __('home.dealers_question') }}
-                </a>
-            </div>
         </div>
     </div>
 </section>
@@ -326,15 +237,8 @@
 </section>
 @endif
 
-{{-- ═══════════════ WHY US / ABOUT ═══════════════ --}}
-<section class="section" id="about">
-    <div class="container">
-        @include('partials.about-section', ['content' => $content])
-    </div>
-</section>
-
 {{-- ═══════════════ SCENARIOS ═══════════════ --}}
-<section class="section" style="padding-top:0">
+<section @class(['section', 'pt-14 sm:pt-20' => $featured->isNotEmpty()])>
     <div class="container">
         <div class="section-header">
             <div class="section-tag">{{ __('home.scenarios_tag') }}</div>
@@ -394,6 +298,84 @@
     </div>
 </section>
 
+{{-- ═══════════════ HOW TO BUY ═══════════════ --}}
+<section class="section" id="how-to-buy">
+    <div class="container">
+        <div class="section-header section-header-row">
+            <div>
+                <div class="section-tag">{{ __('front.buy_tag') }}</div>
+                <h2 class="section-title">{{ __('front.buy_title') }}</h2>
+            </div>
+            <a href="{{ route('partners.index') }}#lead" class="pub-btn pub-btn-primary">{{ __('front.buy_region') }}</a>
+        </div>
+        <ol class="grid list-none gap-4 p-0 md:grid-cols-3">
+            @foreach([1, 2, 3] as $n)
+            <li class="rounded-2xl border border-solid border-line bg-surface p-6">
+                <span class="flex h-10 w-10 items-center justify-center rounded-full bg-bg-blue text-base font-bold text-blue" aria-hidden="true">{{ $n }}</span>
+                <h3 class="mt-4 text-base font-bold text-ink">{{ __("front.buy{$n}_title") }}</h3>
+                <p class="mt-1 text-sm text-muted">{{ __("front.buy{$n}_text") }}</p>
+            </li>
+            @endforeach
+        </ol>
+    </div>
+</section>
+
+{{-- ═══════════════ SERVICE REQUEST ═══════════════ --}}
+<section class="section section-soft" id="service">
+    <div class="container service-layout">
+        <livewire:service-request-form :compact="true" />
+        <div class="max-lg:order-first">
+            <div class="section-tag">{{ __('services.home_tag') }}</div>
+            <h2 class="section-title">{{ __('services.home_title') }}</h2>
+            <p class="section-sub">{{ __('services.home_sub') }}</p>
+            <ul class="mt-6 flex list-none flex-col gap-3 p-0 text-sm font-medium text-ink-soft">
+                @foreach([1, 2, 3] as $n)
+                <li class="flex items-start gap-2">
+                    <svg viewBox="0 0 24 24" class="mt-0.5 h-4 w-4 shrink-0 fill-none stroke-green stroke-3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                    {{ __("services.point{$n}") }}
+                </li>
+                @endforeach
+            </ul>
+            <p class="mt-6 flex flex-wrap gap-3">
+                <a href="{{ route('partners.index', ['type' => 'service']) }}" class="pub-btn pub-btn-ghost">{{ __('support.find_service') }}</a>
+                <a href="{{ route('support.drivers.index') }}" class="pub-btn pub-btn-ghost">{{ __('front.drivers') }}</a>
+            </p>
+        </div>
+    </div>
+</section>
+
+{{-- ═══════════════ WHY US / ABOUT ═══════════════ --}}
+<section class="section pt-14 sm:pt-20" id="about">
+    <div class="container">
+        @include('partials.about-section', ['content' => $content])
+    </div>
+</section>
+
+{{-- ═══════════════ STATS ═══════════════ --}}
+@php
+    $stats = collect($content->statList())->filter(fn($s) => !empty($s['value']))->values();
+    if ($stats->isEmpty()) {
+        $stats = collect([
+            ['value' => '5',    'suffix' => '+', 'label' => __('home.stat_years')],
+            ['value' => '1000', 'suffix' => '+', 'label' => __('home.stat_installs')],
+            ['value' => '24',   'suffix' => 'h', 'label' => __('home.stat_delivery')],
+            ['value' => '12',   'suffix' => '',  'label' => __('home.stat_warranty')],
+        ]);
+    }
+@endphp
+<div class="stats-strip">
+    <div class="container">
+        <div class="stats-grid">
+            @foreach($stats as $stat)
+            <div class="stat-cell">
+                <div class="stat-num">{{ $stat['value'] }}<span>{{ $stat['suffix'] }}</span></div>
+                <div class="stat-label">{{ $stat['label'] }}</div>
+            </div>
+            @endforeach
+        </div>
+    </div>
+</div>
+
 {{-- ═══════════════ CERTS ═══════════════ --}}
 <div class="certs-bar">
     <div class="container">
@@ -436,9 +418,6 @@
                     {{ __('home.cta_phone_btn') }}
                 </a>
                 @endif
-                @guest
-                <a href="{{ route('register') }}" class="cta-phone">{{ __('home.cta_dealer') }} →</a>
-                @endguest
             </div>
 
             <div class="cta-contacts">

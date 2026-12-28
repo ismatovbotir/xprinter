@@ -51,7 +51,7 @@
   <div class="card-header"><div class="card-title">Viloyatlar: talab va dilerlar</div></div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Viloyat</th><th>So'rovlar</th><th>Hech kim olmagan</th><th>Ta'mir so'rovlari</th><th>Faol dilerlar</th><th></th></tr></thead>
+      <thead><tr><th>Viloyat</th><th>So'rovlar</th><th>Hech kim olmagan</th><th>Servis so'rovlari</th><th>Faol dilerlar</th><th></th></tr></thead>
       <tbody>
         @foreach($regions as $r)
         <tr>

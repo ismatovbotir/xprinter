@@ -164,8 +164,4 @@
   </div>
 </div>
 
-<div class="container section-end">
-  @include('partials.dealer-cta')
-</div>
-
 @endsection

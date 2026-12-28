@@ -132,7 +132,7 @@ class StatisticsReport
             ["Mahsulot ko'rishlari", (int) $this->views()->where('type', 'product')->sum('views'), (int) $this->views(true)->where('type', 'product')->sum('views'), ''],
             ["So'rovlar", $leads->count(), $previousLeads()->count(), ''],
             ['Sotildi', $leads->where('status', 'won')->count(), $previousLeads()->where('status', 'won')->count(), ''],
-            ["Ta'mir so'rovlari", $between(ServiceRequest::class)->count(), $between(ServiceRequest::class, true)->count(), ''],
+            ["Servis so'rovlari", $between(ServiceRequest::class)->count(), $between(ServiceRequest::class, true)->count(), ''],
             ['Chat savollari', $chat(false), $comparable ? $chat(true) : null, ''],
             ['Yangi kompaniyalar', $between(Company::class)->count(), $between(Company::class, true)->count(), ''],
             ["Obuna to'lovlari", (int) $between(SubscriptionPayment::class)->valid()->sum('amount'), (int) $between(SubscriptionPayment::class, true)->valid()->sum('amount'), "so'm"],
@@ -247,7 +247,7 @@ class StatisticsReport
 
     private function repairs(): array
     {
-        $all = ServiceRequest::with('product:id,model_number')->whereBetween('created_at', $this->moments())
+        $all = ServiceRequest::with('product:id,model_number')->where('kind', 'repair')->whereBetween('created_at', $this->moments())
             ->get(['id', 'product_id', 'model_text', 'warranty', 'status', 'company_id', 'created_at', 'closed_at']);
         $days = $all->whereNotNull('closed_at')->map(fn ($r) => $r->created_at->diffInHours($r->closed_at) / 24);
 

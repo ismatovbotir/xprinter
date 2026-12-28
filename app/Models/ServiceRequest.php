@@ -18,9 +18,16 @@ class ServiceRequest extends Model
         'received' => 'Qabul qilindi',
         'diagnosing' => 'Diagnostika',
         'waiting_parts' => 'Ehtiyot qism kutilmoqda',
-        'repaired' => "Ta'mirlandi",
+        'repaired' => 'Tayyor',
         'returned' => 'Mijozga qaytarildi',
         'rejected' => 'Rad etildi',
+    ];
+
+    /** What the buyer asks for. Serial, receipt and purchase details matter only for a repair. */
+    public const KINDS = [
+        'repair' => "Ta'mir va kafolat",
+        'setup' => "O'rnatish va sozlash",
+        'maintenance' => 'Tozalash va profilaktika',
     ];
 
     public const CLOSED = ['returned', 'rejected'];
@@ -32,10 +39,12 @@ class ServiceRequest extends Model
     ];
 
     protected $fillable = [
-        'code', 'company_id', 'assigned_user_id', 'product_id', 'model_text', 'serial', 'serial_known',
+        'code', 'kind', 'company_id', 'assigned_user_id', 'product_id', 'model_text', 'serial', 'serial_known',
         'region_id', 'name', 'phone', 'problem', 'purchase_date', 'bought_from_company_id',
         'bought_from_text', 'receipt_path', 'status', 'warranty', 'center_note', 'accepted_at', 'closed_at',
     ];
+
+    protected $attributes = ['kind' => 'repair'];
 
     protected $casts = [
         'serial_known' => 'boolean',

@@ -298,7 +298,7 @@ return [
         'received' => 'Принято',
         'diagnosing' => 'Диагностика',
         'waiting_parts' => 'Ожидает запчасти',
-        'repaired' => 'Отремонтировано',
+        'repaired' => 'Готово',
         'returned' => 'Возвращено клиенту',
         'rejected' => 'Отказано',
     ],

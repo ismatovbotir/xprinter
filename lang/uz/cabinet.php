@@ -298,7 +298,7 @@ return [
         'received' => 'Qabul qilindi',
         'diagnosing' => 'Diagnostika',
         'waiting_parts' => 'Ehtiyot qism kutilmoqda',
-        'repaired' => 'Ta\'mirlandi',
+        'repaired' => 'Tayyor',
         'returned' => 'Mijozga qaytarildi',
         'rejected' => 'Rad etildi',
     ],

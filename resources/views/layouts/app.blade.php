@@ -162,8 +162,8 @@
                         {{ __('nav.catalog') }}
                     </a>
                     <a href="{{ route('partners.index') }}"
-                       class="pub-nav-link {{ request()->routeIs('partners.*') ? 'active' : '' }}"
-                       @if(request()->routeIs('partners.*')) aria-current="page" @endif>{{ __('nav.partners') }}</a>
+                       class="pub-nav-link {{ request()->routeIs('partners.index', 'partners.show') ? 'active' : '' }}"
+                       @if(request()->routeIs('partners.index', 'partners.show')) aria-current="page" @endif>{{ __('front.dealers') }}</a>
                     <a href="{{ route('support.index') }}"
                        class="pub-nav-link {{ request()->routeIs('support.*') ? 'active' : '' }}"
                        @if(request()->routeIs('support.*')) aria-current="page" @endif>{{ __('nav.support') }}</a>
@@ -190,8 +190,9 @@
                         {{ __('nav.cabinet') }}
                     </a>
                     @else
+                    <a href="{{ route('partners.join') }}" class="pub-nav-link {{ request()->routeIs('partners.join', 'partners.terms') ? 'active' : '' }}"
+                       @if(request()->routeIs('partners.join')) aria-current="page" @endif>{{ __('front.for_partners') }}</a>
                     <a href="{{ route('login') }}" class="pub-btn pub-btn-ghost pub-btn-sm">{{ __('nav.login') }}</a>
-                    <a href="{{ route('register') }}" class="pub-btn pub-btn-primary pub-btn-sm">{{ __('nav.become_dealer') }}</a>
                     @endauth
 
                     <a href="{{ $telegramUrl }}" target="_blank" rel="noopener" class="pub-btn pub-btn-tg pub-btn-sm">
@@ -224,10 +225,7 @@
                 <h5>{{ __('footer.catalog_heading') }}</h5>
                 <ul>
                     <li><a href="{{ route('catalog') }}">{{ __('footer.all_products') }}</a></li>
-                    <li><a href="{{ route('partners.index') }}">{{ __('nav.partners') }}</a></li>
-                    @if(\App\Models\PartnerTerm::current())
-                    <li><a href="{{ route('partners.terms') }}">{{ __('terms.title') }}</a></li>
-                    @endif
+                    <li><a href="{{ route('partners.index') }}">{{ __('front.dealers') }}</a></li>
                     <li><a href="{{ route('catalog.category', 'receipt-printers') }}">{{ __('footer.receipt_printers') }}</a></li>
                     <li><a href="{{ route('catalog.category', 'label-printers') }}">{{ __('footer.label_printers') }}</a></li>
                     <li><a href="{{ route('catalog.category', 'mobile-printers') }}">{{ __('footer.mobile_printers') }}</a></li>
@@ -244,7 +242,10 @@
                     <li><a href="{{ route('support.drivers.index') }}">{{ __('front.drivers') }}</a></li>
                     <li><a href="{{ $aboutHref }}">{{ __('nav.about') }}</a></li>
                     <li><a href="{{ $contactHref }}">{{ __('nav.contact') }}</a></li>
-                    <li><a href="{{ route('register') }}">{{ __('footer.dealers_cta') }}</a></li>
+                    <li><a href="{{ route('partners.join') }}">{{ __('join.cta') }}</a></li>
+                    @if(\App\Models\PartnerTerm::current())
+                    <li><a href="{{ route('partners.terms') }}">{{ __('terms.title') }}</a></li>
+                    @endif
                     <li><a href="{{ route('login') }}">{{ __('nav.login') }}</a></li>
                 </ul>
             </div>

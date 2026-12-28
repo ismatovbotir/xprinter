@@ -121,7 +121,7 @@
         <p>{{ __('support.not_helped_text') }}</p>
       </div>
       <div class="kb-cta-actions">
-        <a href="{{ route('support.service') }}" class="pub-btn pub-btn-primary">{{ __('service.cta') }}</a>
+        <a href="{{ route('support.service') }}" class="pub-btn pub-btn-primary">{{ __('front.repair') }}</a>
         <a href="{{ route('partners.index', ['type' => 'service']) }}" class="pub-btn pub-btn-ghost">{{ __('support.find_service') }}</a>
         <a href="{{ route('contact') }}" class="pub-btn pub-btn-ghost">{{ __('nav.contact') }}</a>
       </div>

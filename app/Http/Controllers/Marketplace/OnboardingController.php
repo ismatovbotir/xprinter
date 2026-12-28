@@ -168,7 +168,8 @@ class OnboardingController extends Controller
         $slug = $base;
         $i    = 2;
 
-        while (Company::where('slug', $slug)->exists()) {
+        // /partners/join and /partners/terms are pages, not companies.
+        while (in_array($slug, ['join', 'terms'], true) || Company::where('slug', $slug)->exists()) {
             $slug = "{$base}-{$i}";
             $i++;
         }

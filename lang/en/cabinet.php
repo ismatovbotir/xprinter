@@ -298,7 +298,7 @@ return [
         'received' => 'Received',
         'diagnosing' => 'Diagnosing',
         'waiting_parts' => 'Waiting for parts',
-        'repaired' => 'Repaired',
+        'repaired' => 'Ready',
         'returned' => 'Returned to customer',
         'rejected' => 'Declined',
     ],

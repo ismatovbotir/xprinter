@@ -58,13 +58,14 @@ Route::get('/api/v1/categories.json', [\App\Http\Controllers\CatalogFeedControll
 Route::get('/about',                     [PageController::class, 'about'])->name('about');
 Route::get('/contact',                   [PageController::class, 'contact'])->name('contact');
 Route::get('/partners',                  [PartnerDirectoryController::class, 'index'])->name('partners.index');
+Route::get('/partners/join',             fn () => view('pages.join'))->name('partners.join');   // for future sellers
 Route::get('/partners/terms',            [PageController::class, 'partnerTerms'])->name('partners.terms');
 Route::get('/partners/{slug}',           [PartnerDirectoryController::class, 'show'])->name('partners.show');
 Route::get('/sitemap.xml',               [SitemapController::class, 'index'])->name('sitemap');
 
 // Knowledge base: how to fix / configure, drivers & tools explained
 Route::get('/support',                   [SupportController::class, 'index'])->name('support.index');
-Route::get('/support/service',           fn (\Illuminate\Http\Request $r) => view('support.service', ['model' => is_string($r->query('model')) ? mb_substr($r->query('model'), 0, 100) : null]))->name('support.service');
+Route::get('/support/service',           fn (\Illuminate\Http\Request $r) => view('support.service', ['model' => is_string($r->query('model')) ? mb_substr($r->query('model'), 0, 100) : null, 'kind' => in_array($r->query('kind'), array_keys(\App\Models\ServiceRequest::KINDS), true) ? $r->query('kind') : 'repair']))->name('support.service');
 // Drivers & Tools (must stay above /support/{type})
 Route::get('/support/drivers',                  [\App\Http\Controllers\DriverController::class, 'index'])->name('support.drivers.index');
 Route::get('/support/drivers/download/{file}',  [\App\Http\Controllers\DriverController::class, 'download'])->name('support.drivers.download')->middleware('throttle:60,1');

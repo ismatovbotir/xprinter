@@ -1,8 +1,8 @@
 @extends('layouts.app')
-@section('title', __('service.title'))
-@section('description', __('service.meta_description'))
-@section('og_title', __('service.title') . ' — Xprinter.uz')
-@section('og_description', __('service.meta_description'))
+@section('title', __('services.title'))
+@section('description', __('services.meta'))
+@section('og_title', __('services.title') . ' — Xprinter.uz')
+@section('og_description', __('services.meta'))
 
 @section('content')
 <div class="pub-page-header">
@@ -10,16 +10,16 @@
     <nav class="prod-breadcrumb" aria-label="{{ __('product.breadcrumb') }}">
       <a href="{{ route('home') }}">{{ __('product.home') }}</a> /
       <a href="{{ route('support.index') }}">{{ __('support.title') }}</a> /
-      <span aria-current="page">{{ __('service.title') }}</span>
+      <span aria-current="page">{{ __('services.title') }}</span>
     </nav>
-    <h1>{{ __('service.title') }}</h1>
-    <p>{{ __('service.sub') }}</p>
+    <h1>{{ __('services.title') }}</h1>
+    <p>{{ __('services.sub') }}</p>
   </div>
 </div>
 
 <section class="section">
   <div class="container service-layout">
-    <livewire:service-request-form :model="$model" />
+    <livewire:service-request-form :model="$model" :kind="$kind" />
 
     <aside class="service-aside">
       <h2 class="prod-section-title">{{ __('service.before_title') }}</h2>

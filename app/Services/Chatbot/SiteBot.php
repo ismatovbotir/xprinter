@@ -512,7 +512,7 @@ class SiteBot
 
     private function register(string $lang): string
     {
-        return $this->t($lang, 'register', ['url' => route('register')]);
+        return $this->t($lang, 'register', ['url' => route('partners.join')]);
     }
 
     private function t(string $lang, string $key, array $vars = []): string

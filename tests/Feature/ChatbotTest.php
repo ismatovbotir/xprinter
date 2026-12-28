@@ -101,7 +101,7 @@ class ChatbotTest extends TestCase
         $reply = $this->ask("Qanday qilib diler bo'lish mumkin?");
 
         $this->assertTrue($reply->answered);
-        $this->assertStringContainsString(route('register'), $reply->text);
+        $this->assertStringContainsString(route('partners.join'), $reply->text);
     }
 
     public function test_taught_answer_wins(): void

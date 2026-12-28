@@ -12,7 +12,7 @@ return [
     'lead_fast' => 'Tez javob bergan diler mijozni yutadi.',
     'region_title' => 'Viloyatingizda xaridor diler qidiryapti',
     'region_first' => 'Birinchi qabul qilgan diler mijoz kontaktini oladi.',
-    'service_title' => 'Ta\'mir so\'rovi :code',
+    'service_title' => 'Servis so\'rovi :code',
     'service_problem' => 'Muammo: :v',
     'service_first' => 'Birinchi qabul qilgan servis markazi mijoz kontaktini oladi.',
     'approved_title' => '«:name» tasdiqlandi',

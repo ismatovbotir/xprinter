@@ -26,6 +26,9 @@
         @endif
       </div>
 
+      <div class="form-hint">{{ __('services.service') }}</div>
+      <div class="font-semibold">{{ __("services.kinds.{$item->kind}") }}</div>
+
       <div class="form-hint">{{ __('cabinet.model') }}</div>
       <div style="font-family:'JetBrains Mono',monospace;font-weight:600">{{ $item->modelLabel() }}</div>
 
@@ -41,9 +44,10 @@
         @else — @endif
       </div>
 
-      <div class="form-hint">{{ __('cabinet.problem') }}</div>
+      <div class="form-hint">{{ __($item->kind === 'repair' ? 'cabinet.problem' : 'services.need') }}</div>
       <div style="white-space:pre-wrap">{{ $item->problem }}</div>
 
+      @if($item->kind === 'repair')
       <div class="form-hint">{{ __('cabinet.bought') }}</div>
       <div>
         {{ $item->purchase_date?->format('d.m.Y') ?? __('cabinet.date_unknown') }}
@@ -61,6 +65,7 @@
         @else <a href="{{ route('marketplace.service.receipt', $item) }}" target="_blank">{{ __('cabinet.open') }}</a>
         @endif
       </div>
+      @endif
     </div>
   </div>
 

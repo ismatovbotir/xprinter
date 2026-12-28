@@ -189,4 +189,32 @@ class ServiceRequestTest extends TestCase
         ServiceRequest::create(['name' => 'Aziz', 'phone' => '+998901234567', 'problem' => 'Ishlamayapti']);
         $this->actingAs($this->makeAdmin())->get(route('admin.service.index'))->assertOk()->assertSee('+998901234567');
     }
+
+    public function test_setup_request_from_the_home_page_reaches_the_center_without_repair_details(): void
+    {
+        $city = $this->makeCity();
+        $product = $this->makeProduct();
+        $center = $this->companyIn($city, ['service']);
+        $this->get(route('home'))->assertOk()->assertSeeLivewire(ServiceRequestForm::class);
+
+        $form = Livewire::test(ServiceRequestForm::class, ['compact' => true])->assertDontSeeHtml('id="sr-serial"');
+        $this->fill($form, ['productId' => (string) $product->id, 'regionId' => (string) $city->region_id, 'serial' => 'XP1', 'kind' => 'setup'])
+            ->call('submit')->assertHasNoErrors();
+
+        $req = ServiceRequest::sole();
+        $this->assertSame('setup', $req->kind);
+        $this->assertNull($req->serial);
+        Notification::assertSentTo($center->users->first(), NewServiceRequest::class,
+            fn ($n) => str_contains($n->toTelegram($center->users->first()), __('services.kinds.setup')));
+        $this->actingAs($center->users->first())->get(route('marketplace.service.index'))->assertSee(__('services.kinds.setup'));
+        $this->get(route('marketplace.service.show', $req))->assertOk()->assertSee(__('services.kinds.setup'))->assertDontSee(__('cabinet.receipt'));
+        $this->actingAs($this->makeAdmin())->get(route('admin.service.index'))->assertOk()->assertSee(ServiceRequest::KINDS['setup']);
+    }
+
+    public function test_unknown_kind_of_service_is_refused(): void
+    {
+        $this->get(route('support.service', ['kind' => 'nonsense']))->assertOk();
+        $this->fill(Livewire::test(ServiceRequestForm::class), ['productId' => (string) $this->makeProduct()->id, 'regionId' => (string) $this->makeCity()->region_id, 'kind' => 'nonsense'])
+            ->call('submit')->assertHasErrors('kind');
+    }
 }

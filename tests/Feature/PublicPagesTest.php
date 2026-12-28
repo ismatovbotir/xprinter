@@ -52,7 +52,7 @@ class PublicPagesTest extends TestCase
 
         $products->take(3)->each(fn ($p, $i) => $this->sell($p, 100000 * ($i + 1)));
         cache()->forget('home.featured');
-        $this->get(route('home'))->assertSee(__('front.selling_title'))->assertSee("200 000 so'mdan")->assertDontSee('XP-MODEL4');
+        $this->get(route('home'))->assertSee(__('front.selling_title'))->assertSee("200 000 so'mdan")->assertDontSee('/model-4"', false);   // its name is still in the service form
     }
 
     public function test_dealer_terms_follow_the_price_set_by_the_admin(): void
@@ -60,7 +60,29 @@ class PublicPagesTest extends TestCase
         SiteSetting::current()->update(['subscription_price' => 640000]);
         cache()->flush();
 
-        $this->get(route('home'))->assertOk()->assertSee('Birinchi 3 oy bepul')->assertSee('640 000');
+        $this->get(route('partners.join'))->assertOk()->assertSee('Birinchi 3 oy bepul')->assertSee('640 000')->assertSee(route('register'));
+    }
+
+    public function test_seller_texts_live_on_their_own_page_not_on_buyers_pages(): void
+    {
+        $product = $this->makeProduct();
+        $this->sell($product, 100000, ['slug' => 'shop']);
+        $pages = [route('home'), route('catalog'), route('products.show', [$product->category->slug, $product->slug]), route('partners.show', 'shop')];
+
+        foreach ($pages as $url) {
+            $this->get($url)->assertOk()->assertSee(route('partners.join'))->assertDontSee(route('register'))
+                ->assertDontSee('Birinchi 3 oy bepul')->assertDontSee(__('join.band_title'));
+        }
+        $this->get(route('partners.index'))->assertSee(route('partners.join'));
+    }
+
+    public function test_seller_page_works_in_every_language_and_for_a_signed_in_owner(): void
+    {
+        foreach (['uz', 'ru', 'en'] as $lang) {
+            $html = $this->withSession(['lang' => $lang])->get(route('partners.join'))->assertOk()->assertSee('FAQPage', false)->getContent();
+            $this->assertDoesNotMatchRegularExpression('/\b(join|front|services)\.[a-z]+|:months|:price/', strip_tags(\Illuminate\Support\Str::between($html, '<main', '</main>')), $lang);
+        }
+        $this->actingAs($this->makeOwnerWithCompany())->get(route('partners.join'))->assertOk()->assertDontSee(route('register'));
     }
 
     public function test_company_page_shows_its_own_prices_and_vat_only_for_payers(): void

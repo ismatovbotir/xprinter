@@ -11,7 +11,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Notification;
 
 /**
- * Repair / warranty requests. Sent to every approved service center with an
+ * Service requests (repair, setup, maintenance). Sent to every approved service center with an
  * address in the buyer's region; the first to accept takes it. With no center
  * in the region the platform admin is alerted in Telegram instead.
  */
@@ -86,6 +86,7 @@ class ServiceRequests
         \App\Jobs\SendTelegramMessage::dispatch((string) $chat,
             "🛠 Servis so'rovi {$request->code}: viloyatda servis markazi yo'q\n\n"
             ."{$request->name}, {$request->phone}\n"
+            .'Xizmat: '.ServiceRequest::KINDS[$request->kind]."\n"
             .'Model: '.$request->modelLabel().($request->serial ? " · S/N {$request->serial}" : '')."\n"
             .'Viloyat: '.($request->region?->translations->firstWhere('lang', 'uz')?->name ?? '—')."\n\n"
             .mb_substr($request->problem, 0, 500)."\n\n"

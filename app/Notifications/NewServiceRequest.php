@@ -15,7 +15,7 @@ class NewServiceRequest extends BaseNotification
         $r = $this->request->loadMissing('product', 'region.translations');
         $names = $r->region?->translations;
 
-        return $r->modelLabel().' · '.(($names?->firstWhere('lang', app()->getLocale()) ?? $names?->firstWhere('lang', 'uz'))?->name ?? '');
+        return __("services.kinds.{$r->kind}").' · '.$r->modelLabel().' · '.(($names?->firstWhere('lang', app()->getLocale()) ?? $names?->firstWhere('lang', 'uz'))?->name ?? '');
     }
 
     public function toMail(object $notifiable): MailMessage

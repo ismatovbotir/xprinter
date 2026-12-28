@@ -12,7 +12,7 @@ return [
     'lead_fast' => 'The dealer who answers first wins the customer.',
     'region_title' => 'A buyer in your region is looking for a dealer',
     'region_first' => 'The first dealer to accept gets the customer\'s contact.',
-    'service_title' => 'Repair request :code',
+    'service_title' => 'Service request :code',
     'service_problem' => 'Problem: :v',
     'service_first' => 'The first service center to accept gets the customer\'s contact.',
     'approved_title' => '“:name” has been approved',

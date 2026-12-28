@@ -6,7 +6,7 @@
 <div class="page-header">
   <div>
     <div class="page-title">Servis so'rovlari</div>
-    <div class="page-subtitle">Ta'mir va kafolat so'rovlari. Qabul qilinmaganlarini servis markazlariga yo'naltiring.</div>
+    <div class="page-subtitle">Ta'mir, sozlash va profilaktika so'rovlari. Qabul qilinmaganlarini servis markazlariga yo'naltiring.</div>
   </div>
 </div>
 
@@ -30,7 +30,7 @@
 <div class="card">
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Kod</th><th>Mijoz</th><th>Model / S/N</th><th>Muammo</th><th>Servis markazi</th><th>Holat</th></tr></thead>
+      <thead><tr><th>Kod</th><th>Mijoz</th><th>Model / S/N</th><th>Xizmat</th><th>Servis markazi</th><th>Holat</th></tr></thead>
       <tbody>
       @forelse($items as $item)
         <tr>
@@ -39,7 +39,7 @@
           <td style="font-family:'JetBrains Mono',monospace">{{ $item->modelLabel() }}
             @if($item->serial)<div class="form-hint">{{ $item->serial }}{{ $item->serial_known ? ' ✓' : '' }}</div>@endif
             @if($item->receipt_path)<div><a href="{{ route('admin.service.receipt', $item) }}" target="_blank" class="form-hint">Chek →</a></div>@endif</td>
-          <td style="max-width:300px">{{ \Illuminate\Support\Str::limit($item->problem, 100) }}</td>
+          <td style="max-width:300px"><div class="font-semibold">{{ \App\Models\ServiceRequest::KINDS[$item->kind] }}</div>{{ \Illuminate\Support\Str::limit($item->problem, 100) }}</td>
           <td>
             @if($item->company)
               <a href="{{ route('admin.companies.show', $item->company) }}">{{ $item->company->displayName() }}</a>

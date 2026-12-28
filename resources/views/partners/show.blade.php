@@ -100,8 +100,4 @@
   </div>
 </div>
 
-<div class="container section-end mt-12">
-  @include('partials.dealer-cta')
-</div>
-
 @endsection

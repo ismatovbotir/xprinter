@@ -11,7 +11,7 @@
 @push('schema')
 <script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>[
     ['@type'=>'ListItem','position'=>1,'name'=>'Bosh sahifa','item'=>url('/')],
-    ['@type'=>'ListItem','position'=>2,'name'=>__('nav.partners'),'item'=>route('partners.index')],
+    ['@type'=>'ListItem','position'=>2,'name'=>__('front.for_partners'),'item'=>route('partners.join')],
     ['@type'=>'ListItem','position'=>3,'name'=>__('terms.title'),'item'=>route('partners.terms')],
 ]], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}</script>
 @endpush
@@ -38,7 +38,7 @@
         <h3>{{ __('terms.join_title') }}</h3>
         <p><strong>{{ __('front.plan_title', ['months' => max(1, intdiv((int) config('subscription.trial_days'), 30))]) }}.</strong>
           {{ __('front.plan_text', ['price' => \App\Services\Pricing::format($siteSettings->subscriptionPrice())]) }}</p>
-        <a href="{{ route('register') }}" class="pub-btn pub-btn-primary pub-btn-sm">{{ __('terms.join_cta') }}</a>
+        <a href="{{ route('partners.join') }}" class="pub-btn pub-btn-primary pub-btn-sm">{{ __('join.cta') }}</a>
       </div>
       @if($versions->count() > 1)
       <div class="terms-aside-card">

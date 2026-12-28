@@ -29,7 +29,7 @@
           <td class="form-hint">{{ $item->created_at->locale(app()->getLocale() === 'uz' ? 'uz_Latn' : app()->getLocale())->diffForHumans() }}</td>
           <td style="font-family:'JetBrains Mono',monospace">{{ $item->modelLabel() }}</td>
           <td>{{ ($item->region?->translations->firstWhere('lang', app()->getLocale()) ?? $item->region?->translations->first())?->name }}</td>
-          <td style="max-width:320px">{{ \Illuminate\Support\Str::limit($item->problem, 90) }}</td>
+          <td style="max-width:320px"><div class="font-semibold">{{ __("services.kinds.{$item->kind}") }}</div>{{ \Illuminate\Support\Str::limit($item->problem, 90) }}</td>
           <td style="text-align:right">
             <form method="POST" action="{{ route('marketplace.service.accept', $item) }}">@csrf
               <button class="btn btn-primary" type="submit">{{ __('cabinet.accept') }}</button>
@@ -63,6 +63,7 @@
             <div class="form-hint">{{ $item->created_at->format('d.m.Y') }}</div></td>
           <td>{{ $item->name }}<div class="form-hint" style="font-family:'JetBrains Mono',monospace">{{ $item->phone }}</div></td>
           <td style="font-family:'JetBrains Mono',monospace">{{ $item->modelLabel() }}
+            <div class="form-hint">{{ __("services.kinds.{$item->kind}") }}</div>
             @if($item->serial)<div class="form-hint">{{ $item->serial }}{{ $item->serial_known ? ' ✓' : '' }}</div>@endif</td>
           <td><span class="badge {{ $badge[$item->status] ?? '' }}">{{ __("cabinet.service_status.{$item->status}") }}</span></td>
           <td class="form-hint">{{ __("cabinet.warranty_type.{$item->warranty}") }}</td>

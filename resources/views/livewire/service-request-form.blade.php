@@ -8,6 +8,22 @@
     </div>
   @else
   <form wire:submit="submit" class="lead-form" novalidate>
+    <fieldset class="m-0 border-0 p-0">
+      <legend class="mb-2 text-[13px] font-semibold text-ink">{{ __('services.kind') }}</legend>
+      <div class="grid gap-2 sm:grid-cols-3">
+        @foreach(array_keys(\App\Models\ServiceRequest::KINDS) as $k)
+        <label class="flex cursor-pointer items-start gap-2 rounded-xl border border-solid border-line bg-surface p-3 has-checked:border-blue has-checked:bg-bg-blue has-focus-visible:outline-2 has-focus-visible:outline-blue">
+          <input type="radio" name="sr-kind" value="{{ $k }}" wire:model.live="kind" class="mt-1 accent-blue">
+          <span>
+            <span class="block text-sm font-semibold text-ink">{{ __("services.kinds.{$k}") }}</span>
+            <span class="block text-xs text-muted">{{ __("services.kind_hints.{$k}") }}</span>
+          </span>
+        </label>
+        @endforeach
+      </div>
+      @error('kind')<span class="lead-error">{{ $message }}</span>@enderror
+    </fieldset>
+
     <div class="lead-row">
       <div class="lead-field">
         <label for="sr-model">{{ __('service.model') }}</label>
@@ -27,27 +43,28 @@
         @endif
       </div>
       <div class="lead-field">
-        <label for="sr-serial">{{ __('service.serial') }}</label>
-        <input id="sr-serial" type="text" wire:model="serial" class="lead-input" maxlength="64" autocomplete="off" placeholder="{{ __('service.serial_placeholder') }}">
-        <span class="lead-hint">{{ __('service.serial_hint') }}</span>
-        @error('serial')<span class="lead-error">{{ $message }}</span>@enderror
-      </div>
-    </div>
-
-    <div class="lead-field">
-      <label for="sr-problem">{{ __('service.problem') }}</label>
-      <textarea id="sr-problem" wire:model="problem" class="lead-input" rows="4" maxlength="2000" placeholder="{{ __('service.problem_placeholder') }}"></textarea>
-      @error('problem')<span class="lead-error">{{ $message }}</span>@enderror
-    </div>
-
-    <div class="lead-row">
-      <div class="lead-field">
         <label for="sr-region">{{ __('leads.region') }}</label>
         <select id="sr-region" wire:model="regionId" class="lead-input">
           <option value="">—</option>
           @foreach($regions as $id => $regionName)<option value="{{ $id }}">{{ $regionName }}</option>@endforeach
         </select>
         @error('regionId')<span class="lead-error">{{ $message }}</span>@enderror
+      </div>
+    </div>
+
+    <div class="lead-field">
+      <label for="sr-problem">{{ __($kind === 'repair' ? 'service.problem' : 'services.need') }}</label>
+      <textarea id="sr-problem" wire:model="problem" class="lead-input" rows="4" maxlength="2000" placeholder="{{ $kind === 'setup' || $kind === 'maintenance' ? __("services.placeholders.{$kind}") : __('service.problem_placeholder') }}"></textarea>
+      @error('problem')<span class="lead-error">{{ $message }}</span>@enderror
+    </div>
+
+    @if($kind === 'repair' && ! $compact)
+    <div class="lead-row">
+      <div class="lead-field">
+        <label for="sr-serial">{{ __('service.serial') }}</label>
+        <input id="sr-serial" type="text" wire:model="serial" class="lead-input" maxlength="64" autocomplete="off" placeholder="{{ __('service.serial_placeholder') }}">
+        <span class="lead-hint">{{ __('service.serial_hint') }}</span>
+        @error('serial')<span class="lead-error">{{ $message }}</span>@enderror
       </div>
       <div class="lead-field">
         <label for="sr-date">{{ __('service.purchase_date') }}</label>
@@ -76,6 +93,7 @@
         @error('receipt')<span class="lead-error">{{ $message }}</span>@enderror
       </div>
     </div>
+    @endif
 
     <div class="lead-row">
       <div class="lead-field">
@@ -97,8 +115,11 @@
         <span wire:loading.remove wire:target="submit">{{ __('service.send') }}</span>
         <span wire:loading wire:target="submit">{{ __('leads.sending') }}</span>
       </button>
-      <span class="lead-hint">{{ __('service.privacy') }}</span>
+      <span class="lead-hint">{{ __($kind === 'repair' && ! $compact ? 'service.privacy' : 'services.privacy') }}</span>
     </div>
+    @if($compact && $kind === 'repair')
+    <p class="text-[13px] text-muted">{{ __('services.more') }} <a href="{{ route('support.service') }}" class="font-semibold text-blue">{{ __('services.more_link') }} →</a></p>
+    @endif
   </form>
   @endif
 </div>

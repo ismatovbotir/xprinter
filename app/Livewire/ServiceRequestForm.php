@@ -5,16 +5,25 @@ namespace App\Livewire;
 use App\Models\Company;
 use App\Models\Product;
 use App\Models\Region;
+use App\Models\ServiceRequest;
 use App\Services\Leads;
 use App\Services\ServiceRequests;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rule;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
-/** Public repair / warranty request. Serial and receipt are optional. */
+/** Public service request: repair, setup or maintenance. Serial and receipt are optional and only for a repair. */
 class ServiceRequestForm extends Component
 {
     use WithFileUploads;
+
+    /** Short version for the home page: without serial, receipt and purchase details. */
+    #[Locked]
+    public bool $compact = false;
+
+    public string $kind = 'repair';  // ServiceRequest::KINDS
 
     public string $productId = '';   // product id, or "other"
 
@@ -60,7 +69,13 @@ class ServiceRequestForm extends Component
             return;
         }
 
+        // Details of a repair typed before switching to another kind are not needed.
+        if ($this->kind !== 'repair') {
+            $this->reset('serial', 'purchaseDate', 'boughtFrom', 'boughtFromText', 'receipt');
+        }
+
         $data = $this->validate([
+            'kind' => ['required', Rule::in(array_keys(ServiceRequest::KINDS))],
             'productId' => ['required', 'string'],
             'modelText' => [$this->productId === 'other' ? 'required' : 'nullable', 'nullable', 'string', 'max:100'],
             'serial' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9\-\s\/]+$/'],
@@ -74,7 +89,7 @@ class ServiceRequestForm extends Component
             'phone' => ['required', 'string', 'max:30'],
         ], [], [
             'productId' => __('service.model'), 'modelText' => __('service.model'), 'serial' => __('service.serial'),
-            'regionId' => __('leads.region'), 'problem' => __('service.problem'), 'purchaseDate' => __('service.purchase_date'),
+            'regionId' => __('leads.region'), 'problem' => __('services.need'), 'purchaseDate' => __('service.purchase_date'),
             'receipt' => __('service.receipt'), 'name' => __('leads.name'), 'phone' => __('leads.phone'),
         ]);
 
@@ -99,6 +114,7 @@ class ServiceRequestForm extends Component
             : null;
 
         $request = $service->create([
+            'kind' => $data['kind'],
             'product_id' => $productId,
             'model_text' => $productId ? null : ($data['modelText'] ?: null),
             'serial' => $data['serial'] ?: null,
