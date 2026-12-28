@@ -162,11 +162,6 @@
         @else
         <a href="#lead" class="pub-btn pub-btn-primary pub-btn-lg">{{ __('leads.title') }}</a>
         @endif
-        @if($siteSettings->phone)
-        <a href="tel:{{ preg_replace('/\s+/', '', $siteSettings->phone) }}" class="pub-btn pub-btn-ghost pub-btn-lg">
-          {{ __('home.cta_phone_btn') }}
-        </a>
-        @endif
         @if($product->category)
         {{-- PDF leaflet: one button per language, built in the browser. --}}
         <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-line-hi py-1.5 pl-5 pr-2" data-datasheet-box>
@@ -339,9 +334,6 @@
                 @if($offer['available'])
                   <a href="#lead" class="pub-btn pub-btn-primary" x-data x-on:click="$dispatch('lead-dealer', { id: @js($c->id) })">{{ __('leads.request') }}</a>
                 @endif
-                @if($c->phone)
-                  <a href="tel:{{ preg_replace('/[^\d+]/', '', $c->phone) }}" class="pub-btn pub-btn-ghost">{{ __('offers.call') }}</a>
-                @endif
               </td>
             </tr>
           @endforeach
@@ -349,6 +341,9 @@
         </table>
       </div>
       <p class="partner-muted offers-note">{{ __('offers.note') }}</p>
+      @if($inStock->isNotEmpty())
+      <p class="mb-4 mt-4"><a href="#lead" class="pub-btn pub-btn-ghost" x-on:click="$dispatch('lead-dealer', { id: 'region' })">{{ __('front.buy_region') }}</a></p>
+      @endif
       <p class="partner-sellers-more"><a href="{{ route('partners.index') }}">{{ __('partners.all_partners') }} →</a></p>
     @endif
     </div>
@@ -435,16 +430,23 @@
   </section>
   @endforeach
 
-  {{-- Leave a request: one dealer, or every dealer in the buyer's region --}}
-  <section class="prod-section" id="lead" aria-labelledby="lead-title">
-    <h2 class="prod-section-title" id="lead-title">{{ __('leads.title') }}</h2>
+  {{-- Request form in a modal: any link to #lead opens it, and so does the page address with #lead. --}}
+  <dialog id="lead" aria-labelledby="lead-title"
+    class="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border border-solid border-line bg-surface p-5 text-ink shadow-card backdrop:bg-ink/45 sm:p-7">
+    <div class="mb-3 flex items-start justify-between gap-4">
+      <div>
+        <h2 class="m-0 text-xl font-bold tracking-tight" id="lead-title">{{ __('leads.title') }}</h2>
+        <div class="mt-1 font-mono text-[13px] text-muted">{{ $product->model_number }}</div>
+      </div>
+      <button type="button" data-lead-close aria-label="{{ __('front.close') }}" class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-bg-soft text-xl leading-none text-ink hover:bg-blue-soft">×</button>
+    </div>
     <p class="lead-intro">{{ $inStock->isNotEmpty() ? __('leads.intro') : __('leads.intro_no_dealers') }}
       <a href="{{ route('support.service', ['model' => $product->slug]) }}">{{ __('service.cta_short') }} →</a></p>
     <livewire:lead-form
       :product-id="$product->id"
       source="product_page"
       :dealers="$inStock->mapWithKeys(fn ($o) => [$o['company']->id => $o['company']->displayName()])->all()" />
-  </section>
+  </dialog>
 
   {{-- Related products --}}
   @if($related->isNotEmpty())
@@ -463,6 +465,22 @@
 @push('scripts')
 @vite('resources/js/datasheet.js')
 <script>
+  // Request form modal
+  (function () {
+    var dialog = document.getElementById('lead');
+    function open() { if (!dialog.open) dialog.showModal(); }
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('a[href="#lead"]')) { e.preventDefault(); open(); }
+      // A click on the backdrop lands on the dialog element itself, outside its box.
+      if (e.target === dialog) {
+        var r = dialog.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+      }
+      if (e.target.closest('[data-lead-close]')) dialog.close();
+    });
+    if (location.hash === '#lead') open();
+  })();
+
   // Gallery: swap main image from thumbnails
   document.querySelectorAll('.prod-thumb').forEach(function (btn) {
     btn.addEventListener('click', function () {

@@ -49,4 +49,5 @@ return [
     'tab_specs' => 'Specifications',
     'tab_files' => 'Drivers and files',
     'files_empty' => 'No files have been uploaded for this model yet.',
+    'close' => 'Close',
 ];

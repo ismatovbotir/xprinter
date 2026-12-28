@@ -53,6 +53,7 @@ class LeadsTest extends TestCase
         $denied = $this->makeUser('user', $company, ['permissions' => ['manage_prices']]);
 
         Livewire::test(LeadForm::class, ['productId' => $product->id, 'dealers' => [$company->id => 'Print Pro']])
+            ->dispatch('lead-dealer', id: 'region')->assertSet('target', 'region')
             ->dispatch('lead-dealer', id: $company->id)
             ->assertSet('target', $company->id)
             ->set('name', 'Aziz')

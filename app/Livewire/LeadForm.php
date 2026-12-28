@@ -52,11 +52,11 @@ class LeadForm extends Component
         $this->target = $companyId ?? ($dealers ? '' : 'region');
     }
 
-    /** A "Request" button in the dealer table preselects that dealer. */
+    /** A "Request" button in the dealer table preselects that dealer; "region" means every dealer of a region. */
     #[On('lead-dealer')]
     public function pick(string $id): void
     {
-        if (isset($this->dealers[$id])) {
+        if ($id === 'region' || isset($this->dealers[$id])) {
             $this->target = $id;
             $this->done = null;
         }

@@ -49,4 +49,5 @@ return [
     'tab_specs' => 'Texnik xususiyatlar',
     'tab_files' => 'Drayverlar va fayllar',
     'files_empty' => 'Bu model uchun fayllar hali yuklanmagan.',
+    'close' => 'Yopish',
 ];
