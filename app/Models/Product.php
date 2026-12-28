@@ -71,6 +71,24 @@ class Product extends Model
         return $this->companyProducts()->whereHas('company', fn ($q) => $q->listed())->exists();
     }
 
+    /** Printers without a value for some parameter of their category; colors (tags) don't count. */
+    public function scopeMissingSpecs(Builder $query): Builder
+    {
+        return $query->printers()->whereExists(fn ($q) => $q->from('category_parameters as cp')
+            ->join('parameters', 'parameters.id', '=', 'cp.parameter_id')->where('parameters.is_tag', false)
+            ->whereColumn('cp.category_id', 'products.category_id')
+            ->whereNotExists(fn ($v) => $v->from('product_parameter_values as ppv')
+                ->join('parameter_values as pv', 'pv.id', '=', 'ppv.parameter_value_id')
+                ->whereColumn('ppv.product_id', 'products.id')->whereColumn('pv.parameter_id', 'cp.parameter_id')));
+    }
+
+    /** Names of those parameters. Expects category.parameters.translations and parameterValues. */
+    public function missingSpecNames(): string
+    {
+        return $this->category->parameters->where('is_tag', false)
+            ->whereNotIn('id', $this->parameterValues->pluck('parameter_id'))->map->name()->implode(', ');
+    }
+
     /** Without spare parts and accessories. */
     public function scopePrinters(Builder $query): Builder
     {

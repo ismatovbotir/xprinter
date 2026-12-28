@@ -230,6 +230,7 @@
                 <h5>{{ __('footer.catalog_heading') }}</h5>
                 <ul>
                     <li><a href="{{ route('catalog') }}">{{ __('footer.all_products') }}</a></li>
+                    <li><a href="{{ route('compare') }}">{{ __('compare.title') }}</a></li>
                     <li><a href="{{ route('partners.index') }}">{{ __('front.dealers') }}</a></li>
                     <li><a href="{{ route('catalog.category', 'receipt-printers') }}">{{ __('footer.receipt_printers') }}</a></li>
                     <li><a href="{{ route('catalog.category', 'label-printers') }}">{{ __('footer.label_printers') }}</a></li>
@@ -277,6 +278,20 @@
         </div>
     </div>
 </footer>
+
+{{-- Comparison list: filled by resources/js/compare.js from this browser's storage --}}
+<div id="compare-bar" hidden role="region" aria-label="{{ __('compare.bar') }}" data-url="{{ route('compare') }}" data-full="{{ __('compare.full') }}" data-more="{{ __('compare.more') }}"
+     data-groups="{{ json_encode(\App\Models\Category::tree()->reject(fn ($c) => $c->isPart())->mapWithKeys(fn ($c) => [$c->slug => $c->name()])) }}"
+     class="fixed bottom-4 left-4 right-24 z-40 mx-auto w-fit max-w-[calc(100%-7rem)] rounded-3xl border border-solid border-line bg-surface p-2 shadow-card">
+    <div class="flex items-center gap-2">
+        <span class="hidden pl-3 text-[13px] font-bold text-ink sm:inline">{{ __('compare.button') }}:</span>
+        <div data-links class="flex min-w-0 gap-2 overflow-x-auto"></div>
+        <button type="button" data-compare-clear aria-label="{{ __('compare.clear') }}" title="{{ __('compare.clear') }}"
+                class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-lg leading-none text-muted hover:bg-bg-soft hover:text-ink">×</button>
+    </div>
+    <div role="status" class="px-3 pb-1 pt-1.5 text-[13px] text-ink-soft empty:hidden"></div>
+</div>
+@vite('resources/js/compare.js')
 
 <livewire:chat-widget />
 

@@ -22,7 +22,7 @@ class CatalogController extends Controller
         $search = $this->searchTerm($request, 'search');
         $sort   = $request->input('sort', 'stock');
 
-        $products = Product::published()->with(['translations', 'category.translations'])
+        $products = Product::published()->with(['translations', 'category.translations', 'category.parent'])
             // Grouped so the OR doesn't escape the category filter.
             ->when($search, fn($q) => $q->where(fn($w) =>
                 $w->where('model_number', 'like', "%{$search}%")
@@ -59,7 +59,7 @@ class CatalogController extends Controller
         $search         = $this->searchTerm($request, 'search');
         $sort           = $request->input('sort', 'stock');
 
-        $products = Product::published()->with(['translations', 'category.translations'])
+        $products = Product::published()->with(['translations', 'category.translations', 'category.parent'])
             ->inCategories($activeCategory->selfAndChildIds())
             ->when($printer, fn ($q) => $q->whereHas('fits', fn ($f) => $f->whereKey($printer->id)))
             ->tap(fn ($q) => $features->where('active', true)->each(
@@ -133,7 +133,7 @@ class CatalogController extends Controller
             PageViews::record($request, 'product', $product->id);
         }
 
-        $related = Product::published()->with(['translations', 'category.translations'])
+        $related = Product::published()->with(['translations', 'category.translations', 'category.parent'])
             ->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
             ->sellingFirst()

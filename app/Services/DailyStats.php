@@ -65,6 +65,20 @@ class DailyStats
         }
     }
 
+    /** Which models people put side by side, as pairs. @param string[] $models */
+    public static function compared(Request $request, array $models): void
+    {
+        if (! PageViews::countable($request)) {
+            return;
+        }
+        sort($models);
+        foreach ($models as $i => $one) {
+            foreach (array_slice($models, $i + 1) as $two) {
+                self::once($request, 'compare', Str::limit("{$one} + {$two}", 97));
+            }
+        }
+    }
+
     public static function chat(string $channel, bool $answered, ?User $user): void
     {
         if (! $user || $user->isClient()) {

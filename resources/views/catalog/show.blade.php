@@ -174,6 +174,7 @@
         @else
         <a href="#lead" class="pub-btn pub-btn-primary pub-btn-lg">{{ __('leads.title') }}</a>
         @endif
+        @include('catalog._compare-button', ['class' => 'px-5 py-3 text-[15px]'])
         @if($product->category)
         {{-- PDF leaflet: one button per language, built in the browser. --}}
         <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-line-hi py-1.5 pl-5 pr-2" data-datasheet-box>

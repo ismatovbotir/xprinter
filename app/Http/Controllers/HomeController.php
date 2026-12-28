@@ -25,7 +25,7 @@ class HomeController extends Controller
         $categories = $categories->where('products_count', '>', 0)->values();
 
         $featured = Cache::remember('home.featured', 600, function () {
-            $candidates = Product::published()->printers()->with(['translations', 'category.translations'])->sellingFirst()->latest()->limit(24)->get();
+            $candidates = Product::published()->printers()->with(['translations', 'category.translations', 'category.parent'])->sellingFirst()->latest()->limit(24)->get();
             $sold = Pricing::summaries($candidates->pluck('id')->all());
 
             // On sale first, then models with a real photo; otherwise the query's order (most dealers, newest) stays.

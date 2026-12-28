@@ -53,6 +53,7 @@ class StatisticsReport
             'languages' => $this->top('lang', 5),
             'sections' => $this->top('section', 12),
             'searches' => $this->top('search'),
+            'compared' => $this->top('compare'),
             'emptySearches' => $this->top('search_empty'),
             'helpSearches' => $this->top('help'),
             'emptyHelp' => $this->top('help_empty'),

@@ -100,7 +100,7 @@
     "src": "node_modules/leaflet/dist/leaflet.css"
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-2M3meAoP.css",
+    "file": "assets/admin--6CsWo_d.css",
     "src": "resources/css/admin.css",
     "isEntry": true,
     "name": "admin",
@@ -109,7 +109,7 @@
     ]
   },
   "resources/css/public.css": {
-    "file": "assets/public-BecW8Ho6.css",
+    "file": "assets/public-u0HxyDNw.css",
     "src": "resources/css/public.css",
     "isEntry": true,
     "name": "public",
@@ -129,6 +129,12 @@
     "file": "assets/app-taXXq4rK.js",
     "name": "app",
     "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/js/compare.js": {
+    "file": "assets/compare-CQDVr-eJ.js",
+    "name": "compare",
+    "src": "resources/js/compare.js",
     "isEntry": true
   },
   "resources/js/datasheet.js": {

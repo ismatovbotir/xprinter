@@ -31,6 +31,7 @@
     <option value="">Barcha holatlar</option>
     <option value="published" @selected(request('status') === 'published')>Chop etilgan</option>
     <option value="draft" @selected(request('status') === 'draft')>Qoralama</option>
+    <option value="missing" @selected(request('status') === 'missing')>Xususiyatlari to'liq emas</option>
   </select>
   @if(request('search') || request('category_id') || request('status'))
     <a href="{{ route('admin.products.index') }}" class="btn btn-ghost">Tozalash</a>
@@ -77,6 +78,7 @@
             <div style="font-size:12px;color:var(--muted)">
               {{ $product->translations->firstWhere('lang','ru')?->name ?? '' }}
             </div>
+            @if(request('status') === 'missing')<div class="mt-1 text-xs text-red">Yo'q: {{ $product->missingSpecNames() }}</div>@endif
           </td>
           <td>
             <span style="font-size:12px;background:var(--blue-soft);color:var(--blue-deep);padding:3px 10px;border-radius:6px;font-weight:600">

@@ -52,7 +52,7 @@ class PartnerDirectoryController extends Controller
             ->with([
                 'contacts',
                 'companyProducts' => fn ($q) => $q->where('is_available', true)->whereHas('product', fn ($p) => $p->published())
-                    ->with('product.translations', 'product.category.translations', 'variantValues.parameter.translations', 'variantValues.parameterValue.translations'),
+                    ->with('product.translations', 'product.category.translations', 'product.category.parent', 'variantValues.parameter.translations', 'variantValues.parameterValue.translations'),
             ])
             ->where('slug', $slug)
             ->firstOrFail();

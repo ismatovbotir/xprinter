@@ -36,6 +36,9 @@ class ProductController extends Controller
             ->when(in_array($request->input('status'), ['published', 'draft'], true), fn ($q) =>
                 $q->where('is_published', $request->input('status') === 'published')
             )
+            ->when($request->input('status') === 'missing', fn ($q) =>
+                $q->missingSpecs()->with(['category.parameters.translations', 'parameterValues'])
+            )
             ->latest()
             ->paginate(20)
             ->withQueryString();

@@ -4,7 +4,7 @@
 @php
   $num = fn ($n) => number_format($n, 0, '', ' ');
   $sourceNames = ['direct' => "To'g'ridan-to'g'ri", 'google' => 'Google', 'yandex' => 'Yandex', 'telegram' => 'Telegram', 'instagram' => 'Instagram', 'facebook' => 'Facebook', 'youtube' => 'YouTube', 'ai' => 'AI yordamchilar', 'other' => 'Boshqa saytlar'];
-  $sectionNames = ['home' => 'Bosh sahifa', 'product' => 'Mahsulot', 'catalog' => 'Katalog', 'partner' => 'Diler sahifasi', 'partners' => "Dilerlar ro'yxati", 'drivers' => 'Drayverlar', 'support' => 'Yordam', 'service' => "Ta'mir so'rovi", 'about' => 'Biz haqimizda', 'contact' => 'Aloqa'];
+  $sectionNames = ['home' => 'Bosh sahifa', 'product' => 'Mahsulot', 'catalog' => 'Katalog', 'compare' => 'Taqqoslash', 'partner' => 'Diler sahifasi', 'partners' => "Dilerlar ro'yxati", 'drivers' => 'Drayverlar', 'support' => 'Yordam', 'service' => "Ta'mir so'rovi", 'about' => 'Biz haqimizda', 'contact' => 'Aloqa'];
 @endphp
 
 @section('content')
@@ -111,6 +111,7 @@
 <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
   @include('admin.statistics._bars', ['title' => 'Katalogdagi qidiruvlar', 'rows' => $searches])
   @include('admin.statistics._bars', ['title' => 'Topilmagan qidiruvlar', 'rows' => $emptySearches, 'note' => 'Katalogga qo\'shish mumkin bo\'lgan modellar'])
+  @include('admin.statistics._bars', ['title' => 'Birga taqqoslangan modellar', 'rows' => $compared])
   @include('admin.statistics._bars', ['title' => 'Yordamdagi qidiruvlar', 'rows' => $helpSearches])
   @include('admin.statistics._bars', ['title' => 'Yordamda topilmadi', 'rows' => $emptyHelp, 'note' => 'Maqola yoki drayver kerak'])
   @include('admin.statistics._bars', ['title' => 'So\'rov manbalari', 'rows' => $leadSources, 'names' => \App\Models\Lead::SOURCES])

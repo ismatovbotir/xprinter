@@ -116,7 +116,7 @@
              class="cat-filter-link {{ !$activeCategory ? 'active' : '' }}"
              @if(!$activeCategory) aria-current="page" @endif>
             {{ __('common.all') }}
-            <span class="count">{{ \App\Models\Product::count() }}</span>
+            <span class="count">{{ \App\Models\Product::published()->count() }}</span>
           </a>
 
           @php $activeRootId = $activeCategory?->parent_id ?? $activeCategory?->id; @endphp

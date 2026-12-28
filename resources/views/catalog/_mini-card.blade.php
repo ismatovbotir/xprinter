@@ -8,7 +8,8 @@
   $relCatTrans = $rel->category?->translations->firstWhere('lang', $locale) ?? $rel->category?->translations->firstWhere('lang', 'uz');
   $heading ??= 'h3';
 @endphp
-<a href="{{ route('products.show', [$rel->category->slug, $rel->slug]) }}" class="prod-card">
+<div class="relative grid min-w-0">
+<a href="{{ route('products.show', [$rel->category->slug, $rel->slug]) }}" class="prod-card min-w-0">
   <div class="prod-card-img">
     @if($rel->photo)
       <img src="{{ Storage::disk('public')->url($rel->photo) }}" alt="{{ $relTrans?->name ?? $rel->model_number }}"
@@ -44,3 +45,5 @@
     <div class="prod-card-arrow" aria-hidden="true">→</div>
   </div>
 </a>
+@include('catalog._compare-button', ['product' => $rel, 'class' => 'absolute right-3 top-3 px-3 py-1.5 text-xs'])
+</div>
