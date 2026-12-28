@@ -8,7 +8,7 @@
     </div>
   @else
   <form wire:submit="submit" class="lead-form" novalidate>
-    @unless($fixedCompanyId)
+    @unless($fixedCompanyId || $platform)
     <div class="lead-field">
       <label for="lead-target-{{ $this->getId() }}">{{ __('leads.dealer') }}</label>
       <select id="lead-target-{{ $this->getId() }}" wire:model.live="target" class="lead-input">
@@ -34,7 +34,7 @@
         @endforeach
       </select>
       @error('regionId')<span class="lead-error">{{ $message }}</span>@enderror
-      <span class="lead-hint">{{ __('leads.region_hint') }}</span>
+      <span class="lead-hint">{{ __($platform ? 'requests.platform_hint' : 'leads.region_hint') }}</span>
     </div>
     @endif
 

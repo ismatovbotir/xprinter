@@ -139,7 +139,11 @@ class MasterCatalogTest extends TestCase
 
         $this->seed(CatalogSeeder::class);
         $this->seed(XprinterCatalogSeeder::class);
+        $this->assertSame(0, Product::published()->count(), 'the admin publishes');
+        Product::where('model_number', 'XP-Q890K')->sole()->update(['is_published' => true]);
+        $this->seed(CatalogSeeder::class);
         $this->seed(XprinterCatalogSeeder::class);   // idempotent
+        $this->assertSame(1, Product::published()->count());
 
         $this->assertSame(10, Category::whereNull('parent_id')->count());
         $this->assertSame('label-printers', Category::where('slug', 'wristband-printers')->first()->parent->slug);

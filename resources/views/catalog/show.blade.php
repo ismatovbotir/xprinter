@@ -452,7 +452,7 @@
       </div>
       <button type="button" data-lead-close aria-label="{{ __('front.close') }}" class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-bg-soft text-xl leading-none text-ink hover:bg-blue-soft">×</button>
     </div>
-    <p class="lead-intro">{{ $inStock->isNotEmpty() ? __('leads.intro') : __('leads.intro_no_dealers') }}
+    <p class="lead-intro">{{ $inStock->isNotEmpty() ? __('leads.intro') : __($product->hasSeller() ? 'leads.intro_no_dealers' : 'requests.platform_intro') }}
       <a href="{{ route('support.service', ['model' => $product->slug]) }}">{{ __('service.cta_short') }} →</a></p>
     <livewire:lead-form
       :product-id="$product->id"

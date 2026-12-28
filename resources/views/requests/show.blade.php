@@ -33,7 +33,7 @@
 
     @if($item->reply)
     <section class="rounded-2xl border border-solid border-blue bg-bg-blue p-6">
-      <h2 class="m-0 text-base font-bold text-ink">{{ __('track.answer', ['name' => $company?->displayName()]) }}</h2>
+      <h2 class="m-0 text-base font-bold text-ink">{{ __('track.answer', ['name' => $isLead ? $item->answerer() : $company?->displayName()]) }}</h2>
       <p class="m-0 mt-2 whitespace-pre-line break-words text-ink">{{ $item->reply }}</p>
       @if($item->replied_at)<div class="mt-3 text-[13px] text-muted">{{ $time($item->replied_at) }}</div>@endif
     </section>

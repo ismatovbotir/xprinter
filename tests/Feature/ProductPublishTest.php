@@ -90,13 +90,13 @@ class ProductPublishTest extends TestCase
         $this->get('/api/v1/catalog.json')->assertSee('XP-SECRET');
         $this->get('/')->assertSee('XP-SECRET');
 
-        $this->patch($url, ['published' => 0]);
+        $this->patchJson($url, ['published' => 0])->assertOk()->assertExactJson(['published' => false, 'drafts' => 1]);
         foreach (['/', '/api/v1/catalog.json', '/sitemap.xml'] as $page) {
             $this->get($page)->assertDontSee('XP-SECRET')->assertDontSee('xp-secret');
         }
         $this->assertDatabaseHas('activity_log', ['log_name' => 'products', 'description' => 'unpublished']);
 
-        $this->get(route('admin.products.index', ['status' => 'draft']))->assertSee('XP-SECRET')->assertSee('Qoralamalar: 1 ta');
+        $this->get(route('admin.products.index', ['status' => 'draft']))->assertSee('XP-SECRET')->assertSee('<span data-draft-count>1</span>', false)->assertSee('role="switch"', false);
         $this->get(route('admin.products.index', ['status' => 'published']))->assertDontSee('XP-SECRET');
     }
 

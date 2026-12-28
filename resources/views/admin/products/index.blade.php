@@ -6,7 +6,7 @@
 <div class="page-header">
   <div>
     <div class="page-title">Mahsulotlar <x-help-icon section="admin.products" /></div>
-    <div class="page-subtitle">Jami {{ $products->total() }} ta mahsulot. @if($draftCount)<a href="{{ route('admin.products.index', ['status' => 'draft']) }}" class="font-semibold text-blue">Qoralamalar: {{ $draftCount }} ta</a>@endif</div>
+    <div class="page-subtitle">Jami {{ $products->total() }} ta mahsulot. <a href="{{ route('admin.products.index', ['status' => 'draft']) }}" class="font-semibold text-blue">Qoralamalar: <span data-draft-count>{{ $draftCount }}</span> ta</a> <span class="text-red" role="alert" data-publish-error hidden>Saqlanmadi. Sahifani yangilab, qayta urinib ko'ring.</span></div>
   </div>
   <a href="{{ route('admin.products.create') }}" class="btn btn-primary">
     <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -46,7 +46,7 @@
           <th style="width:140px">Model</th>
           <th>Nomi (UZ)</th>
           <th style="width:160px">Kategoriya</th>
-          <th class="w-[190px]">Holati</th>
+          <th class="w-[120px]">Saytda</th>
           <th style="width:80px"></th>
         </tr>
       </thead>
@@ -84,13 +84,11 @@
             </span>
           </td>
           <td>
-            <form method="POST" action="{{ route('admin.products.publish', $product) }}" class="flex flex-wrap items-center gap-2">
-              @csrf @method('PATCH')
-              <input type="hidden" name="published" value="{{ $product->is_published ? 0 : 1 }}">
-              <span class="rounded-md px-2 py-0.5 text-xs font-semibold {{ $product->is_published ? 'bg-blue-soft text-blue-deep' : 'bg-bg-soft text-muted' }}">{{ $product->is_published ? 'Chop etilgan' : 'Qoralama' }}</span>
-              <button type="submit" class="cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-blue underline"
-                      aria-label="{{ $product->model_number }}: {{ $product->is_published ? 'yashirish' : 'chop etish' }}">{{ $product->is_published ? 'Yashirish' : 'Chop etish' }}</button>
-            </form>
+            <label class="inline-flex cursor-pointer items-center" title="Saytda ko'rsatish">
+              <input type="checkbox" role="switch" class="peer sr-only" data-publish="{{ route('admin.products.publish', $product) }}"
+                     aria-label="{{ $product->model_number }}: saytda ko'rsatish" autocomplete="off" @checked($product->is_published)>
+              <span class="relative h-6 w-11 rounded-full bg-line-hi transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-surface after:transition-transform after:content-[''] peer-checked:bg-blue peer-checked:after:translate-x-5 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue peer-disabled:opacity-50" aria-hidden="true"></span>
+            </label>
           </td>
           <td>
             <div class="actions-cell">
@@ -131,4 +129,27 @@
   @endif
 </div>
 
+<script>
+  document.querySelectorAll('[data-publish]').forEach((box) => box.addEventListener('change', async () => {
+    const error = document.querySelector('[data-publish-error]');
+    const wanted = box.checked;
+    box.disabled = true;
+    error.hidden = true;
+    try {
+      const r = await fetch(box.dataset.publish, {
+        method: 'PATCH',
+        headers: {'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': @json(csrf_token())},
+        body: JSON.stringify({published: wanted}),
+      });
+      if (! r.ok) throw new Error(r.status);
+      const saved = await r.json();
+      box.checked = saved.published;
+      document.querySelector('[data-draft-count]').textContent = saved.drafts;
+    } catch {
+      box.checked = ! wanted;
+      error.hidden = false;
+    }
+    box.disabled = false;
+  }));
+</script>
 @endsection

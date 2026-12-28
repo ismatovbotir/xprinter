@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Company;
+use App\Models\Product;
 use App\Models\Region;
 use App\Services\BuyerRequests;
 use App\Services\Leads;
@@ -30,6 +31,10 @@ class LeadForm extends Component
     #[Locked]
     public array $dealers = [];
 
+    /** Nobody sells this model: the request goes to the platform. */
+    #[Locked]
+    public bool $platform = false;
+
     public string $target = '';   // company id, or "region"
 
     public string $regionId = '';
@@ -56,7 +61,13 @@ class LeadForm extends Component
         $this->source = $source;
         $this->fixedCompanyId = $companyId;
         $this->dealers = $dealers;
+        $this->platform = $this->forPlatform();
         $this->target = $companyId ?? ($dealers ? '' : 'region');
+    }
+
+    private function forPlatform(): bool
+    {
+        return $this->productId !== null && ! $this->fixedCompanyId && ! Product::find($this->productId)?->hasSeller();
     }
 
     /** A "Request" button in the dealer table preselects that dealer; "region" means every dealer of a region. */
@@ -106,7 +117,13 @@ class LeadForm extends Component
             return;
         }
 
-        if ($this->target === 'region') {
+        if ($this->target === 'region' && $this->forPlatform()) {
+            $lead = $leads->create([
+                'type' => 'platform', 'source' => $this->source, 'region_id' => (int) $data['regionId'], 'product_id' => $this->productId,
+                'name' => $data['name'], 'phone' => $phone, 'message' => $data['message'] ?: null,
+            ]);
+            $this->done = __('requests.sent_platform');
+        } elseif ($this->target === 'region') {
             $lead = $leads->create([
                 'type' => 'region', 'source' => $this->source === 'product_page' ? 'product_page' : 'region_form',
                 'region_id' => (int) $data['regionId'], 'product_id' => $this->productId,

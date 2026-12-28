@@ -122,14 +122,33 @@ class Lead extends Model
         };
     }
 
+    /** The words for sent / accepted / answered differ when there is no dealer. */
+    private function stageGroup(string $group): string
+    {
+        return $this->isForPlatform() && in_array($this->buyerStage(), ['sent', 'accepted', 'answered'], true)
+            ? "track.platform_{$group}." : "track.{$group}.";
+    }
+
     public function buyerStatus(): string
     {
-        return __('track.stage.'.$this->buyerStage());
+        return __($this->stageGroup('stage').$this->buyerStage());
     }
 
     public function buyerHint(): string
     {
-        return __('track.hint.'.$this->buyerStage());
+        return __($this->stageGroup('hint').$this->buyerStage());
+    }
+
+    /** About a model nobody sells: the super admin answers instead of a dealer. */
+    public function isForPlatform(): bool
+    {
+        return $this->type === 'platform';
+    }
+
+    /** Who answers the buyer. */
+    public function answerer(): ?string
+    {
+        return $this->isForPlatform() ? 'Xprinter.uz' : $this->company?->displayName();
     }
 
     public function isOpenRegionRequest(): bool

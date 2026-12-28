@@ -22,6 +22,7 @@ class DashboardController extends Controller
             ["Yangi kompaniyani tekshirish", Company::where('status', 'pending')->count(), route('admin.companies.pending')],
             ["NDS holatini tasdiqlash", Company::vatRequested()->count(), route('admin.companies.index', ['waiting' => 'vat'])],
             ["Servis markazi so'rovini ko'rish", Company::serviceRequested()->count(), route('admin.companies.index', ['waiting' => 'service'])],
+            ["Sotuvchisi yo'q model bo'yicha so'rovga javob berish", Lead::where('type', 'platform')->where('status', 'new')->count(), route('admin.leads.index', ['filter' => 'platform'])],
             ["Hech kim olmagan xaridor so'rovi", Lead::where('type', 'region')->whereNull('company_id')->count(), route('admin.leads.index')],
             ["Hech kim olmagan servis so'rovi", ServiceRequest::whereNull('company_id')->count(), route('admin.service.index')],
             ["Muddati o'tgan hisob", Invoice::where('status', 'open')->whereDate('due_on', '<', today())->count(), route('admin.billing.index', ['tab' => 'invoices'])],

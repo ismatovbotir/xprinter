@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\Lead;
 use App\Models\User;
 use App\Notifications\NewLead;
+use App\Notifications\PlatformLead;
 use App\Notifications\RegionLeadAvailable;
 use App\Notifications\UnclaimedLeads;
 use Illuminate\Database\Eloquent\Builder;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Notification;
  * Buyer contacts. A dealer lead goes straight to that dealer. A region lead goes to
  * every approved dealer with an address in the region and a running subscription;
  * the first to accept owns it. With no such dealer the admins are told at once.
+ * A platform lead (a model nobody sells) belongs to the admins.
  */
 class Leads
 {
@@ -37,7 +39,9 @@ class Leads
     {
         $lead = Lead::create($data + ['status' => 'new']);
 
-        if ($lead->type === 'region') {
+        if ($lead->isForPlatform()) {
+            Notification::send(User::where('role', 'admin')->get(), new PlatformLead($lead));
+        } elseif ($lead->type === 'region') {
             $dealers = $this->regionDealers($lead);
 
             if ($dealers->isEmpty()) {
@@ -96,6 +100,38 @@ class Leads
         });
 
         return $data !== null && (bool) $this->create($data);
+    }
+
+    /**
+     * Save the status and the answer, and tell the buyer what changed.
+     *
+     * @param  array{status: string, reply?: ?string}  $data  other keys are saved as they are
+     */
+    public function answer(Lead $lead, array $data, ?string $phone): void
+    {
+        $reply = trim((string) ($data['reply'] ?? '')) ?: null;
+        $answered = $reply !== null && $reply !== $lead->reply;
+        if ($answered && $data['status'] === 'new') {
+            $data['status'] = 'in_progress';   // an answer is a reaction
+        }
+
+        $closing = in_array($data['status'], ['won', 'lost', 'spam'], true);
+        $lead->update([
+            // First move out of "new" = the first reaction (response time in the statistics).
+            'accepted_at' => $lead->accepted_at ?? ($data['status'] !== 'new' ? now() : null),
+            'closed_at' => $closing ? ($lead->closed_at ?? now()) : null,
+            'reply' => $reply,
+            'replied_at' => $answered ? now() : ($reply ? $lead->replied_at : null),
+        ] + $data);
+
+        if ($data['status'] !== 'spam') {
+            $dealer = ['dealer' => $lead->answerer()];
+            if ($lead->wasChanged('status') && $data['status'] === 'lost') {
+                $lead->tellBuyer($lead->canPassOn() ? 'refused' : 'closed', $dealer, $answered ? $reply : null);
+            } elseif ($answered) {
+                $lead->tellBuyer('answered', $dealer, $reply, $phone);
+            }
+        }
     }
 
     /** Owners, plus team members allowed to see leads. */

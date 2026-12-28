@@ -29,6 +29,11 @@ class FreshInstallTest extends TestCase
         $this->assertSame(24, Product::where('slug', 'xp-mp10-b')->sole()->units()->sole()->quantity);
         $this->get(route('home'))->assertOk()->assertSee(__('front.parts_title'));
 
+        // Everything is a draft until the super admin publishes it.
+        $this->assertSame(0, Product::published()->count());
+        Product::query()->update(['is_published' => true]);
+        Product::forgetPublicCaches();
+
         // Linerless: a filter in label sections, ticked models only, none where it would not narrow the list.
         $linerless = Parameter::whereHas('translations', fn ($q) => $q->where('name', 'Linerless printing'))->sole();
         $name = 'Tagliksiz etiketka (linerless)';

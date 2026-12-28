@@ -181,4 +181,49 @@ class BuyerRequestTest extends TestCase
         $this->assertStringContainsString('Olib keting', $this->told()[1]);
         $this->get($item->trackUrl())->assertOk()->assertSee('Olib keting')->assertDontSee('ichki');
     }
+
+    public function test_request_for_a_model_nobody_sells_goes_to_the_admin(): void
+    {
+        $admin = $this->makeAdmin();
+        $city = $this->makeCity();
+        $dealer = $this->dealer(['brand' => 'Fast']);
+        Address::create(['company_id' => $dealer->company_id, 'city_id' => $city->id, 'name' => 'Shop']);
+        $product = $this->makeProduct();
+        $send = fn () => Livewire::test(LeadForm::class, ['productId' => $product->id])
+            ->set('regionId', (string) $city->region_id)->set('name', 'Aziz')->set('phone', '901234567')->call('submit')->assertHasNoErrors();
+
+        $this->get(route('products.show', [$product->category->slug, $product->slug]))->assertSee(__('requests.platform_intro'));
+        $send()->assertSet('done', __('requests.sent_platform'));
+        $lead = Lead::sole();
+        $this->assertSame('platform', $lead->type);
+        Notification::assertSentTo($admin, \App\Notifications\PlatformLead::class, function ($n) use ($admin, $lead) {
+            $text = $n->toTelegram($admin);
+
+            return str_contains($text, '+998901234567') && str_contains($text, route('admin.leads.show', $lead));
+        });
+        Notification::assertNotSentTo($dealer, RegionLeadAvailable::class);
+
+        // Dealers can neither see nor take it.
+        $this->actingAs($dealer)->get(route('marketplace.leads.index'))->assertOk()->assertDontSee(route('marketplace.leads.show', $lead));
+        $this->get(route('marketplace.leads.show', $lead))->assertNotFound();
+        $this->patch(route('admin.leads.update', $lead), ['status' => 'won'])->assertForbidden();
+
+        $lead->update(['telegram_chat_id' => '55']);
+        $this->get($lead->trackUrl())->assertSee(__('track.platform_stage.sent'));
+        $this->actingAs($admin)->get(route('admin.leads.index', ['filter' => 'platform']))->assertSee(route('admin.leads.show', $lead));
+        $this->get(route('admin.leads.show', $lead))->assertOk()->assertSee('+998901234567');
+        $this->get(route('admin.dashboard'))->assertSee('Sotuvchisi yo&#039;q model', false);
+        $this->patch(route('admin.leads.update', $lead), ['status' => 'new', 'reply' => '10 kunda keladi'])->assertRedirect();
+        $this->assertSame('in_progress', $lead->fresh()->status);
+        $this->assertStringContainsString('Xprinter.uz', $this->told()[0]);
+        $this->assertStringContainsString('10 kunda keladi', $this->told()[0]);
+        $this->get($lead->trackUrl())->assertSee(__('track.platform_stage.answered'))->assertSee('10 kunda keladi')->assertSee('Xprinter.uz');
+        $this->get(route('admin.leads.show', $this->lead($dealer->company)))->assertNotFound();
+
+        // With a seller, even one that is out of stock, dealers get it as before.
+        \App\Models\CompanyProduct::create(['company_id' => $dealer->company_id, 'product_id' => $product->id, 'is_available' => false]);
+        $send();
+        $this->assertSame('region', Lead::latest('id')->first()->type);
+        Notification::assertSentTo($dealer, RegionLeadAvailable::class);
+    }
 }

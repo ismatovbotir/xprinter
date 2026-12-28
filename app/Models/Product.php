@@ -65,6 +65,12 @@ class Product extends Model
         return $this->belongsToMany(Category::class, 'category_product');
     }
 
+    /** Some dealer on the site sells it, even if it is out of stock now. */
+    public function hasSeller(): bool
+    {
+        return $this->companyProducts()->whereHas('company', fn ($q) => $q->listed())->exists();
+    }
+
     /** Without spare parts and accessories. */
     public function scopePrinters(Builder $query): Builder
     {

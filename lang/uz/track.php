@@ -73,4 +73,14 @@ return [
     'passed_dealer' => 'Xaridor bu so\'rovni boshqa dilerlarga yubordi.',
     'waiting_title' => ':name javobingizni kutmoqda',
     'waiting_body' => 'So\'rovga hali javob berilmagan. :hours soatdan keyin xaridor uni boshqa dilerlarga yuborishi mumkin.',
+    'platform_stage' => [
+        'sent' => 'Platformaga yuborildi',
+        'accepted' => 'Platforma ko\'rib chiqmoqda',
+        'answered' => 'Platforma javob berdi',
+    ],
+    'platform_hint' => [
+        'sent' => 'So\'rovingiz platforma administratorida. Javob shu sahifada chiqadi.',
+        'accepted' => 'Administrator so\'rovingiz ustida ishlamoqda va siz bilan bog\'lanadi.',
+        'answered' => 'Javob quyida.',
+    ],
 ];

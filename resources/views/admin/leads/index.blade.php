@@ -6,14 +6,14 @@
 <div class="page-header">
   <div>
     <div class="page-title">Xaridor so'rovlari</div>
-    <div class="page-subtitle">Saytdan dilerlarga yuborilgan barcha so'rovlar</div>
+    <div class="page-subtitle">Dilerlarga yuborilgan barcha so'rovlar va sotuvchisi yo'q modellar bo'yicha sizga kelganlari</div>
   </div>
 </div>
 
 <div class="card" style="margin-bottom:16px">
   <div style="padding:16px 20px;display:flex;gap:32px;flex-wrap:wrap">
-    @foreach(['total' => 'Jami', 'week' => '7 kun', 'unclaimed' => 'Qabul qilinmagan (viloyat)', 'won' => 'Sotildi'] as $key => $label)
-      <div><div class="form-hint">{{ $label }}</div><div style="font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700{{ $key === 'unclaimed' && $stats[$key] ? ';color:var(--orange)' : '' }}">{{ $stats[$key] }}</div></div>
+    @foreach(['total' => 'Jami', 'week' => '7 kun', 'platform' => 'Sizga: yangi', 'unclaimed' => 'Qabul qilinmagan (viloyat)', 'won' => 'Sotildi'] as $key => $label)
+      <div><div class="form-hint">{{ $label }}</div><div style="font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700{{ in_array($key, ['unclaimed', 'platform'], true) && $stats[$key] ? ';color:var(--orange)' : '' }}">{{ $stats[$key] }}</div></div>
     @endforeach
   </div>
 </div>
@@ -21,6 +21,7 @@
 <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
   <a href="{{ route('admin.leads.index') }}" class="btn {{ !$filter ? 'btn-primary' : 'btn-ghost' }}">Hammasi</a>
   <a href="{{ route('admin.leads.index', ['filter' => 'unclaimed']) }}" class="btn {{ $filter === 'unclaimed' ? 'btn-primary' : 'btn-ghost' }}">Qabul qilinmagan</a>
+  <a href="{{ route('admin.leads.index', ['filter' => 'platform']) }}" class="btn {{ $filter === 'platform' ? 'btn-primary' : 'btn-ghost' }}">Sizga kelgan</a>
   @foreach(\App\Models\Lead::STATUSES as $key => $label)
     <a href="{{ route('admin.leads.index', ['filter' => $key]) }}" class="btn {{ $filter === $key ? 'btn-primary' : 'btn-ghost' }}">{{ $label }}</a>
   @endforeach
@@ -37,7 +38,10 @@
           <td>{{ $lead->name }}<div class="form-hint" style="font-family:'JetBrains Mono',monospace">{{ $lead->phone }}</div></td>
           <td style="font-family:'JetBrains Mono',monospace">{{ $lead->product?->model_number ?? '—' }}</td>
           <td>
-            @if($lead->company)
+            @if($lead->isForPlatform())
+              <a href="{{ route('admin.leads.show', $lead) }}" class="font-semibold text-blue">{{ $lead->status === 'new' ? 'Javob berish' : 'Ochish' }} →</a>
+              <div class="form-hint">Sotuvchisi yo'q · {{ $lead->region?->translations->firstWhere('lang', 'uz')?->name }}</div>
+            @elseif($lead->company)
               <a href="{{ route('admin.companies.show', $lead->company) }}">{{ $lead->company->displayName() }}</a>
             @else
               <span style="color:var(--orange)">Kutilmoqda · {{ $lead->region?->translations->firstWhere('lang', 'uz')?->name }}</span>

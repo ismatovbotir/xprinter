@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -45,10 +46,14 @@ class ProductController extends Controller
     }
 
     /** Show on the site or hide. The wanted state is sent, so a double click changes nothing. */
-    public function publish(Request $request, Product $product): RedirectResponse
+    public function publish(Request $request, Product $product): RedirectResponse|JsonResponse
     {
         $data = $request->validate(['published' => ['required', 'boolean']]);
         $product->update(['is_published' => (bool) $data['published']]);
+
+        if ($request->expectsJson()) {   // the switch in the list
+            return response()->json(['published' => $product->is_published, 'drafts' => Product::where('is_published', false)->count()]);
+        }
 
         return back()->with('success', "«{$product->model_number}» " . ($product->is_published ? 'saytda chop etildi' : 'saytdan yashirildi'));
     }

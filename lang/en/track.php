@@ -73,4 +73,14 @@ return [
     'passed_dealer' => 'The buyer sent this request to other dealers.',
     'waiting_title' => ':name is waiting for your answer',
     'waiting_body' => 'The request has no answer yet. :hours hours after sending, the buyer can pass it to other dealers.',
+    'platform_stage' => [
+        'sent' => 'Sent to the platform',
+        'accepted' => 'The platform is working on it',
+        'answered' => 'The platform answered',
+    ],
+    'platform_hint' => [
+        'sent' => 'The platform administrator has your request. The answer will appear on this page.',
+        'accepted' => 'The administrator is working on your request and will contact you.',
+        'answered' => 'The answer is below.',
+    ],
 ];
