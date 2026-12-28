@@ -1,3 +1,4 @@
+<x-emulation-bar />
 {{-- One-click role switcher: everyone on APP_ENV=local, only real admins elsewhere. --}}
 @if (\App\Http\Controllers\DevRoleSwitchController::canUse())
 @php
@@ -7,6 +8,7 @@
     $devAdmin   = \App\Http\Controllers\DevRoleSwitchController::realAdmin();
     $devAsOther = $devAdmin && $devCurrent && $devAdmin->id !== $devCurrent->id;
     $devUsers   = \App\Models\User::whereIn('role', $devRoles)
+        ->when(!$devLocal, fn ($q) => $q->where(fn ($w) => $w->where('role', '!=', 'admin')->orWhere('id', $devAdmin?->id)))   // other admins can't be emulated
         ->orderBy('created_at')
         ->get(['id', 'name', 'email', 'role'])
         ->groupBy('role');

@@ -39,21 +39,19 @@ class SecurityTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_role_switch_requires_admins_own_2fa_and_cannot_become_another_admin_or_producer(): void
+    public function test_role_switch_requires_admins_own_2fa_and_cannot_become_another_admin(): void
     {
         $this->app['env'] = 'production';
         $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);
         $admin = $this->makeAdmin();
         $admin->forceFill(['two_factor_secret' => 'SECRETSECRETSECR', 'two_factor_confirmed_at' => now()])->save();
         $other = $this->makeAdmin();
-        $this->makeProducer();
 
         // Password-only session (2FA not passed): switching is refused, so 2FA can't be skipped.
         $this->actingAs($admin)->post('/_dev/switch-role', ['role' => 'admin', 'user_id' => $other->id])->assertForbidden();
 
-        // After passing 2FA: producer is off limits, "admin" always means yourself.
+        // After passing 2FA: "admin" always means yourself.
         $this->actingAs($admin)->withSession([TwoFactorVerified::SESSION_KEY => true]);
-        $this->post('/_dev/switch-role', ['role' => 'producer'])->assertForbidden();
         $this->post('/_dev/switch-role', ['role' => 'admin', 'user_id' => $other->id]);
         $this->assertAuthenticatedAs($admin);
     }

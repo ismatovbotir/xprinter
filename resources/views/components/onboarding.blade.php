@@ -6,8 +6,7 @@
 @auth
 @php
     // An admin acting as someone else in production must not tick off that user's tour.
-    $obAdmin = \App\Http\Controllers\DevRoleSwitchController::realAdmin();
-    $obImpersonating = $obAdmin && $obAdmin->id !== auth()->id() && !app()->environment('local');
+    $obImpersonating = \App\Support\Emulation::active();
 @endphp
 @if($enabled && !$obImpersonating)
 <script type="application/json" id="ob-config">@json(\App\Support\Onboarding::config(auth()->user(), $panel))</script>

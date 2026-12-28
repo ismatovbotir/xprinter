@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Middleware\TwoFactorVerified;
 use App\Models\Company;
 use App\Models\User;
+use App\Support\Emulation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +17,7 @@ use Illuminate\Support\Str;
  * - APP_ENV=local: anyone can use it (demo accounts are created on demand).
  * - Any other env: only a real admin. The admin who started switching is kept in
  *   the session (IMPERSONATOR_KEY) so they can switch back; every switch is logged.
+ *   Switching is an emulation: nothing is saved for the other user (App\Support\Emulation).
  */
 class DevRoleSwitchController extends Controller
 {
@@ -35,7 +37,8 @@ class DevRoleSwitchController extends Controller
         $admin = self::realAdmin();
 
         if ($data['role'] === 'guest') {
-            Auth::logout();
+            // logout() would also change the emulated user's "remember me" token.
+            Emulation::active() ? Auth::logoutCurrentDevice() : Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
@@ -49,10 +52,7 @@ class DevRoleSwitchController extends Controller
                 abort_if($admin->hasTwoFactorEnabled() && !$request->session()->get(TwoFactorVerified::SESSION_KEY), 403);
             }
 
-            // Never become another admin or the producer: only back to yourself, or a non-privileged role.
-            if ($data['role'] === 'producer') {
-                abort(403);
-            }
+            // Never become another admin: "admin" always means yourself.
             if ($data['role'] === 'admin') {
                 $data['user_id'] = $admin->id;
             }
@@ -74,6 +74,7 @@ class DevRoleSwitchController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
         $request->session()->put(TwoFactorVerified::SESSION_KEY, true);
+        $request->session()->forget('lang');
 
         // Remember who is really behind the wheel; forget it once they are back as themselves.
         if ($admin && $admin->id !== $user->id) {

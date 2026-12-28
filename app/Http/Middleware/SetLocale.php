@@ -16,6 +16,11 @@ class SetLocale
             ? ($user->lang ?? 'en')
             : ($user?->lang ?? session('lang') ?? 'uz');
 
+        // An emulating admin may read the page in another language; the user's own setting stays.
+        if (\App\Support\Emulation::active()) {
+            $lang = session('lang') ?? $lang;
+        }
+
         app()->setLocale($lang);
 
         return $next($request);
