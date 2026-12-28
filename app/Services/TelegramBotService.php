@@ -175,6 +175,31 @@ class TelegramBotService
         return $data;
     }
 
+    /**
+     * Does Telegram deliver people's messages to this site? Asked at most once a minute.
+     *
+     * @return array{state: string, error: ?string} state: ok / error (in the last hour) / missing / off (no token) / unknown
+     */
+    public function webhookState(): array
+    {
+        if (! $this->isConfigured()) {
+            return ['state' => 'off', 'error' => null];
+        }
+
+        return Cache::remember('tg-webhook-state:'.md5($this->token), 60, function () {
+            $info = rescue(fn () => Http::timeout(4)->get("https://api.telegram.org/bot{$this->token}/getWebhookInfo")->json('result'), report: false);
+            if (! is_array($info)) {
+                return ['state' => 'unknown', 'error' => null];
+            }
+            if (($info['url'] ?? '') !== route('telegram.webhook')) {
+                return ['state' => 'missing', 'error' => null];
+            }
+            $recent = ($info['last_error_date'] ?? 0) > now()->subHour()->timestamp;
+
+            return ['state' => $recent ? 'error' : 'ok', 'error' => $recent ? TaskMonitor::clean((string) ($info['last_error_message'] ?? '')) : null];
+        });
+    }
+
     private function call(string $method, array $params = []): ?array
     {
         if (!$this->isConfigured()) {
@@ -188,10 +213,16 @@ class TelegramBotService
             if (!$response->successful()) {
                 Log::warning("Telegram bot: {$method} failed", ['response' => $response->body()]);
             }
+            if ($method === 'sendMessage') {
+                TaskMonitor::telegram($response->successful() ? null : (string) ($response->json('description') ?? "HTTP {$response->status()}"));
+            }
 
             return $response->json();
         } catch (\Throwable $e) {
             Log::warning("Telegram bot: {$method} threw", ['message' => $e->getMessage()]);
+            if ($method === 'sendMessage') {
+                TaskMonitor::telegram($e->getMessage());
+            }
 
             return null;
         }

@@ -30,6 +30,7 @@ class AdminFlowTest extends TestCase
 
     public function test_dashboard_lists_only_what_is_waiting(): void
     {
+        \App\Models\MonitoredTask::create(['name' => 'queue:work', 'seen_at' => now(), 'started_at' => now()]);   // cron works
         $this->get(route('admin.dashboard'))->assertOk()->assertSee('kutayotgan ish yo')->assertDontSee('NDS holatini tasdiqlash');
 
         $this->makeCompany(['status' => 'pending', 'vat_requested_at' => now()]);

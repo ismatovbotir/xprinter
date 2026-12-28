@@ -1346,6 +1346,13 @@
                 Tarjimalar
             </a>
 
+            <a href="{{ route('admin.tasks.index') }}" @class(['nav-item', 'active' => request()->routeIs('admin.tasks.*')])>
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>
+                </div>
+                Vazifalar monitori
+            </a>
+
             <a href="{{ route('admin.activity.index') }}" @class([
                 'nav-item',
                 'active' => request()->routeIs('admin.activity.*'),

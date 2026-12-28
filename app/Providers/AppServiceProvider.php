@@ -17,6 +17,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configurePasswordPolicy();
+        \App\Services\TaskMonitor::listen();
         // Our own markup: Laravel's default pagination needs Tailwind, which the public CSS doesn't include.
         Paginator::defaultView('vendor.pagination.xp');
         Paginator::defaultSimpleView('vendor.pagination.xp-simple');

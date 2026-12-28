@@ -142,6 +142,11 @@ Route::prefix('admin')
         Route::get('/profile', fn() => redirect()->route('profile.edit'))->name('profile');
 
         // Audit log
+        // Cron tasks, message queue, Telegram bot
+        Route::get('tasks', [\App\Http\Controllers\Admin\TaskMonitorController::class, 'index'])->name('tasks.index');
+        Route::post('tasks/failed/{uuid}/retry', [\App\Http\Controllers\Admin\TaskMonitorController::class, 'retry'])->name('tasks.retry');
+        Route::delete('tasks/failed/{uuid}', [\App\Http\Controllers\Admin\TaskMonitorController::class, 'forget'])->name('tasks.forget');
+
         Route::get('activity', [ActivityController::class, 'index'])->name('activity.index');
 
         // Claude AI assistant: switches, key, usage; bot test; writing helpers

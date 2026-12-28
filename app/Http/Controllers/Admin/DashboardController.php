@@ -25,6 +25,7 @@ class DashboardController extends Controller
             ["Sotuvchisi yo'q model bo'yicha so'rovga javob berish", Lead::where('type', 'platform')->where('status', 'new')->count(), route('admin.leads.index', ['filter' => 'platform'])],
             ["Hech kim olmagan xaridor so'rovi", Lead::where('type', 'region')->whereNull('company_id')->count(), route('admin.leads.index')],
             ["Hech kim olmagan servis so'rovi", ServiceRequest::whereNull('company_id')->count(), route('admin.service.index')],
+            ["Fon vazifalarida muammo", app(\App\Services\TaskMonitor::class)->problems(), route('admin.tasks.index')],
             ["Muddati o'tgan hisob", Invoice::where('status', 'open')->whereDate('due_on', '<', today())->count(), route('admin.billing.index', ['tab' => 'invoices'])],
             ["Obunasi tugagan kompaniya", $approved->reject->subscriptionActive()->count(), route('admin.billing.index', ['status' => 'expired'])],
         ], fn ($task) => $task[1] > 0));
