@@ -307,7 +307,7 @@ img { max-width: 100%; display: block; }
 }
 .prod-card-img {
     aspect-ratio: 4/3;
-    background: var(--bg-soft);
+    background: var(--surface);   /* product photos have a white background */
     display: flex;
     align-items: center;
     justify-content: center;
@@ -376,7 +376,7 @@ img { max-width: 100%; display: block; }
 @media (max-width: 900px) { .prod-detail { grid-template-columns: 1fr; } }
 
 .prod-detail-img {
-    background: var(--bg-soft);
+    background: var(--surface);   /* product photos have a white background */
     border: 1px solid var(--line);
     border-radius: 20px;
     aspect-ratio: 1/1;
@@ -1351,7 +1351,7 @@ h1, h2, h3 { font-weight: 700; }
 .dl-models { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:16px; }
 .dl-model { display:flex; flex-direction:column; background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; text-decoration:none; color:inherit; transition:transform .15s, box-shadow .15s, border-color .15s; }
 .dl-model:hover { transform:translateY(-2px); box-shadow:0 16px 40px rgba(0,40,120,0.08); border-color:var(--line-hi); }
-.dl-model-img { aspect-ratio:4/3; background:var(--bg-soft); display:flex; align-items:center; justify-content:center; padding:16px; }
+.dl-model-img { aspect-ratio:4/3; background:var(--surface); display:flex; align-items:center; justify-content:center; padding:16px; }
 .dl-model-img img { max-width:100%; max-height:100%; object-fit:contain; }
 .dl-model-body { padding:14px 16px 16px; display:flex; flex-direction:column; gap:4px; }
 .dl-model-num { font-family:'Manrope', sans-serif; font-size:16px; letter-spacing:-0.02em; color:var(--ink); }

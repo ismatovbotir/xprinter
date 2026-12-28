@@ -76,7 +76,7 @@
                        data-name="{{ $product->model_number }}" data-packing="{{ $product->packing() }}"
                        data-floor="{{ json_encode(\App\Services\Pricing::floors($product, $company->vat_status, $company->rate)) }}"
                        @checked((int) old('product_id', request()->integer('product')) === $product->id)>
-                @if($product->photo)<img src="{{ Storage::disk('public')->url($product->photo) }}" alt="" loading="lazy" class="size-12 shrink-0 object-contain">@endif
+                @if($product->photo)<img src="{{ Storage::disk('public')->url($product->photo) }}" alt="" loading="lazy" class="size-12 shrink-0 rounded-lg bg-white object-contain">@endif
                 <span class="min-w-0">
                     <span class="block font-semibold text-ink">{{ $product->model_number }}</span>
                     @if($name !== $product->model_number)<span class="block truncate text-xs text-muted">{{ $name }}</span>@endif

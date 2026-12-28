@@ -59,6 +59,7 @@
         background: var(--bg-soft);
         margin-bottom: 8px;
     }
+    .card img { background: #fff; }
     .card-name { font-size: 13px; font-weight: 600; line-height: 1.3; margin-bottom: 2px; }
     .card-model { font-size: 11px; color: var(--tg-theme-hint-color, var(--muted)); font-family: monospace; }
     .empty { text-align: center; color: var(--tg-theme-hint-color, var(--muted)); padding: 40px 0; font-size: 13px; }
