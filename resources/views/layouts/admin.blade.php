@@ -453,13 +453,15 @@
             box-shadow: 0 8px 24px rgba(0, 102, 255, 0.36);
         }
 
-        .btn-ghost {
+        .btn-ghost,
+        .btn-secondary {
             background: var(--surface);
             color: var(--ink-soft);
             border: 1px solid var(--line);
         }
 
-        .btn-ghost:hover {
+        .btn-ghost:hover,
+        .btn-secondary:hover {
             border-color: var(--line-hi);
         }
 
