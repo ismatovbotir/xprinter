@@ -25,10 +25,11 @@
 @php
     $authUser  = auth()->user();
     $company   = $authUser?->company;
-    $approved  = $company?->status === 'approved';
-    $pending   = $company && $company->status === 'pending';
-    $rejected  = $company && $company->status === 'rejected';
-    $noCompany = !$company;
+    $tgDue     = (bool) $authUser?->mustConnectTelegram();   // the owner's first step, everything else waits for it
+    $approved  = ! $tgDue && $company?->status === 'approved';
+    $pending   = ! $tgDue && $company?->status === 'pending';
+    $rejected  = ! $tgDue && $company?->status === 'rejected';
+    $noCompany = ! $tgDue && ! $company;
     $locked    = !$approved;          // everything except onboarding/pending is locked
     $termsDue  = $approved && $company->needsTermsAcceptance();
 @endphp
@@ -53,7 +54,14 @@
         @if($locked)
         <div class="nav-section-label">{{ __('cabinet.nav_start') }}</div>
 
-        @if($noCompany)
+        @if($tgDue)
+        <a href="{{ route('marketplace.telegram') }}" class="nav-item {{ request()->routeIs('marketplace.telegram') ? 'active' : '' }}">
+            <span class="nav-icon">
+                <svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+            </span>
+            {{ __('telegram_link.connect') }}
+        </a>
+        @elseif($noCompany)
         {{-- Step 1: fill in company info --}}
         <a href="{{ route('marketplace.onboarding') }}"
            class="nav-item {{ request()->routeIs('marketplace.onboarding') ? 'active' : '' }}">
@@ -84,7 +92,7 @@
         <div style="height:1px;background:var(--line);margin:12px 0"></div>
         <div style="padding:0 12px;font-size:11px;color:var(--faint);display:flex;align-items:center;gap:6px;margin-bottom:6px">
             <svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:var(--faint);fill:none;stroke-width:2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            {{ __('cabinet.locked_hint') }}
+            {{ __($tgDue ? 'telegram_link.locked_hint' : 'cabinet.locked_hint') }}
         </div>
         @endif
 

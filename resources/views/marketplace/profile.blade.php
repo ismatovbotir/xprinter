@@ -14,6 +14,8 @@
 
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
 
+  @include('profile._telegram')
+
   {{-- Profile form --}}
   <div class="card">
     <div class="card-header">
@@ -127,7 +129,6 @@
     </div>
   </div>
 
-  @include('profile._telegram')
   @include('profile._password')
   @include('profile._two-factor')
   @include('profile._tour')

@@ -101,6 +101,7 @@ Route::middleware(['auth', '2fa'])->group(function () {
 
     // Telegram notifications: QR card status and unlink
     Route::get('telegram/link/status', [\App\Http\Controllers\TelegramLinkController::class, 'status'])->name('telegram.link.status')->middleware('throttle:60,1');
+    Route::patch('telegram/link/phone', [\App\Http\Controllers\TelegramLinkController::class, 'phone'])->name('telegram.link.phone')->middleware('throttle:10,1');
     Route::delete('telegram/link',     [\App\Http\Controllers\TelegramLinkController::class, 'destroy'])->name('telegram.link.destroy');
 
     Route::get('two-factor',    [TwoFactorController::class, 'setup'])->name('two-factor.setup');
@@ -269,7 +270,8 @@ Route::prefix('admin')
 
 // ── Marketplace ───────────────────────────────────────────
 // Onboarding (owner without a company yet)
-Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:owner', '2fa'])->group(function () {
+Route::get('marketplace/telegram', [\App\Http\Controllers\TelegramLinkController::class, 'show'])->name('marketplace.telegram')->middleware(['auth', 'role:owner', '2fa']);
+Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:owner', '2fa', 'telegram.connected'])->group(function () {
     Route::get('onboarding',  [OnboardingController::class, 'show'])->name('onboarding');
     Route::post('onboarding', [OnboardingController::class, 'store'])->name('onboarding.store');
     Route::get('onboarding/company-info', [OnboardingController::class, 'companyInfo'])->name('onboarding.company-info')->middleware('throttle:15,1');
@@ -277,13 +279,13 @@ Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:ow
 });
 
 // Partnership terms: reachable before acceptance (TermsAccepted redirects owners here)
-Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:owner,user', '2fa', 'company.approved'])->group(function () {
+Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:owner,user', '2fa', 'telegram.connected', 'company.approved'])->group(function () {
     Route::get('terms',         [\App\Http\Controllers\Marketplace\TermsController::class, 'show'])->name('terms.show');
     Route::post('terms/accept', [\App\Http\Controllers\Marketplace\TermsController::class, 'accept'])->name('terms.accept');
 });
 
 // Marketplace main (owner + user, company must be approved and current terms accepted)
-Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:owner,user', '2fa', 'company.approved', 'terms.accepted'])->group(function () {
+Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:owner,user', '2fa', 'telegram.connected', 'company.approved', 'terms.accepted'])->group(function () {
     Route::get('/', MarketplaceDashboard::class)->name('dashboard');
 
     // Assortiment (owner + user)

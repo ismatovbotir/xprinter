@@ -32,6 +32,7 @@ return [
     'need2' => 'Original Xprinter mahsulotlari',
     'need3' => 'Platformadagi minimal narxdan past bo\'lmagan narx',
     'need4' => 'Xaridorlar so\'rovlariga o\'z vaqtida javob',
+    'need5' => 'Telefoningizda Telegram: ro\'yxatdan o\'tgach, botni ulaysiz',
     'faq_title' => 'Ko\'p so\'raladigan savollar',
     'faq' => [
         'cost' => [
@@ -48,7 +49,7 @@ return [
         ],
         'approve' => [
             'q' => 'Mahsulotni qachon qo\'shsa bo\'ladi?',
-            'a' => 'Administrator kompaniyani tasdiqlagandan keyin. Kutish paytida Telegram xabarlarini ulab qo\'yishingiz mumkin.',
+            'a' => 'Administrator kompaniyani tasdiqlagandan keyin. Natija Telegram\'ga keladi.',
         ],
         'end' => [
             'q' => 'Obuna tugasa nima bo\'ladi?',

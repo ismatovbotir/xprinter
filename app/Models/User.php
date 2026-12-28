@@ -161,8 +161,23 @@ class User extends Authenticatable implements HasLocalePreference
         };
     }
 
+    /**
+     * An owner must connect Telegram before anything else in the cabinet. Not asked when the site has no bot
+     * (nobody could get in) and in the admin's sample cabinet.
+     */
+    public function mustConnectTelegram(): bool
+    {
+        return $this->isOwner() && ! $this->telegram_chat_id
+            && ! \App\Support\Emulation::active()
+            && app(\App\Services\TelegramBotService::class)->isAvailable();
+    }
+
     private function ownerRedirect(): string
     {
+        if ($this->mustConnectTelegram()) {
+            return '/marketplace/telegram';
+        }
+
         $company = $this->company;
         if (!$company) {
             return '/marketplace/onboarding';

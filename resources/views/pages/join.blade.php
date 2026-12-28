@@ -78,7 +78,7 @@
 
                 <h3 class="mt-10 text-lg font-bold text-ink">{{ __('join.need_title') }}</h3>
                 <ul class="mt-4 grid list-none gap-3 p-0 text-sm text-ink-soft sm:grid-cols-2">
-                    @foreach([1, 2, 3, 4] as $n)
+                    @foreach([1, 2, 3, 4, 5] as $n)
                     <li class="flex items-start gap-2">
                         <svg viewBox="0 0 24 24" class="mt-0.5 h-4 w-4 shrink-0 fill-none stroke-green stroke-3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
                         {{ __("join.need{$n}") }}

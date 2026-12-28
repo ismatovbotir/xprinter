@@ -67,16 +67,16 @@ class LocationsTest extends TestCase
         $this->actingAs($this->makeUser('user', $owner->company))->get(route('marketplace.locations.index'))->assertForbidden();
     }
 
-    public function test_yandex_map_is_used_only_with_a_key(): void
+    public function test_form_always_has_a_map_and_yandex_gets_the_key(): void
     {
         $this->actingAs($this->makeOwnerWithCompany());
         $index = route('marketplace.locations.index');
 
         config(['services.yandex.maps_key' => null]);
-        $this->get($index)->assertOk()->assertSee('id="loc-map"', false)->assertDontSee('api-maps.yandex.ru');
+        $this->get($index)->assertOk()->assertSee('id="loc-map-box"', false)->assertSee('data-yandex-key=""', false);
 
         config(['services.yandex.maps_key' => 'test-key']);
-        $this->get($index)->assertOk()->assertSee('api-maps.yandex.ru')->assertSee('test-key')->assertSee('id="loc-map"', false);
+        $this->get($index)->assertOk()->assertSee('data-yandex-key="test-key"', false)->assertSee('id="loc-map-box"', false);
     }
 
     public function test_map_link_puts_a_pin_on_coordinates_and_searches_text(): void

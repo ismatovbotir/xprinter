@@ -34,6 +34,12 @@ class BuyerRequestTest extends TestCase
         config(['services.telegram.bot_token' => 't', 'services.telegram.bot_username' => 'xbot', 'services.telegram.webhook_secret' => null]);
     }
 
+    /** Owners work in the cabinet only with Telegram connected. */
+    private function dealer(array $company = []): \App\Models\User
+    {
+        return tap($this->makeOwnerWithCompany($company))->update(['telegram_chat_id' => '900']);
+    }
+
     private function lead(Company $company, array $attrs = []): Lead
     {
         $lead = Lead::create($attrs + ['company_id' => $company->id, 'type' => 'dealer', 'source' => 'partner_page',
@@ -78,7 +84,7 @@ class BuyerRequestTest extends TestCase
 
     public function test_dealers_answer_reaches_the_buyer_in_the_buyers_language(): void
     {
-        $owner = $this->makeOwnerWithCompany(['brand' => 'Print Pro']);
+        $owner = $this->dealer(['brand' => 'Print Pro']);
         $lead = $this->lead($owner->company, ['telegram_chat_id' => '55', 'lang' => 'ru']);
 
         $this->actingAs($owner)->get(route('marketplace.leads.show', $lead))->assertOk()->assertSee('name="reply"', false);
@@ -103,9 +109,9 @@ class BuyerRequestTest extends TestCase
 
     public function test_silent_dealer_is_reminded_and_the_buyer_goes_to_other_dealers(): void
     {
-        $owner = $this->makeOwnerWithCompany(['brand' => 'Silent']);
+        $owner = $this->dealer(['brand' => 'Silent']);
         $city = $this->makeCity();
-        $other = $this->makeOwnerWithCompany(['brand' => 'Fast']);
+        $other = $this->dealer(['brand' => 'Fast']);
         Address::create(['company_id' => $other->company_id, 'city_id' => $city->id, 'name' => 'Shop']);
         $lead = $this->age($this->lead($owner->company, ['telegram_chat_id' => '55']), 4);
         $url = $lead->trackUrl();
@@ -145,7 +151,7 @@ class BuyerRequestTest extends TestCase
 
     public function test_refused_request_can_be_passed_on_at_once(): void
     {
-        $owner = $this->makeOwnerWithCompany();
+        $owner = $this->dealer();
         $lead = $this->lead($owner->company, ['telegram_chat_id' => '55']);
         $this->assertFalse($lead->canPassOn());
 
@@ -157,7 +163,7 @@ class BuyerRequestTest extends TestCase
     public function test_service_request_is_followed_the_same_way(): void
     {
         $city = $this->makeCity();
-        $owner = $this->makeOwnerWithCompany(['types' => ['service'], 'brand' => 'Usta']);
+        $owner = $this->dealer(['types' => ['service'], 'brand' => 'Usta']);
         Address::create(['company_id' => $owner->company_id, 'city_id' => $city->id, 'name' => 'Servis']);
 
         Livewire::test(ServiceRequestForm::class)->set('productId', 'other')->set('modelText', 'XP-1')->set('regionId', (string) $city->region_id)

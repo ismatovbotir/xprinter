@@ -152,4 +152,25 @@ class PartnerTermsTest extends TestCase
     {
         $this->actingAs($this->makeOwnerWithCompany())->get(route('admin.terms.index'))->assertForbidden();
     }
+
+    public function test_seeded_sample_is_a_complete_draft_until_the_admin_publishes_it(): void
+    {
+        $this->seed(\Database\Seeders\PartnerTermsSeeder::class);
+        $this->seed(\Database\Seeders\PartnerTermsSeeder::class);
+
+        $term = PartnerTerm::sole();
+        $this->assertFalse($term->isPublished());
+        $this->assertNull(PartnerTerm::current());
+        $this->assertSame(['en', 'ru', 'uz'], $term->translations->pluck('lang')->sort()->values()->all());
+        foreach ($term->translations as $t) {
+            $this->assertSame(12, substr_count($t->body, '<h2>'));
+            $clean = \App\Support\SafeHtml::clean($t->body);
+            $text = fn ($html) => preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES));
+            $this->assertSame($text($t->body), $text($clean), 'nothing is lost on the page');
+            $this->assertSame(substr_count($t->body, '<li>'), substr_count($clean, '<li>'));
+        }
+
+        $term->publish();
+        $this->actingAs($this->makeOwnerWithCompany())->get(route('marketplace.terms.show'))->assertOk()->assertSee('Telegram botini ulaydi');
+    }
 }

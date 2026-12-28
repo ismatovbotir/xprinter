@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role'             => \App\Http\Middleware\RoleMiddleware::class,
             'company.approved' => \App\Http\Middleware\CompanyApproved::class,
+            'telegram.connected' => \App\Http\Middleware\TelegramConnected::class,
             'terms.accepted'   => \App\Http\Middleware\TermsAccepted::class,
             '2fa'              => \App\Http\Middleware\TwoFactorVerified::class,
         ]);

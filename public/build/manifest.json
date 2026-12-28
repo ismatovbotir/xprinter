@@ -1,16 +1,32 @@
 {
-  "_jspdf.es.min-DCrYZ7Fh.js": {
-    "file": "assets/jspdf.es.min-DCrYZ7Fh.js",
+  "__commonjsHelpers-Cpj98o6Y.js": {
+    "file": "assets/_commonjsHelpers-Cpj98o6Y.js",
+    "name": "_commonjsHelpers"
+  },
+  "_jspdf.es.min-DZ6A7Q0a.js": {
+    "file": "assets/jspdf.es.min-DZ6A7Q0a.js",
     "name": "jspdf.es.min",
     "isDynamicEntry": true,
     "imports": [
-      "resources/js/datasheet.js"
+      "_preload-helper-I4rgV-VL.js"
     ],
     "dynamicImports": [
       "node_modules/html2canvas/dist/html2canvas.esm.js",
       "node_modules/dompurify/dist/purify.es.mjs",
       "node_modules/canvg/lib/index.es.js"
     ]
+  },
+  "_leaflet-src-BAWwiZ9w.js": {
+    "file": "assets/leaflet-src-BAWwiZ9w.js",
+    "name": "leaflet-src",
+    "isDynamicEntry": true,
+    "imports": [
+      "__commonjsHelpers-Cpj98o6Y.js"
+    ]
+  },
+  "_preload-helper-I4rgV-VL.js": {
+    "file": "assets/preload-helper-I4rgV-VL.js",
+    "name": "preload-helper"
   },
   "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-ext-wght-normal.woff2": {
     "file": "assets/jetbrains-mono-cyrillic-ext-wght-normal-EocZY2iu.woff2",
@@ -45,13 +61,14 @@
     "src": "node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2"
   },
   "node_modules/canvg/lib/index.es.js": {
-    "file": "assets/index.es-CM91DacQ.js",
+    "file": "assets/index.es-C4hUFSuZ.js",
     "name": "index.es",
     "src": "node_modules/canvg/lib/index.es.js",
     "isDynamicEntry": true,
     "imports": [
-      "_jspdf.es.min-DCrYZ7Fh.js",
-      "resources/js/datasheet.js"
+      "__commonjsHelpers-Cpj98o6Y.js",
+      "_jspdf.es.min-DZ6A7Q0a.js",
+      "_preload-helper-I4rgV-VL.js"
     ]
   },
   "node_modules/dompurify/dist/purify.es.mjs": {
@@ -66,8 +83,24 @@
     "src": "node_modules/html2canvas/dist/html2canvas.esm.js",
     "isDynamicEntry": true
   },
+  "node_modules/leaflet/dist/images/layers-2x.png": {
+    "file": "assets/layers-2x-Bpkbi35X.png",
+    "src": "node_modules/leaflet/dist/images/layers-2x.png"
+  },
+  "node_modules/leaflet/dist/images/layers.png": {
+    "file": "assets/layers-BWBAp2CZ.png",
+    "src": "node_modules/leaflet/dist/images/layers.png"
+  },
+  "node_modules/leaflet/dist/images/marker-icon.png": {
+    "file": "assets/marker-icon-hN30_KVU.png",
+    "src": "node_modules/leaflet/dist/images/marker-icon.png"
+  },
+  "node_modules/leaflet/dist/leaflet.css": {
+    "file": "assets/leaflet-CLLlcC51.css",
+    "src": "node_modules/leaflet/dist/leaflet.css"
+  },
   "resources/css/admin.css": {
-    "file": "assets/admin-BvinJfiZ.css",
+    "file": "assets/admin-CyJC4vps.css",
     "src": "resources/css/admin.css",
     "isEntry": true,
     "name": "admin",
@@ -76,7 +109,7 @@
     ]
   },
   "resources/css/public.css": {
-    "file": "assets/public-CUhh0Q70.css",
+    "file": "assets/public-DLrZuAtt.css",
     "src": "resources/css/public.css",
     "isEntry": true,
     "name": "public",
@@ -99,16 +132,31 @@
     "isEntry": true
   },
   "resources/js/datasheet.js": {
-    "file": "assets/datasheet-BUJk_jXA.js",
+    "file": "assets/datasheet-CS70z3as.js",
     "name": "datasheet",
     "src": "resources/js/datasheet.js",
     "isEntry": true,
+    "imports": [
+      "_preload-helper-I4rgV-VL.js"
+    ],
     "dynamicImports": [
-      "_jspdf.es.min-DCrYZ7Fh.js"
+      "_jspdf.es.min-DZ6A7Q0a.js"
     ],
     "assets": [
       "assets/Manrope-Regular-Df-xhPHa.ttf",
       "assets/Manrope-Bold-DDmhNEeQ.ttf"
+    ]
+  },
+  "resources/js/location-map.js": {
+    "file": "assets/location-map-BnZqt0-4.js",
+    "name": "location-map",
+    "src": "resources/js/location-map.js",
+    "isEntry": true,
+    "imports": [
+      "_preload-helper-I4rgV-VL.js"
+    ],
+    "dynamicImports": [
+      "_leaflet-src-BAWwiZ9w.js"
     ]
   }
 }

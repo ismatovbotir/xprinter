@@ -126,9 +126,8 @@
 
         <div class="form-group">
             <label class="form-label" for="loc-map">{{ __('locations.map') }} ({{ __('locations.optional') }})</label>
-            @if(config('services.yandex.maps_key'))
-            <div id="loc-map-box" class="mb-2 h-64 overflow-hidden rounded-xl border border-line bg-bg-soft" hidden></div>
-            @endif
+            <div id="loc-map-box" class="relative isolate mb-2 h-72 overflow-hidden rounded-xl border border-line bg-bg-soft" hidden
+                 data-yandex-key="{{ config('services.yandex.maps_key') }}" data-yandex-lang="{{ app()->getLocale() === 'en' ? 'en_RU' : 'ru_RU' }}"></div>
             <div class="flex flex-col gap-2 sm:flex-row">
                 <input id="loc-map" name="location" maxlength="2000" class="form-input min-w-0 flex-1 @error('location') error @enderror" value="{{ old('location') }}" placeholder="41.311100, 69.279700">
                 <a id="loc-yandex" href="https://yandex.uz/maps/" target="_blank" rel="noopener" class="btn btn-ghost shrink-0 justify-center">{{ __('locations.open_yandex') }}</a>
@@ -178,7 +177,5 @@
     @if($errors->any()) dialog.showModal(); @endif
 })();
 </script>
-@if(config('services.yandex.maps_key'))
-@include('marketplace.locations._map')
-@endif
+@vite('resources/js/location-map.js')
 @endsection

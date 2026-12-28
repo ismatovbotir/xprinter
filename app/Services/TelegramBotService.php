@@ -20,6 +20,12 @@ class TelegramBotService
         $this->token = config('services.telegram.bot_token');
     }
 
+    /** The site has a bot, even if Telegram doesn't answer at the moment. */
+    public function isAvailable(): bool
+    {
+        return $this->isConfigured() || filled(config('services.telegram.bot_username'));
+    }
+
     public function isConfigured(): bool
     {
         return (bool) $this->token && $this->token !== 'YOUR_TELEGRAM_BOT_TOKEN';

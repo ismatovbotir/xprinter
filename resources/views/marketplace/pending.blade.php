@@ -42,8 +42,6 @@
     </div>
     @endif
 
-    @include('profile._telegram')
-
     {{-- Admin note (reason for rejection or any note) --}}
     @if($company?->admin_note)
     <div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:14px;padding:16px 20px;margin-bottom:20px">

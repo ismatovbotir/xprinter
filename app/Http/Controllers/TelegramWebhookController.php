@@ -93,6 +93,7 @@ class TelegramWebhookController extends Controller
         'link_ask_phone' => ['uz' => 'Kabinetga kiritgan mobil raqamingizni pastdagi tugma orqali ulashing:', 'ru' => 'Поделитесь кнопкой ниже номером, который вы указали в кабинете:', 'en' => 'Use the button below to share the mobile number you entered in the cabinet:'],
         'link_done' => ['uz' => "Assalomu alaykum, :name! ✅ Hisobingiz Telegram'ga ulandi. Platforma xabarlari endi shu yerga keladi.", 'ru' => 'Здравствуйте, :name! ✅ Ваш аккаунт подключён к Telegram. Уведомления платформы будут приходить сюда.', 'en' => 'Hello, :name! ✅ Your account is connected to Telegram. Platform notifications will arrive here.'],
         'link_pending' => ['uz' => "Kompaniyangiz arizasi ko'rib chiqilmoqda. Natijasini shu yerda xabar qilamiz.", 'ru' => 'Заявка вашей компании на проверке. Сообщим о решении здесь.', 'en' => 'Your company application is under review. We will send the decision here.'],
+        'link_company' => ['uz' => 'Endi kabinetga qayting va kompaniyangizni tekshiruvga yuboring.', 'ru' => 'Теперь вернитесь в кабинет и отправьте компанию на проверку.', 'en' => 'Now go back to the cabinet and send your company for approval.'],
         'link_mismatch' => ['uz' => "Bu raqam kabinetdagi raqamga mos kelmadi. Profilingizdagi raqamni tekshiring, so'ng QR-kodni qayta skanerlang.", 'ru' => 'Этот номер не совпадает с номером в кабинете. Проверьте номер в профиле и отсканируйте QR-код ещё раз.', 'en' => 'This number does not match the one in your cabinet. Check the number in your profile, then scan the QR code again.'],
         'link_expired' => ['uz' => 'Havola muddati tugagan. Kabinet sahifasini yangilang va QR-kodni qayta skanerlang.', 'ru' => 'Срок действия ссылки истёк. Обновите страницу кабинета и отсканируйте QR-код ещё раз.', 'en' => 'This link has expired. Refresh the cabinet page and scan the QR code again.'],
         'need_start' => ['uz' => "Ro'yxatdan o'tish uchun /start buyrug'ini yuboring.", 'ru' => 'Чтобы зарегистрироваться, отправьте /start.', 'en' => 'Send /start to register.'],
@@ -188,6 +189,8 @@ class TelegramWebhookController extends Controller
         $text = $this->t('link_done', $lang, ['name' => e(trim("{$account->name} {$account->last_name}"))]);
         if ($account->isOwner() && $account->company?->isPending()) {
             $text .= "\n\n".$this->t('link_pending', $lang);
+        } elseif ($account->isOwner() && ! $account->company) {
+            $text .= "\n\n".$this->t('link_company', $lang);
         }
         $this->bot->removeKeyboard($chatId, $text);
     }

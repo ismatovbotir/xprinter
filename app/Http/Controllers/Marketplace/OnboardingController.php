@@ -47,6 +47,7 @@ class OnboardingController extends Controller
             'company' => $user->company,
             'address' => $user->company?->addresses()->oldest('id')->first(),
             'askPersonal' => $this->needsPersonalData($user),
+            'askMobile' => ! $this->phoneConfirmed($user),
             'canLookup' => $this->registry->isConfigured(),
         ]);
     }
@@ -86,6 +87,11 @@ class OnboardingController extends Controller
         return ! $user->last_name || ! $user->phone;
     }
 
+    private function phoneConfirmed(User $user): bool
+    {
+        return $user->telegram_chat_id && $user->phone;
+    }
+
     public function store(Request $request)
     {
         $user = auth()->user();
@@ -112,7 +118,8 @@ class OnboardingController extends Controller
         ] + ($this->needsPersonalData($user) ? [
             'first_name' => ['required', 'string', 'max:255'],
             'last_name'  => ['required', 'string', 'max:255'],
-            'mobile'     => ['required', new UzPhone],
+            // The number Telegram has already confirmed stays.
+            'mobile'     => [Rule::excludeIf($this->phoneConfirmed($user)), 'required', new UzPhone],
         ] : []) + ($terms ? ['terms' => ['accepted']] : []), [
             'inn.regex' => __('cabinet.inn_bad'),
             'terms.accepted' => __('cabinet.terms_required'),
@@ -143,11 +150,10 @@ class OnboardingController extends Controller
             $company = Company::create($fields + $unverified + ['slug' => $this->uniqueSlug($data['brand'])]);
         }
 
-        $user->update(['company_id' => $company->id] + (isset($data['mobile']) ? [
+        $user->update(['company_id' => $company->id] + (isset($data['first_name']) ? [
             'name' => $data['first_name'],
             'last_name' => $data['last_name'],
-            'phone' => Leads::normalizePhone($data['mobile']),
-        ] : []));
+        ] : []) + (isset($data['mobile']) ? ['phone' => Leads::normalizePhone($data['mobile'])] : []));
 
         if ($terms) {
             $company->acceptTerms($terms, $user, $request);

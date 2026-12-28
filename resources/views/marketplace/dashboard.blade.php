@@ -19,7 +19,7 @@
         <div class="font-bold text-ink">{{ __('telegram_link.title') }}</div>
         <div class="text-sm text-muted">{{ __(auth()->user()->isOwner() ? 'telegram_link.text_owner' : 'telegram_link.text_staff') }}</div>
     </div>
-    <a href="{{ route('profile.edit') }}" class="btn btn-secondary">{{ __('telegram_link.open') }}</a>
+    <a href="{{ route('profile.edit', ['telegram' => 1]) }}" class="btn btn-secondary">{{ __('telegram_link.connect') }}</a>
 </div>
 @endif
 

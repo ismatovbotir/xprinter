@@ -15,29 +15,7 @@
 <div class="alert alert-danger"><span><strong>{{ __('cabinet.reject_reason') }}</strong> {{ $company->admin_note }}</span></div>
 @endif
 
-{{-- Progress steps --}}
-<div style="display:flex;align-items:center;gap:0;margin-bottom:28px">
-    @foreach([
-        ['num' => '✓', 'label' => __('cabinet.step_register'), 'state' => 'done'],
-        ['num' => '2',  'label' => __('cabinet.company_data'), 'state' => 'active'],
-        ['num' => '3',  'label' => __('cabinet.step_approve'),  'state' => 'wait'],
-    ] as $i => $step)
-    @if($i > 0)
-    <div style="flex:1;height:2px;background:{{ $step['state'] !== 'wait' ? 'var(--blue)' : 'var(--line)' }}"></div>
-    @endif
-    <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
-        <div style="width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;
-            {{ $step['state'] === 'done'   ? 'background:var(--green);color:#fff' : '' }}
-            {{ $step['state'] === 'active' ? 'background:var(--blue);color:#fff' : '' }}
-            {{ $step['state'] === 'wait'   ? 'background:var(--line);color:var(--muted)' : '' }}">
-            {{ $step['num'] }}
-        </div>
-        <div style="font-size:10px;font-family:'JetBrains Mono',monospace;letter-spacing:0.05em;color:var(--muted);text-align:center;white-space:nowrap">
-            {{ $step['label'] }}
-        </div>
-    </div>
-    @endforeach
-</div>
+@include('marketplace.partials.signup-steps', ['current' => 'company'])
 
 <form method="POST" action="{{ route('marketplace.onboarding.store') }}">
     @csrf
@@ -60,6 +38,7 @@
                 @error('last_name')<div class="invalid-feedback block">{{ $message }}</div>@enderror
             </div>
 
+            @if($askMobile)
             <div class="form-group">
                 <label class="form-label" for="f-mobile">{{ __('cabinet.your_mobile') }} <span class="text-red">*</span></label>
                 <input type="tel" id="f-mobile" name="mobile" class="form-input {{ $errors->has('mobile') ? 'is-invalid' : '' }}"
@@ -67,6 +46,7 @@
                 @error('mobile')<div class="invalid-feedback block">{{ $message }}</div>@enderror
                 <div class="form-hint">{{ __('cabinet.mobile_hint') }}</div>
             </div>
+            @endif
 
         </div>
     </div>

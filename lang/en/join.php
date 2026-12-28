@@ -32,6 +32,7 @@ return [
     'need2' => 'Genuine Xprinter products',
     'need3' => 'Prices not below the platform minimum',
     'need4' => 'Timely answers to buyer requests',
+    'need5' => 'Telegram on your phone: you connect the bot right after sign-up',
     'faq_title' => 'Frequently asked questions',
     'faq' => [
         'cost' => [
@@ -48,7 +49,7 @@ return [
         ],
         'approve' => [
             'q' => 'When can I add products?',
-            'a' => 'After the administrator approves your company. While you wait you can connect Telegram alerts.',
+            'a' => 'After the administrator approves your company. The decision arrives in Telegram.',
         ],
         'end' => [
             'q' => 'What happens when the subscription ends?',
