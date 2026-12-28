@@ -24,7 +24,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  */
 class Company extends Model
 {
-    use HasUuids, LogsActivity;
+    use Concerns\HiddenInEmulation, HasUuids, LogsActivity;
 
     protected $fillable = [
         'name', 'brand', 'inn', 'phone', 'legal_form', 'logo', 'slug',
@@ -40,6 +40,12 @@ class Company extends Model
         'trial_started_at' => 'datetime',
         'paid_until'       => 'date',
     ];
+
+    /** Sellers are public on the site; only the producer panel lists and counts them. */
+    protected static function hiddenInEmulation(): bool
+    {
+        return request()->routeIs('producer.*');
+    }
 
     protected static function booted(): void
     {

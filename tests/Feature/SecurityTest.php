@@ -50,9 +50,9 @@ class SecurityTest extends TestCase
         // Password-only session (2FA not passed): switching is refused, so 2FA can't be skipped.
         $this->actingAs($admin)->post('/_dev/switch-role', ['role' => 'admin', 'user_id' => $other->id])->assertForbidden();
 
-        // After passing 2FA: "admin" always means yourself.
+        // After passing 2FA: the session always stays the admin's own, whatever is asked for.
         $this->actingAs($admin)->withSession([TwoFactorVerified::SESSION_KEY => true]);
-        $this->post('/_dev/switch-role', ['role' => 'admin', 'user_id' => $other->id]);
+        $this->post('/_dev/switch-role', ['role' => 'admin', 'user_id' => $other->id])->assertRedirect('/admin');
         $this->assertAuthenticatedAs($admin);
     }
 

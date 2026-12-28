@@ -2,15 +2,17 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\DevRoleSwitchController;
 use App\Support\Emulation;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * While an admin emulates another user, nothing is saved: forms are refused, and whatever a page view
- * writes on the way (language, counters, queued messages) is rolled back. New actions are refused by default.
+ * Serves the page with sample data while an admin emulates another role (App\Support\Emulation). Forms are refused,
+ * and whatever a page view writes on the way is rolled back. New actions are refused by default.
+ * Runs before route model binding, so links to sample records are found.
  */
 class EmulationReadOnly
 {
@@ -22,26 +24,28 @@ class EmulationReadOnly
 
     public function handle(Request $request, Closure $next): Response
     {
-        if (! Emulation::active() || $request->routeIs('dev.switch-role')) {
+        // A session from before 2026-12-29, when the switcher signed the admin in as a real user: end it.
+        if ($request->hasSession() && $request->session()->has(DevRoleSwitchController::IMPERSONATOR_KEY) && ! app()->environment('local')) {
+            Auth::logoutCurrentDevice();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect('/');
+        }
+
+        $role = Emulation::requested($request);
+
+        if (! $role || $request->routeIs('dev.switch-role')) {
             return $next($request);
         }
 
         if ($request->routeIs('logout')) {
-            return Emulation::stop($request);
+            Emulation::stop($request);
+
+            return redirect('/admin');
         }
 
-        if (! $this->readOnly($request)) {
-            return $this->refuse($request);
-        }
-
-        $level = DB::transactionLevel();
-        DB::beginTransaction();
-
-        try {
-            return $next($request);
-        } finally {
-            DB::rollBack($level);
-        }
+        return $this->readOnly($request) ? Emulation::run($request, $role, $next) : $this->refuse($request);
     }
 
     private function readOnly(Request $request): bool

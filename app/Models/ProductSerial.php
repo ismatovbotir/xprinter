@@ -9,7 +9,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class ProductSerial extends Model
 {
-    use LogsActivity;
+    use Concerns\HiddenInEmulation, LogsActivity;
 
     protected $fillable = [
         'product_id',

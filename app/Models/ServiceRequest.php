@@ -12,7 +12,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class ServiceRequest extends Model
 {
-    use LogsActivity, TrackedByBuyer;
+    use Concerns\HiddenInEmulation, LogsActivity, TrackedByBuyer;
 
     public const STATUSES = [
         'new' => 'Yangi',

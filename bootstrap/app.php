@@ -25,6 +25,12 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\CountVisit::class,
         ]);
 
+        // Sample records must exist before {lead} and the like are looked up.
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
+            prepend: \App\Http\Middleware\EmulationReadOnly::class,
+        );
+
         $middleware->validateCsrfTokens(except: [
             'telegram/webhook',
         ]);

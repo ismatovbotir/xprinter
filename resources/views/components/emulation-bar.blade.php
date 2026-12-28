@@ -1,9 +1,8 @@
-{{-- Shown while an admin looks at the site as another user: nothing is saved (App\Support\Emulation). --}}
+{{-- Shown while an admin looks at a sample cabinet: nothing is saved (App\Support\Emulation). --}}
 @if (\App\Support\Emulation::active())
-@php($emulated = auth()->user())
 <div id="emulation-bar" role="status" @if(session('emulation_blocked')) data-blocked @endif
      class="group fixed bottom-20 left-4 right-4 z-[2147481000] mx-auto flex w-fit max-w-[calc(100%-2rem)] flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-2xl bg-ink px-5 py-3 text-[14px] font-semibold text-white shadow-card data-[blocked]:bg-blue-deep md:bottom-4">
-    <span class="group-data-[blocked]:hidden">{{ __('emulation.viewing', ['name' => $emulated->company?->displayName() ? $emulated->company->displayName().' · '.$emulated->email : $emulated->email]) }}</span>
+    <span class="group-data-[blocked]:hidden">{{ __('emulation.viewing', ['role' => __('emulation.roles.'.auth()->user()->role)]) }}</span>
     <span class="hidden group-data-[blocked]:inline">{{ __('emulation.blocked') }}</span>
     <form method="POST" action="{{ route('logout') }}" class="m-0">
         @csrf

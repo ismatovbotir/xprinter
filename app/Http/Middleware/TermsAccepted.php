@@ -16,7 +16,7 @@ class TermsAccepted
     {
         $user = $request->user();
 
-        // An admin emulating the owner can't accept for them, but must still see the cabinet.
+        // The sample dealer can't accept, but the admin must still see the cabinet.
         if (! \App\Support\Emulation::active() && $user?->isOwner() && $user->company?->needsTermsAcceptance()) {
             return redirect()->route('marketplace.terms.show');
         }

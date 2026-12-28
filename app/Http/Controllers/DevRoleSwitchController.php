@@ -14,10 +14,9 @@ use Illuminate\Support\Str;
 /**
  * One-click role switcher (see <x-dev-role-switcher />).
  *
- * - APP_ENV=local: anyone can use it (demo accounts are created on demand).
- * - Any other env: only a real admin. The admin who started switching is kept in
- *   the session (IMPERSONATOR_KEY) so they can switch back; every switch is logged.
- *   Switching is an emulation: nothing is saved for the other user (App\Support\Emulation).
+ * - APP_ENV=local: anyone can use it and it is a real login (demo accounts are created on demand).
+ * - Any other env: only an admin, and only sample accounts: no real user's cabinet can be opened
+ *   and nothing is saved (App\Support\Emulation). Every switch is logged.
  */
 class DevRoleSwitchController extends Controller
 {
@@ -33,48 +32,27 @@ class DevRoleSwitchController extends Controller
             'user_id' => ['nullable', 'string'],
         ]);
 
-        $local = app()->environment('local');
-        $admin = self::realAdmin();
-
         if ($data['role'] === 'guest') {
-            // logout() would also change the emulated user's "remember me" token.
-            Emulation::active() ? Auth::logoutCurrentDevice() : Auth::logout();
+            Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
             return redirect('/');
         }
 
-        if (!$local) {
-            // The switcher must not be a way around 2FA: the real admin has to have passed their
-            // own challenge (checked before the first switch; impersonation starts from that state).
-            if (!session(self::IMPERSONATOR_KEY)) {
-                abort_if($admin->hasTwoFactorEnabled() && !$request->session()->get(TwoFactorVerified::SESSION_KEY), 403);
-            }
-
-            // Never become another admin: "admin" always means yourself.
-            if ($data['role'] === 'admin') {
-                $data['user_id'] = $admin->id;
-            }
+        if (!app()->environment('local')) {
+            return $this->emulate($request, $data['role']);
         }
 
+        $admin = self::realAdmin();
         $query = User::where('role', $data['role']);
         $user  = !empty($data['user_id'])
             ? $query->findOrFail($data['user_id'])
-            : ($query->orderBy('created_at')->first() ?? ($local ? $this->makeDemoUser($data['role']) : null));
-
-        abort_if(!$user, 404, "No user with role {$data['role']}.");
-
-        if ($admin && !$local) {
-            activity('role_switch')->causedBy($admin)->performedOn($user)
-                ->withProperties(['role' => $user->role, 'ip' => $request->ip()])
-                ->log('admin switched user');
-        }
+            : ($query->orderBy('created_at')->first() ?? $this->makeDemoUser($data['role']));
 
         Auth::login($user);
         $request->session()->regenerate();
         $request->session()->put(TwoFactorVerified::SESSION_KEY, true);
-        $request->session()->forget('lang');
 
         // Remember who is really behind the wheel; forget it once they are back as themselves.
         if ($admin && $admin->id !== $user->id) {
@@ -86,10 +64,31 @@ class DevRoleSwitchController extends Controller
         return redirect($user->redirectPath());
     }
 
+    private function emulate(Request $request, string $role): RedirectResponse
+    {
+        abort_if(Auth::user()->hasTwoFactorEnabled() && !$request->session()->get(TwoFactorVerified::SESSION_KEY), 403);
+
+        if ($role === 'admin') {
+            Emulation::stop($request);
+
+            return redirect('/admin');
+        }
+
+        activity('role_switch')->causedBy(Auth::user())
+            ->withProperties(['role' => $role, 'ip' => $request->ip()])
+            ->log('admin opened a sample cabinet');
+
+        return redirect(Emulation::start($request, $role));
+    }
+
     /** The admin behind this session: the one who started switching, or the current user if admin. */
     public static function realAdmin(): ?User
     {
-        $id = session(self::IMPERSONATOR_KEY);
+        if (Emulation::active()) {
+            return Emulation::admin();
+        }
+
+        $id = app()->environment('local') ? session(self::IMPERSONATOR_KEY) : null;
         if ($id) {
             return User::where('role', 'admin')->find($id);
         }

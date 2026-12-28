@@ -36,33 +36,6 @@ class DevRoleSwitchTest extends TestCase
         $this->actingAs($this->makeOwnerWithCompany())->get('/')->assertDontSee('dev-rs', false);
     }
 
-    public function test_outside_local_admin_can_switch_and_come_back(): void
-    {
-        $admin = $this->makeAdmin();
-        $owner = $this->makeOwnerWithCompany();
-
-        $this->actingAs($admin)->get('/')->assertSee('dev-rs', false);
-
-        $this->post('/_dev/switch-role', ['role' => 'owner', 'user_id' => $owner->id]);
-        $this->assertAuthenticatedAs($owner);
-
-        // Still an admin behind the wheel: the switcher stays and offers the way back.
-        $this->get('/')->assertSee('dev-rs', false)->assertSee($admin->email);
-        $this->post('/_dev/switch-role', ['role' => 'admin', 'user_id' => $admin->id]);
-        $this->assertAuthenticatedAs($admin);
-        $this->assertNull(session(\App\Http\Controllers\DevRoleSwitchController::IMPERSONATOR_KEY));
-
-        $this->assertDatabaseHas('activity_log', ['log_name' => 'role_switch', 'causer_id' => $admin->id, 'subject_id' => $owner->id]);
-    }
-
-    public function test_outside_local_no_demo_users_are_created(): void
-    {
-        $this->actingAs($this->makeAdmin());
-
-        $this->post('/_dev/switch-role', ['role' => 'client'])->assertNotFound();
-        $this->assertDatabaseMissing('users', ['email' => 'client@dev.local']);
-    }
-
     public function test_logs_in_as_first_user_of_role(): void
     {
         $this->asLocal();

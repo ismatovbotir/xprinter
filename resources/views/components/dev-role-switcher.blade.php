@@ -1,5 +1,5 @@
 <x-emulation-bar />
-{{-- One-click role switcher: everyone on APP_ENV=local, only real admins elsewhere. --}}
+{{-- One-click role switcher: everyone on APP_ENV=local, only admins elsewhere, and there with sample accounts only. --}}
 @if (\App\Http\Controllers\DevRoleSwitchController::canUse())
 @php
     $devRoles   = \App\Http\Controllers\DevRoleSwitchController::ROLES;
@@ -7,8 +7,7 @@
     $devCurrent = auth()->user();
     $devAdmin   = \App\Http\Controllers\DevRoleSwitchController::realAdmin();
     $devAsOther = $devAdmin && $devCurrent && $devAdmin->id !== $devCurrent->id;
-    $devUsers   = \App\Models\User::whereIn('role', $devRoles)
-        ->when(!$devLocal, fn ($q) => $q->where(fn ($w) => $w->where('role', '!=', 'admin')->orWhere('id', $devAdmin?->id)))   // other admins can't be emulated
+    $devUsers   = !$devLocal ? collect() : \App\Models\User::whereIn('role', $devRoles)
         ->orderBy('created_at')
         ->get(['id', 'name', 'email', 'role'])
         ->groupBy('role');
@@ -29,10 +28,10 @@
             <form method="POST" action="{{ route('dev.switch-role') }}" class="dev-rs-row">
                 @csrf
                 <input type="hidden" name="role" value="{{ $devRole }}">
-                <button type="submit" @disabled(!$devLocal && $devRole !== 'guest' && !isset($devUsers[$devRole])) @class(['dev-rs-role', 'is-active' => ($devCurrent?->role ?? 'guest') === $devRole])>
+                <button type="submit" @class(['dev-rs-role', 'is-active' => ($devCurrent?->role ?? 'guest') === $devRole])>
                     {{ $devRole }}
-                    @if ($devRole !== 'guest' && !isset($devUsers[$devRole]))
-                        <em>{{ $devLocal ? '+ demo' : '— none' }}</em>
+                    @if ($devRole !== 'guest' && $devRole !== 'admin' && !isset($devUsers[$devRole]))
+                        <em>{{ $devLocal ? '+ demo' : 'sample' }}</em>
                     @elseif ($devRole === 'guest' && !$devLocal)
                         <em>log out</em>
                     @endif

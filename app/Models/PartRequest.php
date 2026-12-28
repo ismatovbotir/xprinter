@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\DB;
  */
 class PartRequest extends Model
 {
+    use Concerns\HiddenInEmulation;
+
     protected $fillable = ['company_id', 'user_id', 'category_id', 'name', 'article', 'note', 'photo', 'printer_ids',
         'currency', 'price_retail', 'price_wholesale', 'quantity', 'status', 'reason', 'product_id'];
 

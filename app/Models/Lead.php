@@ -11,7 +11,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class Lead extends Model
 {
-    use LogsActivity, TrackedByBuyer;
+    use Concerns\HiddenInEmulation, LogsActivity, TrackedByBuyer;
 
     /** Without a reaction for this long, the buyer may send the request to other dealers. */
     public const PASS_ON_HOURS = 24;
