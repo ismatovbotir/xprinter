@@ -21,7 +21,7 @@
 @section('og_title',    ($trans?->name ?? $product->model_number) . ' — Xprinter.uz')
 @section('og_description', $trans?->description
     ? Str::limit(strip_tags($trans->description), 160)
-    : ($product->isPart() ? "{$product->model_number} — ".__('parts.seo') : "Xprinter {$product->model_number} — O'zbekistondagi rasmiy distribyutorlardan, 12 oy kafolat"))
+    : ($product->isPart() ? "{$product->model_number} — ".__('parts.seo') : "Xprinter {$product->model_number} — O'zbekistondagi rasmiy distribyutorlardan, zavod kafolati bilan"))
 @section('og_image',    $product->photo ? url(Storage::disk('public')->url($product->photo)) : url('/images/og-default.jpg'))
 
 @push('schema')
@@ -60,7 +60,7 @@
                 'priceCurrency' => 'UZS',
                 'url'           => url()->current(),
                 'areaServed'    => ['@type' => 'Country', 'name' => 'Uzbekistan'],
-            ] + ($product->isPart() ? [] : ['warranty' => '12 months']);
+            ] + ($product->isPart() ? [] : ['warranty' => 'Factory warranty from the production date']);
             if ($priced->isEmpty()) {
                 return ['@type' => 'Offer', 'availability' => 'https://schema.org/PreOrder'] + $base;
             }
@@ -193,7 +193,7 @@
 
       {{-- Warranty note --}}
       <dl class="prod-facts">
-        {{-- The 12-month warranty and "spare parts available" are about printers. --}}
+        {{-- The factory warranty and "spare parts available" are about printers. --}}
         @foreach($product->isPart() ? [['delivery_val', 'delivery_label']] : [['warranty_val', 'warranty_label'], ['delivery_val', 'delivery_label'], ['parts_val', 'parts_label']] as [$val, $lbl])
         <div class="prod-fact">
           <dt class="prod-fact-label">{{ __("product.$lbl") }}</dt>

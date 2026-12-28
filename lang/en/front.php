@@ -44,4 +44,5 @@ return [
     'buy3_title' => 'Send a request',
     'buy3_text' => 'To one dealer or to every dealer in your region. You agree on payment and delivery with the dealer.',
     'buy_region' => 'Send a request to dealers in my region',
+    'stat_models' => 'Models in the catalog',
 ];

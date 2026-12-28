@@ -13,7 +13,7 @@
 
     {{-- ── Primary ── --}}
     <title>@hasSection('title')@yield('title') — {{ __('seo.title_suffix') }}@else{{ __('seo.home_title') }}@endif</title>
-    <meta name="description" content="@yield('description', 'Termoprinterlari Xprinter O\'zbekistonda — chek, etiket va mobil printerlar. Rasmiy distribyutorlar va dilerlar tarmog\'i, 12 oy kafolat, Toshkentda servis markaz.')">
+    <meta name="description" content="@yield('description', 'Termoprinterlari Xprinter O\'zbekistonda — chek, etiket va mobil printerlar. Rasmiy distribyutorlar va dilerlar tarmog\'i, zavod kafolati, Toshkentda servis markaz.')">
     <meta name="keywords" content="@yield('keywords', 'termoprinter toshkent, chek printer, etiket printer, xprinter uzbekistan, termoprinter narxi, receipt printer uzbekistan')">
     <meta name="robots" content="@yield('robots', 'index, follow')">
     <link rel="canonical" href="{{ url()->current() }}">
@@ -30,7 +30,7 @@
     <meta property="og:site_name" content="Xprinter.uz">
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:title" content="@yield('og_title', 'Xprinter.uz — distribyutorlar va dilerlar platformasi')">
-    <meta property="og:description" content="@yield('og_description', 'Termoprinterlari Xprinter O\'zbekistonda — chek, etiket va mobil printerlar. Rasmiy distribyutorlar va dilerlar tarmog\'i, 12 oy kafolat.')">
+    <meta property="og:description" content="@yield('og_description', 'Termoprinterlari Xprinter O\'zbekistonda — chek, etiket va mobil printerlar. Rasmiy distribyutorlar va dilerlar tarmog\'i, zavod kafolati.')">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:image" content="@yield('og_image', url('/images/og-default.jpg'))">
     <meta property="og:image:width" content="1200">

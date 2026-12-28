@@ -44,4 +44,5 @@ return [
     'buy3_title' => 'So\'rov yuboring',
     'buy3_text' => 'Bitta dilerga yoki viloyatingizdagi barcha dilerlarga. To\'lov va yetkazib berishni diler bilan kelishasiz.',
     'buy_region' => 'Viloyatim dilerlariga so\'rov yuborish',
+    'stat_models' => 'Katalogdagi modellar',
 ];

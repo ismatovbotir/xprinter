@@ -105,4 +105,20 @@ class PublicPagesTest extends TestCase
         $this->get($url)->assertOk()->assertSee(__('front.parts_empty_title'))->assertSee('noindex', false);
         $this->get(route('sitemap'))->assertOk()->assertDontSee($url);
     }
+
+    public function test_site_says_factory_warranty_and_never_a_number_of_months(): void
+    {
+        $this->seed([\Database\Seeders\UiTranslationSeeder::class, \Database\Seeders\KbSeeder::class]);
+        cache()->flush();
+        $product = $this->makeProduct();
+        $pages = [route('home'), route('catalog'), route('catalog.category', $product->category->slug), route('products.show', [$product->category->slug, $product->slug]),
+            route('about'), route('support.index'), route('support.service'), route('login'), route('support.show', 'warranty-and-service-how-it-works')];
+
+        foreach (['uz', 'ru', 'en'] as $lang) {
+            foreach ($pages as $url) {
+                $html = $this->withSession(['lang' => $lang])->get($url)->assertOk()->getContent();
+                $this->assertDoesNotMatchRegularExpression('/\b12[\s-]?(oy|мес|mo)/iu', html_entity_decode($html), "{$lang} {$url}");
+            }
+        }
+    }
 }

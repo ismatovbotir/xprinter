@@ -569,7 +569,7 @@ class KbSeeder extends Seeder
 <h3>5. Dastur bo'sh hujjat yuboradi</h3>
 <p>Test sahifasi normal chiqsa, muammo dasturda: shrift/kod sahifasi noto'g'ri yoki drayver boshqa modelga. <a href=\"/support/article/print-self-test-page\">Test sahifasini</a> chop eting va natijani solishtiring.</p>
 <h3>6. Bosh (head) ishdan chiqqan</h3>
-<p>Barchasi to'g'ri, lekin oq — bosh issiq elementi yonib ketgan bo'lishi mumkin. <a href=\"/partners?type=service\">Servis markaziga</a> murojaat qiling; kafolat 12 oy.</p>"],
+<p>Barchasi to'g'ri, lekin oq — bosh issiq elementi yonib ketgan bo'lishi mumkin. <a href=\"/partners?type=service\">Servis markaziga</a> murojaat qiling; zavod kafolati amal qilishini ham tekshirib beradi.</p>"],
                     'ru' => ['Принтер печатает пустой (белый) чек',
                         'В 90% случаев бумага вставлена вверх ногами. Переверните рулон: термослой должен смотреть на головку (вверх). Правильная сторона — та, на которой ноготь оставляет чёрный след.',
                         "<h3>1. Бумага перевёрнута (самая частая причина)</h3>
@@ -583,7 +583,7 @@ class KbSeeder extends Seeder
 <h3>5. Программа отправляет пустой документ</h3>
 <p>Если тестовая страница печатается нормально, проблема в программе: неверный шрифт/кодовая страница или драйвер другой модели. Напечатайте <a href=\"/support/article/print-self-test-page\">тестовую страницу</a> и сравните.</p>
 <h3>6. Вышла из строя головка</h3>
-<p>Всё верно, но чек белый — возможно, сгорел нагревательный элемент головки. Обратитесь в <a href=\"/partners?type=service\">сервис-центр</a>; гарантия 12 месяцев.</p>"],
+<p>Всё верно, но чек белый — возможно, сгорел нагревательный элемент головки. Обратитесь в <a href=\"/partners?type=service\">сервис-центр</a>; там же проверят, действует ли заводская гарантия.</p>"],
                     'en' => ['Printer prints a blank (white) receipt',
                         '90% of the time the paper is upside down. Flip the roll: the thermal side must face the print head (up). The correct side turns black when you scratch it with a fingernail.',
                         "<h3>1. Paper is upside down (most common)</h3>
@@ -597,7 +597,7 @@ class KbSeeder extends Seeder
 <h3>5. Software sends an empty document</h3>
 <p>If the self-test prints fine, the issue is in the software: wrong font/codepage or a driver for another model. Print the <a href=\"/support/article/print-self-test-page\">self-test page</a> and compare.</p>
 <h3>6. Print head failure</h3>
-<p>Everything is right but still white: the heating element may be dead. Contact a <a href=\"/partners?type=service\">service center</a>; warranty is 12 months.</p>"],
+<p>Everything is right but still white: the heating element may be dead. Contact a <a href=\"/partners?type=service\">service center</a>; they will also check whether the factory warranty still applies.</p>"],
                 ],
             ],
             [
@@ -769,7 +769,7 @@ class KbSeeder extends Seeder
 <tr><td>Qizil sekin miltillaydi</td><td>Bosh qizib ketgan</td><td>5–10 daqiqa o'chirib qo'ying; uzluksiz katta hajmda bosishni kamaytiring</td></tr>
 <tr><td>Qizil + yashil birga</td><td>Quvvat bloki yetarli kuchlanish bermayapti</td><td>Asl 24V adapterni ishlating; uzaytirgich/UPS ni tekshiring</td></tr>
 </tbody></table>
-<p>Hamma indikatorlar yonib, printer javob bermasa — platada muammo. <a href=\"/partners?type=service\">Servis markazi</a>, kafolat 12 oy.</p>"],
+<p>Hamma indikatorlar yonib, printer javob bermasa — platada muammo. <a href=\"/partners?type=service\">Servis markaziga</a> murojaat qiling, zavod kafolati amal qilishini ham tekshirib beradi.</p>"],
                     'ru' => ['Горит или мигает красный индикатор ERROR',
                         'Красный свет = принтер сам сообщает о проблеме: кончилась бумага, открыта крышка, заклинил резак или перегрелась головка. Характер мигания подсказывает причину.',
                         "<table><thead><tr><th>Индикатор</th><th>Причина</th><th>Решение</th></tr></thead><tbody>
@@ -779,7 +779,7 @@ class KbSeeder extends Seeder
 <tr><td>Красный медленно мигает</td><td>Перегрев головки</td><td>Выключите на 5–10 минут; уменьшите непрерывную печать больших объёмов</td></tr>
 <tr><td>Красный + зелёный вместе</td><td>Блок питания не даёт нужное напряжение</td><td>Используйте оригинальный адаптер 24V; проверьте удлинитель/UPS</td></tr>
 </tbody></table>
-<p>Если горят все индикаторы и принтер не отвечает — проблема с платой. <a href=\"/partners?type=service\">Сервис-центр</a>, гарантия 12 месяцев.</p>"],
+<p>Если горят все индикаторы и принтер не отвечает — проблема с платой. <a href=\"/partners?type=service\">Сервис-центр</a>: там же проверят, действует ли заводская гарантия.</p>"],
                     'en' => ['Red ERROR light on or blinking',
                         'A red light means the printer is reporting a problem: out of paper, lid open, cutter jammed or head overheated. The blink pattern tells you which.',
                         "<table><thead><tr><th>Indicator</th><th>Cause</th><th>Fix</th></tr></thead><tbody>
@@ -789,35 +789,35 @@ class KbSeeder extends Seeder
 <tr><td>Red slow blink</td><td>Head overheated</td><td>Power off for 5–10 minutes; reduce long continuous print runs</td></tr>
 <tr><td>Red + green together</td><td>Power supply under voltage</td><td>Use the original 24V adapter; check the power strip/UPS</td></tr>
 </tbody></table>
-<p>All lights on and no response means a board fault. <a href=\"/partners?type=service\">Service center</a>, 12-month warranty.</p>"],
+<p>All lights on and no response means a board fault. <a href=\"/partners?type=service\">Service center</a>: they will also check whether the factory warranty still applies.</p>"],
                 ],
             ],
 
             // ── FAQ ────────────────────────────────────────────
             [
                 'slug' => 'warranty-and-service-how-it-works', 'type' => 'faq',
-                'keywords' => "kafolat, гарантия 12 месяцев, warranty, servis markazi, сервис, ta'mirlash, ремонт, serial number check",
+                'keywords' => "kafolat, zavod kafolati, заводская гарантия, гарантия, factory warranty, servis markazi, сервис, ta'mirlash, ремонт, serial number check",
                 't' => [
                     'uz' => ["Kafolat va servis qanday ishlaydi",
-                        "Platformadagi tekshirilgan dilerlardan olingan Xprinter printerlariga O'zbekistonda 12 oy kafolat. Ta'mir — tarmoqdagi servis markazlarida, seriya raqami bo'yicha.",
+                        "Platformadagi tekshirilgan dilerlardan olingan Xprinter printerlariga O'zbekistonda zavod kafolati amal qiladi. Ta'mir — tarmoqdagi servis markazlarida, seriya raqami bo'yicha.",
                         "<h3>Kafolat</h3>
-<ul><li>Muddat: <strong>12 oy</strong> sotib olingan kundan.</li><li>Kafolat ostida: zavod nuqsonlari — plata, bosh (mexanik shikastsiz), quvvat bloki, kesgich mexanizmi.</li><li>Kafolat ostida emas: tushib ketish, suyuqlik, noto'g'ri quvvat bloki, boshqa modelning firmware'i, yelim/chang tufayli bosh yeyilishi, sifatsiz qog'oz.</li></ul>
+<ul><li>Zavod kafolati printer <strong>ishlab chiqarilgan sanadan</strong> hisoblanadi, sotib olingan kundan emas. Xariddan oldin dilerdan ishlab chiqarilgan sanani so'rang.</li><li>Kafolat ostida: zavod nuqsonlari — plata, bosh (mexanik shikastsiz), quvvat bloki, kesgich mexanizmi.</li><li>Kafolat ostida emas: tushib ketish, suyuqlik, noto'g'ri quvvat bloki, boshqa modelning firmware'i, yelim/chang tufayli bosh yeyilishi, sifatsiz qog'oz.</li></ul>
 <h3>Qanday murojaat qilish</h3>
 <ol><li>Seriya raqamini (printer tagidagi stiker) va sotib olgan diler nomini tayyorlang.</li><li><a href=\"/partners?type=service\">Servis markazlari</a> ro'yxatidan yaqinini tanlang, qo'ng'iroq qiling.</li><li>Printerni quvvat bloki bilan olib boring. Diagnostika odatda 1–3 ish kuni.</li></ol>
 <h3>Oldin o'zingiz tekshiring</h3>
 <p>Ko'p \"nosozliklar\" sozlama: <a href=\"/support/article/printer-prints-blank-receipt\">bo'sh chek</a>, <a href=\"/support/article/garbage-characters-instead-of-text\">iyerogliflar</a>, <a href=\"/support/article/printer-not-detected-usb\">ko'rinmaydi</a>. Bu 5 daqiqalik yechimlar.</p>"],
                     'ru' => ['Как работает гарантия и сервис',
-                        'На принтеры Xprinter, купленные у проверенных дилеров платформы, действует гарантия 12 месяцев в Узбекистане. Ремонт — в сервис-центрах сети, по серийному номеру.',
+                        'На принтеры Xprinter, купленные у проверенных дилеров платформы, в Узбекистане действует заводская гарантия. Ремонт — в сервис-центрах сети, по серийному номеру.',
                         "<h3>Гарантия</h3>
-<ul><li>Срок: <strong>12 месяцев</strong> с даты покупки.</li><li>Покрывается: заводские дефекты — плата, головка (без механических повреждений), блок питания, механизм резака.</li><li>Не покрывается: падение, жидкость, неоригинальный блок питания, прошивка от другой модели, износ головки из-за клея/пыли, некачественная бумага.</li></ul>
+<ul><li>Заводская гарантия считается <strong>с даты производства</strong> принтера, а не с даты покупки. Перед покупкой уточните у дилера дату производства.</li><li>Покрывается: заводские дефекты — плата, головка (без механических повреждений), блок питания, механизм резака.</li><li>Не покрывается: падение, жидкость, неоригинальный блок питания, прошивка от другой модели, износ головки из-за клея/пыли, некачественная бумага.</li></ul>
 <h3>Как обратиться</h3>
 <ol><li>Подготовьте серийный номер (наклейка на дне принтера) и название дилера, где купили.</li><li>Выберите ближайший из <a href=\"/partners?type=service\">сервис-центров</a>, позвоните.</li><li>Привезите принтер с блоком питания. Диагностика обычно 1–3 рабочих дня.</li></ol>
 <h3>Сначала проверьте сами</h3>
 <p>Многие «поломки» — настройки: <a href=\"/support/article/printer-prints-blank-receipt\">пустой чек</a>, <a href=\"/support/article/garbage-characters-instead-of-text\">иероглифы</a>, <a href=\"/support/article/printer-not-detected-usb\">не виден</a>. Это 5-минутные решения.</p>"],
                     'en' => ['How warranty and service work',
-                        'Xprinter printers bought from verified dealers on the platform carry a 12-month warranty in Uzbekistan. Repairs happen at network service centers, by serial number.',
+                        'Xprinter printers bought from verified dealers on the platform carry the factory warranty in Uzbekistan. Repairs happen at network service centers, by serial number.',
                         "<h3>Warranty</h3>
-<ul><li>Term: <strong>12 months</strong> from purchase.</li><li>Covered: factory defects in the board, print head (without mechanical damage), power supply, cutter mechanism.</li><li>Not covered: drops, liquids, non-original power supply, firmware from another model, head wear from adhesive/dust, poor paper.</li></ul>
+<ul><li>The factory warranty counts <strong>from the printer's production date</strong>, not from the purchase date. Ask the dealer for the production date before you buy.</li><li>Covered: factory defects in the board, print head (without mechanical damage), power supply, cutter mechanism.</li><li>Not covered: drops, liquids, non-original power supply, firmware from another model, head wear from adhesive/dust, poor paper.</li></ul>
 <h3>How to claim</h3>
 <ol><li>Have the serial number (sticker on the bottom) and the dealer's name ready.</li><li>Pick the nearest <a href=\"/partners?type=service\">service center</a> and call.</li><li>Bring the printer with its power supply. Diagnosis usually takes 1–3 working days.</li></ol>
 <h3>Check yourself first</h3>

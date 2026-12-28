@@ -8,7 +8,7 @@
     $isPart    = (bool) $activeCategory?->isPart();
     $metaTitle = $catName ?? __('nav.catalog');
     $metaDesc  = $catName
-        ? "Xprinter {$catName} O'zbekistonda — rasmiy distribyutorlar tarmog'idan sotib oling. 12 oy kafolat, Toshkentga yetkazib berish."
+        ? "Xprinter {$catName} O'zbekistonda — rasmiy distribyutorlar tarmog'idan sotib oling. Zavod kafolati, Toshkentga yetkazib berish."
         : "Xprinter termoprinterlari katalogi — chek, etiket va mobil printerlar. O'zbekistondagi rasmiy distribyutorlar va dilerlar tarmog'i.";
     if ($isPart) {
         $metaDesc = "{$catName}. ".__('front.parts_sub');
@@ -18,7 +18,7 @@
         : 'termoprinter katalog, chek printer, etiket printer, mobil printer, xprinter uzbekistan';
     $ogTitle   = ($catName ? $catName . ' — ' : '') . 'Xprinter.uz ' . __('nav.catalog');
     $ogDesc    = $isPart ? $metaDesc : ($catName
-        ? "Xprinter {$catName} — O'zbekistondagi rasmiy distribyutorlardan. 12 oy kafolat, tez yetkazib berish."
+        ? "Xprinter {$catName} — O'zbekistondagi rasmiy distribyutorlardan. Zavod kafolati, tez yetkazib berish."
         : "Xprinter termoprinterlari katalogi O'zbekistonda. Rasmiy distribyutorlar va dilerlar tarmog'i — chek, etiket va mobil printerlar.");
 @endphp
 @section('title',          $metaTitle)

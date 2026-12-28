@@ -166,12 +166,12 @@ class ChatbotTest extends TestCase
         $q = ChatbotQuestion::create(['user_id' => $client->id, 'channel' => 'telegram', 'lang' => 'uz', 'question' => 'Kafolat necha oy?']);
 
         $this->actingAs($admin)
-            ->post(route('admin.chatbot.questions.answer', $q), ['answer' => '12 oy rasmiy kafolat', 'teach' => '1'])
+            ->post(route('admin.chatbot.questions.answer', $q), ['answer' => 'Zavod kafolati bor', 'teach' => '1'])
             ->assertRedirect(route('admin.chatbot.index'));
 
         $this->assertSame('answered', $q->fresh()->status);
-        $this->assertDatabaseHas('chatbot_knowledge', ['question' => 'Kafolat necha oy?', 'answer' => '12 oy rasmiy kafolat']);
-        Http::assertSent(fn (Request $r) => $r['chat_id'] === '555' && $r['text'] === '12 oy rasmiy kafolat');
+        $this->assertDatabaseHas('chatbot_knowledge', ['question' => 'Kafolat necha oy?', 'answer' => 'Zavod kafolati bor']);
+        Http::assertSent(fn (Request $r) => $r['chat_id'] === '555' && $r['text'] === 'Zavod kafolati bor');
     }
 
     public function test_admin_pages_render(): void

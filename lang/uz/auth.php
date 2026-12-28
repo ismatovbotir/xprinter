@@ -45,6 +45,5 @@ return [
     'brand_desc' => 'O\'zbekistondagi rasmiy Xprinter distribyutorlari va dilerlari platformasi. Termoprinterlar, kafolat va servis — bir joyda.',
     'stat_years' => 'Yil bozorda',
     'stat_installs' => 'O\'rnatishlar',
-    'stat_warranty' => 'Oy kafolat',
     'brand_certs' => 'Xprinter brendi: ISO 9001:2015 · CE · FCC · RoHS',
 ];

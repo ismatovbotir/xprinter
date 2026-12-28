@@ -445,10 +445,6 @@
           <div class="brand-stat-num">1000+</div>
           <div class="brand-stat-label">{{ __('auth.stat_installs') }}</div>
         </div>
-        <div class="brand-stat">
-          <div class="brand-stat-num">12</div>
-          <div class="brand-stat-label">{{ __('auth.stat_warranty') }}</div>
-        </div>
       </div>
     </div>
 

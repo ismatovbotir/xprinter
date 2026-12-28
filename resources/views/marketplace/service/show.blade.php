@@ -53,8 +53,7 @@
         {{ $item->purchase_date?->format('d.m.Y') ?? __('cabinet.date_unknown') }}
         · {{ $item->boughtFrom?->displayName() ?? ($item->bought_from_text ?: __('cabinet.seller_unknown')) }}
         @if($item->purchase_date)
-          @php $months = (int) $item->purchase_date->diffInMonths(now()); @endphp
-          <span class="form-hint">{{ __($months < 12 ? 'cabinet.months_in' : 'cabinet.months_out', ['months' => $months]) }}</span>
+          <span class="form-hint">{{ __('cabinet.months_ago', ['months' => (int) $item->purchase_date->diffInMonths(now())]) }}</span>
         @endif
       </div>
 
@@ -96,6 +95,7 @@
               <option value="{{ $key }}" @selected($item->warranty === $key)>{{ __("cabinet.warranty_type.{$key}") }}</option>
             @endforeach
           </select>
+          <div class="form-hint">{{ __('cabinet.warranty_hint') }}</div>
         </div>
         <div class="form-group">
           <label class="form-label">{{ __('cabinet.technician') }}</label>

@@ -45,6 +45,5 @@ return [
     'brand_desc' => 'The platform of official Xprinter distributors and dealers in Uzbekistan. Thermal printers, warranty and service in one place.',
     'stat_years' => 'Years in business',
     'stat_installs' => 'Installations',
-    'stat_warranty' => 'Months warranty',
     'brand_certs' => 'Xprinter brand: ISO 9001:2015 · CE · FCC · RoHS',
 ];

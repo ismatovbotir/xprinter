@@ -52,7 +52,7 @@ class PartnerTermsSeeder extends Seeder
 </ol>
 <h2>5. Kafolat va servis</h2>
 <ol>
-<li>Sotilgan qurilmalarga O'zbekiston hududida 12 oylik kafolat beriladi.</li>
+<li>Sotilgan qurilmalarga O'zbekiston hududida zavod kafolati beriladi; u ishlab chiqarilgan sanadan hisoblanadi.</li>
 <li>Servis markazlari xaridorga ta'mir kafolat bo'yicha yoki pullik ekanini oldindan aytadi.</li>
 </ol>
 <h2>6. Brend va muloqot</h2>
@@ -92,7 +92,7 @@ HTML],
 </ol>
 <h2>5. Гарантия и сервис</h2>
 <ol>
-<li>На проданные устройства действует гарантия 12 месяцев на территории Республики Узбекистан.</li>
+<li>На проданные устройства действует заводская гарантия на территории Республики Узбекистан; она считается с даты производства.</li>
 <li>Сервис-центр заранее сообщает покупателю, гарантийный ремонт или платный.</li>
 </ol>
 <h2>6. Бренд и коммуникация</h2>
@@ -132,7 +132,7 @@ HTML],
 </ol>
 <h2>5. Warranty and service</h2>
 <ol>
-<li>Devices sold carry a 12-month warranty within the Republic of Uzbekistan.</li>
+<li>Devices sold carry the factory warranty within the Republic of Uzbekistan; it counts from the production date.</li>
 <li>Service centers tell the buyer in advance whether a repair is under warranty or paid.</li>
 </ol>
 <h2>6. Brand and communication</h2>

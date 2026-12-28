@@ -359,7 +359,7 @@
             ['value' => '5',    'suffix' => '+', 'label' => __('home.stat_years')],
             ['value' => '1000', 'suffix' => '+', 'label' => __('home.stat_installs')],
             ['value' => '24',   'suffix' => 'h', 'label' => __('home.stat_delivery')],
-            ['value' => '12',   'suffix' => '',  'label' => __('home.stat_warranty')],
+            ['value' => $categories->sum('products_count'), 'suffix' => '', 'label' => __('front.stat_models')],
         ]);
     }
 @endphp

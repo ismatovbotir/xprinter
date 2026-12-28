@@ -68,7 +68,7 @@
           @endphp
           @foreach($badges as $i => $badge)
           <input type="text" name="badges[]" class="form-input" value="{{ $badge }}"
-                 placeholder="Masalan: 12 oy rasmiy kafolat">
+                 placeholder="Masalan: Zavod kafolati">
           @endforeach
         </div>
       </div>
