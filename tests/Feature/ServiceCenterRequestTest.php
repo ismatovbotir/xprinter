@@ -69,14 +69,4 @@ class ServiceCenterRequestTest extends TestCase
 
         $this->assertFalse($owner->company->fresh()->isServiceCenter());
     }
-
-    public function test_producer_partner_list_hides_dealer_names(): void
-    {
-        $owner = $this->makeOwnerWithCompany(['brand' => 'SecretBrandName']);
-
-        $this->actingAs($this->makeProducer())->get(route('producer.partners.index'))
-            ->assertOk()
-            ->assertDontSee('SecretBrandName')
-            ->assertSee($owner->company->anonymousCode());
-    }
 }

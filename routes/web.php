@@ -27,7 +27,6 @@ use App\Http\Controllers\Marketplace\DashboardController as MarketplaceDashboard
 use App\Http\Controllers\Marketplace\OnboardingController;
 use App\Http\Controllers\Marketplace\TeamController;
 use App\Http\Controllers\Producer\DashboardController as ProducerDashboard;
-use App\Http\Controllers\Producer\PartnerController;
 use App\Http\Controllers\Producer\SerialController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HomeController;
@@ -222,7 +221,11 @@ Route::prefix('admin')
         Route::patch('companies/{company}/service-request', [CompanyController::class, 'serviceRequest'])->name('companies.service-request');
         Route::patch('companies/{company}/vat-request', [CompanyController::class, 'vatRequest'])->name('companies.vat-request');
         // Companies come from the owners' sign-up, the admin does not create them.
-        Route::get('companies/{company}/certificates/{certificate}', [CompanyController::class, 'certificate'])->name('companies.certificates.file');
+        Route::controller(\App\Http\Controllers\Admin\CertificateController::class)->prefix('companies/{company}/certificates')->name('companies.certificates.')->group(function () {
+            Route::post('/',               'store')->name('store');
+            Route::get('{certificate}',    'file')->name('file');
+            Route::delete('{certificate}', 'destroy')->name('destroy');
+        });
         Route::resource('companies', CompanyController::class)->except(['create', 'store']);
 
         // Users
@@ -373,16 +376,6 @@ Route::prefix('producer')->name('producer.')->middleware(['auth', 'role:producer
     Route::get('messages',  [\App\Http\Controllers\Producer\MessageController::class, 'index'])->name('messages.index');
     Route::post('messages', [\App\Http\Controllers\Producer\MessageController::class, 'store'])->name('messages.store')->middleware('throttle:10,1');
     Route::get('messages/{message}/file', [\App\Http\Controllers\Producer\MessageController::class, 'file'])->name('messages.file');
-
-    // Partners (manufacturer_status only)
-    Route::get('partners',                    [PartnerController::class, 'index'])->name('partners.index');
-    Route::get('partners/{company}',          [PartnerController::class, 'show'])->name('partners.show');
-    Route::patch('partners/{company}/status', [PartnerController::class, 'updateStatus'])->name('partners.status');
-    Route::controller(\App\Http\Controllers\Producer\CertificateController::class)->prefix('partners/{company}/certificates')->name('partners.certificates.')->group(function () {
-        Route::post('/',                 'store')->name('store')->middleware('throttle:20,1');
-        Route::get('{certificate}',      'file')->name('file');
-        Route::delete('{certificate}',   'destroy')->name('destroy');
-    });
 });
 
 // ── Role-based catch-all redirects ────────────────────────

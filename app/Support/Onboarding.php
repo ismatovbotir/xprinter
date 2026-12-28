@@ -35,7 +35,6 @@ class Onboarding
             ['key' => 'dashboard', 'route' => 'producer.dashboard'],
             ['key' => 'serials',   'route' => 'producer.serials.index'],
             ['key' => 'import',    'route' => 'producer.serials.import'],
-            ['key' => 'partners',  'route' => 'producer.partners.index'],
             ['key' => 'profile',   'route' => 'profile.edit'],
         ],
         'admin' => [

@@ -1,4 +1,4 @@
-{{-- $certificates, $fileUrl (closure), optional $deleteUrl (closure) --}}
+{{-- $certificates, $fileUrl (closure) --}}
 <ul class="m-0 list-none p-0">
     @foreach($certificates as $certificate)
     <li class="flex flex-wrap items-center gap-x-4 gap-y-2 border-0 border-b border-solid border-line px-5 py-4 last:border-b-0">
@@ -10,12 +10,6 @@
             </div>
         </div>
         @if($certificate->isExpired())<span class="badge badge-rejected">{{ __('certificates.expired') }}</span>@endif
-        @isset($deleteUrl)
-        <form method="POST" action="{{ $deleteUrl($certificate) }}" onsubmit="return confirm(@js(__('certificates.confirm')))">
-            @csrf @method('DELETE')
-            <button type="submit" class="btn btn-secondary">{{ __('certificates.remove') }}</button>
-        </form>
-        @endisset
     </li>
     @endforeach
 </ul>

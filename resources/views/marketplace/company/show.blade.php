@@ -110,13 +110,6 @@
             </div>
         </div>
 
-        {{-- The Xprinter representative finds the company by this code, without its name --}}
-        <div class="card p-5">
-            <div class="text-xs text-muted">{{ __('producer.code') }}</div>
-            <div class="mt-1 font-mono text-base font-semibold text-ink">{{ $company->anonymousCode() }}</div>
-            <div class="mt-1 text-xs text-muted">{{ __('producer.code_hint') }}</div>
-        </div>
-
         {{-- Manufacturer status --}}
         @if($company->manufacturer_status !== 'none')
         <div class="card" style="padding:20px;background:linear-gradient(135deg,var(--blue),var(--cyan));border:none">

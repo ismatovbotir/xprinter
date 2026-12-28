@@ -164,12 +164,6 @@ class Company extends Model
             ->where(fn ($q) => $q->whereNull('types')->orWhereJsonDoesntContain('types', 'service'));
     }
 
-    /** Stable code that identifies a dealer without revealing its name (producer panel). */
-    public function anonymousCode(): string
-    {
-        return 'D-'.strtoupper(substr(hash('sha256', (string) $this->id), 0, 6));
-    }
-
     public function isPending(): bool
     {
         return $this->status === 'pending';
@@ -194,7 +188,7 @@ class Company extends Model
         return $this->hasMany(SubscriptionPayment::class)->whereNull('cancelled_at')->latest('period_to');
     }
 
-    /** Given by the manufacturer's representative. */
+    /** Xprinter certificates, given by the super admin. */
     public function certificates(): HasMany
     {
         return $this->hasMany(CompanyCertificate::class)->latest('id');

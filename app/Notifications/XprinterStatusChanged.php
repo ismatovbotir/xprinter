@@ -6,8 +6,8 @@ use App\Models\Company;
 use App\Models\CompanyCertificate;
 use Illuminate\Notifications\Messages\MailMessage;
 
-/** To the owner: the manufacturer's representative changed the status or attached a certificate. */
-class ProducerDecision extends BaseNotification
+/** To the owner: the super admin changed the Xprinter status or attached a certificate. */
+class XprinterStatusChanged extends BaseNotification
 {
     public function __construct(public Company $company, public ?CompanyCertificate $certificate = null) {}
 
@@ -15,7 +15,7 @@ class ProducerDecision extends BaseNotification
     {
         return $this->certificate
             ? __('certificates.note_new', ['title' => $this->certificate->title])
-            : __('certificates.note_status', ['status' => __('producer.badge_'.$this->company->manufacturer_status)]);
+            : __('certificates.note_status', ['status' => __('certificates.status_'.$this->company->manufacturer_status)]);
     }
 
     public function toMail(object $notifiable): MailMessage

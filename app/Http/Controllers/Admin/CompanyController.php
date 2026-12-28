@@ -49,12 +49,6 @@ class CompanyController extends Controller
         return view('admin.companies.show', compact('company'));
     }
 
-    /** Given by the manufacturer's representative; the admin only reads it. */
-    public function certificate(Company $company, int $certificate)
-    {
-        return $company->certificates()->findOrFail($certificate)->download();
-    }
-
     /** Offline subscription payment: extends the company's paid period by N months. */
     public function recordPayment(Request $request, Company $company): RedirectResponse
     {
@@ -94,7 +88,7 @@ class CompanyController extends Controller
             'admin_note'          => [$request->input('status') === 'rejected' && $company->status !== 'rejected' ? 'required' : 'nullable', 'string', 'max:1000'],
         ], ['inn.unique' => 'Bu INN boshqa kompaniyada bor.', 'admin_note.required' => 'Rad etish sababini yozing: uni egasi ko\'radi.']);
 
-        $before = $company->only(['status', 'vat_status']);
+        $before = $company->only(['status', 'vat_status', 'manufacturer_status']);
 
         $company->update($request->only([
             'name', 'brand', 'inn', 'phone', 'legal_form',
@@ -105,6 +99,9 @@ class CompanyController extends Controller
             $this->notifyOwners($company, $company->status);
         } elseif ($company->vat_status !== $before['vat_status']) {
             $this->notifyOwners($company, 'vat');
+        }
+        if ($company->isApproved() && $company->manufacturer_status !== $before['manufacturer_status']) {
+            Notification::send($company->users()->where('role', 'owner')->get(), new \App\Notifications\XprinterStatusChanged($company));
         }
 
         if ($company->vat_status === 'payer') {

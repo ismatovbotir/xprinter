@@ -169,13 +169,6 @@
               default                   => 'Oddiy diler',
             } }}
           </span>
-          <div class="mt-1 text-xs text-muted">Zavod vakili uchun kod: <span class="font-mono text-ink">{{ $company->anonymousCode() }}</span></div>
-          @foreach($company->certificates as $certificate)
-          <div class="mt-1.5 text-[13px]">
-            <a href="{{ route('admin.companies.certificates.file', [$company, $certificate]) }}" class="break-words font-semibold text-blue">Sertifikat: {{ $certificate->title }}</a>
-            <span class="text-muted">{{ $certificate->valid_until ? $certificate->valid_until->format('d.m.Y').' gacha' : 'muddatsiz' }}{{ $certificate->isExpired() ? ", muddati o'tgan" : '' }}</span>
-          </div>
-          @endforeach
         </div>
         <div>
           <div style="font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:var(--faint);margin-bottom:4px">Ro'yxatdan o'tgan</div>
@@ -183,6 +176,8 @@
         </div>
       </div>
     </div>
+
+    @include('admin.companies._certificates')
 
     {{-- hippo.uz snapshot taken at sign-up --}}
     @if($reg = $company->registry_data)

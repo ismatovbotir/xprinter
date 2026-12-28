@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Documents the manufacturer's representative gives to a dealer.
+        // Xprinter certificates of a dealer, given by the super admin.
         Schema::create('company_certificates', function (Blueprint $table) {
             $table->id();
             $table->foreignUuid('company_id')->constrained()->cascadeOnDelete();

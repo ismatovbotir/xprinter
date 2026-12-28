@@ -32,22 +32,34 @@ class ProducerFlowTest extends TestCase
 
         foreach (['uz' => 'Seriya raqamlari', 'ru' => 'Серийные номера', 'en' => 'Serial numbers'] as $lang => $word) {
             $producer = $this->makeUser('producer', null, ['lang' => $lang]);
-            foreach (['dashboard', 'serials.index', 'serials.import', 'partners.index'] as $page) {
+            foreach (['dashboard', 'serials.index', 'serials.import'] as $page) {
                 $html = $this->actingAs($producer)->get(route("producer.{$page}"))->assertOk()->assertSee($word)
                     ->assertDontSee('Secret Trade')->assertDontSee('Secretbrand')->getContent();
                 $this->assertDoesNotMatchRegularExpression('/producer\.[a-z]+_?[a-z]*/', strip_tags(preg_replace('~<(style|script).*?</\1>~s', '', $html)), "{$lang} {$page}");
             }
         }
-        $this->get(route('producer.partners.index'))->assertSee($company->anonymousCode());
     }
 
-    public function test_the_dealer_and_the_admin_see_the_code_the_producer_works_with(): void
+    public function test_dashboard_counts_dealers_by_region_and_nothing_can_be_managed(): void
     {
-        $owner = $this->makeOwnerWithCompany();
-        $code = $owner->company->anonymousCode();
+        $city = $this->makeCity();
+        $city->region->translations()->create(['lang' => 'en', 'name' => 'Samarkand region']);
+        $company = $this->makeCompany(['types' => ['retail']]);
+        foreach ([1, 2] as $i) {
+            $company->addresses()->create(['city_id' => $city->id, 'name' => "Office {$i}"]);
+        }
+        $this->makeCompany();                                                  // no address
+        $this->makeCompany(['status' => 'pending'])->addresses()->create(['city_id' => $city->id, 'name' => 'X']);
 
-        $this->actingAs($owner)->get(route('marketplace.company.show'))->assertOk()->assertSee($code);
-        $this->actingAs($this->makeAdmin())->get(route('admin.companies.show', $owner->company))->assertOk()->assertSee($code);
+        $this->actingAs($this->makeUser('producer', null, ['lang' => 'en']))->get(route('producer.dashboard'))->assertOk()
+            ->assertSee('Samarkand region')->assertDontSee($company->id)
+            ->assertViewHas('byRegion', fn ($rows) => $rows->firstWhere('name', 'Samarkand region')['count'] === 1)
+            ->assertViewHas('noRegion', 1);
+
+        $this->get('/producer/partners')->assertNotFound();
+        $this->patch("/producer/partners/{$company->id}/status", ['manufacturer_status' => 'authorized_partner'])->assertNotFound();
+        $this->get(route('admin.companies.show', $company))->assertForbidden();
+        $this->assertSame('none', $company->fresh()->manufacturer_status);
     }
 
     public function test_import_reads_excel_files_and_reports_problem_lines(): void

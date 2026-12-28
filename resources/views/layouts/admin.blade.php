@@ -241,6 +241,7 @@
 
         /* ── Main ────────────────────────────────── */
         .main {
+            min-width: 0;
             margin-left: 0;
             flex: 1;
             display: flex;
@@ -586,7 +587,7 @@
         /* ── Two column layout ───────────────────── */
         .two-col {
             display: grid;
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
             gap: 16px;
         }
 
@@ -635,7 +636,7 @@
             }
 
             .two-col {
-                grid-template-columns: 1fr 340px;
+                grid-template-columns: minmax(0, 1fr) 340px;
                 gap: 20px;
             }
 

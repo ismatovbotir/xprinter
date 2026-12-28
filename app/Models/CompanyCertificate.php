@@ -9,7 +9,7 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-/** A certificate the manufacturer's representative attached to a dealer. The file is on the private disk. */
+/** An Xprinter certificate the super admin attached to a dealer. The file is on the private disk. */
 class CompanyCertificate extends Model
 {
     use Concerns\HiddenInEmulation, LogsActivity;
