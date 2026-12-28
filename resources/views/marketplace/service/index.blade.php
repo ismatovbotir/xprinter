@@ -60,7 +60,7 @@
       @forelse($items as $item)
         <tr style="cursor:pointer" onclick="location.href='{{ route('marketplace.service.show', $item) }}'">
           <td><a href="{{ route('marketplace.service.show', $item) }}" style="font-family:'JetBrains Mono',monospace;font-weight:600">{{ $item->code }}</a>
-            <div class="form-hint">{{ $item->created_at->format('d.m.Y') }}</div></td>
+            <div class="form-hint">{{ $item->created_at->timezone('Asia/Tashkent')->format('d.m.Y') }}</div></td>
           <td>{{ $item->name }}<div class="form-hint" style="font-family:'JetBrains Mono',monospace">{{ $item->phone }}</div></td>
           <td style="font-family:'JetBrains Mono',monospace">{{ $item->modelLabel() }}
             <div class="form-hint">{{ __("services.kinds.{$item->kind}") }}</div>

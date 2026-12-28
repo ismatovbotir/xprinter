@@ -86,7 +86,14 @@ class LeadController extends Controller
         $data = $request->validate([
             'status' => ['required', Rule::in(array_keys(Lead::STATUSES))],
             'assigned_user_id' => ['nullable', Rule::in($this->team($company)->pluck('id')->push($lead->assigned_user_id)->filter()->all())],
-        ]);
+            'reply' => ['nullable', 'string', 'max:1000'],
+        ], [], ['reply' => __('track.reply')]);
+
+        $reply = trim((string) ($data['reply'] ?? '')) ?: null;
+        $answered = $reply !== null && $reply !== $lead->reply;
+        if ($answered && $data['status'] === 'new') {
+            $data['status'] = 'in_progress';   // an answer is a reaction
+        }
 
         $closing = in_array($data['status'], ['won', 'lost', 'spam'], true);
         $lead->update([
@@ -95,7 +102,18 @@ class LeadController extends Controller
             // First move out of "new" = the dealer reacted (response time in the statistics).
             'accepted_at' => $lead->accepted_at ?? ($data['status'] !== 'new' ? now() : null),
             'closed_at' => $closing ? ($lead->closed_at ?? now()) : null,
+            'reply' => $reply,
+            'replied_at' => $answered ? now() : ($reply ? $lead->replied_at : null),
         ]);
+
+        if ($data['status'] !== 'spam') {
+            $dealer = ['dealer' => $company->displayName()];
+            if ($lead->wasChanged('status') && $data['status'] === 'lost') {
+                $lead->tellBuyer($lead->canPassOn() ? 'refused' : 'closed', $dealer, $answered ? $reply : null);
+            } elseif ($answered) {
+                $lead->tellBuyer('answered', $dealer, $reply, $company->phone);
+            }
+        }
 
         // A colleague who was just given the request hears about it.
         if ($lead->wasChanged('assigned_user_id') && $lead->assigned_user_id && $lead->assigned_user_id !== $request->user()->id) {

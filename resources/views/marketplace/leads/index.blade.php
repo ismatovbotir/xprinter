@@ -56,7 +56,7 @@
       <tbody>
       @forelse($leads as $lead)
         <tr style="cursor:pointer" onclick="location.href='{{ route('marketplace.leads.show', $lead) }}'">
-          <td class="form-hint">{{ $lead->created_at->format('d.m.Y H:i') }}</td>
+          <td class="form-hint">{{ $lead->created_at->timezone('Asia/Tashkent')->format('d.m.Y H:i') }}</td>
           <td>
             <a href="{{ route('marketplace.leads.show', $lead) }}" style="font-weight:600">{{ $lead->name }}</a>
             <div class="form-hint" style="font-family:'JetBrains Mono',monospace">{{ $lead->phone }}</div>

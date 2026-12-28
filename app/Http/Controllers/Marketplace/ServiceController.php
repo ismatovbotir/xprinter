@@ -88,10 +88,19 @@ class ServiceController extends Controller
             'warranty' => ['required', Rule::in(array_keys(ServiceRequest::WARRANTY))],
             'assigned_user_id' => ['nullable', Rule::in($company->users()->pluck('id')->all())],
             'center_note' => ['nullable', 'string', 'max:2000'],
-        ]);
+            'reply' => ['nullable', 'string', 'max:1000'],
+        ], [], ['reply' => __('track.reply')]);
+
+        $data['reply'] = trim((string) ($data['reply'] ?? '')) ?: null;
+        $answered = $data['reply'] !== null && $data['reply'] !== $service->reply;
+        $data['replied_at'] = $answered ? now() : ($data['reply'] ? $service->replied_at : null);
 
         $closing = in_array($data['status'], ServiceRequest::CLOSED, true);
         $service->update($data + ['closed_at' => $closing ? ($service->closed_at ?? now()) : null]);
+
+        if ($answered || $service->wasChanged('status')) {
+            $service->tellBuyer('service_status', ['status' => $service->buyerStatus($service->lang)], $answered ? $data['reply'] : null);
+        }
 
         return redirect()->route('marketplace.service.show', $service)->with('success', __('cabinet.saved'));
     }

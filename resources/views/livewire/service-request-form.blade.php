@@ -4,6 +4,7 @@
       <strong>✓ {{ __('service.sent_title') }}</strong>
       <p>{{ __('service.sent_code') }} <span class="service-code">{{ $code }}</span></p>
       <p>{{ $centers ? __('service.sent_centers', ['count' => $centers]) : __('service.sent_admin') }}</p>
+      @include('requests._sent')
       <button type="button" class="pub-btn pub-btn-ghost" wire:click="$set('code', null)">{{ __('leads.another') }}</button>
     </div>
   @else

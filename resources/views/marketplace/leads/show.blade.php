@@ -6,7 +6,7 @@
 <div class="page-header">
   <div>
     <div class="page-title">{{ __('cabinet.lead_no', ['id' => $lead->id]) }}</div>
-    <div class="page-subtitle">{{ $lead->created_at->format('d.m.Y H:i') }} · {{ Lang::has("cabinet.lead_source.{$lead->source}") ? __("cabinet.lead_source.{$lead->source}") : $lead->source }}{{ $lead->type === 'region' ? ' · '.__('cabinet.by_region') : '' }}</div>
+    <div class="page-subtitle">{{ $lead->created_at->timezone('Asia/Tashkent')->format('d.m.Y H:i') }} · {{ Lang::has("cabinet.lead_source.{$lead->source}") ? __("cabinet.lead_source.{$lead->source}") : $lead->source }}{{ $lead->type === 'region' ? ' · '.__('cabinet.by_region') : '' }}</div>
   </div>
   <a href="{{ route('marketplace.leads.index') }}" class="btn btn-ghost">{{ __('cabinet.list_back') }}</a>
 </div>
@@ -43,6 +43,10 @@
     </div>
   </div>
 
+  @if($lead->passed_on_at)
+  <div class="alert border border-line bg-bg-blue text-sm text-ink">{{ __('track.passed_dealer') }}</div>
+  @endif
+
   @if($isOpen)
     <form method="POST" action="{{ route('marketplace.leads.accept', $lead) }}" class="card" style="padding:20px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
       @csrf
@@ -71,6 +75,12 @@
             @endforeach
           </select>
         </div>
+      </div>
+      <div class="form-group px-6 pb-4">
+          <label class="form-label" for="lead-reply">{{ __('track.reply') }}</label>
+          <textarea id="lead-reply" name="reply" rows="3" class="form-input" maxlength="1000" placeholder="{{ __('track.reply_ph') }}">{{ old('reply', $lead->reply) }}</textarea>
+          @error('reply')<div class="text-[13px] text-red">{{ $message }}</div>@enderror
+          <div class="form-hint">{{ __($lead->telegram_chat_id ? 'track.reply_telegram' : ($lead->token ? 'track.reply_page' : 'track.reply_none')) }}</div>
       </div>
       <div style="padding:0 24px 20px"><button class="btn btn-primary" type="submit">{{ __('cabinet.save') }}</button></div>
     </form>

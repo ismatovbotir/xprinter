@@ -11,6 +11,7 @@ use App\Notifications\UnclaimedLeads;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
 /**
@@ -68,7 +69,33 @@ class Leads
                 'updated_at' => now(),
             ]);
 
+        if ($taken === 1) {
+            $lead->refresh()->tellBuyer('accepted', ['dealer' => $lead->company->displayName()], $lead->company->phone);
+        }
+
         return $taken === 1;
+    }
+
+    /**
+     * The buyer sends an unanswered or refused request to every dealer in a region. The first dealer keeps a closed
+     * record; the buyer's link and Telegram chat move to the new request.
+     */
+    public function passOn(Lead $lead, int $regionId): bool
+    {
+        $data = DB::transaction(function () use ($lead, $regionId) {
+            $old = Lead::lockForUpdate()->find($lead->id);
+            if (! $old?->canPassOn()) {
+                return null;
+            }
+
+            $data = ['type' => 'region', 'region_id' => $regionId]
+                + $old->only('source', 'product_id', 'name', 'phone', 'message', 'token', 'lang', 'telegram_chat_id');
+            $old->forceFill(['status' => 'lost', 'closed_at' => $old->closed_at ?? now(), 'passed_on_at' => now(), 'token' => null])->save();
+
+            return $data;
+        });
+
+        return $data !== null && (bool) $this->create($data);
     }
 
     /** Owners, plus team members allowed to see leads. */

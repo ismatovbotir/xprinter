@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Company;
 use App\Models\Region;
+use App\Services\BuyerRequests;
 use App\Services\Leads;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Locked;
@@ -42,6 +43,12 @@ class LeadForm extends Component
     public string $website = '';  // honeypot: humans never see it
 
     public ?string $done = null;
+
+    #[Locked]
+    public ?string $track = null;     // the buyer's private page of the sent request
+
+    #[Locked]
+    public ?string $telegram = null;
 
     public function mount(?int $productId = null, string $source = 'product_page', ?string $companyId = null, array $dealers = []): void
     {
@@ -94,12 +101,13 @@ class LeadForm extends Component
         // Bots fill every field; pretend it worked and store nothing.
         if ($this->website !== '') {
             $this->done = __('leads.sent_dealer');
+            $this->reset('track', 'telegram');
 
             return;
         }
 
         if ($this->target === 'region') {
-            $leads->create([
+            $lead = $leads->create([
                 'type' => 'region', 'source' => $this->source === 'product_page' ? 'product_page' : 'region_form',
                 'region_id' => (int) $data['regionId'], 'product_id' => $this->productId,
                 'name' => $data['name'], 'phone' => $phone, 'message' => $data['message'] ?: null,
@@ -118,7 +126,7 @@ class LeadForm extends Component
                 return;
             }
 
-            $leads->create([
+            $lead = $leads->create([
                 'type' => 'dealer', 'source' => $this->source, 'company_id' => $company->id,
                 'product_id' => $this->productId,
                 'name' => $data['name'], 'phone' => $phone, 'message' => $data['message'] ?: null,
@@ -126,6 +134,9 @@ class LeadForm extends Component
             $this->done = __('leads.sent_dealer_named', ['name' => $company->displayName()]);
         }
 
+        BuyerRequests::remember($lead);
+        $this->track = $lead->trackUrl();
+        $this->telegram = $lead->telegram_chat_id ? null : $lead->telegramUrl();
         $this->reset('name', 'phone', 'message');
     }
 

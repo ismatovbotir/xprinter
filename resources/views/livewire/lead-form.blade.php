@@ -3,6 +3,7 @@
     <div class="lead-done" role="status">
       <strong>✓ {{ __('leads.thanks') }}</strong>
       <p>{{ $done }}</p>
+      @include('requests._sent')
       <button type="button" class="pub-btn pub-btn-ghost" wire:click="$set('done', null)">{{ __('leads.another') }}</button>
     </div>
   @else

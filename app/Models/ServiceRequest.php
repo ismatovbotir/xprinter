@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\TrackedByBuyer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,7 +12,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class ServiceRequest extends Model
 {
-    use LogsActivity;
+    use LogsActivity, TrackedByBuyer;
 
     public const STATUSES = [
         'new' => 'Yangi',
@@ -42,6 +43,7 @@ class ServiceRequest extends Model
         'code', 'kind', 'company_id', 'assigned_user_id', 'product_id', 'model_text', 'serial', 'serial_known',
         'region_id', 'name', 'phone', 'problem', 'purchase_date', 'bought_from_company_id',
         'bought_from_text', 'receipt_path', 'status', 'warranty', 'center_note', 'accepted_at', 'closed_at',
+        'token', 'lang', 'telegram_chat_id', 'reply', 'replied_at',
     ];
 
     protected $attributes = ['kind' => 'repair'];
@@ -51,6 +53,7 @@ class ServiceRequest extends Model
         'purchase_date' => 'date',
         'accepted_at' => 'datetime',
         'closed_at' => 'datetime',
+        'replied_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -107,6 +110,26 @@ class ServiceRequest extends Model
     public function modelLabel(): string
     {
         return $this->product?->model_number ?? ($this->model_text ?: '—');
+    }
+
+    public function number(): string
+    {
+        return $this->code;
+    }
+
+    public function subject(): string
+    {
+        return __("services.kinds.{$this->kind}").($this->modelLabel() === '—' ? '' : ' · '.$this->modelLabel());
+    }
+
+    public function buyerStatus(?string $lang = null): string
+    {
+        return __("track.service_stage.{$this->status}", [], $lang);
+    }
+
+    public function buyerHint(): string
+    {
+        return __("track.service_hint.{$this->status}");
     }
 
     public function isOpen(): bool

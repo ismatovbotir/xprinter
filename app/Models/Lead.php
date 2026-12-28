@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\TrackedByBuyer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +11,10 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class Lead extends Model
 {
-    use LogsActivity;
+    use LogsActivity, TrackedByBuyer;
+
+    /** Without a reaction for this long, the buyer may send the request to other dealers. */
+    public const PASS_ON_HOURS = 24;
 
     public const STATUSES = [
         'new' => 'Yangi',
@@ -31,12 +35,17 @@ class Lead extends Model
     protected $fillable = [
         'company_id', 'product_id', 'region_id', 'assigned_user_id', 'type', 'source',
         'name', 'phone', 'message', 'status', 'accepted_at', 'closed_at',
+        'token', 'lang', 'telegram_chat_id', 'reply', 'replied_at',
     ];
 
     protected $casts = [
         'accepted_at' => 'datetime',
         'closed_at' => 'datetime',
         'unclaimed_notified_at' => 'datetime',
+        'replied_at' => 'datetime',
+        'reminded_at' => 'datetime',
+        'nudged_at' => 'datetime',
+        'passed_on_at' => 'datetime',
     ];
 
     public function getActivitylogOptions(): LogOptions
@@ -75,6 +84,52 @@ class Lead extends Model
 
         return $query->where('type', 'region')->whereNull('company_id')->where('status', 'new')
             ->whereIn('region_id', $regionIds);
+    }
+
+    /** Sent to one dealer who has not reacted at all. */
+    public function scopeUnanswered(Builder $query): Builder
+    {
+        return $query->where('type', 'dealer')->whereNotNull('company_id')->where('status', 'new')->whereNull('accepted_at');
+    }
+
+    /** The chosen dealer refused, or has been silent for a day. */
+    public function canPassOn(): bool
+    {
+        return $this->token !== null && $this->type === 'dealer' && ($this->status === 'lost'
+            || ($this->status === 'new' && ! $this->accepted_at && $this->created_at->lte(now()->subHours(self::PASS_ON_HOURS))));
+    }
+
+    public function number(): string
+    {
+        return '№ '.$this->id;
+    }
+
+    public function subject(): string
+    {
+        return $this->product?->model_number ?? __('track.purchase');
+    }
+
+    /** sent / searching / accepted / answered / bought / closed: what the buyer sees instead of the dealer's own status. */
+    public function buyerStage(): string
+    {
+        return match (true) {
+            $this->status === 'won' => 'bought',
+            in_array($this->status, ['lost', 'spam'], true) => 'closed',
+            $this->isOpenRegionRequest() => 'searching',
+            $this->reply !== null => 'answered',
+            $this->status === 'in_progress' => 'accepted',
+            default => 'sent',
+        };
+    }
+
+    public function buyerStatus(): string
+    {
+        return __('track.stage.'.$this->buyerStage());
+    }
+
+    public function buyerHint(): string
+    {
+        return __('track.hint.'.$this->buyerStage());
     }
 
     public function isOpenRegionRequest(): bool

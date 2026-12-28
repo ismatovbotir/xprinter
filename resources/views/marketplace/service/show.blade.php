@@ -6,7 +6,7 @@
 <div class="page-header">
   <div>
     <div class="page-title">{{ __('cabinet.service_no') }} <span style="font-family:'JetBrains Mono',monospace">{{ $item->code }}</span></div>
-    <div class="page-subtitle">{{ $item->created_at->format('d.m.Y H:i') }} · {{ ($item->region?->translations->firstWhere('lang', app()->getLocale()) ?? $item->region?->translations->first())?->name }}</div>
+    <div class="page-subtitle">{{ $item->created_at->timezone('Asia/Tashkent')->format('d.m.Y H:i') }} · {{ ($item->region?->translations->firstWhere('lang', app()->getLocale()) ?? $item->region?->translations->first())?->name }}</div>
   </div>
   <a href="{{ route('marketplace.service.index') }}" class="btn btn-ghost">{{ __('cabinet.list_back') }}</a>
 </div>
@@ -106,6 +106,12 @@
             @endforeach
           </select>
         </div>
+      </div>
+      <div class="form-group px-6 pb-4">
+          <label class="form-label" for="service-reply">{{ __('track.reply') }}</label>
+          <textarea id="service-reply" name="reply" rows="3" class="form-input" maxlength="1000" placeholder="{{ __('track.reply_service_ph') }}">{{ old('reply', $item->reply) }}</textarea>
+          @error('reply')<div class="text-[13px] text-red">{{ $message }}</div>@enderror
+          <div class="form-hint">{{ __($item->telegram_chat_id ? 'track.reply_telegram' : ($item->token ? 'track.reply_page' : 'track.reply_none')) }}</div>
       </div>
       <div style="padding:0 24px 16px" class="form-group">
         <label class="form-label">{{ __('cabinet.internal_note') }}</label>

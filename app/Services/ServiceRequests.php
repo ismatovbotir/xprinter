@@ -44,7 +44,7 @@ class ServiceRequests
     /** Atomic: of two centers clicking at once, one wins. */
     public function accept(ServiceRequest $request, User $user): bool
     {
-        return ServiceRequest::whereKey($request->id)
+        $taken = ServiceRequest::whereKey($request->id)
             ->whereNull('company_id')
             ->update([
                 'company_id' => $user->company_id,
@@ -53,6 +53,12 @@ class ServiceRequests
                 'accepted_at' => now(),
                 'updated_at' => now(),
             ]) === 1;
+
+        if ($taken) {
+            $request->refresh()->tellBuyer('service_accepted', ['center' => $request->company->displayName()], $request->company->phone);
+        }
+
+        return $taken;
     }
 
     /** @return Collection<int, Company> */

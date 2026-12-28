@@ -9,6 +9,7 @@ use App\Models\Country;
 use App\Models\Customer;
 use App\Models\Region;
 use App\Models\User;
+use App\Services\BuyerRequests;
 use App\Services\TelegramAccountOffer;
 use App\Services\TelegramBotService;
 use App\Services\TelegramLink;
@@ -115,6 +116,14 @@ class TelegramWebhookController extends Controller
         // "u_<code>": the QR code or button from the cabinet (see TelegramLink::urlFor).
         if (str_starts_with($payload, 'u_')) {
             $this->startAccountLink($chatId, TelegramLink::userByCode(substr($payload, 2)));
+
+            return;
+        }
+
+        // "r_<token>": the buyer wants updates on a request sent from the site. The secret link is enough, no registration.
+        if (str_starts_with($payload, 'r_') && $item = BuyerRequests::find(substr($payload, 2))) {
+            $item->update(['telegram_chat_id' => (string) $chatId]);
+            $this->bot->sendMessage($chatId, e(__('track.tg.connected', ['number' => $item->number()], $item->lang))."\n\n".$item->trackUrl());
 
             return;
         }

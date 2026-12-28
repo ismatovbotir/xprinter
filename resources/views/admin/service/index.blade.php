@@ -34,7 +34,7 @@
       <tbody>
       @forelse($items as $item)
         <tr>
-          <td style="font-family:'JetBrains Mono',monospace;font-weight:600">{{ $item->code }}<div class="form-hint">{{ $item->created_at->format('d.m.Y H:i') }}</div></td>
+          <td style="font-family:'JetBrains Mono',monospace;font-weight:600">{{ $item->code }}<div class="form-hint">{{ $item->created_at->timezone('Asia/Tashkent')->format('d.m.Y H:i') }}</div></td>
           <td>{{ $item->name }}<div class="form-hint" style="font-family:'JetBrains Mono',monospace">{{ $item->phone }}</div></td>
           <td style="font-family:'JetBrains Mono',monospace">{{ $item->modelLabel() }}
             @if($item->serial)<div class="form-hint">{{ $item->serial }}{{ $item->serial_known ? ' ✓' : '' }}</div>@endif

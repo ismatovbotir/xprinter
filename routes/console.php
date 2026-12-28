@@ -30,6 +30,7 @@ Schedule::command('rates:ask-admin')->dailyAt('10:00')->timezone('Asia/Tashkent'
 Schedule::command('subscription:remind')->dailyAt('09:30')->timezone('Asia/Tashkent')->withoutOverlapping();
 
 // Region requests no dealer took within 24 hours: one message to admins, in working hours
+Schedule::command('leads:remind-waiting')->hourly()->between('9:00', '20:00')->timezone('Asia/Tashkent')->withoutOverlapping();
 Schedule::command('leads:alert-unclaimed')->hourly()->between('9:00', '20:00')->timezone('Asia/Tashkent')->withoutOverlapping();
 
 // One message to the owner when the company's own USD rate expires

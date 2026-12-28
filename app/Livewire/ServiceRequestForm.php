@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\Product;
 use App\Models\Region;
 use App\Models\ServiceRequest;
+use App\Services\BuyerRequests;
 use App\Services\Leads;
 use App\Services\ServiceRequests;
 use Illuminate\Support\Facades\RateLimiter;
@@ -50,6 +51,12 @@ class ServiceRequestForm extends Component
     public string $website = '';     // honeypot
 
     public ?string $code = null;
+
+    #[Locked]
+    public ?string $track = null;     // the buyer's private page of the sent request
+
+    #[Locked]
+    public ?string $telegram = null;
 
     public int $centers = 0;
 
@@ -104,6 +111,7 @@ class ServiceRequestForm extends Component
 
         if ($this->website !== '') {
             $this->code = 'S-OK';
+            $this->reset('track', 'telegram');
 
             return;
         }
@@ -130,6 +138,9 @@ class ServiceRequestForm extends Component
 
         $this->centers = $service->centersInRegion($request->region_id)->count();
         $this->code = $request->code;
+        BuyerRequests::remember($request);
+        $this->track = $request->trackUrl();
+        $this->telegram = $request->telegram_chat_id ? null : $request->telegramUrl();
         $this->reset('modelText', 'serial', 'problem', 'purchaseDate', 'boughtFrom', 'boughtFromText', 'receipt', 'name', 'phone');
     }
 

@@ -100,6 +100,9 @@
     @stack('schema')
 
     {{-- ── Analytics ── --}}
+    @hasSection('private')
+    <meta name="referrer" content="no-referrer">{{-- the secret link stays out of counters and other sites --}}
+    @else
     @if(config('services.google.analytics_id'))
     <script async src="https://www.googletagmanager.com/gtag/js?id={{ config('services.google.analytics_id') }}"></script>
     <script>
@@ -125,6 +128,7 @@
         });
     </script>
     <noscript><div><img src="https://mc.yandex.ru/watch/{{ (int) config('services.yandex.metrica_id') }}" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    @endif
     @endif
 </head>
 <body>
@@ -245,6 +249,7 @@
                     <li><a href="{{ route('partners.terms') }}">{{ __('terms.title') }}</a></li>
                     @endif
                     <li><a href="{{ route('login') }}">{{ __('nav.login') }}</a></li>
+                    <li><a href="{{ route('requests.index') }}">{{ __('track.my') }}</a></li>
                 </ul>
             </div>
             <div class="pub-foot-col">

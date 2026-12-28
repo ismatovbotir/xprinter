@@ -61,6 +61,12 @@ Route::get('/partners',                  [PartnerDirectoryController::class, 'in
 Route::get('/partners/join',             fn () => view('pages.join'))->name('partners.join');   // for future sellers
 Route::get('/partners/terms',            [PageController::class, 'partnerTerms'])->name('partners.terms');
 Route::get('/partners/{slug}',           [PartnerDirectoryController::class, 'show'])->name('partners.show');
+// The buyer's own requests: private pages, the token in the link is the key
+Route::get('/requests',                  [\App\Http\Controllers\BuyerRequestController::class, 'index'])->name('requests.index');
+Route::middleware('throttle:60,1')->where(['token' => '[A-Za-z0-9]{32}'])->group(function () {
+    Route::get('/requests/{token}',          [\App\Http\Controllers\BuyerRequestController::class, 'show'])->name('requests.show');
+    Route::post('/requests/{token}/pass-on', [\App\Http\Controllers\BuyerRequestController::class, 'passOn'])->name('requests.pass-on');
+});
 Route::get('/sitemap.xml',               [SitemapController::class, 'index'])->name('sitemap');
 
 // Knowledge base: how to fix / configure, drivers & tools explained
