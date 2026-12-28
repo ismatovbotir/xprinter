@@ -146,7 +146,6 @@
         <div class="pub-nav-inner">
             <a href="{{ route('home') }}" class="pub-logo" aria-label="Xprinter.uz">
                 <img src="{{ asset('images/xprinter-logo.png') }}" alt="Xprinter" width="92" height="24" class="pub-logo-img" fetchpriority="high">
-                <span class="pub-logo-accent">.uz</span>
             </a>
 
             <button type="button" class="pub-nav-toggle" aria-expanded="false" aria-controls="pub-nav-menu"
@@ -217,7 +216,6 @@
             <div class="pub-foot-brand">
                 <a href="{{ route('home') }}" class="pub-logo">
                     <img src="{{ asset('images/xprinter-logo.png') }}" alt="Xprinter" width="92" height="24" class="pub-logo-img" loading="lazy">
-                    <span class="pub-logo-accent">.uz</span>
                 </a>
                 <p>{{ __('footer.tagline') }}</p>
             </div>

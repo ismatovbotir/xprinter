@@ -1151,7 +1151,6 @@ h1, h2, h3 { font-weight: 700; }
 .cta-tg svg, .cta-phone svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
 
 /* Logo accent */
-.pub-logo-accent { color: var(--blue); }
 
 /* Nav: menu wrapper + language switcher + mobile toggle */
 .pub-nav-menu {
