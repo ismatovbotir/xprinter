@@ -5,7 +5,7 @@ namespace App\Notifications;
 use App\Models\PartRequest;
 use Illuminate\Notifications\Messages\MailMessage;
 
-/** A dealer or the producer suggested a new spare part: an admin checks and publishes it. */
+/** A dealer suggested a new spare part: an admin checks and publishes it. */
 class PartSuggested extends BaseNotification
 {
     public function __construct(public PartRequest $part) {}

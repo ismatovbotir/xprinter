@@ -4,7 +4,6 @@
 return [
     'title' => 'Spare parts',
     'sub_marketplace' => 'Set a price for a part from the catalog. If a part is missing, add it yourself.',
-    'sub_producer' => 'Add spare parts and accessories and mark the models they fit.',
     'new' => 'Add a new part',
     'new_sub' => 'Section, part details and matching printers. It appears in the catalog after an administrator checks it.',
     'mine' => 'Submitted parts',

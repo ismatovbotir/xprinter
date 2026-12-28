@@ -4,7 +4,6 @@
 return [
     'title' => 'Ehtiyot qismlar',
     'sub_marketplace' => 'Katalogdagi qismga narx qo\'ying. Kerakli qism yo\'q bo\'lsa, uni o\'zingiz qo\'shing.',
-    'sub_producer' => 'Printerlar uchun ehtiyot qism va qo\'shimcha qurilmalarni qo\'shing va qaysi modellarga mosligini belgilang.',
     'new' => 'Yangi qism qo\'shish',
     'new_sub' => 'Bo\'lim, qism ma\'lumoti va mos printerlar. Administrator tekshirgach, katalogda chiqadi.',
     'mine' => 'Yuborilgan qismlar',

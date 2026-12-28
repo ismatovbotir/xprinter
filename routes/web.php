@@ -258,6 +258,12 @@ Route::prefix('admin')
         Route::get('statistics',        [\App\Http\Controllers\Admin\StatisticsController::class, 'index'])->name('statistics.index');
         Route::get('statistics/export', [\App\Http\Controllers\Admin\StatisticsController::class, 'export'])->name('statistics.export');
 
+        // Messages of the manufacturer's representative
+        Route::get('producer-messages',                  [\App\Http\Controllers\Admin\ProducerMessageController::class, 'index'])->name('producer-messages.index');
+        Route::get('producer-messages/{message}',        [\App\Http\Controllers\Admin\ProducerMessageController::class, 'show'])->name('producer-messages.show');
+        Route::patch('producer-messages/{message}',      [\App\Http\Controllers\Admin\ProducerMessageController::class, 'reply'])->name('producer-messages.reply');
+        Route::get('producer-messages/{message}/file',   [\App\Http\Controllers\Producer\MessageController::class, 'file'])->name('producer-messages.file');
+
         // Telegram client messages (support inbox)
         Route::get('messages',           [ClientMessageController::class, 'index'])->name('messages.index');
         Route::get('messages/{user}',    [ClientMessageController::class, 'show'])->name('messages.show');
@@ -361,9 +367,10 @@ Route::prefix('producer')->name('producer.')->middleware(['auth', 'role:producer
     Route::get('serials/import',  [SerialController::class, 'import'])->name('serials.import');
     Route::post('serials/import', [SerialController::class, 'store'])->name('serials.store');
 
-    // Spare parts and accessories
-    Route::get('parts',        [\App\Http\Controllers\PartFlowController::class, 'index'])->name('parts.index');
-    Route::get('parts/create', [\App\Http\Controllers\PartFlowController::class, 'create'])->name('parts.create');
+    // Messages to the super admin: new products, spare parts, news
+    Route::get('messages',  [\App\Http\Controllers\Producer\MessageController::class, 'index'])->name('messages.index');
+    Route::post('messages', [\App\Http\Controllers\Producer\MessageController::class, 'store'])->name('messages.store')->middleware('throttle:10,1');
+    Route::get('messages/{message}/file', [\App\Http\Controllers\Producer\MessageController::class, 'file'])->name('messages.file');
 
     // Partners (manufacturer_status only)
     Route::get('partners',                    [PartnerController::class, 'index'])->name('partners.index');

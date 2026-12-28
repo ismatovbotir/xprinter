@@ -19,7 +19,7 @@ use Livewire\Livewire;
 use Tests\Concerns\MakesCompanies;
 use Tests\TestCase;
 
-/** Spare parts from the dealer's or producer's suggestion to the buyer. */
+/** Spare parts from the dealer's suggestion to the buyer. */
 class PartFlowTest extends TestCase
 {
     use MakesCompanies, RefreshDatabase;
@@ -116,20 +116,16 @@ class PartFlowTest extends TestCase
         $this->assertMatchesRegularExpression('/value="'.$part->id.'"[^>]*checked/s', $this->get($link)->assertOk()->getContent());
     }
 
-    public function test_producer_suggests_without_price_and_admin_can_reject(): void
+    public function test_admin_can_reject(): void
     {
-        $producer = $this->makeProducer();
-        $this->actingAs($producer)->get(route('producer.parts.index'))->assertOk();
-        $this->get(route('producer.parts.create'))->assertOk();
-        $this->wizard($producer)->set('fits', [(string) $this->printer->id])->call('save')->assertHasNoErrors();
-
+        $owner = $this->makeOwnerWithCompany();
+        $this->wizard($owner)->set('fits', [(string) $this->printer->id])->call('save')->assertHasNoErrors();
         $request = PartRequest::sole();
-        $this->assertSame([null, null], [$request->company_id, $request->price_retail]);
 
         $this->actingAs($this->makeAdmin())->patch(route('admin.parts.reject', $request))->assertSessionHasErrors('reason');
         $this->patch(route('admin.parts.reject', $request), ['reason' => 'Takror'])->assertRedirect();
-        $this->actingAs($producer)->get(route('producer.parts.index'))->assertSee('Rad etildi')->assertSee('Takror');
-        Notification::assertSentTo($producer, PartReviewed::class);
+        $this->actingAs($owner)->get(route('marketplace.parts.index'))->assertSee('Rad etildi')->assertSee('Takror');
+        Notification::assertSentTo($owner, PartReviewed::class);
     }
 
     public function test_who_may_not_add_parts(): void
@@ -138,7 +134,7 @@ class PartFlowTest extends TestCase
         $operator = $this->makeUser('user', $company, ['permissions' => ['view_leads']]);
         $this->actingAs($operator)->get(route('marketplace.parts.create'))->assertForbidden();
 
-        foreach ([$operator, $this->makeUser('client'), $this->makeOwnerWithCompany(['status' => 'pending'])] as $user) {
+        foreach ([$operator, $this->makeUser('client'), $this->makeProducer(), $this->makeOwnerWithCompany(['status' => 'pending'])] as $user) {
             Livewire::actingAs($user)->test(PartWizard::class)->assertForbidden();
         }
         $this->wizardRejectsPrinterSection();

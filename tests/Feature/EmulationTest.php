@@ -57,7 +57,7 @@ class EmulationTest extends TestCase
             'owner' => ['/marketplace', '/marketplace/assortiment', '/marketplace/assortiment/create', '/marketplace/leads', '/marketplace/service', '/marketplace/team',
                 '/marketplace/company', '/marketplace/locations', '/marketplace/billing', '/marketplace/rate', '/marketplace/parts', '/profile'],
             'user' => ['/marketplace', '/marketplace/assortiment', '/marketplace/leads', '/marketplace/service'],
-            'producer' => ['/producer', '/producer/serials', '/producer/serials/import', '/producer/partners', '/producer/parts'],
+            'producer' => ['/producer', '/producer/serials', '/producer/serials/import', '/producer/partners', '/producer/messages'],
             'client' => ['/', '/catalog', '/requests', '/requests/'.SampleData::BUYER_TOKENS[0], '/partners'],
         ];
         foreach ($pages as $role => $urls) {

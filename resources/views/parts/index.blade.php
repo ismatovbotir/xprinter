@@ -1,4 +1,4 @@
-@extends("layouts.{$panel}")
+@extends('layouts.marketplace')
 @section('title', __('part_flow.title'))
 @section('breadcrumb', __('part_flow.title'))
 
@@ -8,9 +8,9 @@
 <div class="page-header">
     <div>
         <div class="page-title">{{ __('part_flow.title') }}</div>
-        <div class="page-subtitle">{{ __("part_flow.sub_{$panel}") }}</div>
+        <div class="page-subtitle">{{ __('part_flow.sub_marketplace') }}</div>
     </div>
-    <a href="{{ route("{$panel}.parts.create") }}" class="btn btn-primary">+ {{ __('part_flow.new') }}</a>
+    <a href="{{ route('marketplace.parts.create') }}" class="btn btn-primary">+ {{ __('part_flow.new') }}</a>
 </div>
 
 @if($requests->isNotEmpty())
@@ -41,14 +41,13 @@
     @else
     <div class="table-wrap">
         <table>
-            <thead><tr><th>{{ __('part_flow.name') }}</th><th>{{ __('part_flow.section') }}</th><th>{{ __('part_flow.printers') }}</th>@if($panel === 'marketplace')<th></th>@endif</tr></thead>
+            <thead><tr><th>{{ __('part_flow.name') }}</th><th>{{ __('part_flow.section') }}</th><th>{{ __('part_flow.printers') }}</th><th></th></tr></thead>
             <tbody>
                 @foreach($parts as $part)
                 <tr>
                     <td class="font-semibold text-ink">{{ $part->translations->firstWhere('lang', $locale)?->name ?? $part->model_number }}<span class="block font-mono text-xs font-normal text-muted">{{ $part->model_number }}</span></td>
                     <td>{{ $part->category->name($locale) }}</td>
                     <td class="text-[13px]">{{ $part->fits->take(4)->pluck('model_number')->implode(', ') ?: '—' }}@if($part->fits->count() > 4) +{{ $part->fits->count() - 4 }}@endif</td>
-                    @if($panel === 'marketplace')
                     <td class="text-right">
                         @if($listed->has($part->id))
                         <span class="text-[13px] text-muted">✓ {{ __('part_flow.in_assortment') }}</span>
@@ -56,7 +55,6 @@
                         <a href="{{ route('marketplace.assortiment.create', ['product' => $part->id]) }}" class="btn btn-ghost">{{ __('part_flow.add_price') }}</a>
                         @endif
                     </td>
-                    @endif
                 </tr>
                 @endforeach
             </tbody>

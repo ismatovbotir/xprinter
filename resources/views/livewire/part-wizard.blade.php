@@ -37,7 +37,7 @@
                 <ul class="m-0 mt-2 list-none p-0">
                     @foreach($this->existing as $part)
                     <li class="py-0.5">{{ $part->translations->firstWhere('lang', $locale)?->name ?? $part->model_number }} ({{ $part->model_number }})
-                        @unless(auth()->user()->isProducer())<a href="{{ route('marketplace.assortiment.create', ['product' => $part->id]) }}" class="font-semibold text-blue">{{ __('part_flow.add_price') }}</a>@endunless</li>
+                        <a href="{{ route('marketplace.assortiment.create', ['product' => $part->id]) }}" class="font-semibold text-blue">{{ __('part_flow.add_price') }}</a></li>
                     @endforeach
                 </ul>
             </div>
@@ -65,7 +65,7 @@
         @elseif($step === 3)
             <p class="m-0 text-sm text-ink-soft">{{ __('part_flow.printers_hint') }}</p>
             @include('parts._printer-picker', ['groups' => $this->printerGroups, 't' => ['search' => __('part_flow.search'), 'chosen' => __('part_flow.chosen'), 'all' => __('part_flow.whole_group')]])
-            @if($last === 3 && ! auth()->user()->isProducer())<p class="m-0 text-[13px] text-muted">{{ __('part_flow.price_later') }}</p>@endif
+            @if($last === 3)<p class="m-0 text-[13px] text-muted">{{ __('part_flow.price_later') }}</p>@endif
         @else
             <div class="grid gap-4 sm:grid-cols-2">
                 <div class="form-group">

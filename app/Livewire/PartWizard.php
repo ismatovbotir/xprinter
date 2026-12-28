@@ -14,7 +14,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
-/** New spare part step by step: section → the part → printers it fits → price (dealers only). An admin publishes it. */
+/** New spare part step by step: section → the part → printers it fits → price. Dealers only. An admin publishes it. */
 class PartWizard extends Component
 {
     use WithFileUploads;
@@ -49,7 +49,7 @@ class PartWizard extends Component
     public function boot(): void
     {
         $user = auth()->user();
-        abort_unless($user && ($user->isProducer() || ($user->company?->isApproved() && $user->hasPermission('manage_prices'))), 403);
+        abort_unless($user?->company?->isApproved() && $user->hasPermission('manage_prices'), 403);
     }
 
     /** The price is asked only from a dealer whose free period has started: adding the first product needs the owner's consent. */
@@ -110,8 +110,7 @@ class PartWizard extends Component
         }
 
         $user = auth()->user();
-        $mine = PartRequest::where('status', 'pending')
-            ->when($user->company_id, fn ($q) => $q->where('company_id', $user->company_id), fn ($q) => $q->whereNull('company_id'));
+        $mine = PartRequest::where('status', 'pending')->where('company_id', $user->company_id);
         if ($mine->count() >= self::MAX_PENDING) {
             $this->addError('fits', __('part_flow.too_many'));
 
@@ -136,7 +135,7 @@ class PartWizard extends Component
 
         Notification::send(User::where('role', 'admin')->get(), new PartSuggested($part));
         session()->flash('success', __('part_flow.sent'));
-        $this->redirect(route(($user->isProducer() ? 'producer' : 'marketplace').'.parts.index'));
+        $this->redirect(route('marketplace.parts.index'));
     }
 
     private function validateStep(int $step): void

@@ -1172,6 +1172,15 @@
                 @if($openBills)<span class="nav-badge orange">{{ $openBills }}</span>@endif
             </a>
 
+            <a href="{{ route('admin.producer-messages.index') }}" @class(['nav-item', 'active' => request()->routeIs('admin.producer-messages.*')])>
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+                </div>
+                Xprinter vakili
+                @php($producerNew = \App\Models\ProducerMessage::whereNull('read_at')->count())
+                @if($producerNew)<span class="nav-badge orange">{{ $producerNew }}</span>@endif
+            </a>
+
             <a href="{{ route('admin.leads.index') }}" @class(['nav-item', 'active' => request()->routeIs('admin.leads.*')])>
                 <div class="nav-icon">
                     <svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2" /><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></svg>

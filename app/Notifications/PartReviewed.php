@@ -26,7 +26,7 @@ class PartReviewed extends BaseNotification
 
     private function url(): string
     {
-        return route($this->part->company_id === null ? 'producer.parts.index' : 'marketplace.parts.index');
+        return route($this->part->company_id === null ? 'producer.messages.index' : 'marketplace.parts.index');
     }
 
     public function toMail(object $notifiable): MailMessage
