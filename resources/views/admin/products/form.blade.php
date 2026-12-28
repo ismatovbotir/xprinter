@@ -17,6 +17,13 @@
   </div>
 </div>
 
-<livewire:admin.product-form :product="$product ?? null" :category-id="(string) (request()->integer('category') ?: '')" />
+@isset($partRequest)
+<div class="alert mb-4 border border-line bg-bg-blue text-sm text-ink">
+  <b>{{ $partRequest->company?->displayName() ?? 'Xprinter vakili' }}</b> taklif qilgan qism. Artikul, uch tildagi nom va mos printerlarni tekshiring: "Saqlash" uni katalogda e'lon qiladi.
+  @if($partRequest->price_retail) Diler narxi: {{ \App\Services\Pricing::format($partRequest->price_retail) }} {{ strtoupper($partRequest->currency) }}.@endif
+</div>
+@endisset
+
+<livewire:admin.product-form :part-request-id="$partRequest->id ?? null" :product="$product ?? null" :category-id="(string) (request()->integer('category') ?: '')" />
 
 @endsection

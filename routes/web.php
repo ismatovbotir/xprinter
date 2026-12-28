@@ -181,6 +181,8 @@ Route::prefix('admin')
         Route::delete('parameters/{parameter}/values/{value}', [ParameterValueController::class, 'destroy'])->name('parameters.values.destroy');
         Route::resource('products',   ProductController::class);
         Route::get('parts', [\App\Http\Controllers\Admin\PartController::class, 'index'])->name('parts.index');
+        Route::get('parts/requests/{partRequest}', [\App\Http\Controllers\Admin\PartController::class, 'review'])->name('parts.review');
+        Route::patch('parts/requests/{partRequest}/reject', [\App\Http\Controllers\Admin\PartController::class, 'reject'])->name('parts.reject');
         Route::get('products/{product}/leaflet', [\App\Http\Controllers\Admin\LeafletController::class, 'edit'])->name('products.leaflet.edit');
         Route::put('products/{product}/leaflet', [\App\Http\Controllers\Admin\LeafletController::class, 'update'])->name('products.leaflet.update');
 
@@ -286,6 +288,10 @@ Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:ow
     Route::put('assortiment/{companyProduct}',       [AssortimentController::class, 'update'])->name('assortiment.update');
     Route::delete('assortiment/{companyProduct}',    [AssortimentController::class, 'destroy'])->name('assortiment.destroy');
 
+    // Spare parts and accessories: catalog list, own suggestions, new part step by step
+    Route::get('parts',        [\App\Http\Controllers\PartFlowController::class, 'index'])->name('parts.index');
+    Route::get('parts/create', [\App\Http\Controllers\PartFlowController::class, 'create'])->name('parts.create');
+
     // Buyer requests (owner + users with the view_leads permission)
     Route::get('leads',                 [\App\Http\Controllers\Marketplace\LeadController::class, 'index'])->name('leads.index');
     Route::get('leads/{lead}',          [\App\Http\Controllers\Marketplace\LeadController::class, 'show'])->name('leads.show');
@@ -336,6 +342,10 @@ Route::prefix('producer')->name('producer.')->middleware(['auth', 'role:producer
     Route::get('serials',         [SerialController::class, 'index'])->name('serials.index');
     Route::get('serials/import',  [SerialController::class, 'import'])->name('serials.import');
     Route::post('serials/import', [SerialController::class, 'store'])->name('serials.store');
+
+    // Spare parts and accessories
+    Route::get('parts',        [\App\Http\Controllers\PartFlowController::class, 'index'])->name('parts.index');
+    Route::get('parts/create', [\App\Http\Controllers\PartFlowController::class, 'create'])->name('parts.create');
 
     // Partners (manufacturer_status only)
     Route::get('partners',                    [PartnerController::class, 'index'])->name('partners.index');

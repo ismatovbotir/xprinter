@@ -128,7 +128,7 @@ class User extends Authenticatable implements HasLocalePreference
     /** Before deleting: records that must keep an author or a responsible person go to $to. */
     public function handOverTo(User $to): void
     {
-        foreach (['addresses' => 'user_id', 'contacts' => 'user_id', 'rates' => 'user_id', 'leads' => 'assigned_user_id', 'service_requests' => 'assigned_user_id'] as $table => $column) {
+        foreach (['addresses' => 'user_id', 'contacts' => 'user_id', 'rates' => 'user_id', 'leads' => 'assigned_user_id', 'service_requests' => 'assigned_user_id', 'part_requests' => 'user_id'] as $table => $column) {
             \Illuminate\Support\Facades\DB::table($table)->where($column, $this->id)->update([$column => $to->id]);
         }
     }

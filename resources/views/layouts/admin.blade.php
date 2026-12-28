@@ -1107,6 +1107,10 @@
                     </svg>
                 </div>
                 Ehtiyot qismlar
+                @php($partRequests = \App\Models\PartRequest::where('status', 'pending')->count())
+                @if ($partRequests)
+                    <span class="nav-badge orange">{{ $partRequests }}</span>
+                @endif
             </a>
 
             <a href="{{ route('admin.drivers.index') }}" @class(['nav-item', 'active' => request()->routeIs('admin.drivers.*')])>

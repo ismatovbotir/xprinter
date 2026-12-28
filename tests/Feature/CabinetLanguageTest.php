@@ -19,7 +19,7 @@ class CabinetLanguageTest extends TestCase
 
     public function test_all_languages_have_the_same_keys(): void
     {
-        foreach (['cabinet', 'locations', 'vat_request', 'notify', 'auth', 'passwords', 'rate', 'requests', 'subscription_notice', 'staff', 'steps', 'producer', 'front', 'join', 'services', 'parts', 'billing', 'subscription_notice'] as $file) {
+        foreach (['cabinet', 'locations', 'vat_request', 'notify', 'auth', 'passwords', 'rate', 'requests', 'subscription_notice', 'staff', 'steps', 'part_flow', 'producer', 'front', 'join', 'services', 'parts', 'billing', 'subscription_notice'] as $file) {
             $keys = fn ($lang) => array_keys(Arr::dot(require lang_path("{$lang}/{$file}.php")));
             $this->assertSame($keys('uz'), $keys('ru'), $file);
             $this->assertSame($keys('uz'), $keys('en'), $file);
@@ -29,7 +29,7 @@ class CabinetLanguageTest extends TestCase
     public function test_cabinet_pages_follow_the_users_language(): void
     {
         $company = $this->makeCompany(['types' => ['retail', 'service']]);
-        $pages = ['dashboard', 'assortiment.index', 'assortiment.create', 'leads.index', 'service.index', 'company.show', 'locations.index', 'team.index', 'team.create', 'rate.edit'];
+        $pages = ['dashboard', 'assortiment.index', 'assortiment.create', 'parts.index', 'parts.create', 'leads.index', 'service.index', 'company.show', 'locations.index', 'team.index', 'team.create', 'rate.edit'];
 
         foreach (['ru' => 'Ассортимент', 'en' => 'Assortment', 'uz' => 'Assortiment'] as $lang => $word) {
             $owner = $this->makeUser('owner', $company, ['lang' => $lang]);

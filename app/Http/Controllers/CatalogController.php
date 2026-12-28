@@ -49,11 +49,16 @@ class CatalogController extends Controller
     {
         $categories     = Category::tree();
         $activeCategory = Category::with(['translations', 'parent.translations'])->where('slug', $slug)->firstOrFail();
+
+        // Parts are looked for by printer: "what fits my XP-365B?"
+        $printers = $activeCategory->isPart() ? Product::whereHas('fittingParts')->orderBy('model_number')->get(['id', 'slug', 'model_number']) : collect();
+        $printer = $printers->firstWhere('slug', $request->query('printer'));
         $search         = $this->searchTerm($request, 'search');
         $sort           = $request->input('sort', 'stock');
 
         $products = Product::with(['translations', 'category.translations'])
             ->inCategories($activeCategory->selfAndChildIds())
+            ->when($printer, fn ($q) => $q->whereHas('fits', fn ($f) => $f->whereKey($printer->id)))
             // Grouped so the OR doesn't escape the category filter.
             ->when($search, fn($q) => $q->where(fn($w) =>
                 $w->where('model_number', 'like', "%{$search}%")
@@ -74,7 +79,7 @@ class CatalogController extends Controller
         DailyStats::search($request, 'search', $search, $products->total());
         $priceSummaries = Pricing::summaries($products->pluck('id')->all());
 
-        return view('catalog.index', compact('products', 'categories', 'activeCategory', 'search', 'sort', 'priceSummaries'));
+        return view('catalog.index', compact('products', 'categories', 'activeCategory', 'search', 'sort', 'priceSummaries', 'printers', 'printer'));
     }
 
     public function show(Request $request, string $category, string $slug): View

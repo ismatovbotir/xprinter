@@ -75,6 +75,16 @@
                  placeholder="{{ __('catalog.search_placeholder') }}" enterkeyhint="search" autocomplete="off">
         </div>
 
+        @if(($printers ?? collect())->isNotEmpty())
+        <div class="mb-6">
+          <label for="cat-printer" class="cat-sidebar-title block">{{ __('part_flow.my_printer') }}</label>
+          <select id="cat-printer" name="printer" onchange="this.form.submit()" class="w-full rounded-xl border border-solid border-line-hi bg-surface px-3 py-2.5 font-sans text-sm text-ink">
+            <option value="">{{ __('part_flow.any_printer') }}</option>
+            @foreach($printers as $item)<option value="{{ $item->slug }}" @selected($printer?->id === $item->id)>{{ $item->model_number }}</option>@endforeach
+          </select>
+        </div>
+        @endif
+
         <fieldset class="cat-sort">
           <legend class="cat-sidebar-title">{{ __('catalog.sort') }}</legend>
           @foreach(['stock' => __('front.sort_stock'), 'newest' => __('catalog.sort_newest'), 'name' => __('catalog.sort_name'), 'model' => __('catalog.sort_model')] as $val => $label)

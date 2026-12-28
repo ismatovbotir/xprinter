@@ -109,20 +109,10 @@
 
         @if($this->isPart)
         {{-- Spare parts and accessories: which printers they fit --}}
-        <div class="card mb-4" wire:key="fits" x-data="{ q: '', fits: $wire.entangle('fits'), seen(m) { return m.includes(this.q.trim().toLowerCase()) } }">
-            <div class="card-header">
-                <div class="card-title">Mos keladigan printerlar</div>
-                <span class="text-xs text-muted"><b x-text="fits.length"></b> ta tanlangan</span>
-            </div>
+        <div class="card mb-4">
+            <div class="card-header"><div class="card-title">Mos keladigan printerlar</div></div>
             <div class="flex flex-col gap-3 p-5">
-                <input type="search" x-model="q" x-on:keydown.enter.prevent class="form-input" placeholder="Model bo'yicha qidirish">
-                <div class="grid max-h-72 grid-cols-2 gap-x-4 gap-y-2 overflow-y-auto lg:grid-cols-3">
-                    @foreach($this->printers as $id => $model)
-                    <label x-show="seen(@js(mb_strtolower($model)))" class="flex cursor-pointer items-center gap-2 text-[13px] text-ink-soft" wire:key="fit-{{ $id }}">
-                        <input type="checkbox" value="{{ $id }}" x-model="fits" class="size-4 shrink-0 accent-blue"> {{ $model }}
-                    </label>
-                    @endforeach
-                </div>
+                @include('parts._printer-picker', ['groups' => $this->printerGroups, 't' => ['search' => "Model bo'yicha qidirish", 'chosen' => 'Tanlangan', 'all' => 'Hammasi']])
                 <div class="form-hint">Xaridor bu qismni tanlangan printerlar sahifasida ko'radi.</div>
             </div>
         </div>

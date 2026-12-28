@@ -10,6 +10,33 @@
   </div>
 </div>
 
+@if($errors->any())<div class="alert alert-danger mb-4">{{ $errors->first() }}</div>@endif
+
+@if($requests->isNotEmpty())
+<div class="card mb-5">
+  <div class="card-header"><div class="card-title">Tekshiruv kutmoqda: {{ $requests->count() }}</div></div>
+  @foreach($requests as $item)
+  <div class="flex flex-wrap items-center gap-4 border-b border-line p-5 last:border-b-0">
+    <img src="{{ Storage::disk('public')->url($item->photo) }}" alt="" class="size-16 shrink-0 rounded-lg border border-line object-contain">
+    <div class="min-w-0 flex-1 basis-60">
+      <div class="font-semibold text-ink">{{ $item->name }} @if($item->article)<span class="font-mono text-xs text-muted">{{ $item->article }}</span>@endif</div>
+      <div class="text-[13px] text-muted">{{ $item->category->name('uz') }} · {{ $item->company?->displayName() ?? 'Xprinter vakili' }} · {{ $item->created_at->format('d.m.Y') }}</div>
+      <div class="text-[13px] text-ink-soft">Mos: {{ $item->printers()->take(6)->pluck('model_number')->implode(', ') }}@if(count($item->printer_ids) > 6) va yana {{ count($item->printer_ids) - 6 }} ta @endif</div>
+    </div>
+    <a href="{{ route('admin.parts.review', $item) }}" class="btn btn-primary">Tekshirib qo'shish</a>
+    <details class="basis-full sm:basis-auto">
+      <summary class="cursor-pointer text-[13px] font-semibold text-red">Rad etish</summary>
+      <form method="POST" action="{{ route('admin.parts.reject', $item) }}" class="mt-2 flex gap-2">
+        @csrf @method('PATCH')
+        <input type="text" name="reason" required maxlength="500" class="form-input" placeholder="Sababi (muallif ko'radi)" aria-label="Rad etish sababi">
+        <button type="submit" class="btn btn-ghost">Yuborish</button>
+      </form>
+    </details>
+  </div>
+  @endforeach
+</div>
+@endif
+
 @foreach($roots as $root)
 @php $rootParts = $parts->whereIn('category_id', [$root->id, ...$root->children->pluck('id')]); @endphp
 <div class="card mb-5">

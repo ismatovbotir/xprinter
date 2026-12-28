@@ -75,7 +75,7 @@
                 <input type="radio" name="product_id" value="{{ $product->id }}" class="size-4 shrink-0 accent-blue"
                        data-name="{{ $product->model_number }}" data-packing="{{ $product->packing() }}"
                        data-floor="{{ json_encode(\App\Services\Pricing::floors($product, $company->vat_status, $company->rate)) }}"
-                       @checked((int) old('product_id') === $product->id)>
+                       @checked((int) old('product_id', request()->integer('product')) === $product->id)>
                 @if($product->photo)<img src="{{ Storage::disk('public')->url($product->photo) }}" alt="" loading="lazy" class="size-12 shrink-0 object-contain">@endif
                 <span class="min-w-0">
                     <span class="block font-semibold text-ink">{{ $product->model_number }}</span>
@@ -86,6 +86,7 @@
             @endforeach
         </div>
         <p id="nothing-found" class="hidden! py-8 text-center text-muted">{{ __('steps.nothing') }}</p>
+        <p class="mt-5 text-sm text-muted">{{ __('part_flow.not_found') }} <a href="{{ route('marketplace.parts.create') }}" class="font-semibold text-blue">{{ __('part_flow.new') }} →</a></p>
     </div>
 
     <div id="step-price" class="hidden! card p-6">

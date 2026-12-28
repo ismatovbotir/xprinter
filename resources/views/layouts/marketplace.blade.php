@@ -192,6 +192,11 @@
             </span>
             {{ __('cabinet.products') }}
         </a>
+        <a href="{{ route('marketplace.parts.index') }}"
+           class="nav-item {{ request()->routeIs('marketplace.parts.*') ? 'active' : '' }}">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg></span>
+            {{ __('part_flow.title') }}
+        </a>
         @if($authUser->isOwner())
         <a href="{{ route('marketplace.rate.edit') }}"
            class="nav-item {{ request()->routeIs('marketplace.rate.*') ? 'active' : '' }}">

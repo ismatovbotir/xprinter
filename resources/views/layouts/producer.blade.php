@@ -51,6 +51,12 @@
                 {{ __('producer.import') }}
             </a>
 
+            <div class="nav-section-label">{{ __('part_flow.title') }}</div>
+            <a href="{{ route('producer.parts.index') }}" class="nav-item {{ request()->routeIs('producer.parts.*') ? 'active' : '' }}">
+                <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg></span>
+                {{ __('part_flow.title') }}
+            </a>
+
             <div class="nav-section-label">{{ __('producer.partners') }}</div>
             <a href="{{ route('producer.partners.index') }}" class="nav-item {{ request()->routeIs('producer.partners.*') ? 'active' : '' }}">
                 <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>

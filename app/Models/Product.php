@@ -37,6 +37,14 @@ class Product extends Model
             ->whereHas('company', fn ($q) => $q->listed()));
     }
 
+    /** Printers for the "fits" picker: catalog section name in the current language => [id => model]. */
+    public static function printerGroups(): \Illuminate\Support\Collection
+    {
+        return static::printers()->with('category.translations')->orderBy('model_number')->get(['id', 'model_number', 'category_id'])
+            ->groupBy(fn (self $p) => $p->category->name())->sortKeys()
+            ->map(fn ($group) => $group->pluck('model_number', 'id'));
+    }
+
     /** The photo file exists and is a picture, not the tiny placeholder early models were loaded with (about 3 KB). */
     public function hasRealPhoto(): bool
     {

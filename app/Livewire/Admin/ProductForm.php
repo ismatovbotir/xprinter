@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Models\Category;
+use App\Models\PartRequest;
 use App\Models\Product;
 use App\Models\ProductParameterValue;
 use App\Models\ProductPhoto;
@@ -30,6 +31,11 @@ class ProductForm extends Component
 
     #[Locked]
     public ?int $productId = null;
+
+    /** Set when the form publishes a part suggested by a dealer or the producer. */
+    #[Locked]
+    public ?int $partRequestId = null;
+
     public string $activeTab = 'basic';
 
     // Basic
@@ -77,6 +83,17 @@ class ProductForm extends Component
 
     public function mount(?Product $product = null): void
     {
+        if ($this->partRequestId) {
+            $request = PartRequest::where('status', 'pending')->findOrFail($this->partRequestId);
+            $this->categoryId = (string) $request->category_id;
+            $this->modelNumber = (string) $request->article;
+            $this->slug = Str::slug($this->modelNumber);
+            $this->nameUz = $this->nameRu = $this->nameEn = $request->name;
+            $this->descriptionUz = $this->descriptionRu = $this->descriptionEn = (string) $request->note;
+            $this->fits = $request->printers()->pluck('id')->map(fn ($id) => (string) $id)->all();
+            $this->pickedPhotos = [$request->photo];
+        }
+
         if ($product && $product->exists) {
             $this->productId = $product->id;
             $this->modelNumber = $product->model_number;
@@ -294,8 +311,12 @@ class ProductForm extends Component
         Cache::forget('catalog.categories');
         \App\Http\Controllers\CatalogFeedController::forget();
 
+        if ($this->partRequestId) {
+            PartRequest::findOrFail($this->partRequestId)->approve($product->fresh());
+        }
+
         session()->flash('success', "«{$this->modelNumber}» " . ($this->productId ? 'yangilandi' : "qo'shildi"));
-        $this->redirect(route('admin.products.index'), navigate: true);
+        $this->redirect(route($this->isPart() ? 'admin.parts.index' : 'admin.products.index'), navigate: true);
     }
 
     /**
@@ -365,9 +386,9 @@ class ProductForm extends Component
     }
 
     #[Computed]
-    public function printers()
+    public function printerGroups()
     {
-        return Product::printers()->orderBy('model_number')->pluck('model_number', 'id');
+        return Product::printerGroups();
     }
 
     #[Computed]
