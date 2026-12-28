@@ -4,10 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Banner;
 use App\Models\Category;
+use App\Models\Company;
 use App\Models\HomeContent;
 use App\Models\Product;
+use App\Models\Region;
 use App\Services\Pricing;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -32,7 +36,28 @@ class HomeController extends Controller
 
         [$heroSlides, $scenarioModels] = $this->showcase($content, app()->getLocale());
 
-        return view('welcome', compact('banners', 'categories', 'featured', 'content', 'heroSlides', 'scenarioModels', 'priceSummaries', 'onSale'));
+        $slidePrices = Pricing::summaries(array_column($heroSlides, 'id'));
+
+        $dealers = PartnerDirectoryController::publicQuery()->limit(6)->get();
+        $dealersCount = Company::listed()->count();
+        $regions = Region::with('translations')->whereHas('cities.addresses.company', fn ($q) => $q->listed())->get();
+        $regionsCount = Region::count();
+        $categoryPhotos = $this->categoryPhotos($categories);
+
+        return view('welcome', compact('banners', 'categories', 'featured', 'content', 'heroSlides', 'slidePrices', 'scenarioModels',
+            'priceSummaries', 'onSale', 'dealers', 'dealersCount', 'regions', 'regionsCount', 'categoryPhotos'));
+    }
+
+    /** @return array<int, string[]> category id => up to four product photos for its tile, models on sale first */
+    private function categoryPhotos(Collection $categories): array
+    {
+        return Cache::remember('home.category-photos', 600, fn () => $categories->mapWithKeys(fn (Category $c) => [
+            $c->id => Product::inCategories($c->selfAndChildIds())->whereNotNull('photo')
+                // Photos imported from the factory ("xpt-") are real; other early ones may be placeholders.
+                ->orderByRaw("CASE WHEN photo LIKE 'products/xpt-%' THEN 0 ELSE 1 END")
+                ->sellingFirst()->orderBy('id')->limit(4)->pluck('photo')
+                ->map(fn ($path) => Storage::disk('public')->url($path))->all(),
+        ])->all());
     }
 
     /**
@@ -41,18 +66,14 @@ class HomeController extends Controller
      */
     private function showcase(HomeContent $content, string $lang): array
     {
-        return Cache::remember("home.showcase.{$lang}", 600, function () use ($content, $lang) {
+        return Cache::remember("home.shelf.{$lang}", 600, function () use ($content, $lang) {
             $heroIds     = $content->heroProductIds();
             $scenarioIds = $content->scenarioProductIds();
 
             $products = Product::with([
                 'translations',
                 'category.translations',
-                'parameterValues.translations',
-                'parameterValues.parameter.translations',
             ])
-                ->withCount(['companyProducts as sellers_count' => fn($q) => $q->where('is_available', true)
-                    ->whereHas('company', fn($c) => $c->listed())])
                 ->whereIn('id', array_unique(array_merge($heroIds, ...array_values($scenarioIds))))
                 ->get()
                 ->keyBy('id');
@@ -65,12 +86,10 @@ class HomeController extends Controller
                 ?? $translations->first()?->name;
 
             $hero = collect($heroIds)->map(fn($id) => $products[$id] ?? null)->filter()->map(fn(Product $p) => [
+                'id'      => $p->id,
                 'model'   => $p->model_number,
+                'photo'   => $p->photo ? Storage::disk('public')->url($p->photo) : null,
                 'type'    => $p->category ? $name($p->category->translations) : null,
-                'specs'   => $p->parameterValues->mapWithKeys(fn($v) => [
-                    $name($v->parameter?->translations ?? collect()) ?? '—' => $name($v->translations),
-                ])->filter()->take(5)->all(),
-                'sellers' => $p->sellers_count,
                 'url'     => $url($p),
             ])->values()->all();
 
@@ -87,7 +106,8 @@ class HomeController extends Controller
     public static function forgetShowcase(): void
     {
         foreach (['uz', 'ru', 'en'] as $lang) {
-            Cache::forget("home.showcase.{$lang}");
+            Cache::forget("home.shelf.{$lang}");
         }
+        Cache::forget('home.category-photos');
     }
 }

@@ -6,7 +6,7 @@
 <div class="page-header">
   <div>
     <div class="page-title">Bosh sahifa</div>
-    <div class="page-subtitle">Sayt bosh sahifasidagi matnlar, hero karusel mahsulotlari, qo'llanilish sohalari va statistika</div>
+    <div class="page-subtitle">Sayt bosh sahifasidagi matnlar, banner ostidagi modellar, qo'llanilish sohalari va statistika</div>
   </div>
   <a href="{{ route('home') }}" target="_blank" class="btn btn-ghost">
     <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -96,8 +96,8 @@
 
   <div class="card">
     <div class="card-header">
-      <div class="card-title">Hero karusel — mahsulotlar</div>
-      <div style="font-size:12px;color:var(--muted)">O'ngdagi kartada navbat bilan almashadi, telefonda surib ko'riladi (max {{ \App\Models\HomeContent::HERO_MAX }})</div>
+      <div class="card-title">Bosh banner ostidagi modellar</div>
+      <div style="font-size:12px;color:var(--muted)">Surati, nomi va dilerlardagi eng past narxi bilan bir qatorda turadi, telefonda surib ko'riladi (max {{ \App\Models\HomeContent::HERO_MAX }})</div>
     </div>
     <div style="padding:24px">
       <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:10px">
@@ -109,7 +109,7 @@
         @endfor
       </div>
       <div style="font-size:12px;color:var(--muted);margin-top:12px">
-        Xususiyatlar (kenglik, tezlik, DPI…) va "sotuvda" holati mahsulot ma'lumotlaridan avtomatik olinadi.
+        6 ta model eng yaxshi ko'rinadi. Oq fonli, haqiqiy surati bor modellarni tanlang. Narx dilerlar takliflaridan avtomatik olinadi.
       </div>
     </div>
   </div>
@@ -137,7 +137,7 @@
   <div class="card">
     <div class="card-header">
       <div class="card-title">"Biz haqimizda" bo'limi</div>
-      <div style="font-size:12px;color:var(--muted)">Bosh sahifada va /about sahifasida ishlatiladi</div>
+      <div style="font-size:12px;color:var(--muted)">/about sahifasida ishlatiladi</div>
     </div>
     <div style="padding:24px">
 

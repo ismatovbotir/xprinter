@@ -37,7 +37,7 @@ class HomeContent extends Model
     public const SCENARIO_MAX = 3;
 
     /** Used until the admin picks products (model numbers; missing ones are skipped). */
-    private const DEFAULT_HERO = ['XP-365B', 'XP-T80A', 'XP-K200L', 'XP-470B', 'XP-P502A', 'XP-H400E'];
+    private const DEFAULT_HERO = ['XP-365B', 'XP-V320L / XP-V330L', 'XP-470B', 'XP-P502A', 'XP-A8', 'XP-421B'];
     private const DEFAULT_SCENARIOS = [
         'shop'        => ['XP-T80A', 'XP-365B'],
         'cafe'        => ['XP-58IIT', 'XP-T80Q'],

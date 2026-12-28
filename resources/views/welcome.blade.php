@@ -48,124 +48,82 @@
 
 @section('content')
 
-{{-- ═══════════════ HERO ═══════════════ --}}
-<section class="hero">
-    <div class="hero-dots"></div>
-    <div class="hero-glow"></div>
-    <div class="hero-glow-r"></div>
+{{-- ═══════════════ HERO: blue stage, printers stand on a light shelf below ═══════════════ --}}
+@php
+    $locale = app()->getLocale();
+    $badges = array_filter($content->badges()) ?: [__('home.badge_warranty'), __('home.badge_distributors'), __('home.badge_delivery')];
+@endphp
+<section class="relative overflow-hidden bg-linear-to-b from-ink via-blue-deep to-blue pb-10 pt-14 text-center text-white sm:pt-20">
+    <div class="pointer-events-none absolute left-1/2 top-24 h-[420px] w-[900px] -translate-x-1/2 rounded-full bg-cyan/25 blur-3xl" aria-hidden="true"></div>
+    <div class="container relative">
+        <p class="m-0 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-white/80">{{ $content->hero_tag ?: __('front.hero_tag') }}</p>
+        <h1 class="mx-auto mb-0 mt-4 max-w-4xl text-[clamp(32px,5.4vw,60px)] font-extrabold leading-[1.08] tracking-tight">
+            {{ $content->hero_line1 ?: 'Xprinter' }} <em class="not-italic text-[#7FE3FF]">{{ $content->hero_line2 ?: __('home.hero_line2') }}</em><br>
+            {{ $content->hero_line3 ?: __('home.hero_line3') }}
+        </h1>
+        <p class="mx-auto mb-0 mt-5 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">{{ $content->hero_subtitle ?: __('front.hero_sub') }}</p>
 
-    <div class="container">
-        <div class="hero-inner">
+        <form method="GET" action="{{ route('catalog') }}" role="search" class="mx-auto mt-7 flex max-w-xl gap-2 rounded-full bg-surface p-1.5 shadow-card focus-within:ring-4 focus-within:ring-cyan/50">
+            <label for="home-search" class="sr-only">{{ __('front.search_label') }}</label>
+            <input type="search" id="home-search" name="search" placeholder="{{ __('front.search_placeholder') }}" enterkeyhint="search" autocomplete="off"
+                   class="min-w-0 flex-1 border-0 bg-transparent px-4 font-sans text-[15px] text-ink outline-none">
+            <button type="submit" class="pub-btn pub-btn-primary pub-btn-lg">{{ __('front.search') }}</button>
+        </form>
 
-            {{-- Left --}}
-            @php
-                $badges = array_filter($content->badges()) ?: [__('home.badge_warranty'), __('home.badge_distributors'), __('home.badge_delivery')];
-            @endphp
-            <div class="hero-left">
-                <div class="hero-tag">
-                    <span class="hero-tag-dot"></span>
-                    {{ $content->hero_tag ?: __('front.hero_tag') }}
-                </div>
+        <ul class="mx-auto mb-0 mt-6 flex list-none flex-wrap justify-center gap-x-6 gap-y-2 p-0 text-sm font-medium text-white/90">
+            @foreach($badges as $badge)
+            <li class="inline-flex items-center gap-2"><svg viewBox="0 0 24 24" class="size-4 shrink-0 fill-none stroke-[#7FE3FF] stroke-3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>{{ $badge }}</li>
+            @endforeach
+        </ul>
 
-                <h1 class="hero-headline">
-                    {{ $content->hero_line1 ?: 'Xprinter' }}<br>
-                    <em>{{ $content->hero_line2 ?: __('home.hero_line2') }}</em><br>
-                    {{ $content->hero_line3 ?: __('home.hero_line3') }}
-                </h1>
-
-                <p class="hero-sub">
-                    {{ $content->hero_subtitle ?: __('front.hero_sub') }}
-                </p>
-
-                <div class="hero-attrs">
-                    @foreach($badges as $badge)
-                    <span class="hero-attr">
-                        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-                        {{ $badge }}
-                    </span>
-                    @endforeach
-                </div>
-
-                <form method="GET" action="{{ route('catalog') }}" role="search" class="mb-4 flex max-w-[520px] gap-2 rounded-full border border-solid border-line-hi bg-surface p-1.5 shadow-card focus-within:border-blue">
-                    <label for="home-search" class="sr-only">{{ __('front.search_label') }}</label>
-                    <input type="search" id="home-search" name="search" placeholder="{{ __('front.search_placeholder') }}" enterkeyhint="search" autocomplete="off"
-                           class="min-w-0 flex-1 border-0 bg-transparent px-4 font-sans text-[15px] text-ink outline-none">
-                    <button type="submit" class="pub-btn pub-btn-primary pub-btn-lg">{{ __('front.search') }}</button>
-                </form>
-                <a href="{{ route('catalog') }}" class="text-sm font-semibold text-blue hover:underline">{{ __('home.cta_catalog') }}</a>
-            </div>
-
-            {{-- Right: product carousel (products picked in Admin → Bosh sahifa). Swipe / arrows / pills. --}}
-            @if(count($heroSlides))
-            <div class="hero-spec" data-hero-carousel aria-roledescription="carousel" aria-label="{{ __('home.hero_models') }}">
-                <div class="hero-spec-bar">
-                    <div class="spec-bar-dots" aria-hidden="true">
-                        <span style="background:#FF5F56"></span>
-                        <span style="background:#FEBC2E"></span>
-                        <span style="background:#28C840"></span>
-                    </div>
-                    <span class="spec-bar-path">xprinter.uz › catalog › product.scan</span>
-                    @if(count($heroSlides) > 1)
-                    <div class="spec-nav">
-                        <button type="button" class="spec-nav-btn" data-prev aria-label="‹">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-                        </button>
-                        <button type="button" class="spec-nav-btn" data-next aria-label="›">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-                        </button>
-                    </div>
-                    @endif
-                </div>
-
-                <div class="spec-track" data-track tabindex="0">
-                    @foreach($heroSlides as $i => $slide)
-                    <a href="{{ $slide['url'] }}" class="spec-slide" role="group" aria-roledescription="slide"
-                       aria-label="{{ $i + 1 }} / {{ count($heroSlides) }}: {{ $slide['model'] }}">
-                        <div class="spec-row">
-                            <span class="spec-key">MODEL</span>
-                            <span class="spec-val blue">{{ $slide['model'] }}</span>
-                        </div>
-                        @if($slide['type'])
-                        <div class="spec-row">
-                            <span class="spec-key">TYPE</span>
-                            <span class="spec-val">{{ $slide['type'] }}</span>
-                        </div>
+        {{-- Models picked in Admin → Bosh sahifa. On phones the shelf scrolls sideways. --}}
+        @if(count($heroSlides))
+        <ul class="mb-0 mt-10 flex list-none snap-x gap-2 overflow-x-auto rounded-3xl bg-surface p-3 text-left shadow-card" aria-label="{{ __('home.hero_models') }}" data-hero-shelf tabindex="0">
+            @foreach($heroSlides as $slide)
+            <li class="min-w-[158px] flex-1 snap-start">
+                <a href="{{ $slide['url'] }}" class="group block h-full rounded-2xl p-3 text-center no-underline transition-colors hover:bg-bg-soft">
+                    <span class="flex aspect-square items-center justify-center">
+                        @if($slide['photo'])
+                        <img src="{{ $slide['photo'] }}" alt="" width="200" height="200" decoding="async" class="max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none">
                         @endif
-                        @foreach($slide['specs'] as $key => $value)
-                        <div class="spec-row">
-                            <span class="spec-key">{{ $key }}</span>
-                            <span class="spec-val">{{ $value }}</span>
-                        </div>
-                        @endforeach
-                        <div class="spec-row">
-                            <span class="spec-key">STATUS</span>
-                            @if($slide['sellers'])
-                            <span class="spec-val green">{{ __('home.hero_in_stock', ['n' => $slide['sellers']]) }}</span>
-                            @else
-                            <span class="spec-val">{{ __('home.hero_on_request') }}</span>
-                            @endif
-                        </div>
-                    </a>
-                    @endforeach
-                </div>
-
-                <div class="spec-footer">
-                    <span class="spec-footer-label">{{ __('home.hero_models') }}</span>
-                    <div class="spec-pills">
-                        @foreach($heroSlides as $i => $slide)
-                        <button type="button" class="spec-pill{{ $i === 0 ? ' is-active' : '' }}" data-goto="{{ $i }}"
-                                aria-current="{{ $i === 0 ? 'true' : 'false' }}">{{ $slide['model'] }}</button>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
-            @endif
-
-        </div>
+                    </span>
+                    <span class="mt-2 block text-[15px] font-bold text-ink">{{ $slide['model'] }}</span>
+                    <span class="block text-xs text-muted">{{ $slide['type'] }}</span>
+                    @if($price = $slidePrices[$slide['id']]['from'] ?? null)
+                    <span class="mt-1 block text-[13px] font-bold text-blue">{{ __('front.price_from', ['price' => \App\Services\Pricing::format($price)]) }}</span>
+                    @endif
+                </a>
+            </li>
+            @endforeach
+        </ul>
+        @endif
     </div>
 </section>
 
-{{-- ═══════════════ CATEGORIES ═══════════════ --}}
+{{-- ═══════════════ BANNERS (Admin → Bannerlar) ═══════════════ --}}
+@if($banners->isNotEmpty())
+<section class="pt-10" aria-label="{{ __('front.banners') }}">
+    <div class="container">
+        <ul class="m-0 flex list-none snap-x snap-mandatory gap-4 overflow-x-auto p-0" tabindex="0">
+            @foreach($banners as $banner)
+            <li class="relative isolate flex min-h-[260px] w-full shrink-0 snap-center flex-col justify-end overflow-hidden rounded-3xl bg-blue-deep p-6 text-white sm:min-h-[380px] sm:p-10">
+                @if($banner->image_url)
+                <img src="{{ $banner->image_url }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 -z-10 size-full object-cover">
+                <span class="absolute inset-0 -z-10 bg-linear-to-t from-ink/80 to-ink/5" aria-hidden="true"></span>
+                @endif
+                <h2 class="m-0 max-w-2xl text-2xl font-bold sm:text-4xl">{{ $banner->title }}</h2>
+                @if($banner->subtitle)<p class="mb-0 mt-2 max-w-xl text-white/85">{{ $banner->subtitle }}</p>@endif
+                @if($banner->button_text && $banner->safe_link)
+                <p class="mb-0 mt-5"><a href="{{ $banner->safe_link }}" class="pub-btn pub-btn-primary pub-btn-lg">{{ $banner->button_text }}</a></p>
+                @endif
+            </li>
+            @endforeach
+        </ul>
+    </div>
+</section>
+@endif
+
+{{-- ═══════════════ CATEGORIES: two large tiles, then three in a row ═══════════════ --}}
 <section class="section">
     <div class="container">
         <div class="section-header">
@@ -174,40 +132,24 @@
             <div class="section-sub">{{ __('home.categories_sub') }}</div>
         </div>
 
-        <div class="home-cat-grid">
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-6">
             @foreach($categories as $cat)
-            @php
-                $locale  = app()->getLocale();
-                $catName = $cat->translations->firstWhere('lang', $locale)?->name
-                        ?? $cat->translations->firstWhere('lang', 'uz')?->name
-                        ?? $cat->slug;
-            @endphp
-            <a href="{{ route('catalog.category', $cat->slug) }}" class="home-cat-card">
-                <div class="home-cat-icon" aria-hidden="true">
-                    @switch($cat->slug)
-                        @case('receipt-printers')
-                            <svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 6V4h8v2"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="14" x2="13" y2="14"/><path d="M4 20l2-2 2 2 2-2 2 2 2-2 2 2"/></svg>
-                            @break
-                        @case('label-printers')
-                            <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
-                            @break
-                        @case('mobile-printers')
-                            <svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><circle cx="12" cy="18" r="1" fill="currentColor" stroke="none"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="10" x2="13" y2="10"/></svg>
-                            @break
-                        @case('wristband-printers')
-                            <svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="10" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9 18v1a3 3 0 0 0 6 0v-1"/></svg>
-                            @break
-                        @default
-                            <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="1"/><path d="M7 7V4h10v3"/></svg>
-                    @endswitch
-                </div>
-
-                <div class="home-cat-name">{{ $catName }}</div>
-
-                <div class="home-cat-meta">
-                    <span class="home-cat-count">{{ __('home.models_count', ['count' => $cat->products_count]) }}</span>
-                    <span class="cat-arrow" aria-hidden="true">→</span>
-                </div>
+            @php $large = $loop->index < 2; @endphp
+            <a href="{{ route('catalog.category', $cat->slug) }}"
+               class="group isolate flex flex-col overflow-hidden rounded-2xl bg-linear-to-br from-bg-blue to-[#C4DBFA] p-4 no-underline transition-shadow hover:shadow-card sm:p-6 {{ $large ? 'col-span-2 lg:col-span-3' : 'lg:col-span-2' }}">
+                <span class="flex items-start justify-between gap-3">
+                    <span>
+                        <span class="block font-bold tracking-tight text-ink {{ $large ? 'text-xl sm:text-2xl' : 'text-[15px] sm:text-lg' }}">{{ $cat->name($locale) }}</span>
+                        <span class="mt-1 block text-[13px] text-ink-soft">{{ __('home.models_count', ['count' => $cat->products_count]) }}</span>
+                    </span>
+                    <span class="hidden size-9 shrink-0 place-items-center rounded-full bg-surface text-blue transition-colors group-hover:bg-blue group-hover:text-white sm:grid" aria-hidden="true">→</span>
+                </span>
+                <span class="mt-4 flex flex-1 items-end justify-center gap-1 {{ $large ? 'h-40 sm:h-52' : 'h-28 sm:h-36' }}" aria-hidden="true">
+                    @foreach(array_slice($categoryPhotos[$cat->id] ?? [], 0, $large ? 4 : 2) as $photo)
+                    <img src="{{ $photo }}" alt="" width="240" height="240" loading="lazy" decoding="async"
+                         class="h-full min-w-0 object-contain object-bottom mix-blend-multiply {{ $large ? 'w-1/4' : 'w-1/2' }}">
+                    @endforeach
+                </span>
             </a>
             @endforeach
         </div>
@@ -237,7 +179,17 @@
 </section>
 @endif
 
-{{-- ═══════════════ SCENARIOS ═══════════════ --}}
+{{-- ═══════════════ SOLUTIONS: one strip of panels ═══════════════ --}}
+@php
+    $icons = [
+        'shop' => '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+        'cafe' => '<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>',
+        'pharmacy' => '<path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/><line x1="12" y1="13" x2="12" y2="17"/>',
+        'marketplace' => '<rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 4v4h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+        'medical' => '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+        'courier' => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    ];
+@endphp
 <section @class(['section', 'pt-14 sm:pt-20' => $featured->isNotEmpty()])>
     <div class="container">
         <div class="section-header">
@@ -246,60 +198,52 @@
             <div class="section-sub">{{ __('home.scenarios_sub') }}</div>
         </div>
 
-        <div class="scenario-grid">
-            <div class="scenario-card">
-                <div class="scenario-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                </div>
-                <div class="scenario-name">{{ __('home.scenario_shop') }}</div>
-                @if(!empty($scenarioModels['shop']))<div class="scenario-models">@foreach($scenarioModels['shop'] as $m)<a href="{{ $m['url'] }}">{{ $m['model'] }}</a>@if(!$loop->last) · @endif @endforeach</div>@endif
+        <div class="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-white/25 bg-linear-to-br from-ink via-blue-deep to-blue md:grid-cols-3 xl:grid-cols-6">
+            @foreach(\App\Models\HomeContent::SCENARIOS as $key => $title)
+            <div class="flex min-h-[210px] flex-col p-5 text-white outline outline-1 outline-white/20 xl:min-h-[300px]">
+                <span class="grid size-11 place-items-center rounded-xl bg-white/15" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" class="size-6 fill-none stroke-white stroke-2" stroke-linecap="round" stroke-linejoin="round">{!! $icons[$key] !!}</svg>
+                </span>
+                <h3 class="mb-0 mt-auto pt-6 text-base font-bold leading-snug sm:text-lg">{{ __($title) }}</h3>
+                <ul class="m-0 mt-2 list-none p-0 text-[13px]">
+                    @foreach($scenarioModels[$key] ?? [] as $m)
+                    <li><a href="{{ $m['url'] }}" class="inline-block py-1 font-semibold text-[#A9E8FF] no-underline hover:text-white hover:underline">{{ $m['model'] }} →</a></li>
+                    @endforeach
+                </ul>
             </div>
-
-            <div class="scenario-card">
-                <div class="scenario-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
-                </div>
-                <div class="scenario-name">{{ __('home.scenario_cafe') }}</div>
-                @if(!empty($scenarioModels['cafe']))<div class="scenario-models">@foreach($scenarioModels['cafe'] as $m)<a href="{{ $m['url'] }}">{{ $m['model'] }}</a>@if(!$loop->last) · @endif @endforeach</div>@endif
-            </div>
-
-            <div class="scenario-card">
-                <div class="scenario-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/><line x1="12" y1="13" x2="12" y2="17"/></svg>
-                </div>
-                <div class="scenario-name">{{ __('home.scenario_pharmacy') }}</div>
-                @if(!empty($scenarioModels['pharmacy']))<div class="scenario-models">@foreach($scenarioModels['pharmacy'] as $m)<a href="{{ $m['url'] }}">{{ $m['model'] }}</a>@if(!$loop->last) · @endif @endforeach</div>@endif
-            </div>
-
-            <div class="scenario-card">
-                <div class="scenario-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 4v4h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-                </div>
-                <div class="scenario-name">{{ __('home.scenario_marketplace') }}</div>
-                @if(!empty($scenarioModels['marketplace']))<div class="scenario-models">@foreach($scenarioModels['marketplace'] as $m)<a href="{{ $m['url'] }}">{{ $m['model'] }}</a>@if(!$loop->last) · @endif @endforeach</div>@endif
-            </div>
-
-            <div class="scenario-card">
-                <div class="scenario-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                </div>
-                <div class="scenario-name">{{ __('home.scenario_medical') }}</div>
-                @if(!empty($scenarioModels['medical']))<div class="scenario-models">@foreach($scenarioModels['medical'] as $m)<a href="{{ $m['url'] }}">{{ $m['model'] }}</a>@if(!$loop->last) · @endif @endforeach</div>@endif
-            </div>
-
-            <div class="scenario-card">
-                <div class="scenario-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                </div>
-                <div class="scenario-name">{{ __('home.scenario_courier') }}</div>
-                @if(!empty($scenarioModels['courier']))<div class="scenario-models">@foreach($scenarioModels['courier'] as $m)<a href="{{ $m['url'] }}">{{ $m['model'] }}</a>@if(!$loop->last) · @endif @endforeach</div>@endif
-            </div>
+            @endforeach
         </div>
     </div>
 </section>
 
+{{-- ═══════════════ DEALERS AND THEIR TERRITORIES ═══════════════ --}}
+@if($dealers->isNotEmpty())
+<section class="section section-soft" id="dealers">
+    <div class="container">
+        <div class="section-header section-header-row">
+            <div>
+                <div class="section-tag">{{ __('front.dealers_tag') }}</div>
+                <h2 class="section-title">{{ __('front.dealers_title') }}</h2>
+                <div class="section-sub">{{ __('front.dealers_text') }}</div>
+            </div>
+            <a href="{{ route('partners.index') }}" class="pub-btn pub-btn-ghost">{{ __('partners.all_partners') }} →</a>
+        </div>
+        <ul class="mb-6 mt-0 flex list-none flex-wrap gap-2 p-0" aria-label="{{ __('front.territory') }}">
+            @foreach($regions as $region)
+            <li><a href="{{ route('partners.index', ['region' => $region->id]) }}" class="inline-block rounded-full border border-solid border-line-hi bg-surface px-4 py-2 text-[13px] font-semibold text-ink no-underline hover:border-blue hover:text-blue">{{ $region->translations->firstWhere('lang', $locale)?->name ?? $region->translations->first()?->name }}</a></li>
+            @endforeach
+        </ul>
+        <div class="partner-grid">
+            @foreach($dealers as $partner)
+            @include('partners._card', ['partner' => $partner])
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
 {{-- ═══════════════ HOW TO BUY ═══════════════ --}}
-<section class="section" id="how-to-buy">
+<section @class(['section', 'pt-14 sm:pt-20' => $dealers->isNotEmpty()]) id="how-to-buy">
     <div class="container">
         <div class="section-header section-header-row">
             <div>
@@ -344,25 +288,39 @@
     </div>
 </section>
 
-{{-- ═══════════════ WHY US / ABOUT ═══════════════ --}}
+{{-- ═══════════════ WHY THE PLATFORM ═══════════════ --}}
+@php
+    // Small counts read as a weakness, so a word stands in until there are enough dealers.
+    $why = [
+        [$categories->sum('products_count'), 'models'],
+        [$dealersCount >= 10 ? $dealersCount : __('front.why_dealers_word'), 'dealers'],
+        [$regionsCount, 'regions'],
+        [__('front.why_warranty_word'), 'warranty'],
+    ];
+@endphp
 <section class="section pt-14 sm:pt-20" id="about">
     <div class="container">
-        @include('partials.about-section', ['content' => $content])
+        <div class="section-header">
+            <div class="section-tag">{{ __('front.why_tag') }}</div>
+            <h2 class="section-title">{{ __('front.why_title') }}</h2>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach($why as [$big, $key])
+            <div class="rounded-2xl border border-solid border-line bg-bg-soft p-6 text-center">
+                <div class="text-3xl font-extrabold tracking-tight text-blue">{{ $big }}</div>
+                <h3 class="mb-0 mt-3 text-[15px] font-bold text-ink">{{ __("front.why_{$key}_title") }}</h3>
+                <p class="mb-0 mt-2 text-sm leading-relaxed text-muted">{{ __("front.why_{$key}_text") }}</p>
+            </div>
+            @endforeach
+        </div>
     </div>
 </section>
 
 {{-- ═══════════════ STATS ═══════════════ --}}
 @php
     $stats = collect($content->statList())->filter(fn($s) => !empty($s['value']))->values();
-    if ($stats->isEmpty()) {
-        $stats = collect([
-            ['value' => '5',    'suffix' => '+', 'label' => __('home.stat_years')],
-            ['value' => '1000', 'suffix' => '+', 'label' => __('home.stat_installs')],
-            ['value' => '24',   'suffix' => 'h', 'label' => __('home.stat_delivery')],
-            ['value' => $categories->sum('products_count'), 'suffix' => '', 'label' => __('front.stat_models')],
-        ]);
-    }
 @endphp
+@if($stats->isNotEmpty())
 <div class="stats-strip">
     <div class="container">
         <div class="stats-grid">
@@ -375,6 +333,7 @@
         </div>
     </div>
 </div>
+@endif
 
 {{-- ═══════════════ CERTS ═══════════════ --}}
 <div class="certs-bar">
@@ -439,53 +398,3 @@
 </section>
 
 @endsection
-
-@push('scripts')
-<script>
-// Hero product carousel: native scroll-snap swipe + arrows + pills + gentle autoplay.
-document.querySelectorAll('[data-hero-carousel]').forEach(function (root) {
-    var track  = root.querySelector('[data-track]');
-    var slides = track.children;
-    var pills  = root.querySelectorAll('[data-goto]');
-    var index  = 0, timer = null;
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    function go(i) {
-        index = (i + slides.length) % slides.length;
-        track.scrollTo({ left: index * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
-        mark();
-    }
-    function mark() {
-        pills.forEach(function (p, i) {
-            p.classList.toggle('is-active', i === index);
-            p.setAttribute('aria-current', i === index ? 'true' : 'false');
-        });
-    }
-    function stop() { clearInterval(timer); timer = null; }
-    function start() { if (!reduce && slides.length > 1 && !timer) timer = setInterval(function () { go(index + 1); }, 5000); }
-
-    // Keep the active pill in sync when the user swipes.
-    var settle;
-    track.addEventListener('scroll', function () {
-        clearTimeout(settle);
-        settle = setTimeout(function () {
-            var i = Math.min(slides.length - 1, Math.round(track.scrollLeft / track.clientWidth));
-            if (i !== index) { index = i; mark(); }
-        }, 120);
-    }, { passive: true });
-
-    pills.forEach(function (p) { p.addEventListener('click', function () { stop(); go(+p.dataset.goto); }); });
-    var prev = root.querySelector('[data-prev]'), next = root.querySelector('[data-next]');
-    prev && prev.addEventListener('click', function () { stop(); go(index - 1); });
-    next && next.addEventListener('click', function () { stop(); go(index + 1); });
-    track.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowLeft')  { e.preventDefault(); stop(); go(index - 1); }
-        if (e.key === 'ArrowRight') { e.preventDefault(); stop(); go(index + 1); }
-    });
-
-    ['mouseenter', 'focusin', 'touchstart'].forEach(function (ev) { root.addEventListener(ev, stop, { passive: true }); });
-    root.addEventListener('mouseleave', start);
-    start();
-});
-</script>
-@endpush

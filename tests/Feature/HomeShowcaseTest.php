@@ -2,17 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Models\Banner;
 use App\Models\Category;
 use App\Models\HomeContent;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Tests\Concerns\MakesCompanies;
 use Tests\TestCase;
 
 class HomeShowcaseTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesCompanies, RefreshDatabase;
 
     private function product(string $model, Category $cat): Product
     {
@@ -35,7 +37,7 @@ class HomeShowcaseTest extends TestCase
         $this->product('XP-365B', $cat);
 
         $this->get('/')->assertOk()
-            ->assertSee('data-hero-carousel', false)
+            ->assertSee('data-hero-shelf', false)
             ->assertSee('XP-365B');
     }
 
@@ -48,7 +50,7 @@ class HomeShowcaseTest extends TestCase
 
         $admin = User::factory()->create(['role' => 'admin']);
 
-        $this->actingAs($admin)->get(route('admin.homepage.edit'))->assertOk()->assertSee('Hero karusel');
+        $this->actingAs($admin)->get(route('admin.homepage.edit'))->assertOk()->assertSee('Bosh banner ostidagi modellar');
 
         $this->actingAs($admin)->put(route('admin.homepage.update'), [
             'hero_products'     => [$b->id, '', $a->id, $b->id],
@@ -61,8 +63,9 @@ class HomeShowcaseTest extends TestCase
         $this->assertSame([], $content->scenario_products['shop']);
 
         $html = $this->get('/')->assertOk()->getContent();
-        $this->assertLessThan(strpos($html, 'aria-label="2 / 2: XP-T80A"'), strpos($html, 'aria-label="1 / 2: XP-K200L"'));
-        $this->assertStringContainsString('XP-58IIT</a>', $html);
+        preg_match('/data-hero-shelf.*?<\/ul>/s', $html, $shelf);
+        $this->assertLessThan(strpos($shelf[0], 'XP-T80A'), strpos($shelf[0], 'XP-K200L'));
+        $this->assertStringContainsString('XP-58IIT →</a>', $html);
     }
 
     public function test_rejects_unknown_product_ids(): void
@@ -71,5 +74,20 @@ class HomeShowcaseTest extends TestCase
 
         $this->actingAs($admin)->put(route('admin.homepage.update'), ['hero_products' => [999]])
             ->assertSessionHasErrors('hero_products.0');
+    }
+
+    public function test_banners_and_dealers_with_territories_are_on_the_home_page(): void
+    {
+        Banner::create(['title' => 'Yangi yil aksiyasi', 'button_text' => 'Batafsil', 'button_link' => '/catalog?x=1', 'is_active' => true]);
+        Banner::create(['title' => 'Yomon havola', 'button_text' => 'Bosing', 'button_link' => 'javascript:alert(1)', 'is_active' => true]);
+        Banner::create(['title' => 'Yashirin banner', 'is_active' => false]);
+        $this->get('/')->assertOk()->assertSee('Yangi yil aksiyasi')->assertSee('/catalog?x=1')->assertSee('Yomon havola')
+            ->assertDontSee('javascript:alert')->assertDontSee('Yashirin banner')->assertDontSee('id="dealers"', false);
+
+        $city = $this->makeCity();
+        $dealer = $this->makeCompany(['brand' => 'Print Pro']);
+        $dealer->addresses()->create(['name' => 'Ofis', 'city_id' => $city->id]);
+        $this->makeCompany(['brand' => 'Kutayotgan', 'status' => 'pending']);
+        $this->get('/')->assertSeeInOrder(['id="dealers"', route('partners.index', ['region' => $city->region_id]), 'Print Pro'], false)->assertDontSee('Kutayotgan');
     }
 }
