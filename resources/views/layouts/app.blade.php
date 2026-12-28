@@ -25,6 +25,9 @@
     @if(config('services.yandex.verification'))
     <meta name="yandex-verification" content="{{ config('services.yandex.verification') }}">
     @endif
+    @if(config('services.bing.verification'))
+    <meta name="msvalidate.01" content="{{ config('services.bing.verification') }}">
+    @endif
 
     {{-- ── Open Graph ── --}}
     <meta property="og:site_name" content="Xprinter.uz">

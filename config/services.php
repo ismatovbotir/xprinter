@@ -66,4 +66,8 @@ return [
         'maps_key'     => env('YANDEX_MAPS_KEY'), // JavaScript API v3; public in the page, so limit it by HTTP Referer. Empty = text field only
     ],
 
+    'bing' => [
+        'verification' => env('BING_VERIFICATION'),   // the code only, from the msvalidate.01 tag
+    ],
+
 ];
