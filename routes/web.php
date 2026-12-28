@@ -180,6 +180,8 @@ Route::prefix('admin')
         Route::put(   'parameters/{parameter}/values/{value}', [ParameterValueController::class, 'update'])->name('parameters.values.update');
         Route::delete('parameters/{parameter}/values/{value}', [ParameterValueController::class, 'destroy'])->name('parameters.values.destroy');
         Route::resource('products',   ProductController::class);
+        Route::get('products/{product}/leaflet', [\App\Http\Controllers\Admin\LeafletController::class, 'edit'])->name('products.leaflet.edit');
+        Route::put('products/{product}/leaflet', [\App\Http\Controllers\Admin\LeafletController::class, 'update'])->name('products.leaflet.update');
 
         // File library
         Route::resource('drivers', \App\Http\Controllers\Admin\DriverController::class)->except('show');

@@ -20,7 +20,7 @@ class ProductController extends Controller
         $search     = $request->input('search');
         $categoryId = $request->input('category_id');
 
-        $products = Product::with(['translations', 'category.translations'])
+        $products = Product::with(['translations', 'category.translations'])->withCount('leaflets')
             // Grouped so the OR doesn't escape the category filter.
             ->when($search, fn($q) => $q->where(fn($w) =>
                 $w->where('model_number', 'like', "%{$search}%")

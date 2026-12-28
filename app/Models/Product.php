@@ -113,6 +113,12 @@ class Product extends Model
         return $this->hasMany(ProductTranslation::class);
     }
 
+    /** Admin's texts for the PDF leaflet, one row per language. */
+    public function leaflets(): HasMany
+    {
+        return $this->hasMany(ProductLeaflet::class);
+    }
+
     public function serials(): HasMany
     {
         return $this->hasMany(ProductSerial::class);

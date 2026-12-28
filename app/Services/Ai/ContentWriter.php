@@ -131,6 +131,11 @@ TXT;
         'driver' => [
             'description' => [600, '1-3 sentences in Uzbek: what the file is, for which printers and systems, when it is needed'],
         ],
+        'leaflet' => [
+            'description_uz' => [900, 'what the printer is and who it is for, in Uzbek'], 'features_uz' => [1000, '5-9 key features in Uzbek, one per line, no bullets'], 'specs_uz' => [8000, 'specification table in Uzbek'],
+            'description_ru' => [900, 'the same in Russian'], 'features_ru' => [1000, 'the same in Russian'], 'specs_ru' => [8000, 'the same in Russian'],
+            'description_en' => [900, 'the same in English'], 'features_en' => [1000, 'the same in English'], 'specs_en' => [8000, 'the same in English'],
+        ],
         'bot_answer' => [
             'answer' => [1500, 'the answer itself, plain text, 1-5 short sentences'],
         ],
@@ -141,6 +146,7 @@ TXT;
         'homepage' => 'Texts of the public home page and the "About us" page.',
         'help' => 'A short in-app help article for the section named in CONTEXT: what the page is for and how to do the main tasks, step by step. Allowed HTML: <b>, <i>, <br>. Describe only functions named in the request or context.',
         'driver' => 'The description of a driver or utility on the public download page. Use the name, type and systems from CONTEXT.',
+        'leaflet' => 'The PDF leaflet of the printer named in CONTEXT, plain text only. Specs format: a line "# Section" starts a section, then one "Name: value" per line. Keep every spec and every number from the current texts, translate names and words, add nothing new.',
         'bot_answer' => 'An answer the site chatbot will give to the customer question in CONTEXT. Write in the language given there; if both, write Uzbek first, then Russian. If the facts needed are not given, write the general part and put [aniqlashtiring: ...] where the admin has to add the fact.',
     ];
 
@@ -168,7 +174,7 @@ TXT;
             'properties' => array_map(fn () => ['type' => 'string'], $fields),
             'required' => array_keys($fields),
             'additionalProperties' => false,
-        ]);
+        ], maxTokens: $form === 'leaflet' ? 16000 : 8000);
 
         $draft = [];
         foreach ($fields as $name => [$max]) {

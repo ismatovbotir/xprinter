@@ -86,6 +86,7 @@ class CatalogController extends Controller
             'parameterValues.parameter.translations',
             'parameterValues.translations',
             'files',
+            'leaflets',
             'photos',
             'units',
             'category.parent',
@@ -124,13 +125,14 @@ class CatalogController extends Controller
     }
 
     /** Data for the PDF that resources/js/datasheet.js builds in the browser. */
-    public function datasheet(string $category, string $slug): JsonResponse
+    public function datasheet(Request $request, string $category, string $slug): JsonResponse
     {
         $product = Product::with([
             'translations', 'photos', 'category.translations', 'category.parameters',
-            'parameterValues.parameter.translations', 'parameterValues.translations',
+            'parameterValues.parameter.translations', 'parameterValues.translations', 'leaflets',
         ])->where('slug', $slug)->firstOrFail();
+        $lang = in_array($request->query('lang'), ProductDatasheet::LANGS, true) ? $request->query('lang') : app()->getLocale();
 
-        return response()->json(ProductDatasheet::data($product))->header('X-Robots-Tag', 'noindex');
+        return response()->json(ProductDatasheet::data($product, $lang))->header('X-Robots-Tag', 'noindex');
     }
 }

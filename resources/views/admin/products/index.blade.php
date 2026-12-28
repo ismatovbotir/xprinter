@@ -83,6 +83,8 @@
           </td>
           <td>
             <div class="actions-cell">
+              <a href="{{ route('admin.products.leaflet.edit', $product) }}" title="PDF varaqa: {{ $product->leaflets_count ? 'tahrirlangan' : 'avtomatik' }}"
+                 class="action-btn w-auto! px-2! text-[11px] font-bold no-underline {{ $product->leaflets_count ? 'text-blue!' : '' }}">PDF</a>
               <a href="{{ route('admin.products.edit', $product) }}" class="action-btn" title="Tahrirlash">
                 <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
               </a>

@@ -8,10 +8,13 @@
     <div class="page-title">{{ isset($product) ? 'Mahsulotni tahrirlash' : 'Yangi mahsulot' }}</div>
     <div class="page-subtitle">{{ isset($product) ? $product->model_number : "Yangi mahsulot qo'shish" }}</div>
   </div>
+  <div class="flex gap-2">
+  @isset($product)<a href="{{ route('admin.products.leaflet.edit', $product) }}" class="btn btn-ghost">PDF varaqa</a>@endisset
   <a href="{{ route('admin.products.index') }}" class="btn btn-ghost">
     <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
     Orqaga
   </a>
+  </div>
 </div>
 
 <livewire:admin.product-form :product="$product ?? null" />

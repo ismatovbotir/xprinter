@@ -168,12 +168,16 @@
         </a>
         @endif
         @if($product->category)
-        <button type="button" class="pub-btn pub-btn-ghost pub-btn-lg"
-                data-datasheet="{{ route('products.datasheet', ['category' => $product->category->slug, 'slug' => $product->slug], false) }}"
-                data-busy="{{ __('datasheet.busy') }}" data-error="{{ __('datasheet.error') }}">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
-          <span data-label aria-live="polite">{{ __('datasheet.button') }}</span>
-        </button>
+        {{-- PDF leaflet: one button per language, built in the browser. --}}
+        <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-line-hi py-1.5 pl-5 pr-2" data-datasheet-box>
+          <span class="text-[15px] font-semibold text-ink" data-label aria-live="polite">{{ __('datasheet.button') }}</span>
+          @foreach(\App\Services\ProductDatasheet::LANGS as $l)
+          <button type="button" lang="{{ $l }}" aria-label="{{ __('datasheet.button') }}: {{ strtoupper($l) }}"
+            class="cursor-pointer rounded-full border-0 px-3 py-2 font-[inherit] text-[13px] font-bold disabled:opacity-50 {{ $l === $locale ? 'bg-blue text-white' : 'bg-blue-soft text-blue-deep hover:bg-blue hover:text-white' }}"
+            data-datasheet="{{ route('products.datasheet', ['category' => $product->category->slug, 'slug' => $product->slug, 'lang' => $l], false) }}"
+            data-busy="{{ __('datasheet.busy') }}" data-error="{{ __('datasheet.error') }}">{{ strtoupper($l) }}</button>
+          @endforeach
+        </div>
         @endif
       </div>
 
@@ -250,7 +254,7 @@
   {{-- Tabs: dealers' offers, factory specs, files uploaded in /admin/drivers. #offers, #specs and #files open a tab. --}}
   @php
     $inStock = $offers->where('available', true);
-    $specs = $product->publicSpecs();
+    $specs = \App\Services\ProductDatasheet::specSections($product, $locale);
     $files = $product->driverTypes()->concat($product->files->whereNotNull('file_path'))->unique('id');
     $tabs = array_filter([
         'offers' => __('offers.title', ['count' => $offers->count()]),
@@ -352,8 +356,11 @@
     @if(isset($tabs['specs']))
     <div class="scroll-mt-40" role="tabpanel" id="specs" aria-labelledby="tab-specs" x-show="tab === 'specs'" x-cloak>
       <table class="prod-fullspecs-table">
-        @foreach($specs as $key => $value)
-        <tr><th scope="row">{{ $key }}</th><td>{{ $value }}</td></tr>
+        @foreach($specs as $section)
+        @if($section['title'])<tr><th scope="colgroup" colspan="2" class="bg-bg-soft text-ink!">{{ $section['title'] }}</th></tr>@endif
+        @foreach($section['rows'] as [$name, $value])
+        <tr><th scope="row">{{ $name }}</th><td>{{ $value }}</td></tr>
+        @endforeach
         @endforeach
       </table>
     </div>

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Product;
+use App\Models\ProductLeaflet;
 use App\Models\SiteSetting;
 use BaconQrCode\Common\ErrorCorrectionLevel;
 use BaconQrCode\Encoder\Encoder;
@@ -10,11 +11,14 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
- * Data for the product data sheet. The PDF itself is drawn in the visitor's browser
+ * Data for the product leaflet (PDF). The admin edits the texts at /admin/products/{id}/leaflet; a field the
+ * admin left alone comes from the product card. The PDF itself is drawn in the visitor's browser
  * (resources/js/datasheet.js), so the server only sends this JSON.
  */
 class ProductDatasheet
 {
+    public const LANGS = ['uz', 'ru', 'en'];
+
     /** Section => words found in factory spec names (English). The first match wins; the rest go to "printing". */
     private const SECTIONS = [
         'barcode' => ['barcode', 'bar code', 'extension character'],
@@ -30,9 +34,9 @@ class ProductDatasheet
     /** Factory terms we don't repeat: the factory's term depends on the production date. */
     private const SKIP = ['printer warranty', 'warranty'];
 
-    public static function data(Product $product): array
+    public static function data(Product $product, ?string $lang = null): array
     {
-        $lang = app()->getLocale();
+        $lang ??= app()->getLocale();
         $tr = fn ($model) => $model?->translations->firstWhere('lang', $lang) ?? $model?->translations->firstWhere('lang', 'uz');
         $t = $tr($product);
         $url = $product->category
@@ -45,31 +49,79 @@ class ProductDatasheet
             $photos = collect([Storage::disk('public')->url($product->photo)]);
         }
 
-        // Some English texts are only a list of section headings, not a description.
-        $description = trim(strip_tags((string) $t?->description));
+        $texts = self::texts($product, $lang);
 
         return [
             'model' => $product->model_number,
             'name' => $t?->name ?: $product->model_number,
             'category' => $tr($product->category)?->name,
-            'description' => str_starts_with($description, '•') ? '' : self::clean($description),
-            'features' => self::features($product, $tr),
+            'description' => $texts['description'],
+            'features' => array_values(array_filter(array_map('trim', explode("\n", $texts['features'])))),
             // Path only: the browser may read image pixels only from the same origin.
             'photos' => $photos->take(10)->map(fn ($u) => parse_url($u, PHP_URL_PATH))->all(),
             'logo' => '/images/xprinter-wordmark.webp',
-            'sections' => self::sections($product->specs ?? [], $lang),
+            'sections' => self::parseSpecs($texts['specs']),
             'url' => $url,
             'qr' => self::qr($url),
             'contacts' => array_values(array_filter([$settings->phone, $settings->email, $settings->telegram ? '@'.ltrim($settings->telegram, '@') : null])),
             'filename' => Str::of($product->model_number)->replaceMatches('/[^A-Za-z0-9\-]+/', '-')->trim('-').'-'.$lang.'.pdf',
             'labels' => [
-                'features' => __('datasheet.features'),
-                'specs' => __('datasheet.specs'),
-                'scan' => __('datasheet.scan'),
-                'platform' => __('datasheet.platform'),
-                'note' => __('datasheet.note', ['date' => now(PageViews::TIMEZONE)->format('d.m.Y')]),
+                'features' => __('datasheet.features', [], $lang),
+                'specs' => __('datasheet.specs', [], $lang),
+                'scan' => __('datasheet.scan', [], $lang),
+                'platform' => __('datasheet.platform', [], $lang),
+                'note' => __('datasheet.note', ['date' => now(PageViews::TIMEZONE)->format('d.m.Y')], $lang),
             ],
         ];
+    }
+
+    /**
+     * Leaflet texts as the admin edits them: features one per line; specs as "# Section" and "Name: value" lines.
+     *
+     * @return array{description: string, features: string, specs: string}
+     */
+    public static function texts(Product $product, string $lang, bool $auto = false): array
+    {
+        $tr = fn ($model) => $model?->translations->firstWhere('lang', $lang) ?? $model?->translations->firstWhere('lang', 'uz');
+
+        // Some English texts are only a list of section headings, not a description.
+        $description = trim(strip_tags(str_replace("\r\n", "\n", (string) $tr($product)?->description)));
+        $texts = [
+            'description' => str_starts_with($description, '•') ? '' : self::clean($description),
+            'features' => implode("\n", self::features($product, $tr)),
+            'specs' => collect(self::sections($product->specs ?? [], $lang))->map(fn ($s) => "# {$s['title']}\n"
+                .implode("\n", array_map(fn ($r) => str_replace("\n", ' ', "{$r[0]}: {$r[1]}"), $s['rows'])))->implode("\n\n"),
+        ];
+        if ($auto) {
+            return $texts;
+        }
+
+        $own = array_filter($product->leaflets->firstWhere('lang', $lang)?->only(ProductLeaflet::FIELDS) ?? []);
+
+        return array_map(self::clean(...), $own) + $texts;
+    }
+
+    /** @return array<int, array{title: string, rows: array<int, array{0: string, 1: string}>}> */
+    public static function specSections(Product $product, string $lang): array
+    {
+        return self::parseSpecs(self::texts($product, $lang)['specs']);
+    }
+
+    private static function parseSpecs(string $text): array
+    {
+        $sections = [];
+        foreach (array_filter(array_map('trim', explode("\n", $text))) as $line) {
+            if (str_starts_with($line, '#')) {
+                $sections[] = ['title' => trim($line, '# '), 'rows' => []];
+
+                continue;
+            }
+            $sections = $sections ?: [['title' => '', 'rows' => []]];
+            [$name, $value] = array_map('trim', explode(':', $line, 2)) + [1 => ''];
+            $sections[array_key_last($sections)]['rows'][] = [$name, $value];
+        }
+
+        return array_values(array_filter($sections, fn ($s) => $s['rows']));
     }
 
     /** @return string[] key parameters in the visitor's language, e.g. "Paper width: 80 mm" */
@@ -112,7 +164,7 @@ class ProductDatasheet
         }
 
         return collect(self::ORDER)->filter(fn ($s) => isset($groups[$s]))
-            ->map(fn ($s) => ['title' => __("datasheet.section_{$s}"), 'rows' => $groups[$s]])
+            ->map(fn ($s) => ['title' => __("datasheet.section_{$s}", [], $lang), 'rows' => $groups[$s]])
             ->values()->all();
     }
 
@@ -120,7 +172,7 @@ class ProductDatasheet
     private static function label(string $key, string $lang): string
     {
         $slug = Str::slug(str_replace('.', ' ', $key), '_');
-        $terms = $lang === 'en' ? [] : __('datasheet.terms');
+        $terms = $lang === 'en' ? [] : __('datasheet.terms', [], $lang);
 
         return $terms[$slug] ?? self::clean($key);
     }

@@ -50,7 +50,7 @@ class ProductDatasheetTest extends TestCase
         $url = route('products.show', ['category' => 'receipt', 'slug' => $product->slug]);
 
         $this->get($url)->assertOk()->assertSee('data-datasheet=', false)
-            ->assertSeeInOrder(['href="#lead"', 'id="tab-offers"', 'id="tab-specs"', 'id="tab-files"', '250 mm/s', __('front.files_empty', [], 'uz')], false)
+            ->assertSeeInOrder(['href="#lead"', 'lang=ru', 'id="tab-offers"', 'id="tab-specs"', 'id="tab-files"', 'Chop etish', '250 mm/s', __('front.files_empty', [], 'uz')], false)
             ->assertDontSee('Printer Warranty')->assertDontSee(__('product.ask_price'));
 
         foreach ([$url, route('support.drivers.show', $product->slug), route('support.drivers.index'), route('support.index')] as $page) {
@@ -63,5 +63,36 @@ class ProductDatasheetTest extends TestCase
         $company->addresses()->create(['name' => 'Ofis', 'city_id' => $city->id]);
         $company->companyProducts()->create(['product_id' => $product->id, 'is_available' => true]);
         $this->get($url)->assertOk()->assertSeeInOrder(['href="#offers"', 'id="offers"', __('front.territory', [], 'uz'), $company->displayName(), $company->fresh()->cityLabels()[0]], false);
+    }
+
+    public function test_admin_prepares_leaflet_texts_and_the_pdf_uses_them_in_the_chosen_language(): void
+    {
+        $product = $this->makeProduct(['specs' => ['Print width' => '72mm']]);
+        $product->translations()->updateOrCreate(['lang' => 'ru'], ['name' => 'Принтер', 'description' => 'Описание']);
+        $form = route('admin.products.leaflet.edit', $product);
+        $pdf = fn (string $lang) => $this->getJson(route('products.datasheet', ['category' => 'receipt', 'slug' => $product->slug, 'lang' => $lang]))->assertOk()->json();
+
+        $this->actingAs($this->makeOwnerWithCompany())->get($form)->assertForbidden();
+        $this->actingAs($this->makeAdmin())->get($form)->assertOk()->assertSee("# Печать\nШирина печати: 72mm", false)->assertSee('Описание');
+
+        // Russian features are written by hand; the untouched fields keep following the product card.
+        $data = ['description_ru' => 'Описание', 'features_ru' => "Быстрая печать\r\n\r\nАвтообрезчик", 'specs_ru' => "# Печать\r\nШирина печати: 72mm",
+            'specs_en' => "Interface: USB: type B\n# Power\nInput: 24 V"];
+        $this->put(route('admin.products.leaflet.update', $product), $data)->assertSessionHasNoErrors()->assertRedirect($form);
+        $this->assertSame(['en', 'ru'], $product->leaflets()->orderBy('lang')->pluck('lang')->all());
+        $product->translations()->where('lang', 'ru')->update(['description' => 'Новое описание']);
+
+        $ru = $pdf('ru');
+        $this->assertSame(['Быстрая печать', 'Автообрезчик'], $ru['features']);
+        $this->assertSame('Новое описание', $ru['description']);
+        $this->assertStringEndsWith('-ru.pdf', $ru['filename']);
+        $this->assertSame(__('datasheet.scan', [], 'ru'), $ru['labels']['scan']);
+        $this->assertSame([['title' => '', 'rows' => [['Interface', 'USB: type B']]], ['title' => 'Power', 'rows' => [['Input', '24 V']]]], $pdf('en')['sections']);
+
+        // Cleared fields go back to the product card.
+        $this->put(route('admin.products.leaflet.update', $product), [])->assertSessionHasNoErrors();
+        $this->assertSame(0, $product->leaflets()->count());
+        $this->put(route('admin.products.leaflet.update', $product), ['features_uz' => str_repeat('a', 1001)])->assertSessionHasErrors('features_uz');
+        $this->get(route('admin.products.index'))->assertOk()->assertSee($form);
     }
 }

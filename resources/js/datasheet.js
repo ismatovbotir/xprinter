@@ -1,6 +1,7 @@
 /*
  * Product data sheet: builds the PDF in the visitor's browser and downloads it.
- * <button data-datasheet="/…/datasheet" data-busy="…" data-error="…">
+ * <button data-datasheet="/…/datasheet?lang=uz" data-busy="…" data-error="…">; progress is shown in the
+ * [data-label] of the surrounding [data-datasheet-box], or in the button itself.
  * jsPDF and the fonts are loaded only on the first click.
  */
 const C = { blue: '#0066FF', deep: '#0040B8', cyan: '#00B6E8', ink: '#0A1B3D', soft: '#2C3E5C', muted: '#6B7B95', line: '#E3EBF5', bg: '#F4F8FE' };
@@ -8,8 +9,8 @@ const W = 210, H = 297, M = 14;
 
 document.querySelectorAll('[data-datasheet]').forEach((btn) => {
     btn.addEventListener('click', async () => {
-        const label = btn.querySelector('[data-label]') || btn;
-        const text = label.textContent;
+        const label = btn.closest('[data-datasheet-box]')?.querySelector('[data-label]') || btn;
+        const text = label.dataset.text ??= label.textContent;
         btn.disabled = true;
         label.textContent = btn.dataset.busy;
         try {
@@ -138,9 +139,9 @@ function specs(pdf, d) {
             const h = height(name, value);
             if (y + h + (i ? 0 : 6.4) > bottom) {
                 page();
-                heading(s.title);
+                heading(s.title || d.labels.specs);
             } else if (!i) {
-                heading(s.title);
+                heading(s.title || d.labels.specs);
             }
             pdf.setFillColor(C.bg);
             pdf.rect(M, y, key, h, 'F');

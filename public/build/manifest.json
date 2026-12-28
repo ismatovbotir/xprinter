@@ -1,6 +1,6 @@
 {
-  "_jspdf.es.min-HelNMI9j.js": {
-    "file": "assets/jspdf.es.min-HelNMI9j.js",
+  "_jspdf.es.min-DCrYZ7Fh.js": {
+    "file": "assets/jspdf.es.min-DCrYZ7Fh.js",
     "name": "jspdf.es.min",
     "isDynamicEntry": true,
     "imports": [
@@ -45,12 +45,12 @@
     "src": "node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2"
   },
   "node_modules/canvg/lib/index.es.js": {
-    "file": "assets/index.es-CZVXwfLG.js",
+    "file": "assets/index.es-CM91DacQ.js",
     "name": "index.es",
     "src": "node_modules/canvg/lib/index.es.js",
     "isDynamicEntry": true,
     "imports": [
-      "_jspdf.es.min-HelNMI9j.js",
+      "_jspdf.es.min-DCrYZ7Fh.js",
       "resources/js/datasheet.js"
     ]
   },
@@ -67,7 +67,7 @@
     "isDynamicEntry": true
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-CvMHVkEW.css",
+    "file": "assets/admin-BxepYFP9.css",
     "src": "resources/css/admin.css",
     "isEntry": true,
     "name": "admin",
@@ -76,7 +76,7 @@
     ]
   },
   "resources/css/public.css": {
-    "file": "assets/public-BhaDOuek.css",
+    "file": "assets/public-BYguu0sK.css",
     "src": "resources/css/public.css",
     "isEntry": true,
     "name": "public",
@@ -99,12 +99,12 @@
     "isEntry": true
   },
   "resources/js/datasheet.js": {
-    "file": "assets/datasheet-dNehAABY.js",
+    "file": "assets/datasheet-BUJk_jXA.js",
     "name": "datasheet",
     "src": "resources/js/datasheet.js",
     "isEntry": true,
     "dynamicImports": [
-      "_jspdf.es.min-HelNMI9j.js"
+      "_jspdf.es.min-DCrYZ7Fh.js"
     ],
     "assets": [
       "assets/Manrope-Regular-Df-xhPHa.ttf",
