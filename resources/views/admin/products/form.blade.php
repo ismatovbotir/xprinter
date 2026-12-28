@@ -17,6 +17,6 @@
   </div>
 </div>
 
-<livewire:admin.product-form :product="$product ?? null" />
+<livewire:admin.product-form :product="$product ?? null" :category-id="(string) (request()->integer('category') ?: '')" />
 
 @endsection

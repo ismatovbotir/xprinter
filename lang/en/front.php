@@ -65,4 +65,7 @@ return [
     'why_regions_text' => 'The request goes to every dealer in your region; the first to respond calls you.',
     'why_warranty_title' => 'Warranty and service',
     'why_warranty_text' => 'The factory warranty counts from the production date. Repairs at the network\'s service centers.',
+    'parts_tag' => '// For your printer',
+    'parts_title' => 'Accessories and spare parts',
+    'parts_home_sub' => 'Cutter, label peeler, print head and more. If a part is not in the catalog, send a request to dealers.',
 ];

@@ -97,20 +97,20 @@
           </a>
 
           @php $activeRootId = $activeCategory?->parent_id ?? $activeCategory?->id; @endphp
-          @foreach($categories->where('products_count', '>', 0) as $cat)
+          @foreach($categories->filter(fn ($c) => $c->products_count > 0 || $c->isPart()) as $cat)
           <a href="{{ route('catalog.category', $cat->slug) }}"
              class="cat-filter-link {{ $activeCategory?->id === $cat->id ? 'active' : '' }}"
              @if($activeCategory?->id === $cat->id) aria-current="page" @endif>
             {{ $cat->name($locale) }}
-            <span class="count">{{ $cat->products_count }}</span>
+            @if($cat->products_count)<span class="count">{{ $cat->products_count }}</span>@endif
           </a>
             @if($activeRootId === $cat->id)
-              @foreach($cat->children->where('products_count', '>', 0) as $child)
+              @foreach($cat->children->filter(fn ($c) => $c->products_count > 0 || $cat->isPart()) as $child)
               <a href="{{ route('catalog.category', $child->slug) }}"
                  class="cat-filter-link cat-filter-sub {{ $activeCategory?->id === $child->id ? 'active' : '' }}"
                  @if($activeCategory?->id === $child->id) aria-current="page" @endif>
                 {{ $child->name($locale) }}
-                <span class="count">{{ $child->products_count }}</span>
+                @if($child->products_count)<span class="count">{{ $child->products_count }}</span>@endif
               </a>
               @endforeach
             @endif

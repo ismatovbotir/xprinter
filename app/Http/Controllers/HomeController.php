@@ -20,7 +20,9 @@ class HomeController extends Controller
     {
         $banners = Banner::active()->get();
 
-        $categories = Category::tree()->where('products_count', '>', 0)->values();
+        // Spare parts and accessories have a block of their own, visible even before parts are added.
+        [$partRoots, $categories] = Category::tree()->partition(fn (Category $c) => in_array($c->slug, Category::PART_ROOTS, true));
+        $categories = $categories->where('products_count', '>', 0)->values();
 
         $featured = Cache::remember('home.featured', 600, function () {
             $candidates = Product::printers()->with(['translations', 'category.translations'])->sellingFirst()->latest()->limit(24)->get();
@@ -48,7 +50,7 @@ class HomeController extends Controller
         $regionsCount = Region::count();
         $categoryPhotos = $this->categoryPhotos($categories);
 
-        return view('welcome', compact('banners', 'categories', 'featured', 'content', 'heroSlides', 'slidePrices', 'scenarioModels',
+        return view('welcome', compact('banners', 'categories', 'partRoots', 'featured', 'content', 'heroSlides', 'slidePrices', 'scenarioModels',
             'priceSummaries', 'onSale', 'dealers', 'dealersCount', 'regions', 'regionsCount', 'categoryPhotos'));
     }
 

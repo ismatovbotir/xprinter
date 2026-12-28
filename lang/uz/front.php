@@ -65,4 +65,7 @@ return [
     'why_regions_text' => 'So\'rov hududingizdagi barcha dilerlarga boradi, birinchi javob bergani qo\'ng\'iroq qiladi.',
     'why_warranty_title' => 'Kafolat va servis',
     'why_warranty_text' => 'Zavod kafolati ishlab chiqarilgan sanadan hisoblanadi. Ta\'mir: tarmoqdagi servis markazlarida.',
+    'parts_tag' => '// Printer uchun',
+    'parts_title' => 'Qo\'shimcha qurilmalar va ehtiyot qismlar',
+    'parts_home_sub' => 'Kesgich, etiketka ajratgich, termogolovka va boshqalar. Kerakli qism katalogda bo\'lmasa, dilerlarga so\'rov yuboring.',
 ];

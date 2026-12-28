@@ -86,4 +86,24 @@ class PartsAndUnitsTest extends TestCase
         $row = collect($this->getJson(route('feed.catalog'))->json('products'))->firstWhere('slug', $part->slug);
         $this->assertSame(['pcs' => 1], $row['units']);
     }
+
+    public function test_parts_are_easy_to_find_before_and_after_they_are_added(): void
+    {
+        $cutters = Category::where('slug', 'addon-cutter')->sole();
+        $this->get(route('home'))->assertOk()->assertSee(__('front.parts_title'))->assertSee(route('catalog.category', 'spare-print-heads'));
+        $this->get(route('catalog'))->assertOk()->assertSee(route('catalog.category', 'accessories'));
+
+        $this->actingAs($this->makeAdmin());
+        $add = route('admin.products.create', ['category' => $cutters->id]);
+        $this->get(route('admin.dashboard'))->assertSee(route('admin.parts.index'));
+        $this->get(route('admin.parts.index'))->assertOk()->assertSee($add)->assertSee("Hali qo'shilmagan", false);
+        $this->get($add)->assertOk()->assertSee('Mos keladigan printerlar');   // category already chosen
+
+        $part = $this->part();
+        $this->get(route('admin.parts.index'))->assertSee('CUTTER-1')->assertSee('Belgilanmagan');
+        $part->fits()->attach($this->makeProduct(['model_number' => 'XP-FIT', 'slug' => 'xp-fit']));
+        $this->get(route('admin.parts.index'))->assertSee('XP-FIT')->assertDontSee('Belgilanmagan');
+
+        $this->actingAs($this->makeUser('owner', $this->makeCompany()))->get(route('admin.parts.index'))->assertForbidden();
+    }
 }

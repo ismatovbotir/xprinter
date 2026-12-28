@@ -156,6 +156,31 @@
     </div>
 </section>
 
+{{-- ═══════════════ ACCESSORIES AND SPARE PARTS (shown even while empty: buyers can send a request) ═══════════════ --}}
+@if($partRoots->isNotEmpty())
+<section class="section" id="parts">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-tag">{{ __('front.parts_tag') }}</div>
+            <h2 class="section-title">{{ __('front.parts_title') }}</h2>
+            <div class="section-sub">{{ __('front.parts_home_sub') }}</div>
+        </div>
+        <div class="grid gap-3 sm:gap-4 md:grid-cols-2">
+            @foreach($partRoots as $root)
+            <div class="rounded-2xl bg-linear-to-br from-bg-blue to-[#C4DBFA] p-5 sm:p-6">
+                <h3 class="m-0 text-xl font-bold tracking-tight sm:text-2xl"><a href="{{ route('catalog.category', $root->slug) }}" class="text-ink no-underline hover:text-blue">{{ $root->name($locale) }} →</a></h3>
+                <ul class="mb-0 mt-4 flex list-none flex-wrap gap-2 p-0">
+                    @foreach($root->children as $child)
+                    <li><a href="{{ route('catalog.category', $child->slug) }}" class="inline-block rounded-full bg-surface px-4 py-2 text-[13px] font-semibold text-ink no-underline hover:text-blue">{{ $child->name($locale) }}@if($child->products_count) <span class="text-muted">{{ $child->products_count }}</span>@endif</a></li>
+                    @endforeach
+                </ul>
+            </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
 {{-- ═══════════════ POPULAR PRODUCTS ═══════════════ --}}
 @if($featured->isNotEmpty())
 <section class="section section-soft">
