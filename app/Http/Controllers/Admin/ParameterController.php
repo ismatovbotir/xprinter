@@ -39,9 +39,10 @@ class ParameterController extends Controller
             'type'          => 'nullable|in:' . implode(',', Parameter::TYPES),
             'category_ids'  => 'nullable|array',
             'category_ids.*'=> 'exists:categories,id',
-        ]);
+        ] + Parameter::pictureRules());
 
         $parameter = Parameter::create(['type' => $request->input('type', 'string'), 'is_tag' => $request->boolean('is_tag')]);
+        $parameter->savePicture($request);
 
         foreach (['uz', 'ru', 'en'] as $lang) {
             $parameter->translations()->create([
@@ -85,7 +86,7 @@ class ParameterController extends Controller
             'name_ru'       => 'required|string|max:255',
             'name_en'       => 'required|string|max:255',
             'type'          => 'nullable|in:' . implode(',', Parameter::TYPES),
-        ]);
+        ] + Parameter::pictureRules());
 
         foreach (['uz', 'ru', 'en'] as $lang) {
             $parameter->translations()->updateOrCreate(
@@ -94,7 +95,11 @@ class ParameterController extends Controller
             );
         }
 
-        $parameter->update(['is_tag' => $request->boolean('is_tag')]);
+        // The quick edit on the category page has neither the tag nor the picture: both stay as they are.
+        if ($request->has('is_tag')) {
+            $parameter->update(['is_tag' => $request->boolean('is_tag')]);
+        }
+        $parameter->savePicture($request);
 
         if ($request->filled('type')) {
             $parameter->update(['type' => $request->type]);

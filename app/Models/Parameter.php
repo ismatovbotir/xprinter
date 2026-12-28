@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPicture;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,10 +10,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Parameter extends Model
 {
+    use HasPicture;
+
     public const TYPES = ['string', 'integer', 'boolean'];
 
     /** is_tag: a dealer may tick several values or none (color); otherwise a dealer option is one of the list. */
-    protected $fillable = ['type', 'is_tag'];
+    protected $fillable = ['type', 'is_tag', 'icon', 'image'];
 
     protected $casts = ['is_tag' => 'boolean'];
 

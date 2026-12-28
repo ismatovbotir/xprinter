@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPicture;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -21,10 +22,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 class Category extends Model
 {
+    use HasPicture;
+
     /** Root categories (and their subcategories) with things for printers, not printers. Slugs can't be edited in the panel. */
     public const PART_ROOTS = ['accessories', 'spare-parts'];
 
-    protected $fillable = ['slug', 'parent_id', 'sort_order'];
+    protected $fillable = ['slug', 'parent_id', 'sort_order', 'icon', 'image'];
 
     public function isPart(): bool
     {

@@ -92,7 +92,7 @@ class CatalogController extends Controller
      * Checkboxes of a section: its yes/no parameters (linerless, auto-cutter). One that every model
      * or no model here has would not narrow the list, so it is left out unless it is ticked.
      *
-     * @return Collection<int, array{id: int, name: string, value: int, count: int, active: bool}>
+     * @return Collection<int, array{id: int, parameter: Parameter, name: string, value: int, count: int, active: bool}>
      */
     private function features(Request $request, Category $category): Collection
     {
@@ -105,7 +105,7 @@ class CatalogController extends Controller
                 $yes = $p->yesValueId();
 
                 return [
-                    'id' => $p->id, 'name' => $p->name(), 'value' => (int) $yes,
+                    'id' => $p->id, 'parameter' => $p, 'name' => $p->name(), 'value' => (int) $yes,
                     'count' => $yes ? $here()->whereHas('parameterValues', fn ($q) => $q->whereKey($yes))->count() : 0,
                     'active' => in_array((string) $p->id, array_map('strval', $ticked), true),
                 ];

@@ -209,7 +209,7 @@
         <dl>
         @foreach($specRows as $row)
         <div class="prod-param-row">
-          <dt class="prod-param-key">{{ $tr($row['parameter']) ?? '#' . $row['parameter']?->id }}</dt>
+          <dt class="prod-param-key"><x-picture :of="$row['parameter']" class="mr-2 inline-block size-4 align-[-3px] text-blue" />{{ $tr($row['parameter']) ?? '#' . $row['parameter']?->id }}</dt>
           <dd class="prod-param-val">
             @foreach($row['values'] as $val)
             <span class="prod-param-tag">{{ $tr($val) ?? '—' }}</span>
@@ -229,7 +229,7 @@
         <dl>
         @foreach($variantRows as $row)
         <div class="prod-param-row">
-          <dt class="prod-param-key">{{ $tr($row['parameter']) ?? '#' . $row['parameter']?->id }}</dt>
+          <dt class="prod-param-key"><x-picture :of="$row['parameter']" class="mr-2 inline-block size-4 align-[-3px] text-blue" />{{ $tr($row['parameter']) ?? '#' . $row['parameter']?->id }}</dt>
           <dd class="prod-param-val">
             <ul class="prod-variant-list">
               @foreach($row['values'] as $val)

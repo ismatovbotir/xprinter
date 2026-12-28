@@ -16,7 +16,7 @@
 
 <div class="card">
   <div style="padding:24px">
-    <form method="POST" action="{{ isset($parameter) ? route('admin.parameters.update', $parameter) : route('admin.parameters.store') }}">
+    <form method="POST" action="{{ isset($parameter) ? route('admin.parameters.update', $parameter) : route('admin.parameters.store') }}" enctype="multipart/form-data">
       @csrf
       @if(isset($parameter)) @method('PUT') @endif
 
@@ -33,6 +33,7 @@
       </div>
 
       <label class="mb-5 flex cursor-pointer items-start gap-2.5 text-sm text-ink">
+        <input type="hidden" name="is_tag" value="0">
         <input type="checkbox" name="is_tag" value="1" class="mt-0.5 size-4 accent-blue" @checked(old('is_tag', ($parameter ?? null)?->is_tag))>
         <span>Teg (masalan, rang)<span class="mt-0.5 block text-xs text-muted">Diler bitta mahsulotda bir nechta qiymatni belgilaydi yoki bo'sh qoldiradi. Kategoriyada "diler tanlaydi" yoqilgan bo'lsa ishlaydi.</span></span>
       </label>
@@ -60,6 +61,8 @@
           @error('name_en') <div class="form-error">{{ $message }}</div> @enderror
         </div>
       </div>
+
+      @include('admin._picture-picker', ['model' => $parameter ?? null, 'hint' => 'Mahsulot sahifasida va katalog filtrida parametr nomi yonida chiqadi. Rasm yuklansa, ikonka o\'rniga ko\'rsatiladi.'])
 
       <div class="form-actions" style="margin-top:24px">
         <button type="submit" class="btn btn-primary">

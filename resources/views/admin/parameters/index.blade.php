@@ -45,6 +45,7 @@
         @forelse($parameters as $parameter)
         <tr>
           <td style="font-weight:600;color:var(--ink)">
+            <x-picture :of="$parameter" class="mr-1.5 inline-block size-[18px] align-[-4px] text-blue" />
             {{ $parameter->translations->firstWhere('lang','uz')?->name ?? '—' }}
           </td>
           <td style="color:var(--ink-soft)">

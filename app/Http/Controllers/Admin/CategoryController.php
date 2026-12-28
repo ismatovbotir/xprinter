@@ -66,7 +66,7 @@ class CategoryController extends Controller
             'name_uz' => 'required|string|max:255',
             'name_ru' => 'required|string|max:255',
             'name_en' => 'required|string|max:255',
-        ] + $this->treeRules());
+        ] + $this->treeRules() + Category::pictureRules());
 
         $slug = $this->generateUniqueSlug($request->name_en, 'categories');
         $category = Category::create([
@@ -74,6 +74,8 @@ class CategoryController extends Controller
             'parent_id'  => $request->integer('parent_id') ?: null,
             'sort_order' => $request->integer('sort_order'),
         ]);
+
+        $category->savePicture($request);
 
         // A new subcategory starts with its parent's filter parameters.
         if ($category->parent) {
@@ -109,13 +111,14 @@ class CategoryController extends Controller
             'name_uz' => 'required|string|max:255',
             'name_ru' => 'required|string|max:255',
             'name_en' => 'required|string|max:255',
-        ] + $this->treeRules($category));
+        ] + $this->treeRules($category) + Category::pictureRules());
 
         // A category that has children stays a root.
         $category->update([
             'parent_id'  => $category->children()->exists() ? null : ($request->integer('parent_id') ?: null),
             'sort_order' => $request->integer('sort_order'),
         ]);
+        $category->savePicture($request);
 
         foreach (['uz', 'ru', 'en'] as $lang) {
             $category->translations()->updateOrCreate(

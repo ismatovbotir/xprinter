@@ -91,7 +91,7 @@
           @foreach($features as $feature)
           <label class="cat-sort-option {{ $feature['active'] ? 'active' : '' }}">
             <input type="checkbox" name="has[]" value="{{ $feature['id'] }}" @checked($feature['active']) onchange="this.form.submit()">
-            {{ $feature['name'] }}
+            <x-picture :of="$feature['parameter']" class="size-4 shrink-0" />{{ $feature['name'] }}
             <span class="ml-auto font-mono text-xs text-muted">{{ $feature['count'] }}</span>
           </label>
           @endforeach
@@ -124,7 +124,7 @@
           <a href="{{ route('catalog.category', $cat->slug) }}"
              class="cat-filter-link {{ $activeCategory?->id === $cat->id ? 'active' : '' }}"
              @if($activeCategory?->id === $cat->id) aria-current="page" @endif>
-            {{ $cat->name($locale) }}
+            <x-picture :of="$cat" icon-first class="mr-1.5 inline-block size-4 align-[-3px]" />{{ $cat->name($locale) }}
             @if($cat->products_count)<span class="count">{{ $cat->products_count }}</span>@endif
           </a>
             @if($activeRootId === $cat->id)
@@ -132,7 +132,7 @@
               <a href="{{ route('catalog.category', $child->slug) }}"
                  class="cat-filter-link cat-filter-sub {{ $activeCategory?->id === $child->id ? 'active' : '' }}"
                  @if($activeCategory?->id === $child->id) aria-current="page" @endif>
-                {{ $child->name($locale) }}
+                <x-picture :of="$child" icon-first class="mr-1.5 inline-block size-4 align-[-3px]" />{{ $child->name($locale) }}
                 @if($child->products_count)<span class="count">{{ $child->products_count }}</span>@endif
               </a>
               @endforeach

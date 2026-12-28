@@ -21,7 +21,7 @@
 {{-- Main info --}}
 <div class="card" style="margin-bottom:20px">
   <div style="padding:24px">
-    <form method="POST" action="{{ isset($category) ? route('admin.categories.update', $category) : route('admin.categories.store') }}">
+    <form method="POST" action="{{ isset($category) ? route('admin.categories.update', $category) : route('admin.categories.store') }}" enctype="multipart/form-data">
       @csrf
       @if(isset($category)) @method('PUT') @endif
 
@@ -89,6 +89,8 @@
         </div>
       </div>
 
+      @include('admin._picture-picker', ['model' => $category ?? null, 'hint' => 'Ikonka katalog menyusida chiqadi. Rasm bosh sahifadagi katta blokda ko\'rsatiladi; rasm bo\'lmasa, u yerda mahsulotlar fotosi turadi.'])
+
       <div class="form-actions" style="margin-top:24px">
         <button type="submit" class="btn btn-primary">
           <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
@@ -129,6 +131,7 @@
         <tr>
           <td>
             <div style="display:flex;align-items:center;gap:8px">
+              <x-picture :of="$param" class="size-4 shrink-0 text-blue" />
               <div style="font-weight:600;font-size:13px">
                 {{ $param->translations->firstWhere('lang','uz')?->name ?? '—' }}
               </div>

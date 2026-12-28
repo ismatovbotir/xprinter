@@ -50,6 +50,7 @@
           </td>
           <td style="font-weight:{{ $category->parent_id ? 500 : 700 }};color:var(--ink);{{ $category->parent_id ? 'padding-left:32px' : '' }}">
             @if($category->parent_id)<span style="color:var(--faint)">↳</span>@endif
+            <x-picture :of="$category" icon-first class="mr-1.5 inline-block size-[18px] align-[-4px] text-blue" />
             {{ $category->translations->firstWhere('lang','uz')?->name ?? '—' }}
           </td>
           <td style="color:var(--ink-soft)">

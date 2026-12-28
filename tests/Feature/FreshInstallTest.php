@@ -46,6 +46,9 @@ class FreshInstallTest extends TestCase
         $extra = Product::where('slug', 'xp-q304f')->sole();
         $extra->parameterValues()->attach($linerless->yesValueId());
 
+        $this->assertSame('receipt', Category::where('slug', 'receipt-printers')->value('icon'));
+        $this->assertSame(0, Parameter::whereNull('icon')->count());
+
         $units = ProductUnit::count();
         $this->seed();
         $this->assertSame($units, ProductUnit::count());

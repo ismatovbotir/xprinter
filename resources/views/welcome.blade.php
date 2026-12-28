@@ -145,10 +145,14 @@
                     <span class="hidden size-9 shrink-0 place-items-center rounded-full bg-surface text-blue transition-colors group-hover:bg-blue group-hover:text-white sm:grid" aria-hidden="true">→</span>
                 </span>
                 <span class="mt-4 flex flex-1 items-end justify-center gap-1 {{ $large ? 'h-40 sm:h-52' : 'h-28 sm:h-36' }}" aria-hidden="true">
+                    @if($cat->image)
+                    <img src="{{ $cat->imageUrl() }}" alt="" loading="lazy" decoding="async" class="h-full min-w-0 max-w-full object-contain object-bottom mix-blend-multiply">
+                    @else
                     @foreach(array_slice($categoryPhotos[$cat->id] ?? [], 0, $large ? 4 : 2) as $photo)
                     <img src="{{ $photo }}" alt="" width="240" height="240" loading="lazy" decoding="async"
                          class="h-full min-w-0 object-contain object-bottom mix-blend-multiply {{ $large ? 'w-1/4' : 'w-1/2' }}">
                     @endforeach
+                    @endif
                 </span>
             </a>
             @endforeach
@@ -171,7 +175,7 @@
                 <h3 class="m-0 text-xl font-bold tracking-tight sm:text-2xl"><a href="{{ route('catalog.category', $root->slug) }}" class="text-ink no-underline hover:text-blue">{{ $root->name($locale) }} →</a></h3>
                 <ul class="mb-0 mt-4 flex list-none flex-wrap gap-2 p-0">
                     @foreach($root->children as $child)
-                    <li><a href="{{ route('catalog.category', $child->slug) }}" class="inline-block rounded-full bg-surface px-4 py-2 text-[13px] font-semibold text-ink no-underline hover:text-blue">{{ $child->name($locale) }}@if($child->products_count) <span class="text-muted">{{ $child->products_count }}</span>@endif</a></li>
+                    <li><a href="{{ route('catalog.category', $child->slug) }}" class="inline-block rounded-full bg-surface px-4 py-2 text-[13px] font-semibold text-ink no-underline hover:text-blue"><x-picture :of="$child" icon-first class="mr-1.5 inline-block size-4 align-[-3px] text-blue" />{{ $child->name($locale) }}@if($child->products_count) <span class="text-muted">{{ $child->products_count }}</span>@endif</a></li>
                     @endforeach
                 </ul>
             </div>
