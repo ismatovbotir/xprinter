@@ -59,6 +59,51 @@ class PartsAndUnitsTest extends TestCase
         $this->assertSame(['box'], $part->units()->pluck('unit')->all());
     }
 
+    public function test_admin_chooses_the_parts_on_the_printer_page(): void
+    {
+        $printer = $this->makeProduct();
+        $other = $this->makeProduct();
+        $cutter = $this->part();
+        $board = $this->part('spare-boards', 'BOARD-1');
+        $board->update(['is_published' => false]);
+        $printer->fittingParts()->attach([$cutter->id]);
+        foreach (['uz', 'ru', 'en'] as $lang) {
+            $printer->translations()->updateOrCreate(['lang' => $lang], ['name' => 'P']);
+        }
+        for ($i = 0; $i < ProductForm::MIN_PHOTOS; $i++) {
+            $printer->photos()->create(['path' => "products/p{$i}.png", 'sort_order' => $i]);
+        }
+
+        $form = Livewire::actingAs($this->makeAdmin())->test(ProductForm::class, ['product' => $printer])
+            ->assertSet('parts', [(string) $cutter->id])
+            ->assertSeeInOrder(["Qo'shimcha qurilmalar: Kesgich (cutter)", 'CUTTER-1', 'Ehtiyot qismlar: Platalar', 'BOARD-1', '(qoralama)'])
+            ->set('parts', [(string) $board->id, (string) $other->id]);   // a printer is not a part
+
+        // Added meanwhile on the part's own page: saving the printer must not undo it.
+        $late = $this->part('addon-peeler', 'PEEL-9');
+        $late->fits()->attach($printer);
+        $form->call('save')->assertHasNoErrors();
+        $this->assertEqualsCanonicalizing([$board->id, $late->id], $printer->fittingParts()->pluck('products.id')->all());
+
+        // "Refresh the list" shows such a part ticked, and it can be removed like the others.
+        $form = Livewire::test(ProductForm::class, ['product' => $printer]);
+        $cutter->fits()->attach($printer);
+        $form->call('refreshParts')->assertSet('parts', fn ($ids) => in_array((string) $cutter->id, $ids, true) && count($ids) === 3)
+            ->set('parts', [])->call('save')->assertHasNoErrors();
+        $this->assertSame(0, $printer->fittingParts()->count());
+    }
+
+    public function test_a_part_has_no_parts_tab_and_starts_with_the_chosen_printer(): void
+    {
+        $printer = $this->makeProduct();
+        $root = Category::where('slug', 'spare-parts')->value('id');
+
+        $this->actingAs($this->makeAdmin())->get(route('admin.products.create'))->assertOk()->assertSee("Ehtiyot va qo'shimcha qismlar", false)->assertSee("hali qismlar yo'q", false);
+        $this->get(route('admin.products.create', ['category' => $root, 'printer' => $printer->id]))->assertOk()
+            ->assertSee('Mos keladigan printerlar')->assertDontSee("Ehtiyot va qo'shimcha qismlar", false)
+            ->assertSee('&quot;fits&quot;:[[&quot;'.$printer->id.'&quot;]', false);
+    }
+
     public function test_printers_still_need_four_photos(): void
     {
         Livewire::actingAs($this->makeAdmin())->test(ProductForm::class)

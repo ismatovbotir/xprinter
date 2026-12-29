@@ -74,6 +74,13 @@ class ProductForm extends Component
     /** @var array<int, string|int> printers this spare part or accessory fits */
     public array $fits = [];
 
+    /** @var array<int, string|int> spare parts and accessories that fit this printer */
+    public array $parts = [];
+
+    /** @var array<int, string> links the form was opened with: only the changes are saved */
+    #[Locked]
+    public array $linkedParts = [];
+
     // Photos — at least MIN_PHOTOS required between existing + newly uploaded
     /** @var array<int,\Livewire\Features\SupportFileUploads\TemporaryUploadedFile> */
     public array $newPhotos = [];
@@ -121,8 +128,24 @@ class ProductForm extends Component
             }
             $this->fits = $product->fits()->pluck('products.id')->map(fn ($id) => (string) $id)->all();
 
+            $this->parts = $this->linkedParts = $this->savedParts();
+
             $this->selectedValues = $product->parameterValues->pluck('id')->map(fn($id) => (string)$id)->toArray();
         }
+    }
+
+    /** @return array<int, string> */
+    private function savedParts(): array
+    {
+        return Product::find($this->productId)?->fittingParts()->pluck('products.id')->map(fn ($id) => (string) $id)->all() ?? [];
+    }
+
+    /** A part was added in another browser tab: show it, and tick it if it already fits this printer. */
+    public function refreshParts(): void
+    {
+        $new = array_diff($this->savedParts(), $this->linkedParts);
+        $this->parts = array_values(array_unique([...array_map('strval', $this->parts), ...$new]));
+        $this->linkedParts = [...$this->linkedParts, ...array_values($new)];
     }
 
     public function updatedModelNumber(): void
@@ -238,6 +261,8 @@ class ProductForm extends Component
             'units.pallet'   => ['nullable', 'integer', 'min:2', 'max:1000000', ...(filled($this->units['box'] ?? null) ? ['gt:units.box'] : [])],
             'fits'           => ['array', 'max:1000'],
             'fits.*'         => ['integer'],
+            'parts'          => ['array', 'max:1000'],
+            'parts.*'        => ['integer'],
         ], [
             'units.pallet.gt' => "Paletda qutidagidan ko'p dona bo'lishi kerak.",
             'units.*'         => "2 yoki undan katta butun son kiriting.",
@@ -301,6 +326,11 @@ class ProductForm extends Component
         }
 
         $product->fits()->sync($this->isPart() ? Product::printers()->whereIn('id', array_map('intval', $this->fits))->pluck('id')->all() : []);
+
+        // The other side of the same link, set on the printer's page. A part has no parts of its own.
+        $parts = $this->isPart() ? [] : array_map('intval', $this->parts);
+        $product->fittingParts()->detach($this->isPart() ? null : array_diff(array_map('intval', $this->linkedParts), $parts));
+        $product->fittingParts()->syncWithoutDetaching(Product::parts()->whereIn('id', $parts)->pluck('id')->all());
 
         // Sync parameter values
         ProductParameterValue::where('product_id', $product->id)->delete();
@@ -393,6 +423,18 @@ class ProductForm extends Component
     public function printerGroups()
     {
         return Product::printerGroups(publishedOnly: false);
+    }
+
+    /** Accessories, then spare parts, by section: "Ehtiyot qismlar: Platalar" => [id => "model, name"]. */
+    #[Computed]
+    public function partGroups()
+    {
+        return Product::parts()->with(['translations', 'category.translations', 'category.parent.translations'])->orderBy('model_number')->get()
+            ->groupBy(fn (Product $p) => ($p->category->parent ? $p->category->parent->name('uz').': ' : '').$p->category->name('uz'))
+            ->sortBy(fn ($group) => [$group->first()->category->parent?->slug ?? $group->first()->category->slug, $group->first()->category->sort_order])
+            ->map(fn ($group) => $group->mapWithKeys(fn (Product $p) => [$p->id => $p->model_number
+                .(($name = $p->translations->firstWhere('lang', 'uz')?->name) && $name !== $p->model_number ? ", {$name}" : '')
+                .($p->is_published ? '' : ' (qoralama)')]));
     }
 
     #[Computed]

@@ -1,13 +1,15 @@
 <div>
 {{-- ═══ Tab navigation ═══ --}}
-<div style="display:flex;gap:4px;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:20px;width:fit-content">
-    @foreach(['basic' => 'Asosiy', 'content' => 'Kontent', 'parameters' => 'Parametrlar', 'photo' => 'Foto'] as $tab => $label)
+<div style="display:flex;gap:4px;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:20px;width:fit-content;max-width:100%;flex-wrap:wrap">
+    @foreach(['basic' => 'Asosiy', 'content' => 'Kontent', 'parameters' => 'Parametrlar', 'photo' => 'Foto', ...($this->isPart ? [] : ['parts' => "Ehtiyot va qo'shimcha qismlar"])] as $tab => $label)
     <button type="button" wire:click="setTab('{{ $tab }}')"
             style="padding:7px 18px;border-radius:9px;border:none;cursor:pointer;font-family:'Manrope',sans-serif;font-size:13px;font-weight:600;transition:all 0.15s;
                    {{ $activeTab === $tab ? 'background:var(--surface);color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,0.08)' : 'background:transparent;color:var(--muted)' }}">
         {{ $label }}
         @if($tab === 'parameters' && $this->parameters->count())
         <span style="font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--blue-soft);color:var(--blue);padding:1px 6px;border-radius:10px;margin-left:4px">{{ $this->parameters->count() }}</span>
+        @elseif($tab === 'parts' && count($parts))
+        <span class="ml-1 rounded-full bg-blue-soft px-1.5 py-px font-mono text-[10px] text-blue">{{ count($parts) }}</span>
         @endif
     </button>
     @endforeach
@@ -308,6 +310,33 @@
             </div>
         </div>
     </div>
+
+    {{-- ═══ TAB: Spare parts and accessories of a printer ═══ --}}
+    @unless($this->isPart)
+    <div @class(['hidden' => $activeTab !== 'parts'])>
+        <div class="card">
+            <div class="card-header flex-wrap">
+                <div class="card-title">Ehtiyot va qo'shimcha qismlar</div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" wire:click="refreshParts" class="btn btn-ghost">Ro'yxatni yangilash</button>
+                    @foreach(['accessories' => "+ Qo'shimcha qurilma", 'spare-parts' => '+ Ehtiyot qism'] as $root => $label)
+                    @if($rootId = $this->categories->firstWhere('slug', $root)?->id)
+                    <a href="{{ route('admin.products.create', array_filter(['category' => $rootId, 'printer' => $productId])) }}" target="_blank" rel="noopener" class="btn btn-ghost">{{ $label }}</a>
+                    @endif
+                    @endforeach
+                </div>
+            </div>
+            <div class="flex flex-col gap-3 p-5">
+                @if($this->partGroups->isEmpty())
+                <p class="m-0 text-sm text-ink-soft">Katalogda hali qismlar yo'q. Yuqoridagi tugmalar bilan birinchisini qo'shing, so'ng "Ro'yxatni yangilash"ni bosing.</p>
+                @else
+                @include('parts._printer-picker', ['field' => 'parts', 'groups' => $this->partGroups, 't' => ['search' => "Qism nomi yoki artikuli bo'yicha qidirish", 'chosen' => 'Tanlangan', 'all' => 'Hammasi']])
+                @endif
+                <div class="form-hint">Belgilangan qismlar shu printer sahifasida ko'rinadi. Qism sahifasidagi printerlar ro'yxati bilan bir xil bog'lanish: qaysi biri qulay bo'lsa, o'shanda belgilang. O'zgarishlar "Saqlash" bosilgach saqlanadi.</div>
+            </div>
+        </div>
+    </div>
+    @endunless
 
     {{-- ═══ Publishing ═══ --}}
     <div class="card mt-5 p-5">

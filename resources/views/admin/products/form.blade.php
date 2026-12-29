@@ -24,6 +24,7 @@
 </div>
 @endisset
 
-<livewire:admin.product-form :part-request-id="$partRequest->id ?? null" :product="$product ?? null" :category-id="(string) (request()->integer('category') ?: '')" />
+<livewire:admin.product-form :part-request-id="$partRequest->id ?? null" :product="$product ?? null" :category-id="(string) (request()->integer('category') ?: '')"
+  :fits="array_filter([(string) (request()->integer('printer') ?: '')])" />
 
 @endsection

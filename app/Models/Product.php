@@ -103,6 +103,12 @@ class Product extends Model
         return $query->whereNotIn('products.category_id', Category::partIds());
     }
 
+    /** Only spare parts and accessories. */
+    public function scopeParts(Builder $query): Builder
+    {
+        return $query->whereIn('products.category_id', Category::partIds());
+    }
+
     /** Models that dealers have right now come first, those with more dealers on top. */
     public function scopeSellingFirst(Builder $query): Builder
     {
