@@ -98,6 +98,11 @@ class ProductForm extends Component
 
     public function mount(?Product $product = null): void
     {
+        // The content checklist opens the tab where something is missing.
+        if (in_array(request()->query('tab'), ['content', 'parameters', 'specs', 'photo'], true)) {
+            $this->activeTab = request()->query('tab');
+        }
+
         if ($this->partRequestId) {
             $request = PartRequest::where('status', 'pending')->findOrFail($this->partRequestId);
             $this->categoryId = (string) $request->category_id;

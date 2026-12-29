@@ -199,6 +199,7 @@ Route::prefix('admin')
         Route::put(   'parameters/{parameter}/values/{value}', [ParameterValueController::class, 'update'])->name('parameters.values.update');
         Route::delete('parameters/{parameter}/values/{value}', [ParameterValueController::class, 'destroy'])->name('parameters.values.destroy');
         Route::resource('products',   ProductController::class);
+        Route::get('content-check', \App\Http\Controllers\Admin\ContentChecklistController::class)->name('checklist');
         Route::patch('products/{product}/publish', [ProductController::class, 'publish'])->name('products.publish');
         Route::get('parts', [\App\Http\Controllers\Admin\PartController::class, 'index'])->name('parts.index');
         Route::get('parts/requests/{partRequest}', [\App\Http\Controllers\Admin\PartController::class, 'review'])->name('parts.review');

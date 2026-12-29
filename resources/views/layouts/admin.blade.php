@@ -1110,6 +1110,13 @@
                 Mahsulotlar
             </a>
 
+            <a href="{{ route('admin.checklist') }}" @class(['nav-item', 'active' => request()->routeIs('admin.checklist')])>
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                </div>
+                Kontent nazorati
+            </a>
+
             <a href="{{ route('admin.parts.index') }}" @class(['nav-item', 'active' => request()->routeIs('admin.parts.*')])>
                 <div class="nav-icon">
                     <svg viewBox="0 0 24 24">
