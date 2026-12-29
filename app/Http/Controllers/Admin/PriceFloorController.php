@@ -20,7 +20,7 @@ class PriceFloorController extends Controller
             ->whereHas('company', fn ($q) => $q->where('status', 'approved'))
             ->with([
                 'product.translations',
-                'company:id,name,brand,slug,vat_status', 'company.rate', 'prices', 'unitPrices.unit',
+                'company:id,name,brand,slug,vat_status', 'company.rate', 'prices', 'unitPrices.unit', 'variantValues.parameter', 'variantValues.parameterValue.translations',
             ])
             ->get()
             ->flatMap(fn (CompanyProduct $cp) => Pricing::unitOffers($cp)

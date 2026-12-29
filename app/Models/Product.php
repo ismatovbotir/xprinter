@@ -123,7 +123,7 @@ class Product extends Model
 
     public function scopeSellingFirst(Builder $query): Builder
     {
-        return $query->orderByDesc(CompanyProduct::selectRaw('count(*)')
+        return $query->orderByDesc(CompanyProduct::selectRaw('count(distinct company_id)')
             ->whereColumn('product_id', 'products.id')
             ->where('is_available', true)
             ->whereHas('company', fn ($q) => $q->listed()));
@@ -205,6 +205,12 @@ class Product extends Model
     public function parameterValues(): BelongsToMany
     {
         return $this->belongsToMany(ParameterValue::class, 'product_parameter_values');
+    }
+
+    /** Options that make a separate version with its own price (interface). Colors are tags: they make none. */
+    public function versionParameters(): \Illuminate\Support\Collection
+    {
+        return $this->category->parameters->filter(fn ($p) => $p->pivot->is_variant && ! $p->is_tag)->values();
     }
 
     public function companyProducts(): HasMany

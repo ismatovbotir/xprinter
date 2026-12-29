@@ -59,6 +59,16 @@ class CompanyProduct extends Model
         return $this->hasMany(CompanyProductParameterValue::class);
     }
 
+    /** "USB + LAN": tells the company's versions of one model apart. Empty for a model without such options. */
+    public function version(): string
+    {
+        $lang = app()->getLocale();
+
+        return $this->variantValues->reject(fn ($v) => $v->parameter?->is_tag)
+            ->map(fn ($v) => ($v->parameterValue?->translations->firstWhere('lang', $lang) ?? $v->parameterValue?->translations->first())?->name)
+            ->filter()->implode(', ');
+    }
+
     public function retailPrice()
     {
         return $this->prices()->where('type', 'retail')->first();

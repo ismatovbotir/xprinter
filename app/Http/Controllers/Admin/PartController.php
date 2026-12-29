@@ -19,7 +19,7 @@ class PartController extends Controller
 
         $parts = Product::whereIn('category_id', Category::partIds())
             ->with(['translations', 'category.translations', 'fits'])
-            ->withCount(['companyProducts as dealers_count' => fn ($q) => $q->where('is_available', true)->whereHas('company', fn ($c) => $c->listed())])
+            ->withCount(['companyProducts as dealers_count' => fn ($q) => $q->select(\Illuminate\Support\Facades\DB::raw('count(distinct company_id)'))->where('is_available', true)->whereHas('company', fn ($c) => $c->listed())])
             ->orderBy('model_number')->get();
 
         $requests = PartRequest::where('status', 'pending')->with(['company', 'category.translations'])->oldest('id')->get();

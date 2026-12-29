@@ -20,7 +20,7 @@
     <dt class="text-muted">Model</dt>
     <dd class="m-0 font-mono font-semibold">
       @if($lead->product?->category)
-        <a href="{{ route('products.show', [$lead->product->category->slug, $lead->product->slug]) }}" target="_blank" class="text-blue">{{ $lead->product->model_number }}</a>
+        <a href="{{ route('products.show', [$lead->product->category->slug, $lead->product->slug]) }}" target="_blank" class="text-blue">{{ $lead->model() }}</a>
       @else — @endif
     </dd>
     <dt class="text-muted">Viloyat</dt>

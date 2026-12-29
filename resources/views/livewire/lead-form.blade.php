@@ -20,6 +20,7 @@
         @endif
         <option value="region">{{ __('leads.any_dealer') }}</option>
       </select>
+      @if($chosen = $this->chosenVersion())<span class="lead-hint">{{ __('front.col_version') }}: <b class="text-ink">{{ $chosen }}</b></span>@endif
       @error('target')<span class="lead-error">{{ $message }}</span>@enderror
     </div>
     @endunless

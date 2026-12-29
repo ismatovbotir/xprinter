@@ -78,7 +78,7 @@ class Seo
             $text = __($product->isPart() ? 'meta.part_offer' : 'meta.product_offer', [
                 'model' => $product->model_number,
                 'price' => Pricing::format($from),
-                'count' => $offers->where('available', true)->count(),
+                'count' => $offers->where('available', true)->unique(fn ($o) => $o['company']->id)->count(),
             ]).' '.$text;
         }
 
@@ -122,7 +122,7 @@ class Seo
                 'offerCount' => $priced->count(),
                 'availability' => 'https://schema.org/InStock',
                 'url' => url()->current().'#offers',
-                'offers' => $priced->map(fn ($o) => [
+                'offers' => $priced->map(fn ($o) => ($o['version'] ? ['name' => "{$name}, {$o['version']}"] : []) + [
                     '@type' => 'Offer',
                     'price' => $o['price'],
                     'priceCurrency' => 'UZS',

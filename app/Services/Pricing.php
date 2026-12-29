@@ -93,9 +93,10 @@ class Pricing
     }
 
     /**
-     * Every approved dealer's retail offer for one product, in stock first, then cheapest.
+     * Every approved dealer's retail offers for one product, in stock first, then cheapest.
+     * A dealer with several versions (USB, USB + LAN) has an offer for each.
      *
-     * @return Collection<int, array{company: Company, price: ?int, vat: bool, available: bool, quantity: ?int, options: string[], units: Collection}>
+     * @return Collection<int, array{id: int, version: string, company: Company, price: ?int, vat: bool, available: bool, quantity: ?int, options: string[], units: Collection}>
      */
     public static function offersFor(Product $product): Collection
     {
@@ -111,6 +112,8 @@ class Pricing
             ->get()
             ->map(function (CompanyProduct $cp) {
                 return [
+                    'id' => $cp->id,
+                    'version' => $cp->version(),
                     'company' => $cp->company,
                     'price' => $cp->showcase_price,
                     'vat' => $cp->company->vat_status === 'payer',
@@ -126,6 +129,29 @@ class Pricing
                 fn ($a, $b) => ($a['price'] ?? PHP_INT_MAX) <=> ($b['price'] ?? PHP_INT_MAX),
             ])
             ->values();
+    }
+
+    /**
+     * The same offers by dealer: its versions stay together, the first one in stock and cheapest.
+     * Dealers in stock first, then by region and city, then by price. Without an address: last.
+     *
+     * @param  Collection  $offers  offersFor()
+     * @return Collection<int, array{company: Company, places: string[], available: bool, price: ?int, offers: Collection}>
+     */
+    public static function byDealer(Collection $offers): Collection
+    {
+        return $offers->groupBy(fn ($o) => $o['company']->id)->map(fn (Collection $own) => [
+            'company' => $own[0]['company'],
+            'places' => $own[0]['company']->places(),
+            'available' => $own[0]['available'],
+            'price' => $own[0]['price'],
+            'offers' => $own,
+        ])->sortBy([
+            fn ($a, $b) => $b['available'] <=> $a['available'],
+            fn ($a, $b) => ($a['places'] === []) <=> ($b['places'] === []),
+            fn ($a, $b) => ($a['places'][0] ?? '') <=> ($b['places'][0] ?? ''),
+            fn ($a, $b) => ($a['price'] ?? PHP_INT_MAX) <=> ($b['price'] ?? PHP_INT_MAX),
+        ])->values();
     }
 
     /** What this dealer has, e.g. ["Color: White, Black", "Interface: USB"]. Expects variantValues with both translations. */
@@ -158,11 +184,11 @@ class Pricing
             ->where(fn ($q) => Company::whereSubscriptionActive($q, 'c'))
             ->where('cp.is_available', true)
             ->whereIn('cp.product_id', $productIds)
-            ->get(['cp.product_id', 'cp.showcase_price']);
+            ->get(['cp.product_id', 'cp.company_id', 'cp.showcase_price']);
 
         $out = [];
         foreach ($rows->groupBy('product_id') as $productId => $group) {
-            $out[$productId] = ['from' => ($min = $group->min('showcase_price')) === null ? null : (int) $min, 'dealers' => $group->count()];
+            $out[$productId] = ['from' => ($min = $group->min('showcase_price')) === null ? null : (int) $min, 'dealers' => $group->unique('company_id')->count()];
         }
 
         return $out;

@@ -92,6 +92,7 @@
 
     <div id="step-price" class="hidden! card p-6">
         <div class="flex flex-col gap-4">
+            @if($again)<p class="m-0 rounded-xl bg-bg-blue px-4 py-3 text-sm text-ink-soft">{{ __('cabinet.version_hint', ['model' => $again->model_number]) }}</p>@endif
             <div id="variant-fields" class="grid gap-4 empty:hidden sm:grid-cols-2"></div>
 
             <div class="grid gap-4 sm:grid-cols-3">
@@ -133,6 +134,7 @@
 
             <div class="flex flex-wrap gap-3 border-t border-line pt-5">
                 <button type="submit" class="btn btn-primary">{{ __('cabinet.add_to_assortment') }}</button>
+                <button type="submit" name="again" value="version" id="save-version" class="btn btn-ghost hidden!">{{ __('cabinet.save_version') }}</button>
                 <button type="submit" name="again" value="1" class="btn btn-ghost">{{ __('steps.save_more') }}</button>
             </div>
         </div>
@@ -214,6 +216,7 @@
     const cards = [...form.querySelectorAll('[data-product]')];
     const variants = @json($variants);
     const oldVariants = {{ Js::from((object) old('variant_values', [])) }};
+    const taken = @json($taken), takenModel = @json($again?->id);
     const quote = document.getElementById('quote');
     let step = 1, category = null;
 
@@ -268,13 +271,14 @@
 
     function chooseProduct(radio) {
         category = radio.closest('[data-product]').dataset.in;
-        renderVariants(variants[category] || [], JSON.parse(radio.dataset.values || '[]'));
+        renderVariants(variants[category] || [], JSON.parse(radio.dataset.values || '[]'), +radio.value === takenModel ? taken : []);
+        hide(document.getElementById('save-version'), !(variants[category] || []).some((param) => !param.tag));
         document.getElementById('p-packing').textContent = radio.dataset.packing;
         showUnitPrices(JSON.parse(radio.dataset.units || '[]'));
     }
 
     // The model's own values come first; when it has only one, it is already chosen.
-    function renderVariants(list, own) {
+    function renderVariants(list, own, used) {
         const box = document.getElementById('variant-fields');
         box.replaceChildren(...list.map(function (param) {
             if (param.tag) return tagBoxes(param);
@@ -296,10 +300,14 @@
                 if (!values.length) return;
                 const group = mine.length ? document.createElement('optgroup') : select;
                 if (group !== select) { group.label = title; select.append(group); }
-                values.forEach((value) => group.append(new Option(value.name, value.id)));
+                values.forEach(function (value) {
+                    const option = new Option(value.name, value.id);
+                    if (used.includes(value.id)) { option.disabled = true; option.text += @json(' — '.__('cabinet.version_added')); }
+                    group.append(option);
+                });
             });
             select.value = oldVariants[param.id] ?? (mine.length === 1 ? mine[0].id : '');
-            if (select.selectedIndex < 0) select.value = '';
+            if (select.selectedIndex < 0 || select.selectedOptions[0].disabled) select.value = '';
             wrap.append(label, select);
             return wrap;
         }));

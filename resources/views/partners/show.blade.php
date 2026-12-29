@@ -93,7 +93,7 @@
     </aside>
 
     <section aria-labelledby="partner-products-title">
-      <h2 id="partner-products-title" class="prod-section-title">{{ __('partners.products', ['count' => $listings->count()]) }}</h2>
+      <h2 id="partner-products-title" class="prod-section-title">{{ __('partners.products', ['count' => $listings->unique('product_id')->count()]) }}</h2>
 
       @if($listings->isEmpty())
         <div class="pub-empty"><p>{{ __('partners.no_products') }}</p></div>

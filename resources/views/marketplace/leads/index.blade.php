@@ -26,7 +26,7 @@
         <tr>
           <td class="form-hint max-md:hidden">{{ $lead->created_at->locale(app()->getLocale() === 'uz' ? 'uz_Latn' : app()->getLocale())->diffForHumans() }}</td>
           @php($regionName = ($lead->region?->translations->firstWhere('lang', app()->getLocale()) ?? $lead->region?->translations->first())?->name)
-          <td class="max-md:px-4"><span class="font-mono font-semibold">{{ $lead->product?->model_number ?? '—' }}</span>
+          <td class="max-md:px-4"><span class="font-mono font-semibold">{{ $lead->model() ?? '—' }}</span>
             <div class="form-hint md:hidden">{{ $regionName }}, {{ $lead->created_at->timezone('Asia/Tashkent')->format('d.m.Y') }}</div>
             @if($lead->message)<div class="mt-1 text-[13px] md:hidden">{{ \Illuminate\Support\Str::limit($lead->message, 90) }}</div>@endif</td>
           <td class="max-md:hidden">{{ ($lead->region?->translations->firstWhere('lang', app()->getLocale()) ?? $lead->region?->translations->first())?->name }}</td>
@@ -63,9 +63,9 @@
           <td class="max-md:px-4">
             <a href="{{ route('marketplace.leads.show', $lead) }}" style="font-weight:600">{{ $lead->name }}</a>
             <div class="form-hint" style="font-family:'JetBrains Mono',monospace">{{ $lead->phone }}</div>
-            <div class="form-hint md:hidden">{{ $lead->product?->model_number ? $lead->product->model_number.', ' : '' }}{{ $lead->created_at->timezone('Asia/Tashkent')->format('d.m.Y H:i') }}</div>
+            <div class="form-hint md:hidden">{{ $lead->model() ? $lead->model().', ' : '' }}{{ $lead->created_at->timezone('Asia/Tashkent')->format('d.m.Y H:i') }}</div>
           </td>
-          <td class="font-mono max-md:hidden">{{ $lead->product?->model_number ?? '—' }}</td>
+          <td class="font-mono max-md:hidden">{{ $lead->model() ?? '—' }}</td>
           <td class="form-hint max-md:hidden">{{ Lang::has("cabinet.lead_source.{$lead->source}") ? __("cabinet.lead_source.{$lead->source}") : $lead->source }}{{ $lead->type === 'region' ? ' · '.__('cabinet.by_region') : '' }}</td>
           <td class="max-md:px-4"><span class="badge {{ $badge[$lead->status] ?? '' }}">{{ __("cabinet.lead_status.{$lead->status}") }}</span></td>
           <td class="form-hint max-md:hidden">{{ $lead->assignedUser?->name ?? '—' }}</td>

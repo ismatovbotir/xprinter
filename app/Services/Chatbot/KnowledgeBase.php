@@ -51,7 +51,7 @@ class KnowledgeBase
                     'type' => $f->pivot->type,
                     'url'  => $f->url ? url($f->url) : null,
                 ])->filter(fn ($f) => $f['url'])->values()->all(),
-                'sellers'   => $p->companyProducts->pluck('company')->filter()->map(fn ($c) => [
+                'sellers'   => $p->companyProducts->pluck('company')->filter()->unique('id')->map(fn ($c) => [
                     'name'  => $c->displayName(),
                     'phone' => $c->phone,
                     'url'   => route('partners.show', $c->slug),

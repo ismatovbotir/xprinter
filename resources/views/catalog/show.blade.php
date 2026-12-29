@@ -144,7 +144,7 @@
       @endif
       <div class="prod-detail-cta">
         @if($offers->isNotEmpty())
-        <a href="#offers" class="pub-btn pub-btn-primary pub-btn-lg">{{ __('offers.title', ['count' => $offers->count()]) }}</a>
+        <a href="#offers" class="pub-btn pub-btn-primary pub-btn-lg">{{ __('offers.title', ['count' => $dealers->count()]) }}</a>
         @else
         <a href="#lead" class="pub-btn pub-btn-primary pub-btn-lg">{{ __('leads.title') }}</a>
         @endif
@@ -239,7 +239,7 @@
     $specs = \App\Services\ProductDatasheet::specSections($product, $locale);
     $files = $product->driverTypes()->concat($product->files->whereNotNull('file_path'))->unique('id');
     $tabs = array_filter([
-        'offers' => __('offers.title', ['count' => $offers->count()]),
+        'offers' => __('offers.title', ['count' => $dealers->count()]),
         'specs'  => $specs ? __('front.tab_specs') : null,
         'files'  => $files->isNotEmpty() || ! $product->isPart() ? __('front.tab_files').($files->isNotEmpty() ? " ({$files->count()})" : '') : null,
     ]);
@@ -276,7 +276,7 @@
     @if($offers->isEmpty())
       <p class="partner-muted">{{ __('partners.sellers_empty') }} <a href="{{ route('partners.index') }}">{{ __('partners.title') }} →</a></p>
     @else
-      @if($offers->count() > 1)
+      @if($dealers->count() > 1)
       {{-- Works in the browser: the buyer's location is never sent to the site. --}}
       <div class="mb-4 flex flex-wrap items-center gap-2 [&[hidden]]:hidden" id="offers-sort" hidden
            data-km="{{ __('front.sort_km') }}" data-denied="{{ __('front.sort_denied') }}" data-wait="{{ __('front.sort_wait') }}" data-near="{{ __('front.sort_near_hint') }}">
@@ -286,7 +286,7 @@
           class="min-h-10 cursor-pointer rounded-full border border-solid border-line-hi bg-surface px-4 py-2 font-[inherit] text-[13px] font-semibold text-ink-soft hover:border-blue hover:text-blue aria-pressed:border-blue aria-pressed:bg-blue aria-pressed:text-white">{{ $label }}</button>
         @endforeach
         @php
-          $regions = $offers->flatMap(fn ($o) => $o['company']->addresses)->pluck('city.region')->filter()->unique('id')
+          $regions = $dealers->flatMap(fn ($d) => $d['company']->addresses)->pluck('city.region')->filter()->unique('id')
               ->mapWithKeys(fn ($r) => [$r->id => ($r->translations->firstWhere('lang', $locale) ?? $r->translations->first())?->name])->sort();
         @endphp
         @if($regions->count() > 1)
@@ -299,7 +299,7 @@
       </div>
       @endif
       <div class="offers-table-wrap">
-        <table class="offers-table">
+        <table class="offers-table" id="offers-rows">
           <thead>
             <tr>
               <th scope="col">{{ __('front.col_company') }}</th>
@@ -309,13 +309,16 @@
               <th scope="col"><span class="sr-only">{{ __('offers.col_contact') }}</span></th>
             </tr>
           </thead>
-          <tbody id="offers-rows">
-          @foreach($offers as $offer)
-            @php $c = $offer['company']; @endphp
-            <tr @class(['offers-out' => !$offer['available']]) data-available="{{ (int) $offer['available'] }}" data-price="{{ $offer['price'] }}"
+          {{-- One group per dealer: its versions (USB, USB + LAN) are rows with their own price and stock. --}}
+          @foreach($dealers as $dealer)
+          @php $c = $dealer['company']; $rows = $dealer['offers']->count(); @endphp
+          <tbody data-available="{{ (int) $dealer['available'] }}" data-price="{{ $dealer['price'] }}"
                 data-points="{{ json_encode($c->addresses->whereNotNull('latitude')->map(fn ($a) => [$a->latitude, $a->longitude])->values()) }}"
                 data-regions="{{ json_encode($c->addresses->pluck('city.region_id')->filter()->unique()->values()) }}">
-              <td data-label="{{ __('front.col_company') }}">
+          @foreach($dealer['offers'] as $offer)
+            <tr @class(['offers-out' => !$offer['available']])>
+              @if($loop->first)
+              <td data-label="{{ __('front.col_company') }}" rowspan="{{ $rows }}" @class(['align-top!' => $rows > 1])>
                 @if($c->logo)<x-company-logo :company="$c" class="float-left mr-3 size-10" />@endif
                 <a href="{{ route('partners.show', $c->slug) }}" class="offers-dealer">{{ $c->displayName() }}</a>
                 @if($c->isAuthorized())
@@ -324,7 +327,8 @@
                   <span class="partner-badge">{{ __('partners.verified') }}</span>
                 @endif
               </td>
-              <td data-label="{{ __('front.col_location') }}">@forelse($offer['places'] as $place)<span class="block">{{ $place }}</span>@empty — @endforelse<span data-distance class="block [&[hidden]]:hidden text-[13px] font-semibold text-blue" hidden></span></td>
+              <td data-label="{{ __('front.col_location') }}" rowspan="{{ $rows }}" @class(['align-top!' => $rows > 1])>@forelse($dealer['places'] as $place)<span class="block">{{ $place }}</span>@empty — @endforelse<span data-distance class="block [&[hidden]]:hidden text-[13px] font-semibold text-blue" hidden></span></td>
+              @endif
               <td @if($offer['options']) data-label="{{ __('front.col_options') }}" @endif>
                 @foreach($offer['options'] as $option)<span class="block text-[13px]">{{ $option }}</span>@endforeach
               </td>
@@ -343,12 +347,13 @@
               </td>
               <td class="offers-action">
                 @if($offer['available'])
-                  <a href="#lead" class="pub-btn pub-btn-primary" x-data x-on:click="$dispatch('lead-dealer', { id: @js($c->id) })">{{ __('leads.request') }}</a>
+                  <a href="#lead" class="pub-btn pub-btn-primary" x-data x-on:click="$dispatch('lead-dealer', { id: @js($c->id), listing: @js($offer['version'] ? $offer['id'] : null) })">{{ __('leads.request') }}</a>
                 @endif
               </td>
             </tr>
           @endforeach
           </tbody>
+          @endforeach
         </table>
       </div>
       <p class="partner-muted offers-note">{{ __('offers.note') }}</p>

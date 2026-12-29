@@ -47,7 +47,7 @@
             </div>
         </div>
         <div style="font-family:'Manrope',sans-serif;font-size:28px;font-weight:800;color:var(--ink)">
-            {{ $company->companyProducts->count() }}
+            {{ $company->companyProducts->unique('product_id')->count() }}
         </div>
         <div style="font-size:12px;color:var(--muted);margin-top:4px">{{ __('cabinet.in_assortment') }}</div>
     </div>

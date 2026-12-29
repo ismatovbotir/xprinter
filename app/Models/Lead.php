@@ -33,7 +33,7 @@ class Lead extends Model
     ];
 
     protected $fillable = [
-        'company_id', 'product_id', 'region_id', 'assigned_user_id', 'type', 'source',
+        'company_id', 'product_id', 'version', 'region_id', 'assigned_user_id', 'type', 'source',
         'name', 'phone', 'message', 'status', 'accepted_at', 'closed_at',
         'token', 'lang', 'telegram_chat_id', 'reply', 'replied_at',
     ];
@@ -104,9 +104,15 @@ class Lead extends Model
         return '№ '.$this->id;
     }
 
+    /** "XP-T80A · USB + LAN" */
+    public function model(): ?string
+    {
+        return $this->product ? implode(' · ', array_filter([$this->product->model_number, $this->version])) : null;
+    }
+
     public function subject(): string
     {
-        return $this->product?->model_number ?? __('track.purchase');
+        return $this->model() ?? __('track.purchase');
     }
 
     /** sent / searching / accepted / answered / bought / closed: what the buyer sees instead of the dealer's own status. */

@@ -56,13 +56,15 @@ class AssortimentController extends Controller
             ->with([
                 'product.translation',
                 'product.category.translations',
+                'product.category.parameters',
                 'prices',
                 'unitPrices.unit',
                 'variantValues.parameter.translations',
                 'variantValues.parameterValue.translations',
             ])
             ->latest()
-            ->get();
+            ->get()
+            ->groupBy('product_id')->flatten(1);   // versions of one model stay together
 
         return view('marketplace.assortiment.index', compact('company', 'items'));
     }
@@ -70,7 +72,15 @@ class AssortimentController extends Controller
     public function create(): View
     {
         $company = $this->company();
-        $addedIds = $company->companyProducts()->pluck('product_id')->toArray();
+        $added = $company->companyProducts()->with('variantValues')->get()->groupBy('product_id');
+        // "+ Variant" opens a model that is already in the list, to add its other version.
+        $again = Product::with('category.parameters')->find(request()->integer('product'));
+        $again = $again && $added->has($again->id) && $again->versionParameters()->isNotEmpty() ? $again : null;
+        $addedIds = $added->keys()->reject(fn ($id) => $id === $again?->id)->all();
+        // With a single option its used values can be switched off; the server checks the rest.
+        $taken = $again && $again->versionParameters()->count() === 1
+            ? $added[$again->id]->flatMap->variantValues->where('parameter_id', $again->versionParameters()[0]->id)->pluck('parameter_value_id')->all()
+            : [];
 
         $categories = Category::orderBy('sort_order')->with([
             'translations',
@@ -80,7 +90,7 @@ class AssortimentController extends Controller
             'parameters.values.translations',
         ])->get()->filter(fn($c) => $c->products->isNotEmpty());
 
-        return view('marketplace.assortiment.create', compact('company', 'categories'));
+        return view('marketplace.assortiment.create', compact('company', 'categories', 'again', 'taken'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -108,16 +118,15 @@ class AssortimentController extends Controller
             return back()->withErrors(['subscription_accepted' => __('subscription.must_accept')])->withInput();
         }
 
-        if ($company->companyProducts()->where('product_id', $data['product_id'])->exists()) {
-            return back()->with('error', __('cabinet.product_exists'));
-        }
-
         $product = Product::with('category.parameters')->findOrFail($data['product_id']);
         $variantParams = $product->category->parameters->filter(fn($p) => $p->pivot->is_variant);
 
         $chosen = $this->chosenValues($variantParams, $data['variant_values'] ?? []);
         if (is_string($chosen)) {
             return back()->withErrors([$chosen => __('cabinet.choose_value')])->withInput();
+        }
+        if ($error = $this->versionTaken($product, $chosen)) {
+            return $error;
         }
 
         $cp = CompanyProduct::create([
@@ -147,9 +156,33 @@ class AssortimentController extends Controller
             ->with('success', __('cabinet.product_added'));
     }
 
-    /** "Save and add another" goes back to the models of the same category. */
+    /**
+     * One row per version: the same model with the same interface is already there.
+     * Without such options a model has a single row. Colors do not count.
+     */
+    private function versionTaken(Product $product, array $chosen, ?CompanyProduct $except = null): ?RedirectResponse
+    {
+        $options = $product->versionParameters()->pluck('id');
+        $key = collect($chosen)->whereIn('parameter_id', $options)->pluck('parameter_value_id')->sort()->values()->all();
+
+        $taken = $this->company()->companyProducts()->where('product_id', $product->id)->with('variantValues')->get()
+            ->reject(fn ($item) => $item->is($except))
+            ->contains(fn ($item) => $item->variantValues->whereIn('parameter_id', $options)->pluck('parameter_value_id')->sort()->values()->all() === $key);
+
+        return match (true) {
+            ! $taken => null,
+            $options->isEmpty() => back()->with('error', __('cabinet.product_exists')),
+            default => back()->withErrors(["variant_values.{$options[0]}" => __('cabinet.version_exists')])->withInput(),
+        };
+    }
+
+    /** "Save and add another" goes back to the models of the same category, "another version" to the same model. */
     private function afterAdding(Request $request, Product $product): RedirectResponse
     {
+        if ($request->input('again') === 'version') {
+            return redirect()->route('marketplace.assortiment.create', ['product' => $product->id]);
+        }
+
         return $request->boolean('again')
             ? redirect()->route('marketplace.assortiment.create', ['category' => $product->category_id])
             : redirect()->route('marketplace.assortiment.index');
@@ -192,6 +225,9 @@ class AssortimentController extends Controller
         $chosen = $this->chosenValues($variantParams, $data['variant_values'] ?? []);
         if (is_string($chosen)) {
             return back()->withErrors([$chosen => __('cabinet.choose_value')])->withInput();
+        }
+        if ($error = $this->versionTaken($companyProduct->product, $chosen, $companyProduct)) {
+            return $error;
         }
 
         $companyProduct->update([

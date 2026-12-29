@@ -36,7 +36,7 @@
         <tr>
           <td class="form-hint">{{ $lead->created_at->timezone('Asia/Tashkent')->format('d.m.Y H:i') }}</td>
           <td>{{ $lead->name }}<div class="form-hint" style="font-family:'JetBrains Mono',monospace">{{ $lead->phone }}</div></td>
-          <td style="font-family:'JetBrains Mono',monospace">{{ $lead->product?->model_number ?? '—' }}</td>
+          <td style="font-family:'JetBrains Mono',monospace">{{ $lead->model() ?? '—' }}</td>
           <td>
             @if($lead->isForPlatform())
               <a href="{{ route('admin.leads.show', $lead) }}" class="font-semibold text-blue">{{ $lead->status === 'new' ? 'Javob berish' : 'Ochish' }} →</a>

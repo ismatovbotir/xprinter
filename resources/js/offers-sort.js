@@ -1,13 +1,14 @@
 /*
  * Dealers' offers on the product page: by region and city (the order the page comes in), by price, or nearest first.
  * Distances are straight lines, counted here: the buyer's location never leaves the browser.
+ * A dealer is one <tbody>: its versions move together, placed by the cheapest one in stock.
  * What is in stock always stays above what is not.
  */
 const bar = document.getElementById('offers-sort');
-const body = document.getElementById('offers-rows');
+const table = document.getElementById('offers-rows');
 
-if (bar && body) {
-    const rows = [...body.rows].map((el, place) => ({
+if (bar && table) {
+    const rows = [...table.tBodies].map((el, place) => ({
         el,
         place,
         out: el.dataset.available === '1' ? 0 : 1,
@@ -29,7 +30,7 @@ if (bar && body) {
 
     function show(mode, key, text = '') {
         rows.sort((a, b) => compare(a.out, b.out) || compare(key(a), key(b)) || compare(a.price, b.price));
-        body.append(...rows.map((row) => row.el));
+        table.append(...rows.map((row) => row.el));
         bar.querySelectorAll('[data-sort]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === mode)));
         if (region && mode !== 'region') region.value = '';
         status.textContent = text;

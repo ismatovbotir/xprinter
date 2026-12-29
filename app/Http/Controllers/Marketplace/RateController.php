@@ -33,17 +33,17 @@ class RateController extends Controller
         $new = $request->boolean('remove') ? null : $this->validatedRate($request);
 
         $items = $company->companyProducts()->pricedInUsd()
-            ->with(['product.translation', 'company.rate', 'unitPrices.unit', 'prices' => fn ($q) => $q->where('type', 'retail')])
+            ->with(['product.translation', 'company.rate', 'unitPrices.unit', 'variantValues.parameter', 'variantValues.parameterValue.translations', 'prices' => fn ($q) => $q->where('type', 'retail')])
             ->get()
             ->flatMap(fn ($item) => [[
                 'name' => $item->product->translation?->name ?? $item->product->model_number,
-                'model' => $item->product->model_number,
+                'model' => implode(' · ', array_filter([$item->product->model_number, $item->version()])),
                 'usd' => $item->prices->first()->value,
                 'old' => $item->showcase_price,
                 'new' => Pricing::publicPrice($item->prices->first()->value, 'usd', $company->vat_status, $new),
             ], ...Pricing::unitOffers($item)->map(fn ($pack) => [
                 'name' => $item->product->translation?->name ?? $item->product->model_number,
-                'model' => $item->product->model_number.' · '.$pack['unit']->label(),
+                'model' => implode(' · ', array_filter([$item->product->model_number, $item->version(), $pack['unit']->label()])),
                 'usd' => $pack['value'],
                 'old' => $pack['price'],
                 'new' => Pricing::publicPrice($pack['value'], 'usd', $company->vat_status, $new),

@@ -37,7 +37,7 @@
                     <th class="text-right max-md:hidden">{{ __('rate.showcase') }}</th>
                     <th class="text-right max-md:hidden">{{ __('cabinet.price_partner') }}</th>
                     <th class="max-md:hidden">{{ __('cabinet.status') }}</th>
-                    <th class="w-20 max-md:px-4"></th>
+                    <th class="w-28 max-md:px-4"></th>
                 </tr>
             </thead>
             <tbody>
@@ -56,13 +56,9 @@
                         @unless($item->product->is_published)
                         <div class="mt-1 text-xs font-semibold text-orange">{{ __('cabinet.product_hidden') }}</div>
                         @endunless
-                        @if($item->variantValues->isNotEmpty())
-                        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
-                            @foreach($item->variantValues as $variant)
-                            <span style="font-size:10px;font-weight:600;color:var(--blue-deep);background:var(--blue-soft);padding:2px 8px;border-radius:6px">
-                                {{ ($variant->parameter->translations->firstWhere('lang', app()->getLocale()) ?? $variant->parameter->translations->first())?->name }}: {{ ($variant->parameterValue->translations->firstWhere('lang', app()->getLocale()) ?? $variant->parameterValue->translations->first())?->name }}
-                            </span>
-                            @endforeach
+                        @if($options = \App\Services\Pricing::options($item))
+                        <div class="mt-1.5 flex flex-wrap gap-1.5">
+                            @foreach($options as $option)<span class="rounded-md bg-blue-soft px-2 py-0.5 text-[11px] font-semibold text-blue-deep">{{ $option }}</span>@endforeach
                         </div>
                         @endif
                         @foreach($item->unitPrices->sortBy('unit.quantity') as $pack)
@@ -106,6 +102,11 @@
                     </td>
                     <td class="max-md:px-4 max-md:align-top">
                         <div class="flex justify-end gap-1.5">
+                            @if($item->product->is_published && $item->product->versionParameters()->isNotEmpty())
+                            <a href="{{ route('marketplace.assortiment.create', ['product' => $item->product_id]) }}" class="action-btn" title="{{ __('cabinet.add_version') }}" aria-label="{{ __('cabinet.add_version') }}: {{ $name }}">
+                                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            </a>
+                            @endif
                             <a href="{{ route('marketplace.assortiment.edit', $item) }}" class="action-btn" title="{{ __('cabinet.edit') }}" aria-label="{{ __('cabinet.edit') }}: {{ $name }}">
                                 <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                             </a>

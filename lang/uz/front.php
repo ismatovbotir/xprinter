@@ -82,5 +82,6 @@ return [
     'sort_denied' => 'Joylashuv aniqlanmadi. Brauzerda ruxsat bering yoki viloyatni tanlang.',
     'col_company' => 'Kompaniya',
     'col_location' => 'Joylashuv',
+    'col_version' => 'Variant',
     'col_options' => 'Variantlar',
 ];

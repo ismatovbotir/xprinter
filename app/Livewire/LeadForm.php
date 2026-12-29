@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Company;
+use App\Models\CompanyProduct;
 use App\Models\Product;
 use App\Models\Region;
 use App\Services\BuyerRequests;
@@ -34,6 +35,10 @@ class LeadForm extends Component
     /** Nobody sells this model: the request goes to the platform. */
     #[Locked]
     public bool $platform = false;
+
+    /** The version from the pressed "Request" button: [company id, "USB + LAN"]. */
+    #[Locked]
+    public ?array $version = null;
 
     public string $target = '';   // company id, or "region"
 
@@ -72,12 +77,21 @@ class LeadForm extends Component
 
     /** A "Request" button in the dealer table preselects that dealer; "region" means every dealer of a region. */
     #[On('lead-dealer')]
-    public function pick(string $id): void
+    public function pick(string $id, ?int $listing = null): void
     {
         if ($id === 'region' || isset($this->dealers[$id])) {
             $this->target = $id;
             $this->done = null;
+            $item = $listing ? CompanyProduct::where('company_id', $id)->where('product_id', $this->productId)
+                ->with('variantValues.parameter', 'variantValues.parameterValue.translations')->find($listing) : null;
+            $this->version = $item?->version() ? [$id, $item->version()] : null;
         }
+    }
+
+    /** Only while the same dealer is chosen: another dealer may not have this version. */
+    public function chosenVersion(): ?string
+    {
+        return $this->version && $this->version[0] === $this->target ? $this->version[1] : null;
     }
 
     public function submit(Leads $leads): void
@@ -145,7 +159,7 @@ class LeadForm extends Component
 
             $lead = $leads->create([
                 'type' => 'dealer', 'source' => $this->source, 'company_id' => $company->id,
-                'product_id' => $this->productId,
+                'product_id' => $this->productId, 'version' => $this->chosenVersion(),
                 'name' => $data['name'], 'phone' => $phone, 'message' => $data['message'] ?: null,
             ]);
             $this->done = __('leads.sent_dealer_named', ['name' => $company->displayName()]);

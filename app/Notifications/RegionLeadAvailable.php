@@ -16,7 +16,7 @@ class RegionLeadAvailable extends BaseNotification
         $names = $l->region?->translations;
         $region = ($names?->firstWhere('lang', app()->getLocale()) ?? $names?->firstWhere('lang', 'uz'))?->name ?? '';
 
-        return trim(($l->product ? "{$l->product->model_number} · " : '').$region, ' ·');
+        return trim(($l->product ? "{$l->model()} · " : '').$region, ' ·');
     }
 
     public function toMail(object $notifiable): MailMessage

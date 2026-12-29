@@ -93,7 +93,7 @@ class Leads
             }
 
             $data = ['type' => 'region', 'region_id' => $regionId]
-                + $old->only('source', 'product_id', 'name', 'phone', 'message', 'token', 'lang', 'telegram_chat_id');
+                + $old->only('source', 'product_id', 'version', 'name', 'phone', 'message', 'token', 'lang', 'telegram_chat_id');
             $old->forceFill(['status' => 'lost', 'closed_at' => $old->closed_at ?? now(), 'passed_on_at' => now(), 'token' => null])->save();
 
             return $data;

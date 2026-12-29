@@ -203,7 +203,7 @@ class StatisticsReport
         $views = $this->views()->where('type', 'product')->selectRaw('subject_id, SUM(views) as n')->groupBy('subject_id')->pluck('n', 'subject_id');
         $asked = $leads->whereNotNull('product_id')->countBy('product_id');
         $sellers = CompanyProduct::where('is_available', true)->whereIn('company_id', Company::listed()->select('id'))
-            ->selectRaw('product_id, COUNT(*) as n')->groupBy('product_id')->pluck('n', 'product_id');
+            ->selectRaw('product_id, COUNT(DISTINCT company_id) as n')->groupBy('product_id')->pluck('n', 'product_id');
 
         return Product::whereIn('id', $views->keys()->merge($asked->keys())->unique())->get(['id', 'model_number'])
             ->map(fn (Product $p) => (object) [
@@ -234,7 +234,7 @@ class StatisticsReport
         $views = $this->views()->where('type', 'partner')->selectRaw('subject_id, SUM(views) as n')->groupBy('subject_id')->pluck('n', 'subject_id');
         $byCompany = $leads->whereNotNull('company_id')->groupBy('company_id');
 
-        return Company::where('status', 'approved')->withCount('companyProducts')->get()->map(function (Company $c) use ($views, $byCompany) {
+        return Company::where('status', 'approved')->withCount(['companyProducts' => fn ($q) => $q->select(DB::raw('count(distinct product_id)'))])->get()->map(function (Company $c) use ($views, $byCompany) {
             $own = $byCompany[$c->id] ?? collect();
             $hours = $own->whereNotNull('accepted_at')->map(fn ($l) => Carbon::parse($l->created_at)->diffInMinutes(Carbon::parse($l->accepted_at)) / 60);
 

@@ -29,9 +29,9 @@
       <div class="form-hint">{{ __('cabinet.model') }}</div>
       <div>
         @if($lead->product && ! $lead->product->is_published)
-          <span class="font-mono font-semibold">{{ $lead->product->model_number }}</span>
+          <span class="font-mono font-semibold">{{ $lead->model() }}</span>
         @elseif($lead->product && $lead->product->category)
-          <a href="{{ route('products.show', [$lead->product->category->slug, $lead->product->slug]) }}" target="_blank" style="font-family:'JetBrains Mono',monospace;font-weight:600">{{ $lead->product->model_number }}</a>
+          <a href="{{ route('products.show', [$lead->product->category->slug, $lead->product->slug]) }}" target="_blank" style="font-family:'JetBrains Mono',monospace;font-weight:600">{{ $lead->model() }}</a>
         @else — @endif
       </div>
 

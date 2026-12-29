@@ -26,7 +26,7 @@ class UnclaimedLeads extends BaseNotification
 
         return $this->leads->take(10)->map(fn (Lead $l) => "#{$l->id} · ".implode(' · ', array_filter([
             $l->region?->translations->firstWhere('lang', 'uz')?->name,
-            $l->product?->model_number,
+            $l->model(),
             $l->name,
             $l->phone,
         ])))->all();

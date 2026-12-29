@@ -15,11 +15,11 @@ class NewLead extends BaseNotification
         $l = $this->lead->loadMissing('product');
 
         return (new MailMessage)
-            ->subject(__('notify.lead_title').": {$l->name}".($l->product ? " — {$l->product->model_number}" : ''))
+            ->subject(__('notify.lead_title').": {$l->name}".($l->product ? " — {$l->model()}" : ''))
             ->greeting(__('notify.lead_title'))
             ->line(__('notify.name', ['v' => $l->name]))
             ->line(__('notify.phone', ['v' => $l->phone]))
-            ->when($l->product, fn ($m) => $m->line(__('notify.model', ['v' => $l->product->model_number])))
+            ->when($l->product, fn ($m) => $m->line(__('notify.model', ['v' => $l->model()])))
             ->when($l->message, fn ($m) => $m->line(__('notify.message', ['v' => $l->message])))
             ->action(__('notify.lead_open'), route('marketplace.leads.show', $l))
             ->line(__('notify.lead_fast'));
@@ -30,7 +30,7 @@ class NewLead extends BaseNotification
         $l = $this->lead->loadMissing('product');
 
         return '🔔 '.__('notify.lead_title')."\n\n{$l->name}\n{$l->phone}"
-            .($l->product ? "\n".__('notify.model', ['v' => $l->product->model_number]) : '')
+            .($l->product ? "\n".__('notify.model', ['v' => $l->model()]) : '')
             .($l->message ? "\n\n".mb_substr($l->message, 0, 500) : '')
             ."\n\n".route('marketplace.leads.show', $l);
     }

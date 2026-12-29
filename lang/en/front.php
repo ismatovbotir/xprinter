@@ -82,5 +82,6 @@ return [
     'sort_denied' => 'Your location is not available. Allow it in the browser or choose a region.',
     'col_company' => 'Company',
     'col_location' => 'Location',
+    'col_version' => 'Version',
     'col_options' => 'Options',
 ];

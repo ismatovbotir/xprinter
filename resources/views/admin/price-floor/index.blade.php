@@ -41,7 +41,7 @@
       <tbody>
       @forelse($offers as $row)
         <tr>
-          <td><a href="{{ route('admin.products.edit', $row['item']->product) }}" class="font-mono font-semibold">{{ $row['item']->product->model_number }}</a>@if($row['unit'])<div class="form-hint">{{ $row['unit'] }}</div>@endif</td>
+          <td><a href="{{ route('admin.products.edit', $row['item']->product) }}" class="font-mono font-semibold">{{ $row['item']->product->model_number }}</a>@if($version = $row['item']->version())<div class="form-hint">{{ $version }}</div>@endif @if($row['unit'])<div class="form-hint">{{ $row['unit'] }}</div>@endif</td>
           <td>
             <a href="{{ route('admin.companies.show', $row['item']->company) }}">{{ $row['item']->company->displayName() }}</a>
             <div class="form-hint">{{ implode(' · ', array_filter([$row['item']->company->vat_status === 'payer' ? 'QQS bilan' : null, $row['item']->is_available ? null : 'mavjud emas'])) }}</div>

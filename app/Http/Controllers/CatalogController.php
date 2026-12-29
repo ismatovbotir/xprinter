@@ -137,16 +137,9 @@ class CatalogController extends Controller
             ->with(['translations', 'category.translations', 'category.parent'])->get()
             ->groupBy(fn (Product $p) => $p->category->parent?->slug ?? $p->category->slug)->sortKeys();
 
-        // Every approved dealer's public retail price: in stock first, then by region and city,
-        // the cheapest first within one city. Dealers without an address go last.
-        $offers = Pricing::offersFor($product)
-            ->map(fn (array $o) => $o + ['places' => $o['company']->places()])
-            ->sortBy([
-                fn ($a, $b) => $b['available'] <=> $a['available'],
-                fn ($a, $b) => ($a['places'] === []) <=> ($b['places'] === []),
-                fn ($a, $b) => ($a['places'][0] ?? '') <=> ($b['places'][0] ?? ''),
-                fn ($a, $b) => ($a['price'] ?? PHP_INT_MAX) <=> ($b['price'] ?? PHP_INT_MAX),
-            ])->values();
+        // Public retail prices: dealers by region and city, each with its versions of the model.
+        $dealers = Pricing::byDealer(Pricing::offersFor($product));
+        $offers = $dealers->flatMap(fn (array $d) => $d['offers']);
 
         // Knowledge base: setup / troubleshooting articles for this model or its category.
         $supportArticles = \App\Models\KbArticle::published()
@@ -159,7 +152,7 @@ class CatalogController extends Controller
 
         $priceSummaries = Pricing::summaries($related->concat($fits)->concat($partGroups->flatten())->pluck('id')->unique()->all());
 
-        return view('catalog.show', compact('product', 'related', 'offers', 'supportArticles', 'fits', 'partGroups', 'priceSummaries'));
+        return view('catalog.show', compact('product', 'related', 'offers', 'dealers', 'supportArticles', 'fits', 'partGroups', 'priceSummaries'));
     }
 
     /** Data for the PDF that resources/js/datasheet.js builds in the browser. */
