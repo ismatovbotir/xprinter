@@ -54,7 +54,7 @@ class CatalogSeeder extends Seeder
                     ['uz' => '4 inch (108 mm)', 'ru' => '4 дюйма (108 мм)', 'en' => '4 inch (108 mm)'],
                 ],
             ],
-            'print_speed' => ['uz' => 'Chop etish tezligi', 'ru' => 'Скорость печати', 'en' => 'Print Speed',
+            'print_speed' => ['uz' => 'Chop etish tezligi', 'ru' => 'Скорость печати', 'en' => 'Print Speed', 'filter' => '101,200,251,300',   // ranges in the catalog, as on the factory's site
                 'values' => [
                     ['uz' => '150 mm/s', 'ru' => '150 мм/с', 'en' => '150 mm/s'],
                     ['uz' => '200 mm/s', 'ru' => '200 мм/с', 'en' => '200 mm/s'],
@@ -69,7 +69,7 @@ class CatalogSeeder extends Seeder
                     ['uz' => '300', 'ru' => '300', 'en' => '300'],
                 ],
             ],
-            'interface' => ['uz' => 'Interfeys', 'ru' => 'Интерфейс', 'en' => 'Interface',
+            'interface' => ['uz' => 'Interfeys', 'ru' => 'Интерфейс', 'en' => 'Interface', 'filter' => 'parts',
                 'values' => [
                     ['uz' => 'USB', 'ru' => 'USB', 'en' => 'USB'],
                     ['uz' => 'USB + Serial + LAN', 'ru' => 'USB + Serial + LAN', 'en' => 'USB + Serial + LAN'],
@@ -78,7 +78,7 @@ class CatalogSeeder extends Seeder
                     ['uz' => 'Bluetooth', 'ru' => 'Bluetooth', 'en' => 'Bluetooth'],
                 ],
             ],
-            'connectivity' => ['uz' => 'Ulanish', 'ru' => 'Подключение', 'en' => 'Connectivity',
+            'connectivity' => ['uz' => 'Ulanish', 'ru' => 'Подключение', 'en' => 'Connectivity', 'filter' => 'parts',
                 'values' => [
                     ['uz' => 'Simli', 'ru' => 'Проводное', 'en' => 'Wired'],
                     ['uz' => 'Simsiz (Wi-Fi)', 'ru' => 'Беспроводное (Wi-Fi)', 'en' => 'Wireless (Wi-Fi)'],
@@ -95,7 +95,7 @@ class CatalogSeeder extends Seeder
                 $q->where('lang', 'uz')->where('name', $def['uz'])
             )->first();
 
-            $param = $existing ?? Parameter::create([]);
+            $param = $existing ?? Parameter::create(['is_filter' => isset($def['filter']), 'filter_split' => $def['filter'] ?? null]);
             $param->update(['type' => $def['type'] ?? 'string']);
 
             foreach (['uz', 'ru', 'en'] as $lang) {

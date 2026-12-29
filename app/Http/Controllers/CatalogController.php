@@ -3,16 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
-use App\Models\Parameter;
 use App\Models\Product;
-use App\Models\ProductParameterValue;
+use App\Services\CatalogFilters;
 use App\Services\DailyStats;
 use App\Services\PageViews;
 use App\Services\Pricing;
 use App\Services\ProductDatasheet;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class CatalogController extends Controller
@@ -51,17 +49,14 @@ class CatalogController extends Controller
         // Parts are looked for by printer: "what fits my XP-365B?"
         $printers = $activeCategory->isPart() ? Product::published()->whereHas('fittingParts', fn ($q) => $q->published())->orderBy('model_number')->get(['id', 'slug', 'model_number']) : collect();
         $printer = $printers->firstWhere('slug', $request->query('printer'));
-        $features = $this->features($request, $activeCategory);
+        $features = CatalogFilters::for($request, $activeCategory);
         $search         = $this->searchTerm($request, 'search');
         $sort           = $request->input('sort', 'stock');
 
         $products = Product::published()->with(['translations', 'category.translations', 'category.parent'])
             ->inCategories($activeCategory->selfAndChildIds())
             ->when($printer, fn ($q) => $q->whereHas('fits', fn ($f) => $f->whereKey($printer->id)))
-            // Two values of one parameter: a model with either of them. Different parameters: both.
-            ->tap(fn ($q) => $features->where('active', true)->groupBy('parameter.id')->each(
-                fn (Collection $f) => $q->whereHas('parameterValues', fn ($v) => $v->whereKey($f->pluck('value')->all()))
-            ))
+            ->tap(fn ($q) => CatalogFilters::apply($q, $features))
             ->search($search)
             ->when($sort === 'model',  fn($q) => $q->orderBy('model_number'))
             ->when($sort === 'name',   fn($q) => $q->orderByRaw(
@@ -78,37 +73,6 @@ class CatalogController extends Controller
         $priceSummaries = Pricing::summaries($products->pluck('id')->all());
 
         return view('catalog.index', compact('products', 'categories', 'activeCategory', 'search', 'sort', 'priceSummaries', 'printers', 'printer', 'features'));
-    }
-
-    /**
-     * Checkboxes of a section: its yes/no parameters (linerless, auto-cutter) and the values of
-     * parameters marked as a filter (operating system, industry, work environment). One that every model
-     * or no model here has would not narrow the list, so it is left out unless it is ticked.
-     *
-     * @return Collection<int, array{id: int|string, parameter: Parameter, name: string, value: int, count: int, active: bool}>
-     */
-    private function features(Request $request, Category $category): Collection
-    {
-        $ticked = array_filter((array) $request->query('has'), 'is_scalar');
-        $here = fn () => Product::published()->inCategories($category->selfAndChildIds());
-        $total = $here()->count();
-
-        return $category->parameters()->where(fn ($q) => $q->where('type', 'boolean')->orWhere('is_filter', true))
-            ->with('translations', 'values.translations')->get()
-            ->flatMap(fn (Parameter $p) => $p->type === 'boolean'
-                ? [['id' => $p->id, 'parameter' => $p, 'name' => $p->name(), 'value' => (int) $p->yesValueId()]]
-                : $p->values->map(fn ($v) => ['id' => "v{$v->id}", 'parameter' => $p, 'name' => (string) ($v->translations->firstWhere('lang', app()->getLocale()) ?? $v->translations->first())?->name, 'value' => $v->id])->all())
-            ->pipe(function (Collection $all) use ($here, &$counts) {
-                $counts = ProductParameterValue::whereIn('parameter_value_id', $all->pluck('value'))->whereIn('product_id', $here()->select('products.id'))
-                    ->groupBy('parameter_value_id')->selectRaw('parameter_value_id, count(distinct product_id) as total')->pluck('total', 'parameter_value_id');
-
-                return $all;
-            })
-            ->map(fn (array $f) => $f + [
-                'count' => (int) ($counts[$f['value']] ?? 0),
-                'active' => in_array((string) $f['id'], array_map('strval', $ticked), true),
-            ])
-            ->filter(fn (array $f) => $f['active'] || ($f['count'] > 0 && $f['count'] < $total))->values();
     }
 
     public function show(Request $request, string $category, string $slug): View

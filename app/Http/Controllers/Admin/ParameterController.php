@@ -10,6 +10,11 @@ use Illuminate\View\View;
 
 class ParameterController extends Controller
 {
+    private const FILTER_RULES = [
+        'filter_mode' => 'nullable|in:parts,ranges',
+        'filter_bounds' => ['nullable', 'required_if:filter_mode,ranges', 'string', 'max:100', 'regex:/^\s*[1-9]\d{0,6}(\s*,\s*[1-9]\d{0,6})*\s*$/'],
+    ];
+
     public function index(Request $request): View
     {
         $parameters = Parameter::with('translations', 'values.translations')
@@ -39,9 +44,9 @@ class ParameterController extends Controller
             'type'          => 'nullable|in:' . implode(',', Parameter::TYPES),
             'category_ids'  => 'nullable|array',
             'category_ids.*'=> 'exists:categories,id',
-        ] + Parameter::pictureRules());
+        ] + self::FILTER_RULES + Parameter::pictureRules());
 
-        $parameter = Parameter::create(['type' => $request->input('type', 'string'), 'is_tag' => $request->boolean('is_tag'), 'is_filter' => $request->boolean('is_filter')]);
+        $parameter = Parameter::create(['type' => $request->input('type', 'string'), 'is_tag' => $request->boolean('is_tag'), 'is_filter' => $request->boolean('is_filter'), 'filter_split' => $this->filterSplit($request)]);
         $parameter->savePicture($request);
 
         foreach (['uz', 'ru', 'en'] as $lang) {
@@ -86,7 +91,7 @@ class ParameterController extends Controller
             'name_ru'       => 'required|string|max:255',
             'name_en'       => 'required|string|max:255',
             'type'          => 'nullable|in:' . implode(',', Parameter::TYPES),
-        ] + Parameter::pictureRules());
+        ] + self::FILTER_RULES + Parameter::pictureRules());
 
         foreach (['uz', 'ru', 'en'] as $lang) {
             $parameter->translations()->updateOrCreate(
@@ -100,6 +105,9 @@ class ParameterController extends Controller
             if ($request->has($flag)) {
                 $parameter->update([$flag => $request->boolean($flag)]);
             }
+        }
+        if ($request->has('filter_mode')) {
+            $parameter->update(['filter_split' => $this->filterSplit($request)]);
         }
         $parameter->savePicture($request);
 
@@ -144,6 +152,16 @@ class ParameterController extends Controller
 
         return redirect()->route('admin.parameters.index')
             ->with('success', "«{$name}» o'chirildi");
+    }
+
+    /** Value of parameters.filter_split: null, "parts" or the sorted range starts. */
+    private function filterSplit(Request $request): ?string
+    {
+        return match ($request->input('filter_mode')) {
+            'parts' => 'parts',
+            'ranges' => collect(explode(',', $request->input('filter_bounds')))->map(fn ($n) => (int) trim($n))->unique()->sort()->implode(','),
+            default => null,
+        };
     }
 
     private function seedBooleanValues(Parameter $parameter): void

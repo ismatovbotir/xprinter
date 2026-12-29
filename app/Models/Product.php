@@ -83,7 +83,7 @@ class Product extends Model
     public function scopeMissingSpecs(Builder $query): Builder
     {
         return $query->printers()->whereExists(fn ($q) => $q->from('category_parameters as cp')
-            ->join('parameters', 'parameters.id', '=', 'cp.parameter_id')->where('parameters.is_tag', false)->where('parameters.is_filter', false)
+            ->join('parameters', 'parameters.id', '=', 'cp.parameter_id')->where('parameters.is_tag', false)->where(fn ($q) => $q->where('parameters.is_filter', false)->orWhereNotNull('parameters.filter_split'))
             ->whereColumn('cp.category_id', 'products.category_id')
             ->whereNotExists(fn ($v) => $v->from('product_parameter_values as ppv')
                 ->join('parameter_values as pv', 'pv.id', '=', 'ppv.parameter_value_id')
@@ -93,7 +93,7 @@ class Product extends Model
     /** Names of those parameters. Expects category.parameters.translations and parameterValues. */
     public function missingSpecNames(): string
     {
-        return $this->category->parameters->where('is_tag', false)->where('is_filter', false)
+        return $this->category->parameters->where('is_tag', false)->reject(fn ($p) => $p->is_filter && ! $p->filter_split)
             ->whereNotIn('id', $this->parameterValues->pluck('parameter_id'))->map->name()->implode(', ');
     }
 

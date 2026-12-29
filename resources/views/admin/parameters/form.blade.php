@@ -44,6 +44,29 @@
         <span>Katalogda filtr (masalan, ish sharoiti)<span class="mt-0.5 block text-xs text-muted">Har bir qiymat katalogda belgilanadigan filtr bo'lib chiqadi. Ha/Yo'q turidagi parametrlar doim filtrda.</span></span>
       </label>
 
+      @php
+        $split = ($parameter ?? null)?->filter_split;
+        $mode = old('filter_mode', $split === null || $split === 'parts' ? $split : 'ranges');
+      @endphp
+      <div class="group mb-5 grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="form-label" for="f-filter_mode">Filtrda qiymatlar</label>
+          <select id="f-filter_mode" name="filter_mode" class="form-input">
+            <option value="">Har biri alohida</option>
+            <option value="parts" @selected($mode === 'parts')>Ulanish turi bo'yicha (USB, LAN, Wi-Fi…)</option>
+            <option value="ranges" @selected($mode === 'ranges')>Oraliqlar bo'yicha</option>
+          </select>
+          <p class="mt-1 mb-0 text-xs text-muted">«USB + LAN» ulanish turi bo'yicha ham USB, ham LAN ostida chiqadi. Sotuvchi tanlaydigan qiymatlar o'zgarmaydi.</p>
+        </div>
+        <div class="hidden group-has-[option[value=ranges]:checked]:block">
+          <label class="form-label" for="f-filter_bounds">Oraliqlar qaysi sondan boshlanadi</label>
+          <input id="f-filter_bounds" type="text" name="filter_bounds" class="form-input" placeholder="101, 200, 251, 300"
+                 value="{{ old('filter_bounds', $split && $split !== 'parts' ? str_replace(',', ', ', $split) : '') }}">
+          <p class="mt-1 mb-0 text-xs text-muted">101, 200 yozilsa: ≤ 100, 101–199, ≥ 200.</p>
+          @error('filter_bounds') <div class="form-error">{{ $message }}</div> @enderror
+        </div>
+      </div>
+
       <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr">
         <div class="form-group">
           <label class="form-label" for="f-name_uz">O'zbekcha <span style="color:#D32F2F">*</span></label>
