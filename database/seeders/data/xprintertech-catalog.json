@@ -2060,7 +2060,7 @@
                 "https://omo-oss-image1.thefastimg.com/portal-saas/pg2026063016491884746/cms/image/8f16aee3-f82a-481b-a41b-b3ca5cf9e183.webp"
             ],
             "params": {
-                "paper_width": "58 mm",
+                "paper_width": "80 mm",
                 "print_speed": "160 mm/s",
                 "interface": [
                     "USB + Serial",
@@ -3345,7 +3345,7 @@
                 "https://omo-oss-image1.thefastimg.com/portal-saas/pg2026063016491884746/cms/image/25402eb3-97cb-427f-8f91-0c651289c4ca.webp"
             ],
             "params": {
-                "paper_width": "15 mm",
+                "paper_width": "A3 (297 mm)",
                 "print_speed": "18 mm/s",
                 "dpi": "203",
                 "connectivity": [
@@ -3388,7 +3388,7 @@
                 "https://omo-oss-image1.thefastimg.com/portal-saas/pg2026063016491884746/cms/image/d41b5997-77fd-4e17-bc5b-2c249c687d1f.webp"
             ],
             "params": {
-                "paper_width": "15 mm",
+                "paper_width": "A4 (210 mm)",
                 "print_speed": "10 mm/s",
                 "dpi": "203",
                 "connectivity": [
@@ -3446,7 +3446,7 @@
                 "https://omo-oss-image1.thefastimg.com/portal-saas/pg2026063016491884746/cms/image/83e4eef8-05c4-46f1-8f2f-80c620b05651.webp"
             ],
             "params": {
-                "paper_width": "A3 (297 mm)",
+                "paper_width": "80 mm",
                 "print_speed": "10 mm/s",
                 "dpi": "300"
             },
@@ -3492,7 +3492,7 @@
                 "https://omo-oss-image1.thefastimg.com/portal-saas/pg2026063016491884746/cms/image/ce4ce9a3-bbe7-4d61-bca7-e9e2e3e35ae7.webp"
             ],
             "params": {
-                "paper_width": "15 mm",
+                "paper_width": "A4 (210 mm)",
                 "print_speed": "15 mm/s",
                 "dpi": "203",
                 "connectivity": [

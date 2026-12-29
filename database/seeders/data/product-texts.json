@@ -1,0 +1,722 @@
+{
+ "xp-58iint": {
+  "uz": "XP-58IINT — internet orqali buyurtma qabul qiladigan 58 mm bulutli chek printeri. USB + Wi-Fi yoki USB + 4G variantida chiqadi, shuning uchun simli tarmoq yo'q joyda ham ishlaydi. Tezligi 90 mm/s, og'irligi 0,5 kg, ESC/POS buyruqlarini tushunadi.",
+  "ru": "XP-58IINT — облачный принтер чеков 58 мм, который принимает заказы через интернет. Выпускается в вариантах USB + Wi-Fi и USB + 4G, поэтому работает и там, где нет проводной сети. Скорость 90 мм/с, вес 0,5 кг, команды ESC/POS.",
+  "en": "The XP-58IINT is a 58 mm cloud receipt printer that takes orders over the internet. It comes in USB + Wi-Fi and USB + 4G versions, so it also works where there is no wired network. It prints at 90 mm/s, weighs 0.5 kg and uses ESC/POS commands."
+ },
+ "xp-a8": {
+  "uz": "XP-A8 — do'kon va supermarketlar uchun avtokesuvchili 80 mm bulutli chek printeri. Tarmoq kabeli, Bluetooth hamda Wi-Fi yoki 4G orqali ulanadi. Tezligi 260 mm/s, kesgich resursi 1,5 million kesish, pul qutisi uchun chiqishi bor.",
+  "ru": "XP-A8 — облачный принтер чеков 80 мм с автообрезчиком для магазинов и супермаркетов. Подключается по сетевому кабелю, Bluetooth, а также Wi-Fi или 4G. Скорость 260 мм/с, ресурс обрезчика 1,5 млн отрезов, есть выход для денежного ящика.",
+  "en": "The XP-A8 is an 80 mm cloud receipt printer with an auto-cutter for shops and supermarkets. It connects by network cable, Bluetooth, and Wi-Fi or 4G. It prints at 260 mm/s, the cutter is rated for 1.5 million cuts, and there is a cash drawer output."
+ },
+ "xp-c58h-cloud": {
+  "uz": "XP-C58H Cloud — onlayn buyurtmalar uchun 58 mm chek printeri. Wi-Fi yoki 4G modulli variantini tanlash mumkin, ikkalasida ham USB bor. Tiniqligi 203 dpi, tezligi 90 mm/s, chekda QR-kod chop etadi.",
+  "ru": "XP-C58H Cloud — принтер чеков 58 мм для онлайн-заказов. Можно выбрать вариант с Wi-Fi или с 4G, USB есть в обоих. Разрешение 203 dpi, скорость 90 мм/с, печатает QR-коды на чеке.",
+  "en": "The XP-C58H Cloud is a 58 mm receipt printer for online orders. Choose the Wi-Fi or the 4G version; both have USB. It prints at 203 dpi and 90 mm/s, including QR codes on receipts."
+ },
+ "xp-p301a": {
+  "uz": "XP-P301A — chek va etiketka chop etadigan ixcham printer, 25–80 mm kenglikdagi qog'oz bilan ishlaydi. Akkumulyatorda uzluksiz 3 soat 47 daqiqagacha chop etadi, kutish rejimida 95 soat turadi. Og'irligi 340 g, ovoz balandligi tugma bilan sozlanadi.",
+  "ru": "XP-P301A — компактный принтер для чеков и этикеток шириной 25–80 мм. От аккумулятора печатает до 3 часов 47 минут подряд, в режиме ожидания держится 95 часов. Весит 340 г, громкость сигнала регулируется кнопкой.",
+  "en": "The XP-P301A is a compact printer for receipts and labels 25–80 mm wide. On battery it prints for up to 3 hours 47 minutes and stays on standby for 95 hours. It weighs 340 g and has a button to adjust the volume."
+ },
+ "xp-t271u": {
+  "uz": "XP-T271U — do'konlar uchun 20–60 mm etiketka va 58 mm chek chop etadigan bulutli printer. Oddiy USB variantidan tashqari Bluetooth, LAN, Wi-Fi va 4G variantlari bor. Etiketkada tezligi 101 mm/s gacha, chekda 90 mm/s, rulon diametri 80 mm gacha.",
+  "ru": "XP-T271U — облачный принтер для магазинов: печатает этикетки 20–60 мм и чеки 58 мм. Кроме USB есть варианты с Bluetooth, LAN, Wi-Fi и 4G. Скорость до 101 мм/с на этикетках и 90 мм/с на чеках, диаметр рулона до 80 мм.",
+  "en": "The XP-T271U is a cloud printer for shops that prints 20–60 mm labels and 58 mm receipts. Besides USB there are versions with Bluetooth, LAN, Wi-Fi and 4G. It prints labels at up to 101 mm/s and receipts at 90 mm/s, on rolls up to 80 mm in diameter."
+ },
+ "xp-t503": {
+  "uz": "XP-T503 — Wi-Fi yoki 4G orqali ishlaydigan 58 mm bulutli chek printeri. Tezligi 90 mm/s, 60 mm diametrli rulon sig'adi, og'irligi 0,57 kg. Windows, Linux, Android va iOS bilan mos.",
+  "ru": "XP-T503 — облачный принтер чеков 58 мм с подключением по Wi-Fi или 4G. Скорость 90 мм/с, вмещает рулон диаметром 60 мм, весит 0,57 кг. Совместим с Windows, Linux, Android и iOS.",
+  "en": "The XP-T503 is a 58 mm cloud receipt printer that connects over Wi-Fi or 4G. It prints at 90 mm/s, takes a 60 mm diameter roll and weighs 0.57 kg. It works with Windows, Linux, Android and iOS."
+ },
+ "xp-t895h": {
+  "uz": "XP-T895H — skanerli variantga ega 80 mm bulutli chek printeri. USB, Bluetooth, Wi-Fi va 4G bitta korpusda, tezligi 300 mm/s. 58, 80 va 83 mm qog'oz bilan ishlaydi, chekni avtokesuvchi kesadi.",
+  "ru": "XP-T895H — облачный принтер чеков 80 мм, который выпускается и со встроенным сканером. USB, Bluetooth, Wi-Fi и 4G в одном корпусе, скорость 300 мм/с. Работает с бумагой 58, 80 и 83 мм, чек отрезает автообрезчик.",
+  "en": "The XP-T895H is an 80 mm cloud receipt printer that is also available with a built-in scanner. USB, Bluetooth, Wi-Fi and 4G come in one body, and it prints at 300 mm/s. It takes 58, 80 and 83 mm paper and has an auto-cutter."
+ },
+ "xp-7645iii": {
+  "uz": "XP-7645III — 76 mm qog'ozga zarbli usulda chop etadigan 9 ignali matritsali printer, termoqog'oz talab qilmaydi. Avtokesuvchisi bor, tezligi sekundiga 4,5 qator. USB, LPT, COM, LAN va USB + LAN variantlari mavjud.",
+  "ru": "XP-7645III — матричный 9-игольный принтер чеков на бумаге 76 мм: печать ударная, термобумага не нужна. Есть автообрезчик, скорость 4,5 строки в секунду. Варианты подключения: USB, LPT, COM, LAN и USB + LAN.",
+  "en": "The XP-7645III is a 9-pin dot matrix printer for 76 mm paper: it prints by impact, so no thermal paper is needed. It has an auto-cutter and prints 4.5 lines per second. Versions: USB, parallel, serial, LAN and USB + LAN."
+ },
+ "xp-76iin": {
+  "uz": "XP-76IIN — 76 mm qog'oz uchun 9 ignali matritsali chek printeri. Qog'oz qo'lda yirtiladi, pul qutisini ulash mumkin. Tezligi sekundiga 4,5 qator, golovka resursi 10 million qator, og'irligi 1,28 kg.",
+  "ru": "XP-76IIN — матричный 9-игольный принтер чеков для бумаги 76 мм. Чек отрывается вручную, можно подключить денежный ящик. Скорость 4,5 строки в секунду, ресурс головки 10 млн строк, вес 1,28 кг.",
+  "en": "The XP-76IIN is a 9-pin dot matrix receipt printer for 76 mm paper. Receipts are torn off by hand, and a cash drawer can be connected. It prints 4.5 lines per second, the head is rated for 10 million lines, and it weighs 1.28 kg."
+ },
+ "xp-c76iin": {
+  "uz": "XP-C76IIN — avtokesuvchili 76 mm matritsali chek printeri. USB yoki LAN variantida chiqadi, pul qutisi uchun chiqishi bor. Kesgich resursi 1 million kesish, golovkaniki 10 million qator.",
+  "ru": "XP-C76IIN — матричный принтер чеков 76 мм с автообрезчиком. Выпускается с USB или LAN, есть выход для денежного ящика. Ресурс обрезчика 1 млн отрезов, печатающей головки 10 млн строк.",
+  "en": "The XP-C76IIN is a 76 mm dot matrix receipt printer with an auto-cutter. It comes with USB or LAN and has a cash drawer output. The cutter is rated for 1 million cuts and the print head for 10 million lines."
+ },
+ "xp-d76ec": {
+  "uz": "XP-D76EC — uchta porti (USB, COM va LAN) birga bo'lgan 76 mm matritsali chek printeri. Avtokesuvchisi va pul qutisi uchun chiqishi bor, vertikal tiniqligi 144 dpi. Windows, Linux, macOS va Android bilan ishlaydi.",
+  "ru": "XP-D76EC — матричный принтер чеков 76 мм, в котором сразу есть USB, COM и LAN. Оснащён автообрезчиком и выходом для денежного ящика, разрешение по вертикали 144 dpi. Работает с Windows, Linux, macOS и Android.",
+  "en": "The XP-D76EC is a 76 mm dot matrix receipt printer with USB, serial and LAN ports on board together. It has an auto-cutter and a cash drawer output, with 144 dpi vertical resolution. It works with Windows, Linux, macOS and Android."
+ },
+ "ts-200": {
+  "uz": "TS-200 — kiosk va terminallarga o'rnatiladigan etiketka printeri, qog'oz kengligi 25–64 mm. Tezligi 150 mm/s, 105 mm gacha diametrli rulon sig'adi. Datchiklari qog'oz tugaganini, qopqoq ochilganini va etiketka olinganini aniqlaydi.",
+  "ru": "TS-200 — встраиваемый принтер этикеток для киосков и терминалов, ширина бумаги 25–64 мм. Скорость 150 мм/с, рулон диаметром до 105 мм. Датчики определяют окончание бумаги, открытую крышку и то, что этикетку забрали.",
+  "en": "The TS-200 is a label printer for building into kiosks and terminals, with paper 25–64 mm wide. It prints at 150 mm/s and takes rolls up to 105 mm in diameter. Sensors detect paper out, an open cover and when the label has been taken."
+ },
+ "ts-80a": {
+  "uz": "TS-80A — o'z-o'ziga xizmat ko'rsatish kiosklari uchun 80 mm chek printeri. 120 mm diametrli katta rulon sig'adi, qog'oz tugayotganini oldindan bildiradi, tiqilish va chek olinganini sezadi. Tezligi 160 mm/s, avtokesuvchisi bor.",
+  "ru": "TS-80A — принтер чеков 80 мм для киосков самообслуживания. Вмещает большой рулон диаметром 120 мм, заранее предупреждает об окончании бумаги, распознаёт замятие и то, что чек забрали. Скорость 160 мм/с, есть автообрезчик.",
+  "en": "The TS-80A is an 80 mm receipt printer for self-service kiosks. It takes a large 120 mm roll, warns before the paper runs out, and detects jams and when the receipt has been taken. It prints at 160 mm/s and has an auto-cutter."
+ },
+ "ts-80f": {
+  "uz": "TS-80F — kiosk ichiga o'rnatiladigan avtokesuvchili chek printeri, chop etish kengligi 72 mm. Tezligi 160 mm/s, USB + COM yoki USB + LPT variantlari bor. QR va PDF417 kodlarini chop etadi, golovka resursi 100 km.",
+  "ru": "TS-80F — встраиваемый в киоск принтер чеков с автообрезчиком, ширина печати 72 мм. Скорость 160 мм/с, варианты USB + COM и USB + LPT. Печатает QR-коды и PDF417, ресурс головки 100 км.",
+  "en": "The TS-80F is a receipt printer with an auto-cutter for building into kiosks, with a 72 mm print width. It prints at 160 mm/s and comes in USB + serial and USB + parallel versions. It prints QR and PDF417 codes, and the head is rated for 100 km."
+ },
+ "xp-mp03": {
+  "uz": "XP-MP03 — terminal va boshqa uskunalar ichiga o'rnatish uchun 160 gramm og'irlikdagi 58 mm printer moduli. Tezligi 90 mm/s, 12 V pul qutisi uchun chiqishi bor. COM + LPT yoki USB + COM variantida chiqadi.",
+  "ru": "XP-MP03 — встраиваемый модуль печати 58 мм весом всего 160 г для терминалов и другого оборудования. Скорость 90 мм/с, есть выход 12 В для денежного ящика. Варианты: COM + LPT и USB + COM.",
+  "en": "The XP-MP03 is a 58 mm printer module for terminals and other equipment, weighing only 160 g. It prints at 90 mm/s and has a 12 V cash drawer output. Versions: serial + parallel and USB + serial."
+ },
+ "xp-mp10-b": {
+  "uz": "XP-MP10-B — terminal va kiosklar uchun 180 grammlik kichik o'rnatma printer. Chop etish kengligi 48 mm, tezligi 70 mm/s, 50 mm diametrli rulon sig'adi. 0,16 mm gacha qalin qog'oz bilan ishlaydi, USB va COM portlari bor.",
+  "ru": "XP-MP10-B — небольшой встраиваемый принтер весом 180 г для терминалов и киосков. Ширина печати 48 мм, скорость 70 мм/с, рулон диаметром 50 мм. Работает с бумагой толщиной до 0,16 мм, есть порты USB и COM.",
+  "en": "The XP-MP10-B is a small 180 g built-in printer for terminals and kiosks. The print width is 48 mm, the speed 70 mm/s and the roll diameter 50 mm. It handles paper up to 0.16 mm thick and has USB and serial ports."
+ },
+ "xp-mp10-c": {
+  "uz": "XP-MP10-C — uskuna ichiga o'rnatiladigan 90 mm/s tezlikdagi chek printeri, chop etish kengligi 48 mm. Rulon diametri 50 mm, og'irligi 230 g, USB va COM portlari bor. Tiniqligi 203 dpi, QR-kod chop etadi.",
+  "ru": "XP-MP10-C — встраиваемый принтер чеков со скоростью 90 мм/с и шириной печати 48 мм. Рулон диаметром 50 мм, вес 230 г, порты USB и COM. Разрешение 203 dpi, печатает QR-коды.",
+  "en": "The XP-MP10-C is a built-in receipt printer that runs at 90 mm/s with a 48 mm print width. It takes a 50 mm roll, weighs 230 g and has USB and serial ports. It prints at 203 dpi, including QR codes."
+ },
+ "xp-mp11": {
+  "uz": "XP-MP11 — terminal va avtomatlarga o'rnatish uchun 58 mm chek printeri. Tezligi 90 mm/s, og'irligi 200 g, USB + COM yoki LPT variantida chiqadi. 12 V pul qutisini boshqara oladi.",
+  "ru": "XP-MP11 — встраиваемый принтер чеков 58 мм для терминалов и автоматов. Скорость 90 мм/с, вес 200 г, варианты USB + COM и LPT. Может управлять денежным ящиком на 12 В.",
+  "en": "The XP-MP11 is a 58 mm receipt printer for building into terminals and vending machines. It prints at 90 mm/s, weighs 200 g and comes in USB + serial and parallel versions. It can drive a 12 V cash drawer."
+ },
+ "xp-mp12": {
+  "uz": "XP-MP12 — avtokesuvchili 58 mm o'rnatma chek printeri. 60 mm diametrli rulon bilan ishlaydi, tezligi 90 mm/s, og'irligi 295 g. USB va COM portlari hamda pul qutisi uchun chiqishi bor.",
+  "ru": "XP-MP12 — встраиваемый принтер чеков 58 мм с автообрезчиком. Работает с рулоном диаметром 60 мм, скорость 90 мм/с, вес 295 г. Есть порты USB и COM и выход для денежного ящика.",
+  "en": "The XP-MP12 is a built-in 58 mm receipt printer with an auto-cutter. It takes a 60 mm roll, prints at 90 mm/s and weighs 295 g. It has USB and serial ports and a cash drawer output."
+ },
+ "xp-mp12-1": {
+  "uz": "XP-MP12-1 — kiosk va terminallar uchun 58 mm o'rnatma chek printeri. Tiniqligi 203 dpi, tezligi 90 mm/s, USB va COM orqali ulanadi. Windows, Linux, Android va iOS bilan ishlaydi, QR-kod chop etadi.",
+  "ru": "XP-MP12-1 — встраиваемый принтер чеков 58 мм для киосков и терминалов. Разрешение 203 dpi, скорость 90 мм/с, подключение по USB и COM. Работает с Windows, Linux, Android и iOS, печатает QR-коды.",
+  "en": "The XP-MP12-1 is a built-in 58 mm receipt printer for kiosks and terminals. It prints at 203 dpi and 90 mm/s and connects by USB and serial. It works with Windows, Linux, Android and iOS and prints QR codes."
+ },
+ "xp-mp12-c": {
+  "uz": "XP-MP12-C — 120 mm diametrli katta rulon sig'adigan 80 mm kiosk printeri, qog'ozni kam almashtirish kerak bo'ladi. 58, 80 va 83 mm qog'oz bilan ishlaydi, tezligi 160 mm/s. Avtokesuvchi resursi 1 million kesish, og'irligi 1,8 kg.",
+  "ru": "XP-MP12-C — киосковый принтер чеков 80 мм с большим рулоном диаметром 120 мм, поэтому бумагу меняют реже. Работает с шириной 58, 80 и 83 мм, скорость 160 мм/с. Ресурс автообрезчика 1 млн отрезов, вес 1,8 кг.",
+  "en": "The XP-MP12-C is an 80 mm kiosk printer that takes a large 120 mm roll, so the paper is changed less often. It handles 58, 80 and 83 mm paper at 160 mm/s. The auto-cutter is rated for 1 million cuts, and the printer weighs 1.8 kg."
+ },
+ "xp-mp802c": {
+  "uz": "XP-MP802C — 370 gramm og'irlikdagi avtokesuvchili 80 mm o'rnatma chek printeri. Tezligi 160 mm/s, golovka resursi 100 km. USB va COM portlari bor, 12 V pul qutisini ulash mumkin.",
+  "ru": "XP-MP802C — встраиваемый принтер чеков 80 мм с автообрезчиком, весит 370 г. Скорость 160 мм/с, ресурс головки 100 км. Есть порты USB и COM, можно подключить денежный ящик на 12 В.",
+  "en": "The XP-MP802C is a built-in 80 mm receipt printer with an auto-cutter that weighs 370 g. It prints at 160 mm/s, and the head is rated for 100 km. It has USB and serial ports and can drive a 12 V cash drawer."
+ },
+ "xp-mp802c-1": {
+  "uz": "XP-MP802C-1 — kiosklar uchun 58 va 80 mm qog'oz bilan ishlaydigan o'rnatma chek printeri. 80 mm diametrli rulon sig'adi, tezligi 160 mm/s, chekni avtokesuvchi qisman kesadi. Windows, Linux va Android bilan mos.",
+  "ru": "XP-MP802C-1 — встраиваемый принтер чеков для киосков, работает с бумагой 58 и 80 мм. Вмещает рулон диаметром 80 мм, скорость 160 мм/с, автообрезчик делает частичный отрез. Совместим с Windows, Linux и Android.",
+  "en": "The XP-MP802C-1 is a built-in receipt printer for kiosks that takes 58 and 80 mm paper. It holds an 80 mm roll, prints at 160 mm/s and has an auto-cutter with partial cut. It works with Windows, Linux and Android."
+ },
+ "xp-mp803c": {
+  "uz": "XP-MP803C — navbat katta bo'lgan kiosklar uchun 250 mm/s tezlikdagi o'rnatma chek printeri. Avtokesuvchi chekni to'liq yoki qisman kesadi. 58 va 80 mm qog'oz bilan ishlaydi, og'irligi 393 g, USB va COM portlari bor.",
+  "ru": "XP-MP803C — встраиваемый принтер чеков со скоростью 250 мм/с для киосков с большим потоком людей. Автообрезчик режет чек полностью или частично. Работает с бумагой 58 и 80 мм, вес 393 г, порты USB и COM.",
+  "en": "The XP-MP803C is a built-in receipt printer that runs at 250 mm/s, for busy kiosks. The auto-cutter makes a full or partial cut. It takes 58 and 80 mm paper, weighs 393 g and has USB and serial ports."
+ },
+ "xp-mp804c": {
+  "uz": "XP-MP804C — USB va LPT portli 80 mm o'rnatma chek printeri. Avtokesuvchi to'liq yoki qisman kesadi, rulon diametri 60 mm, tezligi 160 mm/s. Tiniqligi 203 dpi, golovka resursi 100 km.",
+  "ru": "XP-MP804C — встраиваемый принтер чеков 80 мм с портами USB и LPT. Автообрезчик режет полностью или частично, рулон диаметром 60 мм, скорость 160 мм/с. Разрешение 203 dpi, ресурс головки 100 км.",
+  "en": "The XP-MP804C is a built-in 80 mm receipt printer with USB and parallel ports. The auto-cutter makes a full or partial cut, the roll diameter is 60 mm and the speed 160 mm/s. It prints at 203 dpi, and the head is rated for 100 km."
+ },
+ "xp-mp80ac": {
+  "uz": "XP-MP80AC — kiosklar uchun 200 mm/s tezlikdagi 80 mm o'rnatma chek printeri. Datchiklari qog'oz borligini, tiqilishni va qora belgini aniqlaydi. 58 va 80 mm qog'oz, 80 mm diametrli rulon, USB va COM portlari.",
+  "ru": "XP-MP80AC — встраиваемый принтер чеков 80 мм для киосков, скорость 200 мм/с. Датчики определяют наличие бумаги, замятие и чёрную метку. Бумага 58 и 80 мм, рулон диаметром 80 мм, порты USB и COM.",
+  "en": "The XP-MP80AC is a built-in 80 mm receipt printer for kiosks that runs at 200 mm/s. Sensors detect paper, jams and black marks. It takes 58 and 80 mm paper on rolls up to 80 mm in diameter and has USB and serial ports."
+ },
+ "xp-mp80pc": {
+  "uz": "XP-MP80PC — 24 V pul qutisi chiqishiga ega 80 mm o'rnatma chek printeri. Avtokesuvchisi 1 million kesishga mo'ljallangan, tezligi 160 mm/s. Og'irligi 370 g, USB va COM orqali ulanadi.",
+  "ru": "XP-MP80PC — встраиваемый принтер чеков 80 мм с выходом 24 В для денежного ящика. Автообрезчик рассчитан на 1 млн отрезов, скорость 160 мм/с. Весит 370 г, подключается по USB и COM.",
+  "en": "The XP-MP80PC is a built-in 80 mm receipt printer with a 24 V cash drawer output. The auto-cutter is rated for 1 million cuts, and it prints at 160 mm/s. It weighs 370 g and connects by USB and serial."
+ },
+ "xp-ts80": {
+  "uz": "XP-TS80 — terminal va kiosklar uchun avtokesuvchili 80 mm chek printeri, tezligi 200 mm/s. Kesgich resursi 1 million kesish, golovkaniki 100 km. USB va COM portlari, pul qutisi uchun 24 V chiqishi bor.",
+  "ru": "XP-TS80 — принтер чеков 80 мм с автообрезчиком для терминалов и киосков, скорость 200 мм/с. Ресурс обрезчика 1 млн отрезов, головки 100 км. Есть порты USB и COM и выход 24 В для денежного ящика.",
+  "en": "The XP-TS80 is an 80 mm receipt printer with an auto-cutter for terminals and kiosks, printing at 200 mm/s. The cutter is rated for 1 million cuts and the head for 100 km. It has USB and serial ports and a 24 V cash drawer output."
+ },
+ "xp-58iihv": {
+  "uz": "XP-58IIHV — kichik do'kon kassasi uchun yengil 58 mm chek printeri, og'irligi 0,47 kg. USB, USB + Bluetooth yoki USB + LAN variantini tanlash mumkin. Tezligi 90 mm/s, pul qutisi uchun chiqishi bor, QR-kod chop etadi.",
+  "ru": "XP-58IIHV — лёгкий принтер чеков 58 мм для кассы небольшого магазина, весит 0,47 кг. На выбор варианты USB, USB + Bluetooth и USB + LAN. Скорость 90 мм/с, есть выход для денежного ящика, печатает QR-коды.",
+  "en": "The XP-58IIHV is a light 58 mm receipt printer for a small shop's checkout, weighing 0.47 kg. Choose USB, USB + Bluetooth or USB + LAN. It prints at 90 mm/s, has a cash drawer output and prints QR codes."
+ },
+ "xp-58iiik": {
+  "uz": "XP-58IIIK — kassa uchun 58 mm chek printeri: USB, LAN, COM yoki LPT portli variantlari bor, shuning uchun eski uskunaga ham ulanadi. Tezligi 90 mm/s, tiniqligi 203 dpi. Pul qutisini ulash mumkin.",
+  "ru": "XP-58IIIK — принтер чеков 58 мм для кассы с вариантами USB, LAN, COM и LPT, поэтому подходит и к старому оборудованию. Скорость 90 мм/с, разрешение 203 dpi. Можно подключить денежный ящик.",
+  "en": "The XP-58IIIK is a 58 mm receipt printer that comes with USB, LAN, serial or parallel, so it also fits older equipment. It prints at 90 mm/s and 203 dpi, and a cash drawer can be connected."
+ },
+ "xp-58iik": {
+  "uz": "XP-58IIK — qog'ozi ustidan tashlab qo'yiladigan 58 mm chek printeri, rulonni almashtirish oson. USB dan tashqari COM, Bluetooth va Wi-Fi variantlari bor. Tezligi 90 mm/s, og'irligi 0,5 kg, pul qutisi uchun chiqishi bor.",
+  "ru": "XP-58IIK — принтер чеков 58 мм с простой загрузкой: рулон достаточно вложить сверху. Кроме USB есть варианты с COM, Bluetooth и Wi-Fi. Скорость 90 мм/с, вес 0,5 кг, есть выход для денежного ящика.",
+  "en": "The XP-58IIK is a 58 mm receipt printer with drop-in paper loading, so changing the roll is easy. Besides USB there are versions with serial, Bluetooth and Wi-Fi. It prints at 90 mm/s, weighs 0.5 kg and has a cash drawer output."
+ },
+ "xp-58iiq": {
+  "uz": "XP-58IIQ — 412 grammlik ixcham 58 mm chek printeri, kichik peshtaxtaga sig'adi. USB, USB + LAN va USB + Bluetooth variantlari bor. Tezligi 90 mm/s, Windows, Linux, macOS, Android va iOS bilan ishlaydi.",
+  "ru": "XP-58IIQ — компактный принтер чеков 58 мм весом 412 г, помещается на небольшом прилавке. Есть варианты USB, USB + LAN и USB + Bluetooth. Скорость 90 мм/с, работает с Windows, Linux, macOS, Android и iOS.",
+  "en": "The XP-58IIQ is a compact 58 mm receipt printer that weighs 412 g and fits on a small counter. It comes in USB, USB + LAN and USB + Bluetooth versions. It prints at 90 mm/s and works with Windows, Linux, macOS, Android and iOS."
+ },
+ "xp-c58h": {
+  "uz": "XP-C58H — 58 mm printerlar orasida tezroq model: 120 mm/s. USB, LAN, COM yoki LPT portli variantda chiqadi, pul qutisi uchun chiqishi bor. ESC/POS buyruqlari bilan ishlaydi, og'irligi 0,88 kg.",
+  "ru": "XP-C58H — один из более быстрых принтеров чеков 58 мм: 120 мм/с. Выпускается с портом USB, LAN, COM или LPT, есть выход для денежного ящика. Работает по командам ESC/POS, весит 0,88 кг.",
+  "en": "The XP-C58H is one of the faster 58 mm receipt printers, at 120 mm/s. It comes with a USB, LAN, serial or parallel port and has a cash drawer output. It uses ESC/POS commands and weighs 0.88 kg."
+ },
+ "xp-c58iiq": {
+  "uz": "XP-C58IIQ — do'kon kassasi uchun 120 mm/s tezlikdagi 58 mm chek printeri. USB, LPT yoki USB + Bluetooth variantini tanlash mumkin. Tiniqligi 203 dpi, pul qutisi uchun chiqishi bor, og'irligi 0,8 kg.",
+  "ru": "XP-C58IIQ — принтер чеков 58 мм для кассы магазина, скорость 120 мм/с. На выбор USB, LPT или USB + Bluetooth. Разрешение 203 dpi, есть выход для денежного ящика, вес 0,8 кг.",
+  "en": "The XP-C58IIQ is a 58 mm receipt printer for a shop checkout, printing at 120 mm/s. Choose USB, parallel or USB + Bluetooth. It prints at 203 dpi, has a cash drawer output and weighs 0.8 kg."
+ },
+ "xp-t58h": {
+  "uz": "XP-T58H — LPT, COM, USB yoki LAN portli 58 mm chek printeri. Tezligi 90 mm/s, golovka resursi 50 km, QR-kod chop etadi. Pul qutisi 12 V chiqish orqali ulanadi.",
+  "ru": "XP-T58H — принтер чеков 58 мм с портом LPT, COM, USB или LAN на выбор. Скорость 90 мм/с, ресурс головки 50 км, печатает QR-коды. Денежный ящик подключается через выход 12 В.",
+  "en": "The XP-T58H is a 58 mm receipt printer with a choice of parallel, serial, USB or LAN port. It prints at 90 mm/s, the head is rated for 50 km, and it prints QR codes. A cash drawer connects to the 12 V output."
+ },
+ "xp-t58k": {
+  "uz": "XP-T58K — ulanish variantlari ko'p 58 mm chek printeri: LPT, COM, USB, LAN, USB + Bluetooth va USB + Wi-Fi. Tezligi 120 mm/s, tiniqligi 203 dpi. Pul qutisini ulash mumkin, og'irligi 1,02 kg.",
+  "ru": "XP-T58K — принтер чеков 58 мм с большим выбором подключения: LPT, COM, USB, LAN, USB + Bluetooth и USB + Wi-Fi. Скорость 120 мм/с, разрешение 203 dpi. Можно подключить денежный ящик, вес 1,02 кг.",
+  "en": "The XP-T58K is a 58 mm receipt printer with a wide choice of connections: parallel, serial, USB, LAN, USB + Bluetooth and USB + Wi-Fi. It prints at 120 mm/s and 203 dpi. A cash drawer can be connected; the weight is 1.02 kg."
+ },
+ "xp-t58l": {
+  "uz": "XP-T58L — USB yoki LPT portli oddiy 58 mm chek printeri. Tezligi 90 mm/s, chekka do'kon logotipini chop etadi. Pul qutisi uchun chiqishi bor, og'irligi 0,68 kg.",
+  "ru": "XP-T58L — простой принтер чеков 58 мм с портом USB или LPT. Скорость 90 мм/с, печатает на чеке логотип магазина. Есть выход для денежного ящика, вес 0,68 кг.",
+  "en": "The XP-T58L is a simple 58 mm receipt printer with a USB or parallel port. It prints at 90 mm/s and can put the shop's logo on the receipt. It has a cash drawer output and weighs 0.68 kg."
+ },
+ "xp-a260h-xp-a300h": {
+  "uz": "XP-A260H va XP-A300H — avtokesuvchili 80 mm chek printerlari, tezligi mos ravishda 260 va 300 mm/s. USB, COM va LAN portlari bitta korpusda. Kesgich resursi 1,5 million kesish, og'irligi 1,1 kg.",
+  "ru": "XP-A260H и XP-A300H — принтеры чеков 80 мм с автообрезчиком, скорость 260 и 300 мм/с соответственно. USB, COM и LAN в одном корпусе. Ресурс обрезчика 1,5 млн отрезов, вес 1,1 кг.",
+  "en": "The XP-A260H and XP-A300H are 80 mm receipt printers with an auto-cutter, running at 260 and 300 mm/s. USB, serial and LAN come in one body. The cutter is rated for 1.5 million cuts, and the weight is 1.1 kg."
+ },
+ "xp-a300l": {
+  "uz": "XP-A300L — 58 va 80 mm qog'ozda 300 mm/s tezlikda chop etadigan chek printeri. USB, COM va LAN portlari birga, avtokesuvchisi bor. Golovka resursi 150 km, pul qutisi uchun 24 V chiqishi mavjud.",
+  "ru": "XP-A300L — принтер чеков со скоростью 300 мм/с для бумаги 58 и 80 мм. USB, COM и LAN есть сразу, чек отрезает автообрезчик. Ресурс головки 150 км, есть выход 24 В для денежного ящика.",
+  "en": "The XP-A300L is a 300 mm/s receipt printer for 58 and 80 mm paper. USB, serial and LAN are all on board, and it has an auto-cutter. The head is rated for 150 km, and there is a 24 V cash drawer output."
+ },
+ "xp-c230-c260k": {
+  "uz": "XP-C230 va C260K — suv, yog' va changdan himoyalangan korpusli avtokesuvchili 80 mm chek printerlari. 58 mm qog'oz bilan ham ishlaydi. Tezligi 230 mm/s dan boshlanadi, xatolik bo'lsa signal beradi, USB, COM, LPT va LAN variantlari bor.",
+  "ru": "XP-C230 и C260K — принтеры чеков 80 мм с автообрезчиком и корпусом, защищённым от воды, масла и пыли. Работают и с бумагой 58 мм. Скорость от 230 мм/с, при ошибке подают сигнал, есть варианты с USB, COM, LPT и LAN.",
+  "en": "The XP-C230 and C260K are 80 mm receipt printers with an auto-cutter and a body protected against water, oil and dust. They also take 58 mm paper. Speeds start at 230 mm/s, an alarm sounds on errors, and there are USB, serial, parallel and LAN versions."
+ },
+ "xp-d300m": {
+  "uz": "XP-D300M — oshxona uchun 80 mm chek printeri: qog'oz old tomondan qo'yiladi, korpusi tik turadi. Tezligi 300 mm/s, avtokesuvchisi bor. USB, COM va LAN birga, sozlamalari brauzerdagi sahifa orqali o'zgartiriladi.",
+  "ru": "XP-D300M — принтер чеков 80 мм для кухни: бумага загружается спереди, корпус стоит вертикально. Скорость 300 мм/с, есть автообрезчик. USB, COM и LAN сразу, настройки меняются на встроенной веб-странице.",
+  "en": "The XP-D300M is an 80 mm receipt printer for kitchens: paper loads from the front and the body stands upright. It prints at 300 mm/s and has an auto-cutter. USB, serial and LAN are all on board, and settings are changed on a built-in web page."
+ },
+ "xp-e200l-xp-e260l": {
+  "uz": "XP-E200L va XP-E260L — devorga osish mumkin bo'lgan 80 mm chek printerlari, tezligi 200 va 260 mm/s. Avtokesuvchisi 1,5 million kesishga mo'ljallangan. USB, COM va LAN variantlari bor, QR va PDF417 kodlarini chop etadi.",
+  "ru": "XP-E200L и XP-E260L — принтеры чеков 80 мм, которые можно повесить на стену, скорость 200 и 260 мм/с. Автообрезчик рассчитан на 1,5 млн отрезов. Есть варианты с USB, COM и LAN, печатают QR и PDF417.",
+  "en": "The XP-E200L and XP-E260L are 80 mm receipt printers that can be mounted on a wall, running at 200 and 260 mm/s. The auto-cutter is rated for 1.5 million cuts. Versions have USB, serial and LAN, and they print QR and PDF417 codes."
+ },
+ "xp-e200m-xp-e260m-xp-e300m": {
+  "uz": "XP-E200M, XP-E260M va XP-E300M — bitta seriyadagi avtokesuvchili 80 mm chek printerlari, tezligi 230, 260 va 300 mm/s. Rulon ustidan tashlab qo'yiladi, chop etilmay qolgan chek qayta chiqariladi. XP-E300M 58 mm qog'oz rejimiga ham o'tadi.",
+  "ru": "XP-E200M, XP-E260M и XP-E300M — серия принтеров чеков 80 мм с автообрезчиком, скорость 230, 260 и 300 мм/с. Рулон просто вкладывается сверху, прерванный чек можно допечатать. XP-E300M переключается и на бумагу 58 мм.",
+  "en": "The XP-E200M, XP-E260M and XP-E300M are a series of 80 mm receipt printers with an auto-cutter, running at 230, 260 and 300 mm/s. Paper loading is drop-in, and an interrupted job can be reprinted. The XP-E300M also switches to 58 mm paper."
+ },
+ "xp-m7601": {
+  "uz": "XP-M7601 — chek oqimi katta bo'lmagan kassalar uchun 80 mm printer, tezligi 100 mm/s. USB va LAN portlari birga, avtokesuvchisi 1,5 million kesishga yetadi. Og'irligi 0,85 kg, pul qutisi uchun chiqishi bor.",
+  "ru": "XP-M7601 — принтер чеков 80 мм для касс с небольшим потоком, скорость 100 мм/с. Есть сразу USB и LAN, ресурс автообрезчика 1,5 млн отрезов. Весит 0,85 кг, есть выход для денежного ящика.",
+  "en": "The XP-M7601 is an 80 mm receipt printer for checkouts with a light flow, printing at 100 mm/s. It has both USB and LAN, and the auto-cutter is rated for 1.5 million cuts. It weighs 0.85 kg and has a cash drawer output."
+ },
+ "xp-q801k": {
+  "uz": "XP-Q801K — tezligi 230, 260 yoki 300 mm/s bo'lgan variantlarda chiqadigan 80 mm chek printeri. Port tanlovi keng: USB, USB + LAN, USB + COM yoki uchalasi birga, ayrim variantlariga Bluetooth yoki Wi-Fi qo'shiladi. Avtokesuvchisi va pul qutisi uchun chiqishi bor.",
+  "ru": "XP-Q801K — принтер чеков 80 мм, который выпускается со скоростью 230, 260 или 300 мм/с. Порты на выбор: USB, USB + LAN, USB + COM или все три сразу, к части вариантов добавляется Bluetooth или Wi-Fi. Есть автообрезчик и выход для денежного ящика.",
+  "en": "The XP-Q801K is an 80 mm receipt printer made in 230, 260 and 300 mm/s versions. Choose USB, USB + LAN, USB + serial or all three; some versions can add Bluetooth or Wi-Fi. It has an auto-cutter and a cash drawer output."
+ },
+ "xp-q809k": {
+  "uz": "XP-Q809K — do'kon, kafe va restoranlar uchun 80 mm chek printeri. Tarmoq kabeli, Bluetooth yoki Wi-Fi orqali ulanadi, shuning uchun kassadan uzoqroqqa ham qo'yish mumkin. Tezligi 260 mm/s gacha, avtokesuvchisi bor, og'irligi 0,84 kg.",
+  "ru": "XP-Q809K — принтер чеков 80 мм для магазинов, кафе и ресторанов. Подключается по сетевому кабелю, Bluetooth или Wi-Fi, поэтому его можно поставить и в стороне от кассы. Скорость до 260 мм/с, есть автообрезчик, вес 0,84 кг.",
+  "en": "The XP-Q809K is an 80 mm receipt printer for shops, cafes and restaurants. It connects by network cable, Bluetooth or Wi-Fi, so it can stand away from the checkout. It prints at up to 260 mm/s, has an auto-cutter and weighs 0.84 kg."
+ },
+ "xp-q80k": {
+  "uz": "XP-Q80K — oshxona buyurtmalari uchun 80 mm chek printeri. Tezligi variantga qarab 230 yoki 260 mm/s, avtokesuvchisi 1,5 million kesishga mo'ljallangan. USB, Wi-Fi yoki USB + COM + LAN variantini tanlash mumkin.",
+  "ru": "XP-Q80K — принтер чеков 80 мм для заказов на кухне. Скорость 230 или 260 мм/с в зависимости от варианта, автообрезчик рассчитан на 1,5 млн отрезов. На выбор USB, Wi-Fi или USB + COM + LAN.",
+  "en": "The XP-Q80K is an 80 mm receipt printer for kitchen orders. It runs at 230 or 260 mm/s depending on the version, and the auto-cutter is rated for 1.5 million cuts. Choose USB, Wi-Fi or USB + serial + LAN."
+ },
+ "xp-q810k": {
+  "uz": "XP-Q810K — do'kon va supermarket kassalari uchun 300 mm/s tezlikdagi chek printeri. 58 va 80 mm qog'oz bilan ishlaydi, USB, COM va LAN birga keladi, Wi-Fi yoki Bluetooth qo'shilgan varianti ham bor. Og'irligi 1 kg.",
+  "ru": "XP-Q810K — принтер чеков со скоростью 300 мм/с для касс магазинов и супермаркетов. Работает с бумагой 58 и 80 мм, USB, COM и LAN есть сразу, бывает вариант с Wi-Fi или Bluetooth. Вес 1 кг.",
+  "en": "The XP-Q810K is a 300 mm/s receipt printer for shop and supermarket checkouts. It takes 58 and 80 mm paper and has USB, serial and LAN on board; Wi-Fi or Bluetooth is optional. It weighs 1 kg."
+ },
+ "xp-q890k": {
+  "uz": "XP-Q890K — do'kon, supermarket va dorixona kassalari uchun 80 mm chek printeri. Tezligi 230 mm/s, avtokesuvchi resursi 1,5 million kesish, golovkaniki 150 km. USB, USB + COM yoki USB + LAN varianti bor, 58 mm qog'oz ham mos keladi.",
+  "ru": "XP-Q890K — принтер чеков 80 мм для касс магазинов, супермаркетов и аптек. Скорость 230 мм/с, ресурс автообрезчика 1,5 млн отрезов, головки 150 км. Варианты USB, USB + COM и USB + LAN, подходит и бумага 58 мм.",
+  "en": "The XP-Q890K is an 80 mm receipt printer for shop, supermarket and pharmacy checkouts. It prints at 230 mm/s; the auto-cutter is rated for 1.5 million cuts and the head for 150 km. Versions: USB, USB + serial and USB + LAN. It also takes 58 mm paper."
+ },
+ "xp-r330h": {
+  "uz": "XP-R330H — kesgichi 2 million kesishga mo'ljallangan 80 mm chek printeri, gavjum kassalar uchun. Tezligi 300 mm/s, 58, 80 va 83 mm qog'oz bilan ishlaydi. USB + LAN yoki USB + COM varianti bor, Wi-Fi va Bluetooth qo'shimcha.",
+  "ru": "XP-R330H — принтер чеков 80 мм с ресурсом обрезчика 2 млн отрезов, для касс с большим потоком. Скорость 300 мм/с, бумага 58, 80 и 83 мм. Варианты USB + LAN и USB + COM, Wi-Fi и Bluetooth опционально.",
+  "en": "The XP-R330H is an 80 mm receipt printer whose cutter is rated for 2 million cuts, for busy checkouts. It prints at 300 mm/s on 58, 80 and 83 mm paper. Versions: USB + LAN and USB + serial, with optional Wi-Fi and Bluetooth."
+ },
+ "xp-r400": {
+  "uz": "XP-R400 — 400 mm/s tezlikdagi 80 mm chek printeri. USB Type-C, tarmoq porti va USB Host bor, Bluetooth yoki Wi-Fi varianti tanlanadi. 58, 80 va 83 mm qog'ozga sozlanadi, avtokesuvchi resursi 1,5 million kesish.",
+  "ru": "XP-R400 — принтер чеков 80 мм со скоростью 400 мм/с. Есть USB Type-C, сетевой порт и USB Host, на выбор вариант с Bluetooth или Wi-Fi. Настраивается под бумагу 58, 80 и 83 мм, ресурс автообрезчика 1,5 млн отрезов.",
+  "en": "The XP-R400 is an 80 mm receipt printer that runs at 400 mm/s. It has USB Type-C, a network port and USB Host, with a choice of Bluetooth or Wi-Fi. It adjusts to 58, 80 and 83 mm paper, and the auto-cutter is rated for 1.5 million cuts."
+ },
+ "xp-s200m-xp-s260m-xp-s300m": {
+  "uz": "XP-S200M, XP-S260M va XP-S300M — do'konlar uchun avtokesuvchili 80 mm chek printerlari, tezligi 200, 260 va 300 mm/s. Bir xil korpusda kassa oqimiga mos tezlikni tanlash mumkin. USB, COM va LAN variantlari bor, og'irligi 0,97 kg.",
+  "ru": "XP-S200M, XP-S260M и XP-S300M — принтеры чеков 80 мм с автообрезчиком для магазинов, скорость 200, 260 и 300 мм/с. В одной серии можно выбрать скорость под поток на кассе. Есть варианты с USB, COM и LAN, вес 0,97 кг.",
+  "en": "The XP-S200M, XP-S260M and XP-S300M are 80 mm receipt printers with an auto-cutter for shops, running at 200, 260 and 300 mm/s. Pick the speed that suits your checkout. Versions have USB, serial and LAN; the weight is 0.97 kg."
+ },
+ "xp-s300n-xp-s200n": {
+  "uz": "XP-S300N va XP-S200N — chek va navbat talonlari uchun avtokesuvchili 80 mm printerlar, tezligi 300 va 200 mm/s. Dasturi onlayn yangilanadi, USB port virtual COM sifatida ishlay oladi. USB, COM va LAN variantlari bor.",
+  "ru": "XP-S300N и XP-S200N — принтеры 80 мм с автообрезчиком для чеков и талонов очереди, скорость 300 и 200 мм/с. Прошивка обновляется онлайн, USB может работать как виртуальный COM-порт. Есть варианты с USB, COM и LAN.",
+  "en": "The XP-S300N and XP-S200N are 80 mm printers with an auto-cutter for receipts and queue tickets, running at 300 and 200 mm/s. Firmware updates online, and USB can work as a virtual COM port. Versions have USB, serial and LAN."
+ },
+ "xp-t300l": {
+  "uz": "XP-T300L — oshxona uchun avtokesuvchili 80 mm chek printeri. Tezligi variantga qarab 230 yoki 300 mm/s, USB + LAN yoki USB + COM + LAN portlari bilan chiqadi. Golovka resursi 150 km, pul qutisi uchun chiqishi bor.",
+  "ru": "XP-T300L — принтер чеков 80 мм с автообрезчиком для кухни. Скорость 230 или 300 мм/с в зависимости от варианта, порты USB + LAN или USB + COM + LAN. Ресурс головки 150 км, есть выход для денежного ящика.",
+  "en": "The XP-T300L is an 80 mm receipt printer with an auto-cutter for kitchens. It runs at 230 or 300 mm/s depending on the version, with USB + LAN or USB + serial + LAN. The head is rated for 150 km, and there is a cash drawer output."
+ },
+ "xp-t890h": {
+  "uz": "XP-T890H — supermarket kassalari uchun 80 mm chek printeri: tezligi 300 mm/s, kesgich resursi 2 million kesish. USB, COM va LAN bitta korpusda, Bluetooth yoki Wi-Fi qo'shimcha. 58, 80 va 83 mm qog'oz mos keladi.",
+  "ru": "XP-T890H — принтер чеков 80 мм для касс супермаркетов: скорость 300 мм/с, ресурс обрезчика 2 млн отрезов. USB, COM и LAN в одном корпусе, Bluetooth или Wi-Fi опционально. Подходит бумага 58, 80 и 83 мм.",
+  "en": "The XP-T890H is an 80 mm receipt printer for supermarket checkouts: it prints at 300 mm/s, and the cutter is rated for 2 million cuts. USB, serial and LAN come in one body, with optional Bluetooth or Wi-Fi. It takes 58, 80 and 83 mm paper."
+ },
+ "xp-v320n-xp-v330n": {
+  "uz": "XP-V320N va XP-V330N — avtokesuvchili 80 mm chek printerlari, tezligi 230 va 260 mm/s. USB, USB + COM, USB + LAN yoki uchala port birga bo'lgan variantlari bor. Kesgich resursi 1,5 million kesish, og'irligi 1,02 kg.",
+  "ru": "XP-V320N и XP-V330N — принтеры чеков 80 мм с автообрезчиком, скорость 230 и 260 мм/с. Есть варианты USB, USB + COM, USB + LAN и со всеми тремя портами. Ресурс обрезчика 1,5 млн отрезов, вес 1,02 кг.",
+  "en": "The XP-V320N and XP-V330N are 80 mm receipt printers with an auto-cutter, running at 230 and 260 mm/s. Versions have USB, USB + serial, USB + LAN or all three ports. The cutter is rated for 1.5 million cuts, and the weight is 1.02 kg."
+ },
+ "xp-r1": {
+  "uz": "XP-R1 — shtrix-kod skaneri va 80 mm chek printeri bitta qurilmada, kassada joy tejaydi. Tezligi 300 mm/s, avtokesuvchisi bor. USB yoki USB + Bluetooth varianti tanlanadi, 58, 80 va 83 mm qog'oz mos keladi.",
+  "ru": "XP-R1 — сканер штрихкодов и принтер чеков 80 мм в одном устройстве, экономит место на кассе. Скорость 300 мм/с, есть автообрезчик. На выбор USB или USB + Bluetooth, подходит бумага 58, 80 и 83 мм.",
+  "en": "The XP-R1 combines a barcode scanner and an 80 mm receipt printer in one device, which saves space at the checkout. It prints at 300 mm/s and has an auto-cutter. Choose USB or USB + Bluetooth; it takes 58, 80 and 83 mm paper."
+ },
+ "xp-v1": {
+  "uz": "XP-V1 — kichik kassa uchun skaner va 58 mm chek printeri bitta korpusda. USB va Bluetooth orqali ulanadi, tezligi 90 mm/s, 60 mm diametrli rulon sig'adi. Og'irligi 0,57 kg, pul qutisi uchun chiqishi bor.",
+  "ru": "XP-V1 — сканер и принтер чеков 58 мм в одном корпусе для небольшой кассы. Подключается по USB и Bluetooth, скорость 90 мм/с, вмещает рулон диаметром 60 мм. Весит 0,57 кг, есть выход для денежного ящика.",
+  "en": "The XP-V1 is a scanner and 58 mm receipt printer in one body for a small checkout. It connects by USB and Bluetooth, prints at 90 mm/s and takes a 60 mm roll. It weighs 0.57 kg and has a cash drawer output."
+ },
+ "xp-200b": {
+  "uz": "XP-200B — kichik do'kon uchun etiketka ham, chek ham chop etadigan 2 dyuymli printer. Etiketka kengligi 20–60 mm, chek qog'ozi 58 mm. USB yoki USB + Bluetooth varianti bor, og'irligi 0,74 kg, pul qutisini ulash mumkin.",
+  "ru": "XP-200B — 2-дюймовый принтер для небольшого магазина, печатает и этикетки, и чеки. Ширина этикетки 20–60 мм, чековая лента 58 мм. Варианты USB и USB + Bluetooth, вес 0,74 кг, можно подключить денежный ящик.",
+  "en": "The XP-200B is a 2-inch printer for a small shop that handles both labels and receipts. Labels are 20–60 mm wide, receipt paper 58 mm. Versions: USB and USB + Bluetooth. It weighs 0.74 kg, and a cash drawer can be connected."
+ },
+ "xp-220b": {
+  "uz": "XP-220B — narx yorlig'i va cheklar uchun 2 dyuymli printer, etiketka kengligi 20–64 mm. 95 mm diametrli rulon sig'adi, etiketkada tezligi 76 mm/s, chekda 100 mm/s. USB yoki USB + LAN varianti bor.",
+  "ru": "XP-220B — 2-дюймовый принтер для ценников и чеков, ширина этикетки 20–64 мм. Вмещает рулон диаметром 95 мм, скорость 76 мм/с на этикетках и 100 мм/с на чеках. Варианты USB и USB + LAN.",
+  "en": "The XP-220B is a 2-inch printer for price tags and receipts, with labels 20–64 mm wide. It takes a 95 mm roll and prints labels at 76 mm/s and receipts at 100 mm/s. Versions: USB and USB + LAN."
+ },
+ "xp-233b": {
+  "uz": "XP-233B — 56 mm kenglikda chop etadigan etiketka va chek printeri, 100 mm diametrli rulon sig'adi. Tezligi 101 mm/s gacha, QR, PDF417 va DataMatrix kodlarini chop etadi. USB, USB + COM va USB + Bluetooth variantlari bor.",
+  "ru": "XP-233B — принтер этикеток и чеков с шириной печати 56 мм, вмещает рулон диаметром 100 мм. Скорость до 101 мм/с, печатает коды QR, PDF417 и DataMatrix. Варианты USB, USB + COM и USB + Bluetooth.",
+  "en": "The XP-233B is a label and receipt printer with a 56 mm print width that takes a 100 mm roll. It prints at up to 101 mm/s, including QR, PDF417 and DataMatrix codes. Versions: USB, USB + serial and USB + Bluetooth."
+ },
+ "xp-237b": {
+  "uz": "XP-237B — do'kon narx yorliqlari uchun etiketka oralig'ini o'zi sozlaydigan printer. Etiketka kengligi 20–60 mm, 58 mm chek ham chop etadi, tezligi 50,8 dan 101 mm/s gacha sozlanadi. USB, USB + LAN va USB + Bluetooth variantlari bor.",
+  "ru": "XP-237B — принтер ценников для магазина с автоматической калибровкой этикеток. Ширина этикетки 20–60 мм, печатает и чеки 58 мм, скорость настраивается от 50,8 до 101 мм/с. Варианты USB, USB + LAN и USB + Bluetooth.",
+  "en": "The XP-237B is a price tag printer for shops that calibrates to the label automatically. Labels are 20–60 mm wide, it also prints 58 mm receipts, and the speed adjusts from 50.8 to 101 mm/s. Versions: USB, USB + LAN and USB + Bluetooth."
+ },
+ "xp-243b": {
+  "uz": "XP-243B — uzunligi 1 metrgacha bo'lgan etiketkalarni chop etadigan 2 dyuymli printer. Qog'oz oson qo'yiladi, rulon diametri 100 mm gacha, tezligi 101 mm/s gacha. 58 mm cheklarni ham chiqaradi, USB, COM va Bluetooth variantlari bor.",
+  "ru": "XP-243B — 2-дюймовый принтер, который печатает этикетки длиной до 1 метра. Бумага легко заправляется, рулон диаметром до 100 мм, скорость до 101 мм/с. Печатает и чеки 58 мм, есть варианты с USB, COM и Bluetooth.",
+  "en": "The XP-243B is a 2-inch printer that prints labels up to 1 metre long. Paper loading is easy, rolls can be up to 100 mm in diameter, and the speed reaches 101 mm/s. It also prints 58 mm receipts; versions have USB, serial and Bluetooth."
+ },
+ "xp-245b": {
+  "uz": "XP-245B — 0,57 kg og'irlikdagi ixcham etiketka va chek printeri. 20–60 mm etiketkani 70 mm/s, 58 mm chekni 90 mm/s tezlikda chop etadi. USB, USB + Bluetooth yoki USB + LAN varianti tanlanadi.",
+  "ru": "XP-245B — компактный принтер этикеток и чеков весом 0,57 кг. Печатает этикетки 20–60 мм со скоростью 70 мм/с и чеки 58 мм со скоростью 90 мм/с. На выбор USB, USB + Bluetooth или USB + LAN.",
+  "en": "The XP-245B is a compact label and receipt printer that weighs 0.57 kg. It prints 20–60 mm labels at 70 mm/s and 58 mm receipts at 90 mm/s. Choose USB, USB + Bluetooth or USB + LAN."
+ },
+ "xp-320b": {
+  "uz": "XP-320B — Wi-Fi yoki 4G orqali bulutli chop etish variantlari bor 3 dyuymli etiketka printeri. Qog'oz kengligi 20–84 mm, tezligi 127 mm/s. Uzluksiz lenta, oraliqli etiketka va qora belgili qog'oz bilan ishlaydi.",
+  "ru": "XP-320B — 3-дюймовый принтер этикеток, есть варианты облачной печати через Wi-Fi или 4G. Ширина бумаги 20–84 мм, скорость 127 мм/с. Работает с непрерывной лентой, этикетками с зазором и бумагой с чёрной меткой.",
+  "en": "The XP-320B is a 3-inch label printer with optional cloud printing over Wi-Fi or 4G. It takes paper 20–84 mm wide and prints at 127 mm/s. It works with continuous rolls, gap labels and black mark paper."
+ },
+ "xp-350b-xp-350bm": {
+  "uz": "XP-350B va XP-350BM — 82 mm gacha kenglikdagi etiketkalar uchun printerlar, 300 dpi varianti ham bor. Tezligi 152 mm/s, 100 mm diametrli rulon sig'adi, golovka resursi 100 km. USB + COM yoki USB + COM + LAN orqali ulanadi.",
+  "ru": "XP-350B и XP-350BM — принтеры этикеток шириной до 82 мм, есть вариант с разрешением 300 dpi. Скорость 152 мм/с, рулон диаметром до 100 мм, ресурс головки 100 км. Подключение USB + COM или USB + COM + LAN.",
+  "en": "The XP-350B and XP-350BM are printers for labels up to 82 mm wide, with an optional 300 dpi version. They print at 152 mm/s on rolls up to 100 mm in diameter, and the head is rated for 100 km. They connect by USB + serial or USB + serial + LAN."
+ },
+ "xp-d367b": {
+  "uz": "XP-D367B — ikki rejimli printer: etiketkani 152 mm/s, chekni 200 mm/s tezlikda chop etadi. Qog'oz kengligi 20–80 mm, 0,2 mm gacha qalin materialni oladi. USB, Bluetooth, Wi-Fi, COM va LAN variantlari bor.",
+  "ru": "XP-D367B — принтер с двумя режимами: этикетки печатает со скоростью 152 мм/с, чеки 200 мм/с. Ширина бумаги 20–80 мм, толщина до 0,2 мм. Есть варианты с USB, Bluetooth, Wi-Fi, COM и LAN.",
+  "en": "The XP-D367B has two modes: it prints labels at 152 mm/s and receipts at 200 mm/s. It takes paper 20–80 mm wide and up to 0.2 mm thick. Versions have USB, Bluetooth, Wi-Fi, serial and LAN."
+ },
+ "xp-dt325b": {
+  "uz": "XP-DT325B — 20–84 mm kenglikdagi etiketkalar uchun 3 dyuymli printer, tezligi 152 mm/s. TSPL, ZPL, EPL va DPL buyruqlarini tushunadi, shuning uchun mavjud dasturga moslash oson. Katta rulonlar uchun tashqi ushlagich qo'shsa bo'ladi.",
+  "ru": "XP-DT325B — 3-дюймовый принтер этикеток шириной 20–84 мм, скорость 152 мм/с. Понимает команды TSPL, ZPL, EPL и DPL, поэтому легко подключается к уже работающей программе. Для больших рулонов можно добавить внешний держатель.",
+  "en": "The XP-DT325B is a 3-inch printer for labels 20–84 mm wide, running at 152 mm/s. It understands TSPL, ZPL, EPL and DPL commands, so it fits into existing software easily. An external holder can be added for larger rolls."
+ },
+ "xp-q304f": {
+  "uz": "XP-Q304F — do'konda bitta qurilma bilan narx yorlig'i va chek chop etish uchun. Etiketkada tezligi 152 mm/s, chekda 200 mm/s, qog'oz kengligi 20–80 mm. USB va Bluetooth standart, Wi-Fi, COM va LAN qo'shimcha variantlar.",
+  "ru": "XP-Q304F — чтобы печатать в магазине и ценники, и чеки одним устройством. Скорость 152 мм/с на этикетках и 200 мм/с на чеках, ширина бумаги 20–80 мм. USB и Bluetooth в стандартных вариантах, Wi-Fi, COM и LAN опционально.",
+  "en": "The XP-Q304F lets a shop print price tags and receipts on one device. It runs at 152 mm/s for labels and 200 mm/s for receipts, with paper 20–80 mm wide. USB and Bluetooth are standard versions; Wi-Fi, serial and LAN are optional."
+ },
+ "xp-q361u": {
+  "uz": "XP-Q361U — 0,77 kg og'irlikdagi 3 dyuymli etiketka va chek printeri. Etiketkada 127 mm/s, chekda 180 mm/s tezlikka ega, qog'oz kengligi 20–80 mm. USB, USB + LAN va USB + COM + LAN variantlari bor.",
+  "ru": "XP-Q361U — 3-дюймовый принтер этикеток и чеков весом 0,77 кг. Скорость 127 мм/с на этикетках и 180 мм/с на чеках, ширина бумаги 20–80 мм. Варианты USB, USB + LAN и USB + COM + LAN.",
+  "en": "The XP-Q361U is a 3-inch label and receipt printer that weighs 0.77 kg. It runs at 127 mm/s for labels and 180 mm/s for receipts, with paper 20–80 mm wide. Versions: USB, USB + LAN and USB + serial + LAN."
+ },
+ "xp-410b": {
+  "uz": "XP-410B — 4 dyuymli etiketka printeri, kesgich yoki etiketka ajratgich moduli bilan buyurtma qilish mumkin. Qog'oz kengligi 25–116 mm, tezligi 152 mm/s, 100 mm diametrli rulon sig'adi. USB, USB + LAN yoki simsiz variant tanlanadi.",
+  "ru": "XP-410B — 4-дюймовый принтер этикеток, который можно заказать с отрезчиком или отделителем этикеток. Ширина бумаги 25–116 мм, скорость 152 мм/с, рулон диаметром до 100 мм. На выбор USB, USB + LAN или беспроводное подключение.",
+  "en": "The XP-410B is a 4-inch label printer that can be ordered with a cutter or a label peeler. It takes paper 25–116 mm wide, prints at 152 mm/s and holds rolls up to 100 mm in diameter. Choose USB, USB + LAN or a wireless version."
+ },
+ "xp-420b": {
+  "uz": "XP-420B — do'kon va ombor uchun 108 mm kenglikda chop etadigan etiketka printeri. Xotirasi 4 GB gacha microSD kartada kengayadi, soat, kesgich yoki etiketka ajratgich moduli qo'shiladi. Tezligi 152 mm/s, rulon diametri 127 mm gacha.",
+  "ru": "XP-420B — принтер этикеток с шириной печати 108 мм для магазина и склада. Память расширяется картой microSD до 4 ГБ, можно добавить модуль часов, отрезчик или отделитель этикеток. Скорость 152 мм/с, рулон диаметром до 127 мм.",
+  "en": "The XP-420B is a label printer with a 108 mm print width for shops and warehouses. Memory expands with a microSD card up to 4 GB, and a clock module, cutter or label peeler can be added. It prints at 152 mm/s on rolls up to 127 mm in diameter."
+ },
+ "xp-423b": {
+  "uz": "XP-423B — port tanlovi keng 4 dyuymli etiketka printeri: USB, COM va LAN turli birikmalarda. Qog'oz kengligi 30–116 mm, tezligi 152 mm/s, og'irligi 1,2 kg. Qora belgi datchigi suriladi, shuning uchun turli blankalarga moslanadi.",
+  "ru": "XP-423B — 4-дюймовый принтер этикеток с широким выбором портов: USB, COM и LAN в разных сочетаниях. Ширина бумаги 30–116 мм, скорость 152 мм/с, вес 1,2 кг. Датчик чёрной метки двигается, поэтому подстраивается под разные бланки.",
+  "en": "The XP-423B is a 4-inch label printer with a wide choice of ports: USB, serial and LAN in several combinations. It takes paper 30–116 mm wide, prints at 152 mm/s and weighs 1.2 kg. The black mark sensor is movable, so it adapts to different forms."
+ },
+ "xp-428a": {
+  "uz": "XP-428A — TSPL buyruqlari bilan ishlaydigan 4 dyuymli etiketka printeri. USB yoki USB + Bluetooth variantida chiqadi, 127 mm diametrli rulon sig'adi. Qog'oz kengligi 25–116 mm, tezligi 152 mm/s, tiniqligi 203 dpi.",
+  "ru": "XP-428A — 4-дюймовый принтер этикеток, работающий по командам TSPL. Выпускается с USB или USB + Bluetooth, вмещает рулон диаметром 127 мм. Ширина бумаги 25–116 мм, скорость 152 мм/с, разрешение 203 dpi.",
+  "en": "The XP-428A is a 4-inch label printer that uses TSPL commands. It comes with USB or USB + Bluetooth and takes rolls up to 127 mm in diameter. Paper is 25–116 mm wide, the speed 152 mm/s and the resolution 203 dpi."
+ },
+ "xp-428b": {
+  "uz": "XP-428B — marketpleys sotuvchilari va dorixonalar uchun 4 dyuymli etiketka printeri. Shtrix-kod, QR va DataMatrix kodli yorliqlarni 152 mm/s tezlikda chop etadi. 127 mm diametrli rulon sig'adi, USB, USB + COM va USB + LAN variantlari bor.",
+  "ru": "XP-428B — 4-дюймовый принтер этикеток для продавцов на маркетплейсах и аптек. Печатает этикетки со штрихкодами, QR и DataMatrix со скоростью 152 мм/с. Вмещает рулон диаметром 127 мм, есть варианты USB, USB + COM и USB + LAN.",
+  "en": "The XP-428B is a 4-inch label printer for marketplace sellers and pharmacies. It prints labels with barcodes, QR and DataMatrix codes at 152 mm/s. It takes rolls up to 127 mm in diameter; versions: USB, USB + serial and USB + LAN."
+ },
+ "xp-450b": {
+  "uz": "XP-450B — 20 mm dan 118 mm gacha kenglikdagi etiketkalarga mos printer: kichik narx yorlig'idan yuk etiketkasigacha. Tezligi 152 mm/s, rulon diametri 127 mm gacha. USB, COM, LAN va simsiz variantlari bor, etiketka ajratgich qo'shsa bo'ladi.",
+  "ru": "XP-450B — принтер для этикеток шириной от 20 до 118 мм: от небольшого ценника до транспортной этикетки. Скорость 152 мм/с, рулон диаметром до 127 мм. Есть варианты с USB, COM, LAN и беспроводные, можно добавить отделитель этикеток.",
+  "en": "The XP-450B takes labels from 20 to 118 mm wide, from a small price tag to a shipping label. It prints at 152 mm/s on rolls up to 127 mm in diameter. Versions have USB, serial, LAN or wireless, and a label peeler can be added."
+ },
+ "xp-490b-xp-490e": {
+  "uz": "XP-490B va XP-490E — ombor, ishlab chiqarish va marketpleys sotuvchilari uchun etiketka printerlari. XP-490B 203 dpi va 152 mm/s, XP-490E 300 dpi va 102 mm/s beradi. Soat moduli bilan etiketkaga sana va vaqtni o'zi qo'yadi.",
+  "ru": "XP-490B и XP-490E — принтеры этикеток для складов, производства и продавцов на маркетплейсах. XP-490B даёт 203 dpi и 152 мм/с, XP-490E — 300 dpi и 102 мм/с. С модулем часов сам печатает на этикетке дату и время.",
+  "en": "The XP-490B and XP-490E are label printers for warehouses, manufacturing and marketplace sellers. The XP-490B gives 203 dpi at 152 mm/s, the XP-490E 300 dpi at 102 mm/s. With the optional clock module they print the date and time on labels automatically."
+ },
+ "xp-d452b": {
+  "uz": "XP-D452B — soat moduli qo'shiladigan 4 dyuymli etiketka printeri, etiketkaga sana va vaqt chiqarish uchun qulay. Qog'oz kengligi 25–116 mm, tezligi 152 mm/s, rulon diametri 127 mm gacha. USB, COM, LAN yoki simsiz variant tanlanadi.",
+  "ru": "XP-D452B — 4-дюймовый принтер этикеток, к которому можно добавить модуль часов: удобно для даты и времени на этикетке. Ширина бумаги 25–116 мм, скорость 152 мм/с, рулон диаметром до 127 мм. На выбор USB, COM, LAN или беспроводной вариант.",
+  "en": "The XP-D452B is a 4-inch label printer with an optional clock module, handy for printing the date and time on labels. It takes paper 25–116 mm wide, prints at 152 mm/s and holds rolls up to 127 mm in diameter. Choose USB, serial, LAN or wireless."
+ },
+ "xp-d462b": {
+  "uz": "XP-D462B — og'irligi atigi 0,9 kg bo'lgan 4 dyuymli etiketka printeri. Etiketka holatini alohida datchik kuzatadi, qog'oz kengligi 26–116 mm, tezligi 152 mm/s. USB, COM va LAN portlarini birga olish mumkin.",
+  "ru": "XP-D462B — 4-дюймовый принтер этикеток весом всего 0,9 кг. Положение этикетки отслеживает отдельный датчик, ширина бумаги 26–116 мм, скорость 152 мм/с. Можно взять вариант сразу с USB, COM и LAN.",
+  "en": "The XP-D462B is a 4-inch label printer that weighs only 0.9 kg. A separate sensor tracks the label position; paper is 26–116 mm wide and the speed 152 mm/s. A version with USB, serial and LAN together is available."
+ },
+ "xp-dt108b": {
+  "uz": "XP-DT108B — marketpleys buyurtmalari va yetkazib berish yorliqlari uchun 4 dyuymli printer. Qog'oz kengligi 25–118 mm, tezligi 152 mm/s, og'irligi 1,05 kg. USB yoki USB + LAN varianti bor, soat moduli va SD karta uyasi qo'shimcha.",
+  "ru": "XP-DT108B — 4-дюймовый принтер этикеток для заказов с маркетплейсов и доставки. Ширина бумаги 25–118 мм, скорость 152 мм/с, вес 1,05 кг. Варианты USB и USB + LAN, модуль часов и слот для SD-карты опционально.",
+  "en": "The XP-DT108B is a 4-inch printer for marketplace orders and delivery labels. It takes paper 25–118 mm wide, prints at 152 mm/s and weighs 1.05 kg. Versions: USB and USB + LAN; a clock module and an SD card slot are optional."
+ },
+ "xp-dt427b": {
+  "uz": "XP-DT427B — ikki qavatli mustahkam korpusli 4 dyuymli etiketka printeri, yetkazib berish va marketpleys yorliqlari uchun. Tezligi 152 mm/s, rulon diametri 127 mm gacha, golovka ko'tarilganini datchik sezadi. USB, USB + COM va USB + LAN variantlari bor.",
+  "ru": "XP-DT427B — 4-дюймовый принтер этикеток с прочным двухслойным корпусом, для доставки и маркетплейсов. Скорость 152 мм/с, рулон диаметром до 127 мм, датчик замечает поднятую головку. Варианты USB, USB + COM и USB + LAN.",
+  "en": "The XP-DT427B is a 4-inch label printer with a sturdy double-walled body, for delivery and marketplace labels. It prints at 152 mm/s on rolls up to 127 mm in diameter, and a sensor detects a raised print head. Versions: USB, USB + serial and USB + LAN."
+ },
+ "xp-d481b": {
+  "uz": "XP-D481B — ombor va ishlab chiqarish uchun OLED ekranli sanoat etiketka printeri. Tezligi 203 mm/s, qog'oz kengligi 40–120 mm, ribbon kerak emas. Oraliq va qora belgi datchiklari suriladi, USB, COM va LAN birga bo'lgan varianti bor.",
+  "ru": "XP-D481B — промышленный принтер этикеток с OLED-экраном для склада и производства. Скорость 203 мм/с, ширина бумаги 40–120 мм, риббон не нужен. Датчики зазора и чёрной метки двигаются, есть вариант с USB, COM и LAN сразу.",
+  "en": "The XP-D481B is an industrial label printer with an OLED screen for warehouses and manufacturing. It prints at 203 mm/s on paper 40–120 mm wide and needs no ribbon. The gap and black mark sensors are movable, and one version has USB, serial and LAN together."
+ },
+ "xp-g480e": {
+  "uz": "XP-G480E — 300 dpi tiniqlikdagi sanoat termotransfer printeri, 3,5 dyuymli ekrani bor. 600 metrli ribbon va 203 mm diametrli rulon bilan uzoq to'xtovsiz ishlaydi, tezligi 203 mm/s. LPT va GPIO portli varianti ishlab chiqarish liniyasiga ulanadi.",
+  "ru": "XP-G480E — промышленный термотрансферный принтер 300 dpi с экраном 3,5 дюйма. С риббоном 600 м и рулоном диаметром 203 мм долго работает без остановки, скорость 203 мм/с. Вариант с LPT и GPIO подключается к производственной линии.",
+  "en": "The XP-G480E is a 300 dpi industrial thermal transfer printer with a 3.5-inch screen. A 600 m ribbon and 203 mm rolls keep it running for a long time without stopping, at 203 mm/s. The version with parallel and GPIO ports connects to a production line."
+ },
+ "xp-g483b": {
+  "uz": "XP-G483B — 254 mm/s tezlikdagi sanoat etiketka printeri, ombor va zavodlardagi katta hajm uchun. Ribbon bilan ham, ribbonsiz ham chop etadi, ribbon uzunligi 600 m gacha. 3,5 dyuymli ekrani va SD karta uyasi bor, kesgich qo'shiladi.",
+  "ru": "XP-G483B — промышленный принтер этикеток со скоростью 254 мм/с для больших объёмов на складе и производстве. Печатает с риббоном и без него, длина риббона до 600 м. Есть экран 3,5 дюйма и слот для SD-карты, можно добавить отрезчик.",
+  "en": "The XP-G483B is an industrial label printer running at 254 mm/s for large volumes in warehouses and factories. It prints with or without ribbon, and ribbons can be up to 600 m long. It has a 3.5-inch screen and an SD card slot, and a cutter can be added."
+ },
+ "xp-g483e": {
+  "uz": "XP-G483E — mayda matn va kichik kodlar uchun 300 dpi tiniqlikdagi sanoat etiketka printeri. Tezligi 200 mm/s, 600 metrli ribbon va 203 mm diametrli rulon sig'adi. USB, COM va LAN bor, 3,5 dyuymli ekrandan boshqariladi.",
+  "ru": "XP-G483E — промышленный принтер этикеток 300 dpi для мелкого текста и небольших кодов. Скорость 200 мм/с, вмещает риббон 600 м и рулон диаметром 203 мм. Есть USB, COM и LAN, управление с экрана 3,5 дюйма.",
+  "en": "The XP-G483E is a 300 dpi industrial label printer for fine text and small codes. It prints at 200 mm/s and takes a 600 m ribbon and 203 mm rolls. It has USB, serial and LAN and is operated from a 3.5-inch screen."
+ },
+ "xp-h500br": {
+  "uz": "XP-H500BR — RFID yorliqlarni yozadigan va chop etadigan printer, ombor hisobi va ishlab chiqarish uchun. 203 dpi da 127 mm/s, 300 dpi da 102 mm/s tezlikda ishlaydi, 300 metrli ribbon sig'adi. Og'irligi 2,6 kg, USB, COM, LPT va LAN variantlari bor.",
+  "ru": "XP-H500BR — принтер, который печатает и записывает RFID-метки, для складского учёта и производства. Скорость 127 мм/с при 203 dpi и 102 мм/с при 300 dpi, риббон до 300 м. Вес 2,6 кг, есть варианты с USB, COM, LPT и LAN.",
+  "en": "The XP-H500BR prints and encodes RFID labels for warehouse tracking and manufacturing. It runs at 127 mm/s at 203 dpi or 102 mm/s at 300 dpi and takes a ribbon up to 300 m. It weighs 2.6 kg; versions have USB, serial, parallel and LAN."
+ },
+ "xp-t451br-xp-t451er": {
+  "uz": "XP-T451BR va XP-T451ER — RFID etiketkalar uchun 4 dyuymli termotransfer printerlar. Qog'oz kengligi 20–118 mm, etiketka uzunligi 1778 mm gacha, ribbon 300 m gacha. Tezligi 127 mm/s, USB, COM va LAN birga bo'lgan varianti bor.",
+  "ru": "XP-T451BR и XP-T451ER — 4-дюймовые термотрансферные принтеры для RFID-этикеток. Ширина бумаги 20–118 мм, длина этикетки до 1778 мм, риббон до 300 м. Скорость 127 мм/с, есть вариант с USB, COM и LAN сразу.",
+  "en": "The XP-T451BR and XP-T451ER are 4-inch thermal transfer printers for RFID labels. They take media 20–118 mm wide, labels up to 1778 mm long and ribbons up to 300 m. They print at 127 mm/s, and one version has USB, serial and LAN together."
+ },
+ "xp-d451b": {
+  "uz": "XP-D451B — kuryer va marketpleys yorliqlari uchun 0,7 kg og'irlikdagi 4 dyuymli printer. USB orqali ulanadi, Bluetooth varianti ham bor. Qog'oz kengligi 25–116 mm, tezligi 152 mm/s, taxlama etiketkalarni ham oladi.",
+  "ru": "XP-D451B — 4-дюймовый принтер весом 0,7 кг для курьерских этикеток и маркетплейсов. Подключается по USB, есть вариант с Bluetooth. Ширина бумаги 25–116 мм, скорость 152 мм/с, работает и с этикетками, сложенными гармошкой.",
+  "en": "The XP-D451B is a 0.7 kg, 4-inch printer for courier and marketplace labels. It connects by USB, with optional Bluetooth. It takes paper 25–116 mm wide, prints at 152 mm/s and also accepts fan-fold labels."
+ },
+ "xp-d461b": {
+  "uz": "XP-D461B — yuk etiketkalarini bulut orqali ham chop eta oladigan printer: Bluetooth, Wi-Fi yoki Cloud Wi-Fi moduli qo'shiladi. Donalab qo'yilgan varaqni ham oladi, tezligi 152 mm/s. Uzluksiz ishda qizish haroratini o'zi sozlaydi, og'irligi 0,7 kg.",
+  "ru": "XP-D461B — принтер транспортных этикеток, который может печатать и через облако: добавляется модуль Bluetooth, Wi-Fi или Cloud Wi-Fi. Принимает и отдельные листы, скорость 152 мм/с. При непрерывной работе сам регулирует нагрев, вес 0,7 кг.",
+  "en": "The XP-D461B is a shipping label printer that can also print through the cloud: a Bluetooth, Wi-Fi or Cloud Wi-Fi module can be added. It accepts single sheets too and prints at 152 mm/s. It adjusts its heating during continuous work and weighs 0.7 kg."
+ },
+ "xp-d463b": {
+  "uz": "XP-D463B — yetkazib berish xizmati va ombor uchun yuk etiketkasi printeri. 127 mm diametrli rulon yoki alohida varaqlar bilan ishlaydi, qog'oz kengligi 25–118 mm. Tezligi 152 mm/s, og'irligi 0,75 kg, Bluetooth yoki Wi-Fi qo'shsa bo'ladi.",
+  "ru": "XP-D463B — принтер транспортных этикеток для службы доставки и склада. Работает с рулоном диаметром 127 мм или с отдельными листами, ширина бумаги 25–118 мм. Скорость 152 мм/с, вес 0,75 кг, можно добавить Bluetooth или Wi-Fi.",
+  "en": "The XP-D463B is a shipping label printer for delivery services and warehouses. It works with rolls up to 127 mm in diameter or single sheets, with paper 25–118 mm wide. It prints at 152 mm/s and weighs 0.75 kg; Bluetooth or Wi-Fi can be added."
+ },
+ "xp-d465b": {
+  "uz": "XP-D465B — onlayn do'konlar uchun 4 dyuymli yuk etiketkasi printeri. Etiketka o'rnini alohida datchik aniqlaydi, qog'oz kengligi 26–118 mm, rulon 127 mm gacha. Tezligi 152 mm/s, TSPL, ZPL, EPL va DPL buyruqlarini tushunadi.",
+  "ru": "XP-D465B — 4-дюймовый принтер транспортных этикеток для интернет-магазинов. Положение этикетки определяет отдельный датчик, ширина бумаги 26–118 мм, рулон до 127 мм. Скорость 152 мм/с, понимает команды TSPL, ZPL, EPL и DPL.",
+  "en": "The XP-D465B is a 4-inch shipping label printer for online shops. A separate sensor finds the label position; paper is 26–118 mm wide on rolls up to 127 mm. It prints at 152 mm/s and understands TSPL, ZPL, EPL and DPL commands."
+ },
+ "xp-t451b-xp-t451e": {
+  "uz": "XP-T451B va XP-T451E — uzoq saqlanadigan etiketkalar uchun termotransfer printerlar, ribbon uzunligi 300 m gacha. Ribbonsiz ham ishlaydi. Qog'oz kengligi 25–118 mm, tezligi 127 mm/s, kesgich yoki etiketka ajratgich moduli qo'shiladi.",
+  "ru": "XP-T451B и XP-T451E — термотрансферные принтеры для стойких этикеток, риббон до 300 м. Могут печатать и без риббона. Ширина бумаги 25–118 мм, скорость 127 мм/с, можно добавить отрезчик или отделитель этикеток.",
+  "en": "The XP-T451B and XP-T451E are thermal transfer printers for long-lasting labels, with ribbons up to 300 m. They can also print without ribbon. Paper is 25–118 mm wide, the speed 127 mm/s, and a cutter or label peeler can be added."
+ },
+ "xp-t453b-xp-t453e": {
+  "uz": "XP-T453B va XP-T453E — katta oynali korpusda termotransfer printerlar: qancha etiketka qolgani ko'rinib turadi. 203 dpi da 152 mm/s, 300 dpi da 102 mm/s tezlikda chop etadi. Ribbon 300 m gacha, datchiklari turli materialga qo'lda sozlanadi.",
+  "ru": "XP-T453B и XP-T453E — термотрансферные принтеры с большим окном: видно, сколько этикеток осталось. Печатают 152 мм/с при 203 dpi и 102 мм/с при 300 dpi. Риббон до 300 м, датчики вручную настраиваются под разные материалы.",
+  "en": "The XP-T453B and XP-T453E are thermal transfer printers with a large window that shows how many labels are left. They print at 152 mm/s at 203 dpi or 102 mm/s at 300 dpi. Ribbons go up to 300 m, and the sensors adjust by hand to different media."
+ },
+ "xp-t454b": {
+  "uz": "XP-T454B — do'kon va omborlar uchun 20–120 mm kenglikdagi etiketkalarga mos termotransfer printer. 90 metrli kichik ribbonni ham, 300 metrlisini ham oladi. 203 dpi varianti 152 mm/s, 300 dpi varianti 102 mm/s tezlikda ishlaydi.",
+  "ru": "XP-T454B — термотрансферный принтер для магазинов и складов, этикетки шириной 20–120 мм. Подходит и малый риббон 90 м, и большой 300 м. Вариант 203 dpi печатает 152 мм/с, вариант 300 dpi — 102 мм/с.",
+  "en": "The XP-T454B is a thermal transfer printer for shops and warehouses, for labels 20–120 mm wide. It takes both small 90 m and large 300 m ribbons. The 203 dpi version prints at 152 mm/s, the 300 dpi version at 102 mm/s."
+ },
+ "xp-t455b-xp-t455e": {
+  "uz": "XP-T455B va XP-T455E — USB orqali ulanadigan termotransfer etiketka printerlari. Wi-Fi, Bluetooth, COM, LAN yoki USB Host qo'shimcha variant sifatida bor. Etiketka kengligi 20–120 mm, ribbon 90 yoki 300 m, 203 va 300 dpi variantlari chiqadi.",
+  "ru": "XP-T455B и XP-T455E — термотрансферные принтеры этикеток с подключением по USB. Wi-Fi, Bluetooth, COM, LAN или USB Host доступны опционально. Ширина этикетки 20–120 мм, риббон 90 или 300 м, выпускаются с разрешением 203 и 300 dpi.",
+  "en": "The XP-T455B and XP-T455E are thermal transfer label printers that connect by USB. Wi-Fi, Bluetooth, serial, LAN or USB Host are optional. Labels are 20–120 mm wide, ribbons 90 or 300 m, and there are 203 and 300 dpi versions."
+ },
+ "xp-t457b-xp-t457e": {
+  "uz": "XP-T457B va XP-T457E — uzun etiketkalar uchun termotransfer printerlar: 203 dpi da uzunligi 25 metrgacha. Qog'oz kengligi 20–118 mm, ribbon 300 m gacha, tezligi 152 mm/s gacha. Kesgichni keyinroq alohida qo'shish mumkin.",
+  "ru": "XP-T457B и XP-T457E — термотрансферные принтеры для длинных этикеток: при 203 dpi длина до 25 метров. Ширина бумаги 20–118 мм, риббон до 300 м, скорость до 152 мм/с. Отрезчик можно добавить позже отдельно.",
+  "en": "The XP-T457B and XP-T457E are thermal transfer printers for long labels: up to 25 metres at 203 dpi. Paper is 20–118 mm wide, ribbons go up to 300 m, and the speed reaches 152 mm/s. A cutter can be added later as an accessory."
+ },
+ "xp-tt424b-xp-tt434b": {
+  "uz": "XP-TT424B va XP-TT434B — 90 metrli kichik ribbon bilan ishlaydigan ixcham termotransfer printerlar, og'irligi 1,62 kg. XP-TT424B 203 dpi va 127 mm/s, XP-TT434B 300 dpi va 102 mm/s. Qog'oz kengligi 25–115 mm, ribbonsiz ham chop etadi.",
+  "ru": "XP-TT424B и XP-TT434B — компактные термотрансферные принтеры под малый риббон 90 м, вес 1,62 кг. XP-TT424B — 203 dpi и 127 мм/с, XP-TT434B — 300 dpi и 102 мм/с. Ширина бумаги 25–115 мм, печатают и без риббона.",
+  "en": "The XP-TT424B and XP-TT434B are compact thermal transfer printers for small 90 m ribbons, weighing 1.62 kg. The XP-TT424B gives 203 dpi at 127 mm/s, the XP-TT434B 300 dpi at 102 mm/s. Paper is 25–115 mm wide, and they also print without ribbon."
+ },
+ "xp-tt426b": {
+  "uz": "XP-TT426B — ikki motorli termotransfer etiketka printeri, 300 metrli ribbon sig'adi. Xotirasi microSD karta bilan kengayadi, etiketka dasturi to'plamda bepul keladi. Tezligi 127 mm/s, qog'oz kengligi 25–118 mm, kesgich va soat moduli qo'shiladi.",
+  "ru": "XP-TT426B — термотрансферный принтер этикеток с двумя моторами, вмещает риббон 300 м. Память расширяется картой microSD, программа для этикеток идёт бесплатно. Скорость 127 мм/с, ширина бумаги 25–118 мм, можно добавить отрезчик и модуль часов.",
+  "en": "The XP-TT426B is a thermal transfer label printer with two motors that takes a 300 m ribbon. Memory expands with a microSD card, and labelling software is included free. It prints at 127 mm/s on paper 25–118 mm wide; a cutter and a clock module can be added."
+ },
+ "xp-q302f": {
+  "uz": "XP-Q302F — taglik qog'ozi yo'q (linerless) etiketkalarni chop etib, o'zi kesadigan printer: chiqindi kamayadi. Oddiy etiketka va chek qog'ozi bilan ham ishlaydi, kengligi 20–80 mm. Etiketkada 127 mm/s, chekda 220 mm/s, USB, COM va LAN birga.",
+  "ru": "XP-Q302F — принтер, который печатает и сам отрезает этикетки без подложки (linerless): отходов меньше. Работает и с обычными этикетками, и с чековой лентой шириной 20–80 мм. Скорость 127 мм/с на этикетках и 220 мм/с на чеках, USB, COM и LAN сразу.",
+  "en": "The XP-Q302F prints and cuts linerless labels, which have no backing paper, so there is less waste. It also works with ordinary labels and receipt paper, 20–80 mm wide. It runs at 127 mm/s for labels and 220 mm/s for receipts, with USB, serial and LAN on board."
+ },
+ "xp-q303f": {
+  "uz": "XP-Q303F — do'konlar uchun tagliksiz etiketka va 80 mm chek printeri. Avtokesuvchisi 1,5 million kesishga mo'ljallangan, tezligi 152 mm/s, chekda 200 mm/s. USB va LAN bor, Bluetooth yoki Wi-Fi varianti tanlanadi.",
+  "ru": "XP-Q303F — принтер этикеток без подложки и чеков 80 мм для магазинов. Автообрезчик рассчитан на 1,5 млн отрезов, скорость 152 мм/с на этикетках и 200 мм/с на чеках. Есть USB и LAN, на выбор вариант с Bluetooth или Wi-Fi.",
+  "en": "The XP-Q303F prints linerless labels and 80 mm receipts for shops. The auto-cutter is rated for 1.5 million cuts, and it runs at 152 mm/s for labels and 200 mm/s for receipts. It has USB and LAN, with a choice of Bluetooth or Wi-Fi."
+ },
+ "p442b": {
+  "uz": "P442B — kuryer va omborchi uchun 580 grammlik mobil printer, 112 mm gacha kenglikdagi yuk etiketkasini joyida chop etadi. Tezligi 102 mm/s, holati OLED ekranda ko'rinadi. Bluetooth orqali ulanadi, Wi-Fi va NFC qo'shimcha.",
+  "ru": "P442B — мобильный принтер весом 580 г для курьера и склада: печатает транспортные этикетки шириной до 112 мм прямо на месте. Скорость 102 мм/с, состояние видно на OLED-экране. Подключается по Bluetooth, Wi-Fi и NFC опционально.",
+  "en": "The P442B is a 580 g mobile printer for couriers and warehouses that prints shipping labels up to 112 mm wide on the spot. It runs at 102 mm/s and shows its status on an OLED screen. It connects by Bluetooth, with optional Wi-Fi and NFC."
+ },
+ "xp-p201g": {
+  "uz": "XP-P201G — savdo zalida narx yorlig'ini telefondan chop etish uchun mobil printer. Etiketka kengligi 20–60 mm, 58 mm chek ham chiqaradi, tezligi 70 mm/s. 2550 mA·soat akkumulyator, Bluetooth, og'irligi 0,36 kg.",
+  "ru": "XP-P201G — мобильный принтер, чтобы печатать ценники с телефона прямо в торговом зале. Ширина этикетки 20–60 мм, печатает и чеки 58 мм, скорость 70 мм/с. Аккумулятор 2550 мА·ч, Bluetooth, вес 0,36 кг.",
+  "en": "The XP-P201G is a mobile printer for printing price tags from a phone right on the shop floor. Labels are 20–60 mm wide, it also prints 58 mm receipts, and the speed is 70 mm/s. It has a 2550 mAh battery and Bluetooth and weighs 0.36 kg."
+ },
+ "xp-p202a": {
+  "uz": "XP-P202A — cho'ntakka sig'adigan 224 grammlik mobil etiketka va chek printeri. Qog'oz kengligi 30–58 mm, uzluksiz 1,4 soat chop etadi, 2,5 soatda quvvatlanadi. Telefon yoki kompyuterga Bluetooth va USB orqali ulanadi.",
+  "ru": "XP-P202A — карманный мобильный принтер этикеток и чеков весом 224 г. Ширина бумаги 30–58 мм, печатает 1,4 часа подряд, заряжается за 2,5 часа. К телефону или компьютеру подключается по Bluetooth и USB.",
+  "en": "The XP-P202A is a pocket-sized mobile label and receipt printer that weighs 224 g. Paper is 30–58 mm wide; it prints for 1.4 hours non-stop and charges in 2.5 hours. It connects to a phone or computer by Bluetooth and USB."
+ },
+ "xp-p203a": {
+  "uz": "XP-P203A — chek va o'zi yopishadigan 58 mm lenta uchun mobil printer. Tezligi 70 mm/s, akkumulyatori 2200 mA·soat, golovka resursi 50 km. Bluetooth va USB orqali Windows, Linux, Android va iOS bilan ishlaydi.",
+  "ru": "XP-P203A — мобильный принтер для чеков и самоклеящейся ленты 58 мм. Скорость 70 мм/с, аккумулятор 2200 мА·ч, ресурс головки 50 км. Работает по Bluetooth и USB с Windows, Linux, Android и iOS.",
+  "en": "The XP-P203A is a mobile printer for receipts and 58 mm self-adhesive rolls. It prints at 70 mm/s, has a 2200 mAh battery, and the head is rated for 50 km. It works over Bluetooth and USB with Windows, Linux, Android and iOS."
+ },
+ "xp-p210": {
+  "uz": "XP-P210 — 58 mm mobil printerlar orasida tezroq model: etiketkada 101 mm/s gacha, chekda 90 mm/s. Etiketka kengligi 20–60 mm, akkumulyatori 2500 mA·soat. Og'irligi 343 g, Bluetooth va USB bor.",
+  "ru": "XP-P210 — один из более быстрых мобильных принтеров 58 мм: до 101 мм/с на этикетках и 90 мм/с на чеках. Ширина этикетки 20–60 мм, аккумулятор 2500 мА·ч. Вес 343 г, есть Bluetooth и USB.",
+  "en": "The XP-P210 is one of the faster 58 mm mobile printers: up to 101 mm/s for labels and 90 mm/s for receipts. Labels are 20–60 mm wide, and the battery is 2500 mAh. It weighs 343 g and has Bluetooth and USB."
+ },
+ "xp-p301g": {
+  "uz": "XP-P301G — do'kon xodimi uchun 20–80 mm etiketka va 80 mm chek chop etadigan mobil printer. Tezligi 70 mm/s, akkumulyatori 2550 mA·soat, og'irligi 0,38 kg. Telefonga Bluetooth, kompyuterga USB orqali ulanadi.",
+  "ru": "XP-P301G — мобильный принтер для сотрудника магазина: этикетки 20–80 мм и чеки 80 мм. Скорость 70 мм/с, аккумулятор 2550 мА·ч, вес 0,38 кг. К телефону подключается по Bluetooth, к компьютеру по USB.",
+  "en": "The XP-P301G is a mobile printer for shop staff that prints 20–80 mm labels and 80 mm receipts. It runs at 70 mm/s, has a 2550 mAh battery and weighs 0.38 kg. It connects to a phone by Bluetooth and to a computer by USB."
+ },
+ "xp-p302a": {
+  "uz": "XP-P302A — 30–80 mm kenglikdagi etiketka va cheklar uchun 318 grammlik mobil printer. Akkumulyatori 2000 mA·soat, tezligi 50 mm/s, rulon diametri 50 mm. Bluetooth va USB bor, ESC/POS va TSPL buyruqlarini tushunadi.",
+  "ru": "XP-P302A — мобильный принтер весом 318 г для этикеток и чеков шириной 30–80 мм. Аккумулятор 2000 мА·ч, скорость 50 мм/с, рулон диаметром 50 мм. Есть Bluetooth и USB, понимает команды ESC/POS и TSPL.",
+  "en": "The XP-P302A is a 318 g mobile printer for labels and receipts 30–80 mm wide. It has a 2000 mAh battery, prints at 50 mm/s and takes a 50 mm roll. It has Bluetooth and USB and understands ESC/POS and TSPL commands."
+ },
+ "xp-p323b": {
+  "uz": "XP-P323B — OLED ekranli mobil etiketka printeri, 20–76 mm kenglikdagi yorliqlar uchun. Bluetooth yoki Wi-Fi varianti bor, tezligi 70 mm/s, og'irligi 357 g. Oraliqli, qora belgili va uzluksiz qog'oz bilan ishlaydi.",
+  "ru": "XP-P323B — мобильный принтер этикеток с OLED-экраном, ширина 20–76 мм. Есть варианты с Bluetooth и с Wi-Fi, скорость 70 мм/с, вес 357 г. Работает с этикетками с зазором, бумагой с чёрной меткой и непрерывной лентой.",
+  "en": "The XP-P323B is a mobile label printer with an OLED screen for labels 20–76 mm wide. It comes with Bluetooth or Wi-Fi, prints at 70 mm/s and weighs 357 g. It works with gap labels, black mark paper and continuous rolls."
+ },
+ "xp-p324b": {
+  "uz": "XP-P324B — 1,3 dyuymli ekranli mobil etiketka printeri, akkumulyatori 2550 mA·soat va USB orqali quvvatlanadi. Yorliq kengligi 20–76 mm, uzunligi 1778 mm gacha. TSPL, ZPL, EPL, DPL, CPCL va ESC/POS buyruqlarini tushunadi.",
+  "ru": "XP-P324B — мобильный принтер этикеток с экраном 1,3 дюйма и аккумулятором 2550 мА·ч, заряжается по USB. Ширина этикетки 20–76 мм, длина до 1778 мм. Понимает команды TSPL, ZPL, EPL, DPL, CPCL и ESC/POS.",
+  "en": "The XP-P324B is a mobile label printer with a 1.3-inch screen and a 2550 mAh battery that charges over USB. Labels are 20–76 mm wide and up to 1778 mm long. It understands TSPL, ZPL, EPL, DPL, CPCL and ESC/POS commands."
+ },
+ "xp-p328b": {
+  "uz": "XP-P328B — etiketka va chek uchun mobil printer, qog'oz bo'limi 30–80 mm kenglikka sozlanadi. Akkumulyatori 2000 mA·soat, xohishga ko'ra 2550 mA·soat, to'g'ridan-to'g'ri USB dan quvvatlanadi. Og'irligi 360 g, Bluetooth yoki Wi-Fi varianti bor.",
+  "ru": "XP-P328B — мобильный принтер для этикеток и чеков, отсек настраивается под ширину 30–80 мм. Аккумулятор 2000 мА·ч, по желанию 2550 мА·ч, заряжается прямо от USB. Вес 360 г, есть варианты с Bluetooth и Wi-Fi.",
+  "en": "The XP-P328B is a mobile printer for labels and receipts, with a paper bin that adjusts from 30 to 80 mm. The battery is 2000 mAh, optionally 2550 mAh, and charges directly over USB. It weighs 360 g and comes with Bluetooth or Wi-Fi."
+ },
+ "xp-p441b": {
+  "uz": "XP-P441B — ombor va yetkazib berish uchun 4 dyuymli mobil printer, etiketka kengligi 40–112 mm. Yelka kamari, himoya sumkasi va ikki o'rinli zaryadlagich qo'shimcha beriladi. Tezligi 100 mm/s, akkumulyatori 2500 mA·soat, og'irligi 583 g.",
+  "ru": "XP-P441B — 4-дюймовый мобильный принтер для склада и доставки, ширина этикетки 40–112 мм. Дополнительно предлагаются плечевой ремень, защитная сумка и зарядное устройство на два аккумулятора. Скорость 100 мм/с, аккумулятор 2500 мА·ч, вес 583 г.",
+  "en": "The XP-P441B is a 4-inch mobile printer for warehouses and delivery, for labels 40–112 mm wide. A shoulder strap, a protective bag and a dual-slot battery charger are optional. It prints at 100 mm/s, has a 2500 mAh battery and weighs 583 g."
+ },
+ "xp-p1": {
+  "uz": "XP-P1 — skaner moduli bor 58 mm mobil chek printeri: shtrix-kod, QR, DataMatrix va PDF417 kodlarini o'qiydi. Uzluksiz 2 soat 15 daqiqa chop etadi, kutishda 32 soat turadi. Tezligi 70 mm/s, Bluetooth va USB bor.",
+  "ru": "XP-P1 — мобильный принтер чеков 58 мм с модулем сканера: читает штрихкоды, QR, DataMatrix и PDF417. Печатает 2 часа 15 минут подряд, в ожидании держится 32 часа. Скорость 70 мм/с, есть Bluetooth и USB.",
+  "en": "The XP-P1 is a 58 mm mobile receipt printer with a scan module that reads barcodes, QR, DataMatrix and PDF417 codes. It prints for 2 hours 15 minutes non-stop and stays on standby for 32 hours. It runs at 70 mm/s and has Bluetooth and USB."
+ },
+ "xp-p101": {
+  "uz": "XP-P101 — 215 grammlik mobil chek printeri, kutish rejimida 7 kun turadi. Ishlatilmasa 60 soniyadan keyin uxlaydi, 60 daqiqadan keyin o'chadi. 58 mm qog'oz, tezligi 70 mm/s, Bluetooth, Wi-Fi yoki ikkalasi bor variantlar.",
+  "ru": "XP-P101 — мобильный принтер чеков весом 215 г, в режиме ожидания держится 7 дней. Без работы засыпает через 60 секунд и выключается через 60 минут. Бумага 58 мм, скорость 70 мм/с, варианты с Bluetooth, Wi-Fi или с обоими.",
+  "en": "The XP-P101 is a 215 g mobile receipt printer that stays on standby for 7 days. When idle it sleeps after 60 seconds and switches off after 60 minutes. It takes 58 mm paper, prints at 70 mm/s and comes with Bluetooth, Wi-Fi or both."
+ },
+ "xp-p200": {
+  "uz": "XP-P200 — Bluetooth, USB va COM porti birga bo'lgan 58 mm mobil chek printeri. Tezligi 80 mm/s, akkumulyatori 1800 mA·soat, og'irligi 0,22 kg. 30 mm gacha diametrli kichik rulon qo'yiladi, QR va PDF417 kodlarini chop etadi.",
+  "ru": "XP-P200 — мобильный принтер чеков 58 мм, в котором есть Bluetooth, USB и COM. Скорость 80 мм/с, аккумулятор 1800 мА·ч, вес 0,22 кг. Ставится небольшой рулон до 30 мм, печатает QR и PDF417.",
+  "en": "The XP-P200 is a 58 mm mobile receipt printer with Bluetooth, USB and serial on board. It prints at 80 mm/s, has an 1800 mAh battery and weighs 0.22 kg. It takes small rolls up to 30 mm in diameter and prints QR and PDF417 codes."
+ },
+ "xp-p300": {
+  "uz": "XP-P300 — yo'lda chek berish uchun 213 grammlik mobil printer, 50 mm diametrli rulon sig'adi. Akkumulyatori 2000 mA·soat, tezligi 70 mm/s, qog'oz kengligi 58 mm. Bluetooth va USB orqali ulanadi.",
+  "ru": "XP-P300 — мобильный принтер весом 213 г, чтобы выдавать чеки на выезде, вмещает рулон диаметром 50 мм. Аккумулятор 2000 мА·ч, скорость 70 мм/с, бумага 58 мм. Подключается по Bluetooth и USB.",
+  "en": "The XP-P300 is a 213 g mobile printer for giving receipts on the go, and it takes a 50 mm roll. It has a 2000 mAh battery, prints at 70 mm/s and uses 58 mm paper. It connects by Bluetooth and USB."
+ },
+ "xp-p322b": {
+  "uz": "XP-P322B — chekdan tashqari oraliqli etiketka va qora belgili qog'ozni ham chop etadigan mobil printer. Qog'oz kengligi 25–76 mm, OLED ekrani bor, akkumulyatori 2500 mA·soat. Bluetooth standart, Wi-Fi qo'shimcha, og'irligi 400 g.",
+  "ru": "XP-P322B — мобильный принтер, который кроме чеков печатает этикетки с зазором и бумагу с чёрной меткой. Ширина бумаги 25–76 мм, есть OLED-экран, аккумулятор 2500 мА·ч. Bluetooth в стандарте, Wi-Fi опционально, вес 400 г.",
+  "en": "The XP-P322B is a mobile printer that handles gap labels and black mark paper as well as receipts. Paper is 25–76 mm wide; it has an OLED screen and a 2500 mAh battery. Bluetooth is standard, Wi-Fi optional, and it weighs 400 g."
+ },
+ "xp-p501a": {
+  "uz": "XP-P501A — kuryer va savdo vakili uchun 230 grammlik 58 mm chek printeri. Akkumulyatori 1800 mA·soat, 40 mm diametrli rulon qo'yiladi, tezligi 70 mm/s. Android, iOS, Windows, Linux va macOS bilan ishlaydi.",
+  "ru": "XP-P501A — принтер чеков 58 мм весом 230 г для курьеров и торговых представителей. Аккумулятор 1800 мА·ч, рулон диаметром 40 мм, скорость 70 мм/с. Работает с Android, iOS, Windows, Linux и macOS.",
+  "en": "The XP-P501A is a 230 g, 58 mm receipt printer for couriers and sales representatives. It has an 1800 mAh battery, takes a 40 mm roll and prints at 70 mm/s. It works with Android, iOS, Windows, Linux and macOS."
+ },
+ "xp-p503a": {
+  "uz": "XP-P503A — akkumulyatori 2600 mA·soat bo'lgan 58 mm mobil chek printeri. Chekka logotip, QR va PDF417 kodlarini qo'yadi, tezligi 70 mm/s. Bluetooth va USB orqali ulanadi, og'irligi 243 g.",
+  "ru": "XP-P503A — мобильный принтер чеков 58 мм с аккумулятором 2600 мА·ч. Печатает на чеке логотип, QR и PDF417, скорость 70 мм/с. Подключается по Bluetooth и USB, вес 243 г.",
+  "en": "The XP-P503A is a 58 mm mobile receipt printer with a 2600 mAh battery. It prints logos, QR and PDF417 codes on receipts and runs at 70 mm/s. It connects by Bluetooth and USB and weighs 243 g."
+ },
+ "xp-p504a": {
+  "uz": "XP-P504A — 2 soatda quvvatlanib, kutishda 120 soat turadigan mobil chek printeri. 58 mm qog'oz, 50 mm diametrli rulon, tezligi 70 mm/s. Bluetooth va USB bor, COM portli varianti ham chiqadi.",
+  "ru": "XP-P504A — мобильный принтер чеков, который заряжается за 2 часа и держится в ожидании 120 часов. Бумага 58 мм, рулон диаметром 50 мм, скорость 70 мм/с. Есть Bluetooth и USB, выпускается и вариант с COM-портом.",
+  "en": "The XP-P504A is a mobile receipt printer that charges in 2 hours and stays on standby for 120 hours. It uses 58 mm paper on 50 mm rolls and prints at 70 mm/s. It has Bluetooth and USB, and there is a version with a serial port."
+ },
+ "xp-p802a": {
+  "uz": "XP-P802A — keng chek kerak bo'lganda 80 mm mobil printer, 58 mm qog'oz ham mos keladi. Kutish rejimida 118 soat turadi, tezligi 70 mm/s, golovka resursi 50 km. Bluetooth va USB bor, og'irligi 338 g.",
+  "ru": "XP-P802A — мобильный принтер для широких чеков 80 мм, подходит и бумага 58 мм. В режиме ожидания держится 118 часов, скорость 70 мм/с, ресурс головки 50 км. Есть Bluetooth и USB, вес 338 г.",
+  "en": "The XP-P802A is a mobile printer for wide 80 mm receipts that also takes 58 mm paper. It stays on standby for 118 hours, prints at 70 mm/s, and the head is rated for 50 km. It has Bluetooth and USB and weighs 338 g."
+ },
+ "xp-p810": {
+  "uz": "XP-P810 — powerbank yoki kompyuterdan quvvatlanadigan 80 mm mobil chek printeri. Bluetooth, Wi-Fi yoki ikkalasi bor variantda chiqadi, 50 mm diametrli rulon sig'adi. Tezligi 70 mm/s, akkumulyatori 1800 mA·soat, og'irligi 325 g.",
+  "ru": "XP-P810 — мобильный принтер чеков 80 мм, который заряжается от пауэрбанка или компьютера. Выпускается с Bluetooth, с Wi-Fi или с обоими, вмещает рулон диаметром 50 мм. Скорость 70 мм/с, аккумулятор 1800 мА·ч, вес 325 г.",
+  "en": "The XP-P810 is an 80 mm mobile receipt printer that charges from a power bank or a computer. It comes with Bluetooth, Wi-Fi or both and takes a 50 mm roll. It prints at 70 mm/s, has an 1800 mAh battery and weighs 325 g."
+ },
+ "xp-p816": {
+  "uz": "XP-P816 — 112 mm kenglikdagi katta cheklar uchun mobil printer, ma'lumot ko'p bo'lgan hujjatlarga qulay. OLED ekrandan boshqariladi, tezligi 90 mm/s, akkumulyatori 2550 mA·soat. Ishlatilmasa 60 daqiqada o'chadi, og'irligi 560 g.",
+  "ru": "XP-P816 — мобильный принтер для широких чеков 112 мм, удобен, когда в документе много данных. Управляется с OLED-экрана, скорость 90 мм/с, аккумулятор 2550 мА·ч. Без работы выключается через 60 минут, вес 560 г.",
+  "en": "The XP-P816 is a mobile printer for wide 112 mm receipts, handy when a document carries a lot of data. It is operated from an OLED screen, prints at 90 mm/s and has a 2550 mAh battery. It switches off after 60 idle minutes and weighs 560 g."
+ },
+ "xp-d281b-xp-d281e": {
+  "uz": "XP-D281B va XP-D281E — klinika va shifoxonalarda bemor bilakuzugini chop etish uchun printerlar. Bilakuzuk kengligi 20–60 mm, tezligi modelga qarab 203 yoki 152 mm/s, ribbon kerak emas. USB, USB + LAN yoki simsiz variantda ulanadi.",
+  "ru": "XP-D281B и XP-D281E — принтеры для печати браслетов пациентов в клиниках и больницах. Ширина браслета 20–60 мм, скорость 203 или 152 мм/с в зависимости от модели, риббон не нужен. Подключение по USB, USB + LAN или без проводов.",
+  "en": "The XP-D281B and XP-D281E print patient wristbands in clinics and hospitals. Wristbands are 20–60 mm wide, the speed is 203 or 152 mm/s depending on the model, and no ribbon is needed. They connect by USB, USB + LAN or wirelessly."
+ },
+ "xp-d283b-xp-d283e": {
+  "uz": "XP-D283B va XP-D283E — bilakuzuk va tor etiketkalar uchun printerlar, 203 va 300 dpi variantlarida. Mayda shrift va kichik QR kerak bo'lsa 300 dpi qulay. Material kengligi 25–60 mm, rulon 127 mm gacha, USB, LAN yoki simsiz ulanadi.",
+  "ru": "XP-D283B и XP-D283E — принтеры для браслетов и узких этикеток, варианты 203 и 300 dpi. Если нужен мелкий шрифт и небольшой QR, удобнее 300 dpi. Ширина материала 25–60 мм, рулон до 127 мм, подключение по USB, LAN или без проводов.",
+  "en": "The XP-D283B and XP-D283E print wristbands and narrow labels, in 203 and 300 dpi versions. For small text and small QR codes, 300 dpi is the better choice. Media is 25–60 mm wide on rolls up to 127 mm; they connect by USB, LAN or wirelessly."
+ },
+ "xp-t261b-xp-t261e": {
+  "uz": "XP-T261B va XP-T261E — ribbon bilan ham chop etadigan bilakuzuk printerlari, yozuv uzoqroq saqlanadi. Material kengligi 20–60 mm, ribbon 110 m gacha, 203 va 300 dpi variantlari bor. Kesgich yoki etiketka ajratgich moduli qo'shiladi.",
+  "ru": "XP-T261B и XP-T261E — принтеры браслетов, которые печатают и с риббоном, поэтому надпись держится дольше. Ширина материала 20–60 мм, риббон до 110 м, есть варианты 203 и 300 dpi. Можно добавить отрезчик или отделитель этикеток.",
+  "en": "The XP-T261B and XP-T261E are wristband printers that can also print with ribbon, so the print lasts longer. Media is 20–60 mm wide, ribbons go up to 110 m, and there are 203 and 300 dpi versions. A cutter or label peeler can be added."
+ },
+ "bp1": {
+  "uz": "BP1 — A4 hujjatlarni safarda chop etish uchun 643 grammlik portativ printer, siyoh kerak emas. Termoqog'oz kengligi 53–216 mm, rulon yoki taxlama bo'lishi mumkin. Telefon va noutbukka Bluetooth yoki USB orqali ulanadi, 1 soat 49 daqiqada quvvatlanadi.",
+  "ru": "BP1 — портативный принтер A4 весом 643 г для печати документов в поездке, чернила не нужны. Термобумага шириной 53–216 мм, в рулоне или сложенная. Подключается к телефону и ноутбуку по Bluetooth или USB, заряжается за 1 час 49 минут.",
+  "en": "The BP1 is a 643 g portable A4 printer for documents on the road, with no ink needed. It takes thermal paper 53–216 mm wide, rolled or folded. It connects to a phone or laptop by Bluetooth or USB and charges in 1 hour 49 minutes."
+ },
+ "p82": {
+  "uz": "P82 — 300 dpi tiniqlikdagi portativ A4 printer, mayda matnli shartnoma va hisoblar uchun. Uzluksiz termoqog'ozga siyohsiz chop etadi, tezligi 15 mm/s. Bluetooth 5.0 va USB Type-C bor, akkumulyatori 2600 mA·soat, og'irligi 1,3 kg.",
+  "ru": "P82 — портативный принтер A4 с разрешением 300 dpi, для договоров и счетов с мелким текстом. Печатает без чернил на непрерывной термобумаге, скорость 15 мм/с. Есть Bluetooth 5.0 и USB Type-C, аккумулятор 2600 мА·ч, вес 1,3 кг.",
+  "en": "The P82 is a portable A4 printer with 300 dpi resolution, for contracts and invoices with small text. It prints without ink on continuous thermal paper at 15 mm/s. It has Bluetooth 5.0 and USB Type-C, a 2600 mAh battery and weighs 1.3 kg."
+ },
+ "p83": {
+  "uz": "P83 — 0,63 kg og'irlikdagi yengil A4 printer, sumkada olib yurish uchun. Rulon yoki taxlama termoqog'ozga chop etadi, kengligi 53–216 mm, tezligi 21,5 mm/s. Windows, macOS, Android va iOS bilan Bluetooth yoki USB orqali ishlaydi.",
+  "ru": "P83 — лёгкий принтер A4 весом 0,63 кг, который удобно носить в сумке. Печатает на рулонной или сложенной термобумаге шириной 53–216 мм, скорость 21,5 мм/с. Работает с Windows, macOS, Android и iOS по Bluetooth или USB.",
+  "en": "The P83 is a light 0.63 kg A4 printer that is easy to carry in a bag. It prints on rolled or folded thermal paper 53–216 mm wide at 21.5 mm/s. It works with Windows, macOS, Android and iOS over Bluetooth or USB."
+ },
+ "t8": {
+  "uz": "T8 — ribbon bilan chop etadigan portativ A4 printer, tiniqligi 300 dpi. Bitta ribbon taxminan 69 varaqqa yetadi, tezligi 15,5 mm/s. Kutishda 39 soat turadi, Type-C orqali quvvatlanadi, og'irligi 0,75 kg.",
+  "ru": "T8 — портативный принтер A4 с печатью через риббон, разрешение 300 dpi. Одного риббона хватает примерно на 69 страниц, скорость 15,5 мм/с. В ожидании держится 39 часов, заряжается через Type-C, вес 0,75 кг.",
+  "en": "The T8 is a portable A4 printer that prints with a ribbon at 300 dpi. One ribbon lasts for about 69 pages, and the speed is 15.5 mm/s. It stays on standby for 39 hours, charges over Type-C and weighs 0.75 kg."
+ },
+ "t82": {
+  "uz": "T82 — OLED ekranli portativ A4 termotransfer printer, holati ekranda ko'rinib turadi. Tiniqligi 300 dpi, bitta ribbon taxminan 69 varaqqa yetadi. USB va Bluetooth orqali ulanadi, akkumulyatori 2000 mA·soat, og'irligi 0,75 kg.",
+  "ru": "T82 — портативный термотрансферный принтер A4 с OLED-экраном, на котором видно его состояние. Разрешение 300 dpi, одного риббона хватает примерно на 69 страниц. Подключается по USB и Bluetooth, аккумулятор 2000 мА·ч, вес 0,75 кг.",
+  "en": "The T82 is a portable A4 thermal transfer printer with an OLED screen that shows its status. It prints at 300 dpi, and one ribbon lasts for about 69 pages. It connects by USB and Bluetooth, has a 2000 mAh battery and weighs 0.75 kg."
+ },
+ "mk1": {
+  "uz": "MK1 — rangli 2,4 dyuymli ekranli kichik AI printer, rasm va stikerlarni o'zi yopishadigan qog'ozga chop etadi. Bitta rasm taxminan 8 soniyada chiqadi. RFID belgili 57 mm rulonlar bilan ishlaydi, Wi-Fi va Bluetooth 5.3 bor, og'irligi 218 g.",
+  "ru": "MK1 — небольшой AI-принтер с цветным экраном 2,4 дюйма, печатает картинки и стикеры на самоклеящейся бумаге. Одна картинка выходит примерно за 8 секунд. Работает с рулонами 57 мм с RFID-меткой, есть Wi-Fi и Bluetooth 5.3, вес 218 г.",
+  "en": "The MK1 is a small AI printer with a 2.4-inch colour screen that prints pictures and stickers on self-adhesive paper. One picture takes about 8 seconds. It uses 57 mm rolls with an RFID tag, has Wi-Fi and Bluetooth 5.3 and weighs 218 g."
+ },
+ "dx5": {
+  "uz": "DX5 — uy va ofisdagi buyumlarni belgilash uchun 158 grammlik etiketka printeri. 15 mm kenglikdagi rangli stikerlarga telefondan chop etadi. Tiniqligi 200 dpi, tezligi 15 mm/s, Android va iOS bilan Bluetooth orqali ishlaydi.",
+  "ru": "DX5 — принтер этикеток весом 158 г, чтобы подписывать вещи дома и в офисе. Печатает с телефона на цветных наклейках шириной 15 мм. Разрешение 200 dpi, скорость 15 мм/с, работает с Android и iOS по Bluetooth.",
+  "en": "The DX5 is a 158 g label maker for marking things at home and in the office. It prints from a phone on coloured stickers 15 mm wide. It prints at 200 dpi and 15 mm/s and works with Android and iOS over Bluetooth."
+ },
+ "hp2-s": {
+  "uz": "HP2-S — rulondagi RFID belgini o'qib, ilovada mos shablonni o'zi tanlaydigan etiketka printeri. 15 mm kenglikdagi stikerlarga siyohsiz chop etadi. Bluetooth 10 metrgacha ishlaydi, akkumulyatori 1200 mA·soat, og'irligi 146 g.",
+  "ru": "HP2-S — принтер этикеток, который читает RFID-метку рулона и сам подбирает шаблон в приложении. Печатает без чернил на наклейках шириной 15 мм. Bluetooth работает на расстоянии до 10 м, аккумулятор 1200 мА·ч, вес 146 г.",
+  "en": "The HP2-S is a label maker that reads the RFID tag on the roll and picks the matching template in the app. It prints without ink on stickers 15 mm wide. Bluetooth works up to 10 m away; the battery is 1200 mAh and the weight 146 g."
+ },
+ "hp3": {
+  "uz": "HP3 — bor-yo'g'i 133 gramm og'irlikdagi cho'ntak etiketka printeri. Kutishda 15 soat, uzluksiz chop etishda 1,2 soat ishlaydi. 15 mm stikerlarga 200 dpi tiniqlikda chop etadi, telefonga Bluetooth orqali ulanadi.",
+  "ru": "HP3 — карманный принтер этикеток весом всего 133 г. Держится 15 часов в ожидании и 1,2 часа при непрерывной печати. Печатает на наклейках 15 мм с разрешением 200 dpi, к телефону подключается по Bluetooth.",
+  "en": "The HP3 is a pocket label maker that weighs only 133 g. It lasts 15 hours on standby and 1.2 hours of non-stop printing. It prints on 15 mm stickers at 200 dpi and connects to a phone by Bluetooth."
+ },
+ "hp4": {
+  "uz": "HP4 — tayyor shablonli ilova bilan ishlaydigan 148 grammlik etiketka printeri. 15 mm kenglikdagi uzluksiz yoki oraliqli rangli stikerlar mos keladi. Tezligi 15 mm/s, akkumulyatori 1000 mA·soat, Android va iOS bilan ishlaydi.",
+  "ru": "HP4 — принтер этикеток весом 148 г, который работает с приложением с готовыми шаблонами. Подходят цветные наклейки шириной 15 мм, непрерывные и с зазором. Скорость 15 мм/с, аккумулятор 1000 мА·ч, работает с Android и iOS.",
+  "en": "The HP4 is a 148 g label maker that works with an app with ready-made templates. It takes coloured stickers 15 mm wide, continuous or with gaps. It prints at 15 mm/s, has a 1000 mAh battery and works with Android and iOS."
+ },
+ "hp6-c": {
+  "uz": "HP6-C — uyda, maktabda va ofisda narsalarni belgilash uchun ixcham etiketka printeri. 15 mm stikerlarga chop etadi, golovka resursi 50 km. Yoqilgan holda 15 soat turadi, og'irligi 143 g, Bluetooth va USB bor.",
+  "ru": "HP6-C — компактный принтер этикеток, чтобы подписывать вещи дома, в школе и в офисе. Печатает на наклейках 15 мм, ресурс головки 50 км. Во включённом состоянии держится 15 часов, вес 143 г, есть Bluetooth и USB.",
+  "en": "The HP6-C is a compact label maker for marking things at home, at school and in the office. It prints on 15 mm stickers, and the head is rated for 50 km. It stays on for 15 hours, weighs 143 g and has Bluetooth and USB."
+ },
+ "bx1": {
+  "uz": "BX1 — 25–50 mm kenglikdagi stikerlar uchun kichik printer, yorliqlari namlik, yog' va tirnalishga chidamli. Kutishda 27 soat turadi, og'irligi 230 g. Android va iOS bilan Bluetooth orqali ishlaydi, tiniqligi 200 dpi.",
+  "ru": "BX1 — небольшой принтер для наклеек шириной 25–50 мм, этикетки не боятся влаги, жира и царапин. В ожидании держится 27 часов, вес 230 г. Работает с Android и iOS по Bluetooth, разрешение 200 dpi.",
+  "en": "The BX1 is a small printer for stickers 25–50 mm wide; the labels resist moisture, oil and scratches. It stays on standby for 27 hours and weighs 230 g. It works with Android and iOS over Bluetooth and prints at 200 dpi."
+ },
+ "cp3": {
+  "uz": "CP3 — o'qish va eslatmalar uchun 163 grammlik cho'ntak printeri: konspekt, rasm va stikerlarni telefondan chop etadi. 58 mm oddiy yoki yopishqoq termoqog'oz mos keladi. Uzluksiz 1,5 soat ishlaydi, kutishda 24,5 soat turadi.",
+  "ru": "CP3 — карманный принтер весом 163 г для учёбы и заметок: печатает с телефона конспекты, картинки и наклейки. Подходит термобумага 58 мм, обычная и самоклеящаяся. Работает 1,5 часа подряд, в ожидании держится 24,5 часа.",
+  "en": "The CP3 is a 163 g pocket printer for study and notes: it prints notes, pictures and stickers from a phone. It takes 58 mm thermal paper, plain or self-adhesive. It prints for 1.5 hours non-stop and stays on standby for 24.5 hours."
+ },
+ "mp2": {
+  "uz": "MP2 — 300 dpi tiniqlikdagi cho'ntak printeri, rasm va mayda yozuvlar aniq chiqadi. 18, 28 va 53 mm kenglikdagi qog'oz va stikerlar bilan ishlaydi, ovozi past. Uzluksiz 2 soat chop etadi, kutishda 51 soat turadi, og'irligi 180 g.",
+  "ru": "MP2 — карманный принтер с разрешением 300 dpi: картинки и мелкий текст получаются чёткими. Работает с бумагой и наклейками шириной 18, 28 и 53 мм, печатает тихо. Хватает на 2 часа печати и 51 час ожидания, вес 180 г.",
+  "en": "The MP2 is a 300 dpi pocket printer, so pictures and small text come out sharp. It takes paper and stickers 18, 28 and 53 mm wide and prints quietly. It lasts 2 hours of printing or 51 hours on standby and weighs 180 g."
+ },
+ "mp3": {
+  "uz": "MP3 — 80 mm gacha kenglikda chop etadigan cho'ntak printeri, 18, 28, 53 va 80 mm rulonlar mos keladi. Shaffof stikerlarga ham chop etadi, tiniqligi 300 dpi. Kutishda 72 soat turadi, og'irligi 195 g, Android va iOS bilan ishlaydi.",
+  "ru": "MP3 — карманный принтер для бумаги шириной до 80 мм, подходят рулоны 18, 28, 53 и 80 мм. Печатает и на прозрачных наклейках, разрешение 300 dpi. В ожидании держится 72 часа, вес 195 г, работает с Android и iOS.",
+  "en": "The MP3 is a pocket printer for paper up to 80 mm wide; it takes 18, 28, 53 and 80 mm rolls. It also prints on transparent stickers, at 300 dpi. It stays on standby for 72 hours, weighs 195 g and works with Android and iOS."
+ },
+ "a300": {
+  "uz": "A300 — A3 formatgacha hujjat va tatu trafaretlarini chop etadigan portativ printer. A3, A4, B5, A5 va Letter varaqlarni oladi, tezligi 18 mm/s. Akkumulyatori 3000 mA·soat, tez zaryadda 3 soatda to'ladi, og'irligi 1,7 kg.",
+  "ru": "A300 — портативный принтер для документов и тату-трафаретов форматом до A3. Принимает листы A3, A4, B5, A5 и Letter, скорость 18 мм/с. Аккумулятор 3000 мА·ч, при быстрой зарядке заряжается за 3 часа, вес 1,7 кг.",
+  "en": "The A300 is a portable printer for documents and tattoo stencils up to A3. It takes A3, A4, B5, A5 and Letter sheets and prints at 18 mm/s. The 3000 mAh battery fast-charges in 3 hours, and the printer weighs 1.7 kg."
+ },
+ "k82": {
+  "uz": "K82 — tatu ustalari uchun A4 trafaret printeri, og'irligi 574 g. Eskizni telefon yoki kompyuterdan trafaret qog'ozga o'tkazadi. Kutishda 80 soat turadi, tezligi 9,5 mm/s, varaqni avtomatik yoki qo'lda berish mumkin.",
+  "ru": "K82 — принтер тату-трафаретов формата A4 для мастеров, вес 574 г. Переносит эскиз с телефона или компьютера на трафаретную бумагу. В ожидании держится 80 часов, скорость 9,5 мм/с, лист подаётся автоматически или вручную.",
+  "en": "The K82 is an A4 stencil printer for tattoo artists that weighs 574 g. It transfers a sketch from a phone or computer onto stencil paper. It stays on standby for 80 hours, prints at 9.5 mm/s, and sheets feed automatically or by hand."
+ },
+ "mp03": {
+  "uz": "MP03 — kichik tatu eskizlari uchun 193 grammlik trafaret printeri. 80 × 297 mm trafaret qog'oziga 300 dpi tiniqlikda chop etadi, ingichka chiziqlar aniq chiqadi. Android va iOS bilan ishlaydi, kutishda 70 soatdan ortiq turadi.",
+  "ru": "MP03 — принтер трафаретов весом 193 г для небольших тату-эскизов. Печатает на трафаретной бумаге 80 × 297 мм с разрешением 300 dpi, тонкие линии выходят чётко. Работает с Android и iOS, в ожидании держится больше 70 часов.",
+  "en": "The MP03 is a 193 g stencil printer for small tattoo sketches. It prints on 80 × 297 mm stencil paper at 300 dpi, so fine lines come out sharp. It works with Android and iOS and stays on standby for over 70 hours."
+ },
+ "p84": {
+  "uz": "P84 — 15 mm/s tezlikdagi A4 tatu trafaret printeri, 580 gramm. 210 va 216 mm kenglikdagi trafaret qog'ozini avtomatik yoki qo'lda oladi. Windows, macOS, Android va iOS bilan Bluetooth yoki USB orqali ishlaydi, akkumulyatori 1500 mA·soat.",
+  "ru": "P84 — принтер тату-трафаретов A4 со скоростью 15 мм/с, вес 580 г. Берёт трафаретную бумагу шириной 210 и 216 мм автоматически или вручную. Работает с Windows, macOS, Android и iOS по Bluetooth или USB, аккумулятор 1500 мА·ч.",
+  "en": "The P84 is an A4 tattoo stencil printer that runs at 15 mm/s and weighs 580 g. It feeds 210 and 216 mm stencil paper automatically or by hand. It works with Windows, macOS, Android and iOS over Bluetooth or USB and has a 1500 mAh battery."
+ }
+}

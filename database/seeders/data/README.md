@@ -63,3 +63,8 @@ dpi, interface combos, connectivity, auto-cutter), `features` (EN bullet list) a
 Models that the factory site doesn't list, taken from factory leaflets. Same fields as the
 master catalog, plus `texts` (hand-written uz/ru/en) and
 `images` as files in `photos/`. Seeded by the same `XprinterCatalogSeeder`, as drafts.
+
+## Texts — `product-texts.json`
+
+Descriptions of 144 models in uz/ru/en, keyed by slug, loaded by `ProductTextSeeder` in place of the automatic sentence.
+Every number comes from the model's spec sheet. Safe to re-run: texts edited in the admin panel are kept.
