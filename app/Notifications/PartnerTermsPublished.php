@@ -10,23 +10,26 @@ class PartnerTermsPublished extends BaseNotification
 {
     public function __construct(public PartnerTerm $term) {}
 
+    private function title(): string
+    {
+        return __('notify.terms_title', ['v' => $this->term->version]);
+    }
+
     private function body(): string
     {
-        return "Platformada hamkorlik shartlarining yangi versiyasi (v{$this->term->version}) e'lon qilindi."
-            .($this->term->changes ? " O'zgarishlar: {$this->term->changes}" : '')
-            .' Kabinetdan foydalanishni davom ettirish uchun yangi shartlarni o\'qib, qabul qiling.';
+        return ($this->term->changes ? __('notify.terms_changes', ['v' => $this->term->changes])."\n\n" : '').__('notify.terms_body');
     }
 
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject("Hamkorlik shartlari yangilandi (v{$this->term->version})")
-            ->line($this->body())
-            ->action("Shartlarni o'qish", route('marketplace.terms.show'));
+            ->subject($this->title())
+            ->lines(explode("\n\n", $this->body()))
+            ->action(__('notify.terms_open'), route('marketplace.terms.show'));
     }
 
     public function toTelegram(object $notifiable): string
     {
-        return "Hamkorlik shartlari yangilandi (v{$this->term->version})\n\n{$this->body()}\n\n".route('marketplace.terms.show');
+        return "{$this->title()}\n\n{$this->body()}\n\n".route('marketplace.terms.show');
     }
 }

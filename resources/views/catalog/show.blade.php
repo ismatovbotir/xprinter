@@ -15,20 +15,20 @@
 @section('title',       $trans?->seo_title ?: ($trans?->name ?? $product->model_number))
 @section('description', $trans?->seo_description ?: ($trans?->description
     ? Str::limit(strip_tags($trans->description), 160)
-    : ($product->isPart() ? "{$product->model_number} — ".__('parts.seo') : "Xprinter {$product->model_number} — O'zbekistonda rasmiy kafolat bilan sotib oling")))
-@section('keywords',    "xprinter {$product->model_number}, {$product->model_number} narxi, {$product->model_number} toshkent, termoprinter sotib olish")
+    : ($product->isPart() ? "{$product->model_number} — ".__('parts.seo') : __('meta.product', ['model' => $product->model_number]))))
+@section('keywords',    __('meta.keywords_for', ['name' => $product->model_number]))
 @section('og_type',     'product')
 @section('og_title',    ($trans?->name ?? $product->model_number) . ' — Xprinter.uz')
 @section('og_description', $trans?->description
     ? Str::limit(strip_tags($trans->description), 160)
-    : ($product->isPart() ? "{$product->model_number} — ".__('parts.seo') : "Xprinter {$product->model_number} — O'zbekistondagi rasmiy distribyutorlardan, zavod kafolati bilan"))
+    : ($product->isPart() ? "{$product->model_number} — ".__('parts.seo') : __('meta.product', ['model' => $product->model_number])))
 @section('og_image',    $product->photo ? url(Storage::disk('public')->url($product->photo)) : url('/images/og-default.jpg'))
 
 @push('schema')
 @php
     $breadcrumbs = [
-        ['@type'=>'ListItem','position'=>1,'name'=>'Bosh sahifa','item'=>url('/')],
-        ['@type'=>'ListItem','position'=>2,'name'=>'Katalog','item'=>route('catalog')],
+        ['@type'=>'ListItem','position'=>1,'name'=>__('meta.home'),'item'=>url('/')],
+        ['@type'=>'ListItem','position'=>2,'name'=>__('nav.catalog'),'item'=>route('catalog')],
     ];
     if ($product->category) {
         $breadcrumbs[] = ['@type'=>'ListItem','position'=>3,

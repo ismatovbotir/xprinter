@@ -42,5 +42,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Error pages in the visitor's language; the page itself is Laravel's usual one.
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e, \Illuminate\Http\Request $request) {
+            if ($request->hasSession()) {
+                \App\Http\Middleware\SetLocale::apply();
+            }
+        });
     })->create();

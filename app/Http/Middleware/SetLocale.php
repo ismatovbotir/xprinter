@@ -10,6 +10,14 @@ class SetLocale
 {
     public function handle(Request $request, Closure $next): Response
     {
+        self::apply();
+
+        return $next($request);
+    }
+
+    /** Also called for error pages: a missing model or an expired form stops the request before this middleware. */
+    public static function apply(): void
+    {
         $user = auth()->user();
 
         $lang = $user?->role === 'producer'
@@ -17,7 +25,5 @@ class SetLocale
             : ($user?->lang ?? session('lang') ?? 'uz');
 
         app()->setLocale($lang);
-
-        return $next($request);
     }
 }

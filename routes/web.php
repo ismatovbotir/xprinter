@@ -388,3 +388,7 @@ Route::middleware('auth')->group(function () {
 
 // ── Role switcher: anyone on local, only real admins elsewhere (see DevRoleSwitchController) ──
 Route::post('/_dev/switch-role', \App\Http\Controllers\DevRoleSwitchController::class)->name('dev.switch-role');
+
+// Unknown addresses go through the web middleware too, so the 404 page knows the visitor's language.
+Route::any('{unknown}', fn () => abort(404))->where('unknown', '.*')->fallback()
+    ->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);

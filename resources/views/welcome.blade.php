@@ -3,7 +3,7 @@
 @section('description', __('front.home_description'))
 @section('og_title', __('front.home_title'))
 @section('og_description', __('front.home_description'))
-@section('keywords', 'termoprinter toshkent, xprinter uzbekistan, chek printer sotib olish, etiket printer narxi, termoprinter kafolat')
+@section('keywords', __('meta.keywords'))
 
 @push('schema')
 <script type="application/ld+json">
@@ -27,12 +27,12 @@
 {
     "@@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Xprinter.uz — Bosh sahifa",
+    "name": {!! json_encode(__('front.home_title'), JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!},
     "url": "{{ url('/') }}",
     "breadcrumb": {
         "@type": "BreadcrumbList",
         "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "Bosh sahifa", "item": "{{ url('/') }}"}
+            {"@type": "ListItem", "position": 1, "name": "{{ __('meta.home') }}", "item": "{{ url('/') }}"}
         ]
     }
 }
@@ -319,10 +319,10 @@
 
 {{-- ═══════════════ WHY THE PLATFORM ═══════════════ --}}
 @php
-    // Small counts read as a weakness, so a word stands in until there are enough dealers.
     $why = [
-        [$categories->sum('products_count'), 'models'],
-        [$dealersCount >= 10 ? $dealersCount : __('front.why_dealers_word'), 'dealers'],
+        [$modelsCount, 'models'],
+        // Before the first offer there is nothing to count.
+        $offersCount ? [$offersCount, 'offers'] : [__('front.why_dealers_word'), 'dealers'],
         [$regionsCount, 'regions'],
         [__('front.why_warranty_word'), 'warranty'],
     ];

@@ -146,6 +146,8 @@ return [
     'email_fixed' => 'Email o\'zgartirilmaydi',
     'account' => 'Akkaunt',
     'role' => 'Rol',
+    'role_owner' => 'Egasi',
+    'role_operator' => 'Operator',
     'registered' => 'Ro\'yxatdan o\'tgan',
     'new_terms' => 'Yangi shartlar e\'lon qilindi.',
     'new_terms_owner' => 'Kabinetdan foydalanishni davom ettirish uchun quyidagi matnni o\'qib, qabul qiling.',

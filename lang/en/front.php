@@ -60,6 +60,8 @@ return [
     'why_warranty_word' => 'Factory',
     'why_models_title' => 'Models in the catalog',
     'why_models_text' => 'Each with specifications, photos and a PDF in three languages.',
+    'why_offers_title' => 'Offers from dealers',
+    'why_offers_text' => 'On sale now. Compare the prices of verified dealers on the product page.',
     'why_dealers_title' => 'Dealers',
     'why_dealers_text' => 'An administrator checks every company by tax ID. Compare their prices on one page.',
     'why_regions_title' => 'Regions you can send a request from',

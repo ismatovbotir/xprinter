@@ -56,7 +56,7 @@
 <div class="card">
   <div class="table-wrap">
     <table class="max-md:min-w-0">
-      <thead><tr><th class="max-md:px-4">{{ __('cabinet.code') }}</th><th class="max-md:hidden">{{ __('cabinet.customer') }}</th><th class="max-md:hidden">Model / S/N</th><th class="max-md:px-4">{{ __('cabinet.status') }}</th><th class="max-md:hidden">{{ __('cabinet.warranty') }}</th><th class="max-md:hidden">{{ __('cabinet.responsible') }}</th></tr></thead>
+      <thead><tr><th class="max-md:px-4">{{ __('cabinet.code') }}</th><th class="max-md:hidden">{{ __('cabinet.customer') }}</th><th class="max-md:hidden">{{ __('cabinet.model') }} / S/N</th><th class="max-md:px-4">{{ __('cabinet.status') }}</th><th class="max-md:hidden">{{ __('cabinet.warranty') }}</th><th class="max-md:hidden">{{ __('cabinet.responsible') }}</th></tr></thead>
       <tbody>
       @forelse($items as $item)
         <tr style="cursor:pointer" onclick="location.href='{{ route('marketplace.service.show', $item) }}'">

@@ -96,7 +96,7 @@
         </div>
         <div style="margin-left:auto">
             <span style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;background:var(--blue-soft);color:var(--blue-deep);padding:4px 10px;border-radius:20px">
-                OWNER
+                {{ __('cabinet.role_owner') }}
             </span>
         </div>
     </div>

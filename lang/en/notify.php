@@ -2,6 +2,10 @@
 
 return [
     'open_cabinet' => 'Open the cabinet',
+    'terms_title' => 'Partnership terms updated (v:v)',
+    'terms_body' => 'Read and accept the new terms to keep working in the cabinet.',
+    'terms_changes' => 'Changes: :v',
+    'terms_open' => 'Read the terms',
     'accept' => 'Accept',
     'name' => 'Name: :v',
     'phone' => 'Phone: :v',

@@ -142,7 +142,7 @@
                 <div>
                     <div style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.7)">{{ __('cabinet.by_xprinter') }}</div>
                     <div style="font-size:14px;font-weight:700;color:#fff;margin-top:2px">
-                        {{ $company->manufacturer_status === 'authorized_partner' ? 'Authorized Partner' : 'Authorized Distributor' }}
+                        {{ __('partners.status_' . $company->manufacturer_status) }}
                     </div>
                 </div>
             </div>

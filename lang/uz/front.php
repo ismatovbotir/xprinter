@@ -60,6 +60,8 @@ return [
     'why_warranty_word' => 'Zavod',
     'why_models_title' => 'Katalogdagi modellar',
     'why_models_text' => 'Har birida xususiyatlar, suratlar va uch tilda PDF.',
+    'why_offers_title' => 'Dilerlar takliflari',
+    'why_offers_text' => 'Hozir sotuvda. Mahsulot sahifasida tekshirilgan dilerlar narxini solishtirasiz.',
     'why_dealers_title' => 'Dilerlar',
     'why_dealers_text' => 'Har bir kompaniyani administrator STIR bo\'yicha tekshiradi. Narxlarni bir sahifada solishtirasiz.',
     'why_regions_title' => 'Hududdan so\'rov qabul qilinadi',

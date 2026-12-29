@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="{{ app()->getLocale() }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Xprinter katalogi</title>
+<title>{{ __('telegram_app.title') }}</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
     :root {
@@ -67,15 +67,15 @@
 </head>
 <body>
 
-<h1 id="greeting">{{ $activeCategory ? ($activeCategory->translations->firstWhere('lang','uz')?->name ?? $activeCategory->slug) : 'Xprinter katalogi' }}</h1>
-<div class="sub">Distribyutorlar va dilerlar platformasi</div>
+<h1 id="greeting">{{ $activeCategory ? $activeCategory->name() : __('telegram_app.title') }}</h1>
+<div class="sub">{{ __('telegram_app.sub') }}</div>
 
 <div class="cats">
-    <a href="{{ route('telegram.app') }}" class="cat-pill {{ !$activeCategory ? 'active' : '' }}">Barchasi</a>
+    <a href="{{ route('telegram.app') }}" class="cat-pill {{ !$activeCategory ? 'active' : '' }}">{{ __('telegram_app.all') }}</a>
     @foreach($categories as $cat)
     <a href="{{ route('telegram.app', ['category' => $cat->slug]) }}"
        class="cat-pill {{ $activeCategory?->id === $cat->id ? 'active' : '' }}">
-        {{ $cat->translations->firstWhere('lang','uz')?->name ?? $cat->slug }}
+        {{ $cat->name() }}
         ({{ $cat->products_count }})
     </a>
     @endforeach
@@ -83,11 +83,11 @@
 
 @if($activeCategory)
     @if($products->isEmpty())
-    <div class="empty">Bu kategoriyada mahsulotlar yo'q</div>
+    <div class="empty">{{ __('telegram_app.empty') }}</div>
     @else
     <div class="grid">
         @foreach($products as $p)
-        @php $pName = $p->translations->firstWhere('lang','uz')?->name ?? $p->model_number; @endphp
+        @php $pName = ($p->translations->firstWhere('lang', app()->getLocale()) ?? $p->translations->firstWhere('lang', 'uz'))?->name ?? $p->model_number; @endphp
         <a href="{{ route('products.show', [$activeCategory->slug, $p->slug]) }}" class="card" target="_blank">
             @if($p->photos->isNotEmpty())
                 <img src="{{ $p->photos->first()->url }}" alt="{{ $pName }}">
@@ -103,7 +103,7 @@
     </div>
     @endif
 @else
-    <div class="empty">Kategoriyani tanlang</div>
+    <div class="empty">{{ __('telegram_app.choose') }}</div>
 @endif
 
 <script>
@@ -114,7 +114,7 @@
 
         const user = tg.initDataUnsafe?.user;
         if (user?.first_name && !@json((bool) $activeCategory)) {
-            document.getElementById('greeting').textContent = 'Salom, ' + user.first_name + '!';
+            document.getElementById('greeting').textContent = @json(__('telegram_app.hello')).replace(':name', () => user.first_name);
         }
     }
 </script>

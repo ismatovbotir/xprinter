@@ -2,6 +2,10 @@
 
 return [
     'open_cabinet' => 'Kabinetni ochish',
+    'terms_title' => 'Hamkorlik shartlari yangilandi (v:v)',
+    'terms_body' => 'Kabinetda ishlashni davom ettirish uchun yangi shartlarni o\'qib, qabul qiling.',
+    'terms_changes' => 'O\'zgarishlar: :v',
+    'terms_open' => 'Shartlarni o\'qish',
     'accept' => 'Qabul qilish',
     'name' => 'Ism: :v',
     'phone' => 'Telefon: :v',

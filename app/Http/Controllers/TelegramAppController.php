@@ -11,6 +11,13 @@ class TelegramAppController extends Controller
 {
     public function index(Request $request): View
     {
+        // The bot opens the page in the person's language; the session keeps it for the next pages.
+        $lang = $request->query('lang');
+        if (in_array($lang, ['uz', 'ru', 'en'], true)) {
+            $request->session()->put('lang', $lang);
+            app()->setLocale($lang);
+        }
+
         $categories = Category::tree()->where('products_count', '>', 0)->values();
 
         $activeCategory = null;

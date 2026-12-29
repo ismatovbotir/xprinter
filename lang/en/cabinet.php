@@ -146,6 +146,8 @@ return [
     'email_fixed' => 'Email can\'t be changed',
     'account' => 'Account',
     'role' => 'Role',
+    'role_owner' => 'Owner',
+    'role_operator' => 'Operator',
     'registered' => 'Registered',
     'new_terms' => 'New terms have been published.',
     'new_terms_owner' => 'To keep using the cabinet, read the text below and accept it.',

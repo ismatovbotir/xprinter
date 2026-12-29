@@ -84,7 +84,7 @@ class CompanyLogoTest extends TestCase
             UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>1</script></svg>'),
             UploadedFile::fake()->createWithContent('logo.png', '<?php echo 1;'),
             UploadedFile::fake()->image('tiny.png', 20, 20),
-            UploadedFile::fake()->image('big.jpg', 300, 300)->size(3000),
+            UploadedFile::fake()->image('big.jpg', 300, 300)->size(501),
         ] as $file) {
             $this->post('/marketplace/company/logo', ['logo' => $file])->assertSessionHasErrors(['logo' => __('logo.invalid', [], 'uz')]);
         }

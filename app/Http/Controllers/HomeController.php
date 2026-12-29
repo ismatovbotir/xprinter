@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Banner;
 use App\Models\Category;
-use App\Models\Company;
+use App\Models\CompanyProduct;
 use App\Models\HomeContent;
 use App\Models\Product;
 use App\Models\Region;
@@ -45,13 +45,17 @@ class HomeController extends Controller
         $slidePrices = Pricing::summaries(array_column($heroSlides, 'id'));
 
         $dealers = PartnerDirectoryController::publicQuery()->limit(6)->get();
-        $dealersCount = Company::listed()->count();
+        // The numbers on the page are counted, never typed: published printer models and what dealers sell right now.
+        $modelsCount = Product::published()->printers()->count();
+        $offersCount = CompanyProduct::where('is_available', true)
+            ->whereHas('company', fn ($q) => $q->listed())
+            ->whereHas('product', fn ($q) => $q->published())->count();
         $regions = Region::with('translations')->whereHas('cities.addresses.company', fn ($q) => $q->listed())->get();
         $regionsCount = Region::count();
         $categoryPhotos = $this->categoryPhotos($categories);
 
         return view('welcome', compact('banners', 'categories', 'partRoots', 'featured', 'content', 'heroSlides', 'slidePrices', 'scenarioModels',
-            'priceSummaries', 'onSale', 'dealers', 'dealersCount', 'regions', 'regionsCount', 'categoryPhotos'));
+            'priceSummaries', 'onSale', 'dealers', 'modelsCount', 'offersCount', 'regions', 'regionsCount', 'categoryPhotos'));
     }
 
     /** @return array<int, string[]> category id => up to four product photos for its tile, models on sale first */

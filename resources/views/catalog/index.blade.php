@@ -7,25 +7,18 @@
 
     $isPart    = (bool) $activeCategory?->isPart();
     $metaTitle = $catName ?? __('nav.catalog');
-    $metaDesc  = $catName
-        ? "Xprinter {$catName} O'zbekistonda — rasmiy distribyutorlar tarmog'idan sotib oling. Zavod kafolati, Toshkentga yetkazib berish."
-        : "Xprinter termoprinterlari katalogi — chek, etiket va mobil printerlar. O'zbekistondagi rasmiy distribyutorlar va dilerlar tarmog'i.";
+    $metaDesc  = $catName ? __('meta.category', ['name' => $catName]) : __('meta.catalog');
     if ($isPart) {
         $metaDesc = "{$catName}. ".__('front.parts_sub');
     }
-    $metaKeys  = $catName
-        ? "{$catName} toshkent, xprinter {$catName}, termoprinter narxi"
-        : 'termoprinter katalog, chek printer, etiket printer, mobil printer, xprinter uzbekistan';
+    $metaKeys  = $catName ? __('meta.keywords_for', ['name' => $catName]) : __('meta.keywords');
     $ogTitle   = ($catName ? $catName . ' — ' : '') . 'Xprinter.uz ' . __('nav.catalog');
-    $ogDesc    = $isPart ? $metaDesc : ($catName
-        ? "Xprinter {$catName} — O'zbekistondagi rasmiy distribyutorlardan. Zavod kafolati, tez yetkazib berish."
-        : "Xprinter termoprinterlari katalogi O'zbekistonda. Rasmiy distribyutorlar va dilerlar tarmog'i — chek, etiket va mobil printerlar.");
 @endphp
 @section('title',          $metaTitle)
 @section('description',    $metaDesc)
 @section('keywords',       $metaKeys)
 @section('og_title',       $ogTitle)
-@section('og_description', $ogDesc)
+@section('og_description', $metaDesc)
 @if($products->isEmpty())
 @section('robots', 'noindex, follow')
 @endif
@@ -33,8 +26,8 @@
 @push('schema')
 @php
     $breadcrumbs = [
-        ['@type'=>'ListItem','position'=>1,'name'=>'Bosh sahifa','item'=>url('/')],
-        ['@type'=>'ListItem','position'=>2,'name'=>'Katalog','item'=>route('catalog')],
+        ['@type'=>'ListItem','position'=>1,'name'=>__('meta.home'),'item'=>url('/')],
+        ['@type'=>'ListItem','position'=>2,'name'=>__('nav.catalog'),'item'=>route('catalog')],
     ];
     if ($activeCategory) {
         $breadcrumbs[] = ['@type'=>'ListItem','position'=>3,'name'=>$catName,'item'=>url()->current()];
@@ -49,7 +42,7 @@
 @endphp
 <script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>$breadcrumbs], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}</script>
 @if(count($itemList))
-<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'ItemList','name'=>$catName ?? 'Katalog','itemListElement'=>$itemList], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}</script>
+<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'ItemList','name'=>$catName ?? __('nav.catalog'),'itemListElement'=>$itemList], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}</script>
 @endif
 @endpush
 

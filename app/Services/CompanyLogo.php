@@ -21,7 +21,7 @@ class CompanyLogo
     private const TARGET_BYTES = 50 * 1024;
 
     /** Upload limits. Wide logos are low, so the minimum is small. 4000 px a side keeps the decoded picture inside PHP's memory limit. */
-    public const RULES = ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=48,min_height=48,max_width=4000,max_height=4000'];
+    public const RULES = ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:500', 'dimensions:min_width=48,min_height=48,max_width=4000,max_height=4000'];
 
     /** False when the file cannot be read as a picture or saved. */
     public static function store(Company $company, UploadedFile $file): bool

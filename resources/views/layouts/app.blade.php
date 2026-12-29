@@ -13,8 +13,8 @@
 
     {{-- ── Primary ── --}}
     <title>@hasSection('title')@yield('title') — {{ __('seo.title_suffix') }}@else{{ __('seo.home_title') }}@endif</title>
-    <meta name="description" content="@yield('description', 'Termoprinterlari Xprinter O\'zbekistonda — chek, etiket va mobil printerlar. Rasmiy distribyutorlar va dilerlar tarmog\'i, zavod kafolati, Toshkentda servis markaz.')">
-    <meta name="keywords" content="@yield('keywords', 'termoprinter toshkent, chek printer, etiket printer, xprinter uzbekistan, termoprinter narxi, receipt printer uzbekistan')">
+    <meta name="description" content="@yield('description', __('meta.site'))">
+    <meta name="keywords" content="@yield('keywords', __('meta.keywords'))">
     <meta name="robots" content="@yield('robots', 'index, follow')">
     <link rel="canonical" href="{{ url()->current() }}">
 
@@ -32,8 +32,8 @@
     {{-- ── Open Graph ── --}}
     <meta property="og:site_name" content="Xprinter.uz">
     <meta property="og:type" content="@yield('og_type', 'website')">
-    <meta property="og:title" content="@yield('og_title', 'Xprinter.uz — distribyutorlar va dilerlar platformasi')">
-    <meta property="og:description" content="@yield('og_description', 'Termoprinterlari Xprinter O\'zbekistonda — chek, etiket va mobil printerlar. Rasmiy distribyutorlar va dilerlar tarmog\'i, zavod kafolati.')">
+    <meta property="og:title" content="@yield('og_title', __('meta.site_title'))">
+    <meta property="og:description" content="@yield('og_description', __('meta.site'))">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:image" content="@yield('og_image', url('/images/og-default.jpg'))">
     <meta property="og:image:width" content="1200">
@@ -45,7 +45,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@xprinter_uz">
     <meta name="twitter:title" content="@yield('og_title', 'Xprinter.uz')">
-    <meta name="twitter:description" content="@yield('og_description', 'Termoprinterlari Xprinter O\'zbekistonda.')">
+    <meta name="twitter:description" content="@yield('og_description', __('meta.site'))">
     <meta name="twitter:image" content="@yield('og_image', url('/images/og-default.jpg'))">
 
     {{-- ── Fonts: self-hosted (resources/css/fonts.css), no third-party round-trips.
@@ -64,7 +64,7 @@
         "@@context": "https://schema.org",
         "@type": "LocalBusiness",
         "name": "Xprinter.uz",
-        "description": "Xprinter termoprinterlari uchun O'zbekistondagi rasmiy distribyutorlar va dilerlar platformasi. Chek, etiket va mobil printerlar.",
+        "description": {!! json_encode(__('meta.site'), JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!},
         "url": "{{ url('/') }}",
         @if($siteSettings->phone)
         "telephone": "{{ $siteSettings->phone }}",
