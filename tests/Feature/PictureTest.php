@@ -67,9 +67,10 @@ class PictureTest extends TestCase
         $this->assertSame('speed', $parameter->refresh()->icon);
         $this->assertTrue($parameter->is_tag);
 
-        $this->put(route('admin.parameters.update', $parameter), self::NAMES + ['is_tag' => 0, 'icon' => 'speed', 'image' => UploadedFile::fake()->image('p.png')]);
+        $this->put(route('admin.parameters.update', $parameter), self::NAMES + ['is_tag' => 0, 'is_filter' => 1, 'icon' => 'speed', 'image' => UploadedFile::fake()->image('p.png')]);
         $image = $parameter->refresh()->image;
         $this->assertFalse($parameter->is_tag);
+        $this->assertTrue($parameter->is_filter);
         $this->get($page)->assertOk()->assertSee($parameter->imageUrl())->assertDontSee(Icons::svg('speed'), false);
 
         $product->parameterValues()->detach();

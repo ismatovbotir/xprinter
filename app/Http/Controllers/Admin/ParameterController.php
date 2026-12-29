@@ -41,7 +41,7 @@ class ParameterController extends Controller
             'category_ids.*'=> 'exists:categories,id',
         ] + Parameter::pictureRules());
 
-        $parameter = Parameter::create(['type' => $request->input('type', 'string'), 'is_tag' => $request->boolean('is_tag')]);
+        $parameter = Parameter::create(['type' => $request->input('type', 'string'), 'is_tag' => $request->boolean('is_tag'), 'is_filter' => $request->boolean('is_filter')]);
         $parameter->savePicture($request);
 
         foreach (['uz', 'ru', 'en'] as $lang) {
@@ -95,9 +95,11 @@ class ParameterController extends Controller
             );
         }
 
-        // The quick edit on the category page has neither the tag nor the picture: both stay as they are.
-        if ($request->has('is_tag')) {
-            $parameter->update(['is_tag' => $request->boolean('is_tag')]);
+        // The quick edit on the category page has neither these flags nor the picture: they stay as they are.
+        foreach (['is_tag', 'is_filter'] as $flag) {
+            if ($request->has($flag)) {
+                $parameter->update([$flag => $request->boolean($flag)]);
+            }
         }
         $parameter->savePicture($request);
 

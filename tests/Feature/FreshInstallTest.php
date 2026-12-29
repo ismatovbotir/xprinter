@@ -53,6 +53,20 @@ class FreshInstallTest extends TestCase
         $this->get(route('catalog.category', ['slug' => 'label-printers', 'has' => 'abc']))->assertOk();
         $this->get(route('products.show', ['linerless-printers', 'xp-q302f']))->assertOk()->assertSee($name);
 
+        // Kitchen printers: a filter in receipt sections.
+        $kitchen = \App\Models\ParameterValue::whereHas('translations', fn ($q) => $q->where('name', 'For kitchens'))->sole();
+        foreach (['receipt-printers', 'receipt-80mm'] as $slug) {
+            $this->get(route('catalog.category', $slug))->assertOk()->assertSee('Oshxona uchun');
+            $products = $this->get(route('catalog.category', ['slug' => $slug, 'has' => ["v{$kitchen->id}"]]))->assertOk()->viewData('products');
+            $this->assertEqualsCanonicalizing(['XP-D300M', 'XP-Q80K', 'XP-T300L'], $products->pluck('model_number')->all());
+        }
+        $this->get(route('catalog.category', 'label-printers'))->assertOk()->assertDontSee('Oshxona uchun');
+
+        // Two places of work: a model for either of them.
+        $outside = $kitchen->parameter->values()->create();
+        Product::where('model_number', 'XP-T80A')->sole()->parameterValues()->attach($outside->id);
+        $this->assertCount(4, $this->get(route('catalog.category', ['slug' => 'receipt-80mm', 'has' => ["v{$kitchen->id}", "v{$outside->id}"]]))->viewData('products'));
+
         $extra = Product::where('slug', 'xp-q304f')->sole();
         $extra->parameterValues()->attach($linerless->yesValueId());
 

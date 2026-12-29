@@ -14,10 +14,10 @@ class Parameter extends Model
 
     public const TYPES = ['string', 'integer', 'boolean'];
 
-    /** is_tag: a dealer may tick several values or none (color); otherwise a dealer option is one of the list. */
-    protected $fillable = ['type', 'is_tag', 'icon', 'image'];
+    /** is_tag: a dealer may tick several values or none (color); otherwise a dealer option is one of the list. is_filter: buyers filter the catalog by its values (work environment). */
+    protected $fillable = ['type', 'is_tag', 'is_filter', 'icon', 'image'];
 
-    protected $casts = ['is_tag' => 'boolean'];
+    protected $casts = ['is_tag' => 'boolean', 'is_filter' => 'boolean'];
 
     public function values(): HasMany
     {

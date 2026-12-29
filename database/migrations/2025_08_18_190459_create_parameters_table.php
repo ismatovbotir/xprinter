@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->enum('type', ['string', 'integer', 'boolean'])->default('string');
             $table->boolean('is_tag')->default(false);   // a tag on the listing (color), not a separate product
+            $table->boolean('is_filter')->default(false);   // each value is a checkbox in the catalog; yes/no parameters always are
             $table->string('icon', 40)->nullable();   // key of App\Support\Icons
             $table->string('image')->nullable();      // own picture, public disk
             $table->timestamps();

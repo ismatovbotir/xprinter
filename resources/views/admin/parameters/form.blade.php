@@ -38,6 +38,12 @@
         <span>Teg (masalan, rang)<span class="mt-0.5 block text-xs text-muted">Diler bitta mahsulotda bir nechta qiymatni belgilaydi yoki bo'sh qoldiradi. Kategoriyada "diler tanlaydi" yoqilgan bo'lsa ishlaydi.</span></span>
       </label>
 
+      <label class="mb-5 flex cursor-pointer items-start gap-2.5 text-sm text-ink">
+        <input type="hidden" name="is_filter" value="0">
+        <input type="checkbox" name="is_filter" value="1" class="mt-0.5 size-4 accent-blue" @checked(old('is_filter', ($parameter ?? null)?->is_filter))>
+        <span>Katalogda filtr (masalan, ish sharoiti)<span class="mt-0.5 block text-xs text-muted">Har bir qiymat katalogda belgilanadigan filtr bo'lib chiqadi. Ha/Yo'q turidagi parametrlar doim filtrda.</span></span>
+      </label>
+
       <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr">
         <div class="form-group">
           <label class="form-label" for="f-name_uz">O'zbekcha <span style="color:#D32F2F">*</span></label>

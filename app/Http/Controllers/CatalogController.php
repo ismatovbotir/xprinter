@@ -56,8 +56,9 @@ class CatalogController extends Controller
         $products = Product::published()->with(['translations', 'category.translations', 'category.parent'])
             ->inCategories($activeCategory->selfAndChildIds())
             ->when($printer, fn ($q) => $q->whereHas('fits', fn ($f) => $f->whereKey($printer->id)))
-            ->tap(fn ($q) => $features->where('active', true)->each(
-                fn (array $f) => $q->whereHas('parameterValues', fn ($v) => $v->whereKey($f['value']))
+            // Two values of one parameter: a model with either of them. Different parameters: both.
+            ->tap(fn ($q) => $features->where('active', true)->groupBy('parameter.id')->each(
+                fn (Collection $f) => $q->whereHas('parameterValues', fn ($v) => $v->whereKey($f->pluck('value')->all()))
             ))
             ->search($search)
             ->when($sort === 'model',  fn($q) => $q->orderBy('model_number'))
@@ -77,10 +78,11 @@ class CatalogController extends Controller
     }
 
     /**
-     * Checkboxes of a section: its yes/no parameters (linerless, auto-cutter). One that every model
+     * Checkboxes of a section: its yes/no parameters (linerless, auto-cutter) and the values of
+     * parameters marked as a filter (work environment: kitchen). One that every model
      * or no model here has would not narrow the list, so it is left out unless it is ticked.
      *
-     * @return Collection<int, array{id: int, parameter: Parameter, name: string, value: int, count: int, active: bool}>
+     * @return Collection<int, array{id: int|string, parameter: Parameter, name: string, value: int, count: int, active: bool}>
      */
     private function features(Request $request, Category $category): Collection
     {
@@ -88,16 +90,15 @@ class CatalogController extends Controller
         $here = fn () => Product::published()->inCategories($category->selfAndChildIds());
         $total = $here()->count();
 
-        return $category->parameters()->where('type', 'boolean')->with('translations')->get()
-            ->map(function (Parameter $p) use ($ticked, $here) {
-                $yes = $p->yesValueId();
-
-                return [
-                    'id' => $p->id, 'parameter' => $p, 'name' => $p->name(), 'value' => (int) $yes,
-                    'count' => $yes ? $here()->whereHas('parameterValues', fn ($q) => $q->whereKey($yes))->count() : 0,
-                    'active' => in_array((string) $p->id, array_map('strval', $ticked), true),
-                ];
-            })
+        return $category->parameters()->where(fn ($q) => $q->where('type', 'boolean')->orWhere('is_filter', true))
+            ->with('translations', 'values.translations')->get()
+            ->flatMap(fn (Parameter $p) => $p->type === 'boolean'
+                ? [['id' => $p->id, 'parameter' => $p, 'name' => $p->name(), 'value' => (int) $p->yesValueId()]]
+                : $p->values->map(fn ($v) => ['id' => "v{$v->id}", 'parameter' => $p, 'name' => (string) ($v->translations->firstWhere('lang', app()->getLocale()) ?? $v->translations->first())?->name, 'value' => $v->id])->all())
+            ->map(fn (array $f) => $f + [
+                'count' => $f['value'] ? $here()->whereHas('parameterValues', fn ($q) => $q->whereKey($f['value']))->count() : 0,
+                'active' => in_array((string) $f['id'], array_map('strval', $ticked), true),
+            ])
             ->filter(fn (array $f) => $f['active'] || ($f['count'] > 0 && $f['count'] < $total))->values();
     }
 
