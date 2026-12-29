@@ -5,6 +5,15 @@
 
 <div class="page-header">
   <div>
+    @if($company->logo)
+    <div class="mb-3 flex items-center gap-3">
+      <x-company-logo :company="$company" class="size-16" />
+      <form method="POST" action="{{ route('admin.companies.logo.destroy', $company) }}">
+        @csrf @method('DELETE')
+        <button type="submit" class="btn btn-ghost">Logotipni olib tashlash</button>
+      </form>
+    </div>
+    @endif
     <h1 class="page-title">{{ $company->brand ?? $company->name }}</h1>
     <div class="page-subtitle">
       <span class="badge badge-{{ $company->status }}">

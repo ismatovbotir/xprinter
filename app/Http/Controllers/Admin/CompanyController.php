@@ -112,6 +112,14 @@ class CompanyController extends Controller
             ->with('success', "«{$company->name}» yangilandi");
     }
 
+    /** A logo that breaks the rules; the owner can upload another one. */
+    public function destroyLogo(Company $company): RedirectResponse
+    {
+        \App\Services\CompanyLogo::remove($company);
+
+        return back()->with('success', 'Logotip olib tashlandi.');
+    }
+
     public function destroy(Company $company): RedirectResponse
     {
         $name = $company->name;
@@ -125,6 +133,7 @@ class CompanyController extends Controller
             $company->users()->update(['company_id' => null]);
             $company->delete();
         });
+        \App\Services\CompanyLogo::deleteFile($company->logo);
 
         return redirect()->route('admin.companies.index')
             ->with('success', "«{$name}» o'chirildi");

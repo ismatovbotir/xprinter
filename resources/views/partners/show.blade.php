@@ -16,6 +16,8 @@
     'name'      => $name,
     'url'       => url()->current(),
     'telephone' => $phones->first(),
+    'logo'      => $partner->logoUrl(),
+    'image'     => $partner->logoUrl(),
     'address'   => $partner->addresses->first() ? array_filter([
         '@type'           => 'PostalAddress',
         'streetAddress'   => $partner->addresses->first()->name,
@@ -32,7 +34,10 @@
     <nav class="partner-breadcrumb" aria-label="Breadcrumb">
       <a href="{{ route('partners.index') }}">← {{ __('partners.title') }}</a>
     </nav>
-    <h1>{{ $name }}</h1>
+    <div class="flex items-center gap-4">
+      @if($partner->logo)<x-company-logo :company="$partner" class="size-16 md:size-20" />@endif
+      <h1 class="min-w-0 break-words">{{ $name }}</h1>
+    </div>
     <div class="partner-head-badges">
       @if($partner->isAuthorized())
         <span class="partner-badge partner-badge-auth">✓ {{ __('partners.status_' . $partner->manufacturer_status) }}</span>

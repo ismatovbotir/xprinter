@@ -291,6 +291,11 @@ class Company extends Model
     }
 
     /** Public-facing name: the brand the dealer chose, falling back to the legal name. */
+    public function logoUrl(): ?string
+    {
+        return $this->logo ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->logo) : null;
+    }
+
     public function displayName(): string
     {
         return $this->brand ?: $this->name;

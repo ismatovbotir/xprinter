@@ -318,6 +318,7 @@
             @php $c = $offer['company']; @endphp
             <tr @class(['offers-out' => !$offer['available']])>
               <td data-label="{{ __('offers.col_dealer') }}">
+                @if($c->logo)<x-company-logo :company="$c" class="float-left mr-3 size-10" />@endif
                 <a href="{{ route('partners.show', $c->slug) }}" class="offers-dealer">{{ $c->displayName() }}</a>
                 @if($c->isAuthorized())
                   <span class="partner-badge partner-badge-auth">✓ {{ __('partners.status_' . $c->manufacturer_status) }}</span>

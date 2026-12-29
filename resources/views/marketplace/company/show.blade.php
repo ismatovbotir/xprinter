@@ -16,6 +16,27 @@
     {{-- LEFT COLUMN --}}
     <div class="flex min-w-0 flex-col gap-5">
 
+        {{-- Logo: shown to buyers in the dealer list, on the dealer page and next to the price --}}
+        <div class="card flex flex-wrap items-start gap-5 p-5">
+            <x-company-logo :company="$company" class="size-24 text-2xl!" />
+            <div class="min-w-0 flex-1 basis-60">
+                <form method="POST" action="{{ route('marketplace.company.logo.store') }}" enctype="multipart/form-data" class="flex flex-col items-start gap-3">
+                    @csrf
+                    <label class="text-sm font-bold text-ink" for="company-logo">{{ __('logo.title') }}</label>
+                    <p class="m-0 text-[13px] text-muted" id="company-logo-hint">{{ __('logo.hint') }}</p>
+                    <input id="company-logo" type="file" name="logo" accept="image/jpeg,image/png,image/webp" required aria-describedby="company-logo-hint" class="w-full max-w-full text-[13px] text-ink-soft file:mr-3 file:cursor-pointer file:rounded-lg file:border file:border-solid file:border-line file:bg-bg-soft file:px-3 file:py-2 file:font-semibold file:text-ink">
+                    @error('logo')<div class="invalid-feedback" role="alert">{{ $message }}</div>@enderror
+                    <button type="submit" class="btn btn-primary">{{ __($company->logo ? 'logo.replace' : 'logo.upload') }}</button>
+                </form>
+                @if($company->logo)
+                <form method="POST" action="{{ route('marketplace.company.logo.destroy') }}" class="mt-3">
+                    @csrf @method('DELETE')
+                    <button type="submit" class="btn btn-ghost">{{ __('logo.remove') }}</button>
+                </form>
+                @endif
+            </div>
+        </div>
+
         {{-- Editable info --}}
         <div class="card">
             <div class="card-header">

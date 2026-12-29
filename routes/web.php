@@ -209,6 +209,7 @@ Route::prefix('admin')
         // Companies
         Route::get('companies/pending',             [CompanyController::class, 'pending'])->name('companies.pending');
         Route::patch('companies/{company}/approve', [CompanyController::class, 'approve'])->name('companies.approve');
+        Route::delete('companies/{company}/logo', [CompanyController::class, 'destroyLogo'])->name('companies.logo.destroy');
         Route::post('companies/{company}/subscription-payments', [CompanyController::class, 'recordPayment'])->name('companies.subscription-payments.store');
         Route::get('billing',                              [\App\Http\Controllers\Admin\BillingController::class, 'index'])->name('billing.index');
         Route::get('billing/export',                       [\App\Http\Controllers\Admin\BillingController::class, 'export'])->name('billing.export');
@@ -346,6 +347,8 @@ Route::prefix('marketplace')->name('marketplace.')->middleware(['auth', 'role:ow
         Route::get('company',                         [MarketplaceCompanyController::class, 'show'])->name('company.show');
         Route::get('company/certificates/{certificate}', [MarketplaceCompanyController::class, 'certificate'])->name('company.certificates.file');
         Route::put('company',                         [MarketplaceCompanyController::class, 'update'])->name('company.update');
+        Route::post('company/logo',                   [MarketplaceCompanyController::class, 'storeLogo'])->name('company.logo.store')->middleware('throttle:20,1');
+        Route::delete('company/logo',                 [MarketplaceCompanyController::class, 'destroyLogo'])->name('company.logo.destroy');
         Route::post('company/vat-request',            [MarketplaceCompanyController::class, 'requestVatCheck'])->name('company.vat-request');
 
         // Subscription: bills and payments

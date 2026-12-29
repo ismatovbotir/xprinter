@@ -2,11 +2,7 @@
 @php($cities = $partner->cityLabels())
 <a href="{{ route('partners.show', $partner->slug) }}" class="partner-card">
   <div class="partner-card-head">
-    @if($partner->logo)
-      <img src="{{ Storage::disk('public')->url($partner->logo) }}" alt="" class="partner-logo" width="48" height="48" loading="lazy">
-    @else
-      <div class="partner-logo partner-logo-text" aria-hidden="true">{{ mb_strtoupper(mb_substr($partner->displayName(), 0, 2)) }}</div>
-    @endif
+    <x-company-logo :company="$partner" class="size-12" />
     <div class="partner-card-title">
       <h2 class="partner-name">{{ $partner->displayName() }}</h2>
       @if($partner->isAuthorized())

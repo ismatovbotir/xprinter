@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Notifications\ServiceCenterRequested;
 use App\Notifications\VatCheckRequested;
+use App\Services\CompanyLogo;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Http\Request;
 
@@ -62,6 +63,23 @@ class CompanyController extends Controller
         $message = __($company->hasPendingServiceRequest() ? 'cabinet.company_saved_service' : 'cabinet.company_saved');
 
         return back()->with('success', $message);
+    }
+
+    public function storeLogo(Request $request)
+    {
+        $rules = collect(CompanyLogo::RULES)->map(fn ($rule) => \Illuminate\Support\Str::before($rule, ':'))->push('uploaded');
+        $request->validate(['logo' => CompanyLogo::RULES], $rules->mapWithKeys(fn ($rule) => ["logo.{$rule}" => __('logo.invalid')])->all());
+
+        return CompanyLogo::store($this->company(), $request->file('logo'))
+            ? back()->with('success', __('logo.saved'))
+            : back()->withErrors(['logo' => __('logo.invalid')]);
+    }
+
+    public function destroyLogo()
+    {
+        CompanyLogo::remove($this->company());
+
+        return back()->with('success', __('logo.removed'));
     }
 
     /** Only an admin sets vat_status; the owner can ask for a check. */
