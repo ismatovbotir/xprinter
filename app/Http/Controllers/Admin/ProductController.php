@@ -18,17 +18,11 @@ class ProductController extends Controller
         // Tree order for the filter: each root followed by its children.
         $categories = Category::roots()->with(['translations', 'children.translations'])->get()
             ->flatMap(fn($root) => collect([$root])->merge($root->children->each(fn($c) => $c->setRelation('parent', $root))));
-        $search     = $request->input('search');
+        $search     = $this->searchTerm($request, 'search');
         $categoryId = $request->input('category_id');
 
         $products = Product::with(['translations', 'category.translations'])->withCount('leaflets')
-            // Grouped so the OR doesn't escape the category filter.
-            ->when($search, fn($q) => $q->where(fn($w) =>
-                $w->where('model_number', 'like', "%{$search}%")
-                  ->orWhereHas('translations', fn($t) =>
-                      $t->where('name', 'like', "%{$search}%")
-                  )
-            ))
+            ->search($search, publishedOnly: false)
             // A parent category also shows its subcategories' products.
             ->when($categoryId && ($category = Category::find($categoryId)), fn($q) =>
                 $q->inCategories($category->selfAndChildIds())

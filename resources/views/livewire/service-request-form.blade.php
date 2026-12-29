@@ -1,4 +1,4 @@
-<div class="lead-form-wrap service-form-wrap">
+<div class="lead-form-wrap service-form-wrap" data-form-feedback>
   @if($code)
     <div class="lead-done" role="status">
       <strong>✓ {{ __('service.sent_title') }}</strong>

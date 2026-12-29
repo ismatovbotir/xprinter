@@ -17,7 +17,7 @@
 <form method="GET" action="{{ route('admin.products.index') }}" class="filter-bar">
   <div class="filter-search">
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-    <input type="text" name="search" value="{{ request('search') }}" placeholder="Model raqami yoki nomi bo'yicha...">
+    <input type="text" name="search" value="{{ (is_string(request('search')) ? request('search') : '') }}" placeholder="Model raqami yoki nomi bo'yicha...">
   </div>
   <select name="category_id" class="filter-select" onchange="this.form.submit()">
     <option value="">Barcha kategoriyalar</option>
@@ -33,7 +33,7 @@
     <option value="draft" @selected(request('status') === 'draft')>Qoralama</option>
     <option value="missing" @selected(request('status') === 'missing')>Xususiyatlari to'liq emas</option>
   </select>
-  @if(request('search') || request('category_id') || request('status'))
+  @if((is_string(request('search')) ? request('search') : '') || request('category_id') || request('status'))
     <a href="{{ route('admin.products.index') }}" class="btn btn-ghost">Tozalash</a>
   @endif
 </form>
@@ -112,7 +112,7 @@
         @empty
         <tr>
           <td colspan="6" style="text-align:center;color:var(--muted);padding:48px 20px">
-            @if(request('search') || request('category_id') || request('status'))
+            @if((is_string(request('search')) ? request('search') : '') || request('category_id') || request('status'))
               Filtr bo'yicha mahsulot topilmadi
             @else
               Hali mahsulotlar qo'shilmagan

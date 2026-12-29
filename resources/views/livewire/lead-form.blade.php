@@ -1,4 +1,4 @@
-<div class="lead-form-wrap">
+<div class="lead-form-wrap" data-form-feedback>
   @if($done)
     <div class="lead-done" role="status">
       <strong>✓ {{ __('leads.thanks') }}</strong>

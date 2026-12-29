@@ -291,7 +291,7 @@
     </div>
     <div role="status" class="px-3 pb-1 pt-1.5 text-[13px] text-ink-soft empty:hidden"></div>
 </div>
-@vite('resources/js/compare.js')
+@vite(['resources/js/compare.js', 'resources/js/form-feedback.js'])
 
 <livewire:chat-widget />
 

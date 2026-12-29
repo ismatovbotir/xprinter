@@ -55,6 +55,12 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     /*
+    | Addresses the site answers on, besides APP_URL and its subdomains. Any other Host header gets 400
+    | (not checked when APP_ENV=local). Comma-separated.
+    */
+    'trusted_hosts' => array_values(array_filter(array_map('trim', explode(',', (string) env('TRUSTED_HOSTS', 'xprinter.uz,www.xprinter.uz'))))),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------

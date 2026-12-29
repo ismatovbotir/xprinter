@@ -26,6 +26,11 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\CountVisit::class,
         ]);
 
+        // Links in e-mails (password reset) are built from the address of the request: accept only our own.
+        $middleware->trustHosts(at: fn () => array_map(
+            fn (string $host) => '^'.preg_quote($host).'$', config('app.trusted_hosts')
+        ));
+
         // Sample records must exist before {lead} and the like are looked up.
         $middleware->prependToPriorityList(
             before: \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,

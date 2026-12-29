@@ -11,29 +11,29 @@
     </div>
 </div>
 
-<div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start">
+<div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
 
     {{-- LEFT COLUMN --}}
-    <div style="display:flex;flex-direction:column;gap:20px">
+    <div class="flex min-w-0 flex-col gap-5">
 
         {{-- Editable info --}}
         <div class="card">
             <div class="card-header">
                 <div class="card-title">{{ __('cabinet.basic_info') }}</div>
             </div>
-            <form method="POST" action="{{ route('marketplace.company.update') }}" style="padding:20px;display:flex;flex-direction:column;gap:16px">
+            <form method="POST" action="{{ route('marketplace.company.update') }}" class="flex flex-col gap-4 p-5">
                 @csrf @method('PUT')
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div class="form-group">
-                        <label class="form-label">{{ __('cabinet.brand') }}</label>
-                        <input type="text" name="brand" class="form-input @error('brand') is-invalid @enderror"
+                        <label class="form-label" for="company-brand">{{ __('cabinet.brand') }}</label>
+                        <input id="company-brand" type="text" name="brand" class="form-input @error('brand') is-invalid @enderror"
                                value="{{ old('brand', $company->brand) }}" placeholder="{{ __('cabinet.brand_ph') }}">
                         @error('brand')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="form-group">
-                        <label class="form-label">{{ __('cabinet.phone') }}</label>
-                        <input type="text" name="phone" class="form-input @error('phone') is-invalid @enderror"
+                        <label class="form-label" for="company-phone">{{ __('cabinet.phone') }}</label>
+                        <input id="company-phone" type="tel" name="phone" class="form-input @error('phone') is-invalid @enderror"
                                value="{{ old('phone', $company->phone) }}" placeholder="+998 XX XXX XX XX">
                         @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
@@ -76,7 +76,7 @@
     </div>
 
     {{-- RIGHT COLUMN --}}
-    <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="flex min-w-0 flex-col gap-4">
 
         {{-- Official info (read-only) --}}
         <div class="card" style="padding:20px">

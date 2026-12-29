@@ -23,13 +23,7 @@ class CatalogController extends Controller
         $sort   = $request->input('sort', 'stock');
 
         $products = Product::published()->with(['translations', 'category.translations', 'category.parent'])
-            // Grouped so the OR doesn't escape the category filter.
-            ->when($search, fn($q) => $q->where(fn($w) =>
-                $w->where('model_number', 'like', "%{$search}%")
-                  ->orWhereHas('translations', fn($t) =>
-                      $t->where('name', 'like', "%{$search}%")
-                  )
-            ))
+            ->search($search)
             ->when($sort === 'model',  fn($q) => $q->orderBy('model_number'))
             ->when($sort === 'name',   fn($q) => $q->orderByRaw(
                 'COALESCE((SELECT name FROM product_translations WHERE product_id = products.id AND lang = ? LIMIT 1), model_number)',
@@ -65,13 +59,7 @@ class CatalogController extends Controller
             ->tap(fn ($q) => $features->where('active', true)->each(
                 fn (array $f) => $q->whereHas('parameterValues', fn ($v) => $v->whereKey($f['value']))
             ))
-            // Grouped so the OR doesn't escape the category filter.
-            ->when($search, fn($q) => $q->where(fn($w) =>
-                $w->where('model_number', 'like', "%{$search}%")
-                  ->orWhereHas('translations', fn($t) =>
-                      $t->where('name', 'like', "%{$search}%")
-                  )
-            ))
+            ->search($search)
             ->when($sort === 'model',  fn($q) => $q->orderBy('model_number'))
             ->when($sort === 'name',   fn($q) => $q->orderByRaw(
                 'COALESCE((SELECT name FROM product_translations WHERE product_id = products.id AND lang = ? LIMIT 1), model_number)',

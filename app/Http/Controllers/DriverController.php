@@ -47,9 +47,7 @@ class DriverController extends Controller
             ->when($q === '' || $allDrivers->isEmpty(), fn (Builder $b) => $b->whereHas('files'))
             ->withCount('files')
             ->when($active, fn (Builder $b) => $b->inCategories($active->selfAndChildIds()))
-            ->when($q !== '', fn (Builder $b) => $b->where(fn (Builder $w) => $w
-                ->where('model_number', 'like', "%{$q}%")
-                ->orWhereHas('translations', fn (Builder $t) => $t->where('name', 'like', "%{$q}%"))))
+            ->search($q)
             ->orderBy('model_number')
             ->paginate(24)
             ->withQueryString();

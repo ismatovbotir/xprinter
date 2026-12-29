@@ -53,6 +53,14 @@ class Product extends Model
         return $query->where('products.is_published', true);
     }
 
+    /** Models found by what the person typed; see ProductSearch. */
+    public function scopeSearch(Builder $query, string $term, bool $publishedOnly = true): Builder
+    {
+        $ids = $term === '' ? null : \App\Services\ProductSearch::ids($term, $publishedOnly);
+
+        return $ids === null ? $query : $query->whereIn('products.id', $ids);
+    }
+
     /** The page of a draft opens for the admin only, as a preview. */
     public function visibleTo(?User $user): bool
     {
