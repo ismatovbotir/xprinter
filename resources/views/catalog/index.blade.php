@@ -6,13 +6,17 @@
         : null;
 
     $isPart    = (bool) $activeCategory?->isPart();
-    $metaTitle = $catName ?? __('nav.catalog');
-    $metaDesc  = $catName ? __('meta.category', ['name' => $catName]) : __('meta.catalog');
+    // "80 mm series" says little in search results: name the main section too.
+    $parentName = $activeCategory?->parent?->translations->firstWhere('lang', $locale)?->name;
+    $fullName  = $catName && $parentName ? "{$parentName}: {$catName}" : $catName;
+    $metaTitle = __($isPart ? 'meta.parts_title' : 'meta.category_title', ['name' => $fullName ?? __('meta.printers')])
+        .($products->currentPage() > 1 ? ' ('.$products->currentPage().')' : '');
+    $metaDesc  = $catName ? __('meta.category', ['name' => $fullName]) : __('meta.catalog');
     if ($isPart) {
         $metaDesc = "{$catName}. ".__('front.parts_sub');
     }
     $metaKeys  = $catName ? __('meta.keywords_for', ['name' => $catName]) : __('meta.keywords');
-    $ogTitle   = ($catName ? $catName . ' — ' : '') . 'Xprinter.uz ' . __('nav.catalog');
+    $ogTitle   = $metaTitle . ' — Xprinter.uz';
 @endphp
 @section('title',          $metaTitle)
 @section('description',    $metaDesc)

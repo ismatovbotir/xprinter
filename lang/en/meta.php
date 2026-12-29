@@ -12,4 +12,10 @@ return [
     'contact' => 'Contact Xprinter.uz by phone, Telegram, WhatsApp or email. Working hours and address.',
     'keywords' => 'thermal printer tashkent, xprinter uzbekistan, buy receipt printer, label printer price, mobile printer',
     'keywords_for' => 'xprinter :name, :name price, :name tashkent, buy thermal printer',
+    'product_title_price' => ':name: price from :price UZS',
+    'product_offer' => 'From :price UZS, dealers: :count. Delivery within 24 hours, factory warranty.',
+    'part_offer' => 'From :price UZS, dealers: :count. Delivery within 24 hours.',
+    'category_title' => ':name by Xprinter: prices and dealers',
+    'parts_title' => ':name for Xprinter',
+    'printers' => 'Printers',
 ];

@@ -67,6 +67,7 @@ Route::middleware('throttle:60,1')->where(['token' => '[A-Za-z0-9]{32}'])->group
     Route::get('/requests/{token}',          [\App\Http\Controllers\BuyerRequestController::class, 'show'])->name('requests.show');
     Route::post('/requests/{token}/pass-on', [\App\Http\Controllers\BuyerRequestController::class, 'passOn'])->name('requests.pass-on');
 });
+Route::get('/llms.txt', \App\Http\Controllers\LlmsController::class)->name('llms');
 Route::get('/sitemap.xml',               [SitemapController::class, 'index'])->name('sitemap');
 
 // Knowledge base: how to fix / configure, drivers & tools explained

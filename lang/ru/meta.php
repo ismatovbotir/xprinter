@@ -12,4 +12,10 @@ return [
     'contact' => 'Свяжитесь с Xprinter.uz: телефон, Telegram, WhatsApp или email. Часы работы и адрес.',
     'keywords' => 'термопринтер ташкент, xprinter узбекистан, купить принтер чеков, принтер этикеток цена, мобильный принтер',
     'keywords_for' => 'xprinter :name, :name цена, :name ташкент, купить термопринтер',
+    'product_title_price' => ':name: цена от :price сум',
+    'product_offer' => 'Цена от :price сум, дилеров: :count. Доставка за 24 часа, заводская гарантия.',
+    'part_offer' => 'Цена от :price сум, дилеров: :count. Доставка за 24 часа.',
+    'category_title' => ':name Xprinter — цены и дилеры',
+    'parts_title' => ':name для Xprinter',
+    'printers' => 'Принтеры',
 ];

@@ -12,4 +12,10 @@ return [
     'contact' => 'Xprinter.uz bilan bog\'laning: telefon, Telegram, WhatsApp yoki email. Ish vaqti va manzil.',
     'keywords' => 'termoprinter toshkent, xprinter uzbekistan, chek printer sotib olish, etiket printer narxi, mobil printer',
     'keywords_for' => 'xprinter :name, :name narxi, :name toshkent, termoprinter sotib olish',
+    'product_title_price' => ':name: narxi :price so\'mdan',
+    'product_offer' => 'Narxi :price so\'mdan, dilerlar: :count. 24 soat ichida yetkazib berish, zavod kafolati.',
+    'part_offer' => 'Narxi :price so\'mdan, dilerlar: :count. 24 soat ichida yetkazib berish.',
+    'category_title' => ':name — Xprinter narxlari va dilerlari',
+    'parts_title' => ':name — Xprinter uchun',
+    'printers' => 'Printerlar',
 ];

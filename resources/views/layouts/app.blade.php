@@ -9,14 +9,15 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
+    <link rel="icon" type="image/png" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 
     {{-- ── Primary ── --}}
     <title>@hasSection('title')@yield('title') — {{ __('seo.title_suffix') }}@else{{ __('seo.home_title') }}@endif</title>
     <meta name="description" content="@yield('description', __('meta.site'))">
     <meta name="keywords" content="@yield('keywords', __('meta.keywords'))">
-    <meta name="robots" content="@yield('robots', 'index, follow')">
-    <link rel="canonical" href="{{ url()->current() }}">
+    <meta name="robots" content="@yield('robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1')">
+    <link rel="canonical" href="{{ \App\Support\Seo::canonical() }}">
 
     {{-- ── Search console ownership ── --}}
     @if(config('services.google.site_verification'))
@@ -34,10 +35,12 @@
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:title" content="@yield('og_title', __('meta.site_title'))">
     <meta property="og:description" content="@yield('og_description', __('meta.site'))">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:url" content="{{ \App\Support\Seo::canonical() }}">
     <meta property="og:image" content="@yield('og_image', url('/images/og-default.jpg'))">
+    @hasSection('og_image')@else
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
+    @endif
     <meta property="og:image:alt" content="@yield('og_title', 'Xprinter.uz')">
     <meta property="og:locale" content="{{ ['uz'=>'uz_UZ','ru'=>'ru_RU','en'=>'en_US'][app()->getLocale()] ?? 'uz_UZ' }}">
 
@@ -58,46 +61,8 @@
     @vite(['resources/css/public.css'])
     @stack('styles')
 
-    {{-- ── LocalBusiness (all pages) ── --}}
-    <script type="application/ld+json">
-    {
-        "@@context": "https://schema.org",
-        "@type": "LocalBusiness",
-        "name": "Xprinter.uz",
-        "description": {!! json_encode(__('meta.site'), JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!},
-        "url": "{{ url('/') }}",
-        @if($siteSettings->phone)
-        "telephone": "{{ $siteSettings->phone }}",
-        @endif
-        "email": "{{ $siteSettings->email ?: 'info@xprinter.uz' }}",
-        "logo": "{{ url('/images/logo.png') }}",
-        "image": "{{ url('/images/og-default.jpg') }}",
-        "priceRange": "$$",
-        "currenciesAccepted": "UZS",
-        "paymentAccepted": "Cash, Credit Card, Bank Transfer",
-        "address": {
-            "@type": "PostalAddress",
-            "addressCountry": "UZ",
-            "addressLocality": "Toshkent",
-            "addressRegion": "Toshkent shahri"
-            @if($siteSettings->address)
-            , "streetAddress": {!! json_encode($siteSettings->address, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}
-            @endif
-        },
-        "geo": {
-            "@type": "GeoCoordinates",
-            "latitude": "41.2995",
-            "longitude": "69.2401"
-        },
-        "openingHoursSpecification": {
-            "@type": "OpeningHoursSpecification",
-            "dayOfWeek": {!! json_encode($siteSettings->work_days_schema ?: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!},
-            "opens": "{{ $siteSettings->work_time_from ?: '09:00' }}",
-            "closes": "{{ $siteSettings->work_time_to ?: '18:00' }}"
-        },
-        "sameAs": ["{{ $siteSettings->telegram_url ?: 'https://t.me/xprinter_admin_bot' }}"]
-    }
-    </script>
+    {{-- ── Who runs the site (all pages) ── --}}
+    <script type="application/ld+json">{!! \App\Support\Seo::json(\App\Support\Seo::site($siteSettings)) !!}</script>
 
     {{-- ── Page-specific schemas ── --}}
     @stack('schema')

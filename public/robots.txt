@@ -1,4 +1,9 @@
+# Search engines and AI assistants are welcome. A guide for AI: https://xprinter.uz/llms.txt
 User-agent: *
-Disallow:
+Disallow: /lang/
+Disallow: /admin
+Disallow: /marketplace
+Disallow: /producer
+Clean-param: sort&has&printer&search&utm_source&utm_medium&utm_campaign /
 
 Sitemap: https://xprinter.uz/sitemap.xml

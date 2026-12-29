@@ -12,16 +12,17 @@
   $tr = fn ($model) => $model?->translations->firstWhere('lang', $locale)?->name
                     ?? $model?->translations->firstWhere('lang', 'uz')?->name;
 @endphp
-@section('title',       $trans?->seo_title ?: ($trans?->name ?? $product->model_number))
-@section('description', $trans?->seo_description ?: ($trans?->description
-    ? Str::limit(strip_tags($trans->description), 160)
-    : ($product->isPart() ? "{$product->model_number} — ".__('parts.seo') : __('meta.product', ['model' => $product->model_number]))))
+@php
+  $seoName  = $trans?->name ?? $product->model_number;
+  $seoTitle = $trans?->seo_title ?: \App\Support\Seo::productTitle($product, $seoName, $offers);
+  $seoText  = $trans?->seo_description ?: \App\Support\Seo::productDescription($product, $trans?->description, $offers);
+@endphp
+@section('title',       $seoTitle)
+@section('description', $seoText)
 @section('keywords',    __('meta.keywords_for', ['name' => $product->model_number]))
 @section('og_type',     'product')
-@section('og_title',    ($trans?->name ?? $product->model_number) . ' — Xprinter.uz')
-@section('og_description', $trans?->description
-    ? Str::limit(strip_tags($trans->description), 160)
-    : ($product->isPart() ? "{$product->model_number} — ".__('parts.seo') : __('meta.product', ['model' => $product->model_number])))
+@section('og_title',    $seoTitle . ' — Xprinter.uz')
+@section('og_description', $seoText)
 @section('og_image',    $product->photo ? url(Storage::disk('public')->url($product->photo)) : url('/images/og-default.jpg'))
 
 @push('schema')
@@ -43,36 +44,9 @@
             'item' => url()->current()];
     }
 
-    $productSchema = array_filter([
-        '@context'     => 'https://schema.org',
-        '@type'        => 'Product',
-        'name'         => $trans?->name ?? $product->model_number,
-        'description'  => $trans?->description ? strip_tags($trans->description) : null,
-        'model'        => $product->model_number,
-        'sku'          => $product->model_number,
-        'image'        => $product->photo ? url(Storage::disk('public')->url($product->photo)) : null,
-        'url'          => url()->current(),
-        'brand'        => ['@type'=>'Brand','name'=>'Xprinter'],
-        'manufacturer' => ['@type'=>'Organization','name'=>'Xprinter Group','url'=>'https://www.xprintertech.com'],
-        'offers'       => (function () use ($offers, $product) {
-            $priced = $offers->where('available', true)->pluck('price')->filter();
-            $base = [
-                'priceCurrency' => 'UZS',
-                'url'           => url()->current(),
-                'areaServed'    => ['@type' => 'Country', 'name' => 'Uzbekistan'],
-            ] + ($product->isPart() ? [] : ['warranty' => 'Factory warranty from the production date']);
-            if ($priced->isEmpty()) {
-                return ['@type' => 'Offer', 'availability' => 'https://schema.org/PreOrder'] + $base;
-            }
-            return [
-                '@type'        => 'AggregateOffer',
-                'lowPrice'     => $priced->min(),
-                'highPrice'    => $priced->max(),
-                'offerCount'   => $priced->count(),
-                'availability' => 'https://schema.org/InStock',
-            ] + $base;
-        })(),
-    ]);
+    $productSchema = \App\Support\Seo::product($product, $seoName, $trans?->description, $catTrans?->name, $offers,
+        $specRows->map(fn ($row) => [(string) $tr($row['parameter']), collect($row['values'])->map($tr)->filter()->implode(', ')])
+            ->filter(fn ($row) => $row[0] !== '' && $row[1] !== '')->values()->all(), $fits);
 @endphp
 <script type="application/ld+json">{!! json_encode($productSchema, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}</script>
 <script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>$breadcrumbs], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}</script>

@@ -122,9 +122,9 @@ class PartsAndUnitsTest extends TestCase
         $part->fits()->attach($printer);
         $part->units()->create(['unit' => 'box', 'quantity' => 24]);
 
-        $this->get($this->url($printer))->assertOk()->assertSee(__('parts.for_accessories', [], 'uz'))->assertSee($this->url($part))->assertSee('Factory warranty');
+        $this->get($this->url($printer))->assertOk()->assertSee(__('parts.for_accessories', [], 'uz'))->assertSee($this->url($part))->assertSee(__('product.warranty_label', [], 'uz'));
         $this->get($this->url($part))->assertOk()->assertSee(__('parts.fits', [], 'uz'))->assertSee($this->url($printer))
-            ->assertSee('1 quti = 24 dona')->assertDontSee('Factory warranty')->assertDontSee('id="tab-files"', false);
+            ->assertSee('1 quti = 24 dona')->assertDontSee(__('product.warranty_label', [], 'uz'))->assertDontSee('id="tab-files"', false);
     }
 
     public function test_parts_come_after_printers_and_stay_out_of_printer_lists(): void

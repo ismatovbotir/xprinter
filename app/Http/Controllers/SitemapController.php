@@ -32,12 +32,23 @@ class SitemapController extends Controller
                 ];
             }
 
-            foreach (Product::published()->with('category')->get() as $product) {
+            foreach (Product::published()->with('category', 'photos')->get() as $product) {
                 $urls[] = [
                     'loc'        => route('products.show', ['category' => $product->category->slug, 'slug' => $product->slug]),
                     'lastmod'    => $product->updated_at?->toAtomString(),
                     'priority'   => '0.7',
                     'changefreq' => 'weekly',
+                    'images'     => $product->photos->take(5)->map(fn ($p) => url($p->url))->all(),
+                ];
+            }
+
+            $urls[] = ['loc' => route('support.index'), 'priority' => '0.7', 'changefreq' => 'weekly'];
+            foreach (\App\Models\KbArticle::published()->get(['slug', 'updated_at']) as $article) {
+                $urls[] = [
+                    'loc'        => route('support.show', $article->slug),
+                    'lastmod'    => $article->updated_at?->toAtomString(),
+                    'priority'   => '0.6',
+                    'changefreq' => 'monthly',
                 ];
             }
 
