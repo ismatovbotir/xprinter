@@ -42,6 +42,10 @@ class Icons
         'weight' => ['Vazn', '<circle cx="12" cy="5" r="3"/><path d="M6.500 8h11a2 2 0 0 1 1.900 1.500l2.500 10a2 2 0 0 1-1.900 2.500H4a2 2 0 0 1-1.900-2.500l2.500-10A2 2 0 0 1 6.500 8z"/>'],
         'memory' => ['Xotira', '<path d="M4 6h16v10H4zM7 16v3M12 16v3M17 16v3M8 9v3M12 9v3M16 9v3"/>'],
         'shield' => ['Himoya', '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>'],
+        'monitor' => ['Kompyuter', '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>'],
+        'shop' => ["Do'kon", '<path d="M3 9l1.500-5h15L21 9M3 9v11h18V9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-6h6v6"/>'],
+        'qr' => ['QR-kod', '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/>'],
+        'code' => ['Buyruqlar', '<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>'],
         'star' => ['Yulduz', '<path d="m12 2 3.100 6.300 6.900 1-5 4.900 1.200 6.900L12 17.800l-6.200 3.300L7 14.200l-5-4.900 6.900-1z"/>'],
     ];
 

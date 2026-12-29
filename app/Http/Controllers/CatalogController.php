@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Parameter;
 use App\Models\Product;
+use App\Models\ProductParameterValue;
 use App\Services\DailyStats;
 use App\Services\PageViews;
 use App\Services\Pricing;
@@ -81,7 +82,7 @@ class CatalogController extends Controller
 
     /**
      * Checkboxes of a section: its yes/no parameters (linerless, auto-cutter) and the values of
-     * parameters marked as a filter (work environment: kitchen). One that every model
+     * parameters marked as a filter (operating system, industry, work environment). One that every model
      * or no model here has would not narrow the list, so it is left out unless it is ticked.
      *
      * @return Collection<int, array{id: int|string, parameter: Parameter, name: string, value: int, count: int, active: bool}>
@@ -97,8 +98,14 @@ class CatalogController extends Controller
             ->flatMap(fn (Parameter $p) => $p->type === 'boolean'
                 ? [['id' => $p->id, 'parameter' => $p, 'name' => $p->name(), 'value' => (int) $p->yesValueId()]]
                 : $p->values->map(fn ($v) => ['id' => "v{$v->id}", 'parameter' => $p, 'name' => (string) ($v->translations->firstWhere('lang', app()->getLocale()) ?? $v->translations->first())?->name, 'value' => $v->id])->all())
+            ->pipe(function (Collection $all) use ($here, &$counts) {
+                $counts = ProductParameterValue::whereIn('parameter_value_id', $all->pluck('value'))->whereIn('product_id', $here()->select('products.id'))
+                    ->groupBy('parameter_value_id')->selectRaw('parameter_value_id, count(distinct product_id) as total')->pluck('total', 'parameter_value_id');
+
+                return $all;
+            })
             ->map(fn (array $f) => $f + [
-                'count' => $f['value'] ? $here()->whereHas('parameterValues', fn ($q) => $q->whereKey($f['value']))->count() : 0,
+                'count' => (int) ($counts[$f['value']] ?? 0),
                 'active' => in_array((string) $f['id'], array_map('strval', $ticked), true),
             ])
             ->filter(fn (array $f) => $f['active'] || ($f['count'] > 0 && $f['count'] < $total))->values();

@@ -12,7 +12,7 @@ class ProductCompare
     public const MAX = 4;
 
     /** Factory rows that repeat a parameter of the category, by their key in lang/ru/datasheet.php. */
-    private const SAME_AS_PARAMETER = ['resolution', 'interface', 'max_print_speed', 'paper_width', 'auto_cutter'];
+    private const SAME_AS_PARAMETER = ['resolution', 'interface', 'max_print_speed', 'paper_width', 'auto_cutter', 'print_width', 'max_print_width'];
 
     /** @var array<string, array<string, string>> */
     private static array $terms = [];

@@ -21,7 +21,8 @@ class IconSeeder extends Seeder
     /** By English name: parameters have no slug. */
     private const PARAMETERS = [
         'Paper Width' => 'width', 'Print Speed' => 'speed', 'Resolution' => 'resolution', 'Interface' => 'plug',
-        'Connectivity' => 'wifi', 'Auto-cutter' => 'cutter', 'Color' => 'color', 'Paper adjuster' => 'width', 'Linerless printing' => 'linerless', 'Work environment' => 'kitchen',
+        'Connectivity' => 'wifi', 'Auto-cutter' => 'cutter', 'Color' => 'color', 'Paper adjuster' => 'width',
+        'Operating system' => 'monitor', 'Industry' => 'shop', 'Print width' => 'width', '2D codes' => 'qr', 'Command language' => 'code', 'Paper type' => 'label', 'Battery' => 'battery', 'Linerless printing' => 'linerless', 'Work environment' => 'kitchen',
     ];
 
     public function run(): void

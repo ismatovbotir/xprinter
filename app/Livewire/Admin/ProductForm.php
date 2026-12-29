@@ -82,6 +82,12 @@ class ProductForm extends Component
     #[Locked]
     public array $linkedParts = [];
 
+    /** @var array<int, array{name: string, value: string}> the factory's spec sheet (products.specs) */
+    public array $specs = [];
+
+    /** "Name: value" lines pasted from a PDF or a table */
+    public string $specsPaste = '';
+
     // Photos — at least MIN_PHOTOS required between existing + newly uploaded
     /** @var array<int,\Livewire\Features\SupportFileUploads\TemporaryUploadedFile> */
     public array $newPhotos = [];
@@ -126,6 +132,9 @@ class ProductForm extends Component
 
             foreach ($product->units as $unit) {
                 $this->units[] = ['unit' => $unit->unit, 'quantity' => (string) $unit->quantity];
+            }
+            foreach ($product->specs ?? [] as $name => $value) {
+                $this->specs[] = ['name' => (string) $name, 'value' => is_array($value) ? implode(', ', $value) : (string) $value];
             }
             $this->fits = $product->fits()->pluck('products.id')->map(fn ($id) => (string) $id)->all();
 
@@ -184,6 +193,81 @@ class ProductForm extends Component
     public function updatedCategoryId(): void
     {
         $this->selectedValues = [];
+    }
+
+    public function addSpec(): void
+    {
+        $this->specs[] = ['name' => '', 'value' => ''];
+    }
+
+    public function removeSpec(int $index): void
+    {
+        unset($this->specs[$index]);
+        $this->specs = array_values($this->specs);
+    }
+
+    /** Pasted lines: a name that is already in the table gets the new value, others are added. */
+    public function pasteSpecs(): void
+    {
+        foreach (preg_split('/\R/u', $this->specsPaste) as $line) {
+            [$name, $value] = array_map('trim', preg_split('/\t+|\s*[:：]\s*/u', trim($line), 2)) + [1 => ''];
+            if ($name === '' || $value === '') {
+                continue;
+            }
+            $index = collect($this->specs)->search(fn ($row) => mb_strtolower(trim($row['name'])) === mb_strtolower($name));
+            $this->specs[$index === false ? count($this->specs) : $index] = ['name' => $index === false ? $name : $this->specs[$index]['name'], 'value' => $value];
+        }
+        $this->specsPaste = '';
+    }
+
+    /**
+     * Rows for saving, without the empty ones; null when something is wrong.
+     *
+     * @return array<string, string>|null
+     */
+    private function cleanSpecs(): ?array
+    {
+        $specs = [];
+        foreach (array_slice($this->specs, 0, 100) as $i => $row) {
+            // The specs tab and the leaflet keep one "Name: value" per line.
+            $name = trim(preg_replace('/[\s:]+/u', ' ', (string) ($row['name'] ?? '')));
+            $value = trim(preg_replace('/\s+/u', ' ', (string) ($row['value'] ?? '')));
+            if ($name === '' && $value === '') {
+                continue;
+            }
+            $error = match (true) {
+                $name === '' || $value === '' => 'Nomi va qiymatini kiriting.',
+                mb_strlen($name) > 100 => 'Nomi 100 belgidan oshmasin.',
+                mb_strlen($value) > 1000 => 'Qiymati 1000 belgidan oshmasin.',
+                isset($specs[$name]) => 'Bu nom ikki marta yozilgan.',
+                default => null,
+            };
+            if ($error) {
+                $this->addError("specs.{$i}", $error);
+                $this->activeTab = 'specs';
+
+                return null;
+            }
+            $specs[$name] = $value;
+        }
+
+        return $specs;
+    }
+
+    /** Names the site translates, for the hints in the editor. */
+    #[Computed]
+    public function specNames(): array
+    {
+        return Product::whereNotNull('specs')->pluck('specs')->flatMap(fn ($specs) => array_keys($specs))
+            ->countBy()->filter(fn ($n) => $n > 2)->sortDesc()->keys()->take(80)->sort()->values()->all();
+    }
+
+    /** Languages whose spec table was written by hand for the leaflet: it is shown instead of this one. */
+    #[Computed]
+    public function leafletSpecs(): string
+    {
+        return ! $this->productId ? '' : \App\Models\ProductLeaflet::where('product_id', $this->productId)
+            ->whereNotNull('specs')->where('specs', '!=', '')->pluck('lang')->map(fn ($l) => strtoupper($l))->implode(', ');
     }
 
     public function setTab(string $tab): void
@@ -289,6 +373,11 @@ class ProductForm extends Component
             'units.*.quantity.*'    => '2 yoki undan katta butun son kiriting.',
         ]);
 
+        $specs = $this->cleanSpecs();
+        if ($specs === null) {
+            return;
+        }
+
         if ($this->totalPhotoCount() < $this->minPhotos()) {
             $this->addError('newPhotos', 'Kamida ' . $this->minPhotos() . ' ta rasm yuklang.');
             return;
@@ -300,6 +389,7 @@ class ProductForm extends Component
             'slug'         => $this->slug,
             'min_price'    => $this->minPrice !== '' ? (int) $this->minPrice : null,
             'video_url'    => $this->videoUrl !== '' ? $this->videoUrl : null,
+            'specs'        => $specs ?: null,
             // Approving a suggested part tells its author that it is in the catalog, so it is published.
             'is_published' => $this->partRequestId ? true : $this->isPublished,
         ];

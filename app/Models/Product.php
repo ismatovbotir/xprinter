@@ -79,11 +79,11 @@ class Product extends Model
         return $this->companyProducts()->whereHas('company', fn ($q) => $q->listed())->exists();
     }
 
-    /** Printers without a value for some parameter of their category; colors (tags) don't count. */
+    /** Printers without a value for some parameter of their category. Tags (color) and filters like industry, which fit only some models, don't count. */
     public function scopeMissingSpecs(Builder $query): Builder
     {
         return $query->printers()->whereExists(fn ($q) => $q->from('category_parameters as cp')
-            ->join('parameters', 'parameters.id', '=', 'cp.parameter_id')->where('parameters.is_tag', false)
+            ->join('parameters', 'parameters.id', '=', 'cp.parameter_id')->where('parameters.is_tag', false)->where('parameters.is_filter', false)
             ->whereColumn('cp.category_id', 'products.category_id')
             ->whereNotExists(fn ($v) => $v->from('product_parameter_values as ppv')
                 ->join('parameter_values as pv', 'pv.id', '=', 'ppv.parameter_value_id')
@@ -93,7 +93,7 @@ class Product extends Model
     /** Names of those parameters. Expects category.parameters.translations and parameterValues. */
     public function missingSpecNames(): string
     {
-        return $this->category->parameters->where('is_tag', false)
+        return $this->category->parameters->where('is_tag', false)->where('is_filter', false)
             ->whereNotIn('id', $this->parameterValues->pluck('parameter_id'))->map->name()->implode(', ');
     }
 

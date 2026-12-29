@@ -82,18 +82,30 @@
         </div>
         @endif
 
-        @if(($features ?? collect())->isNotEmpty())
+        {{-- Yes/no parameters and lists with one choice stay open; longer lists fold, unless something is ticked. --}}
+        @php [$lists, $single] = ($features ?? collect())->groupBy('parameter.id')->partition(fn ($g) => $g->count() > 1); @endphp
+        @if($single->isNotEmpty())
         <fieldset class="cat-sort">
           <legend class="cat-sidebar-title">{{ __('front.features') }}</legend>
-          @foreach($features as $feature)
-          <label class="cat-sort-option {{ $feature['active'] ? 'active' : '' }}">
-            <input type="checkbox" name="has[]" value="{{ $feature['id'] }}" @checked($feature['active']) onchange="this.form.submit()">
-            <x-picture :of="$feature['parameter']" class="size-4 shrink-0" />{{ $feature['name'] }}
-            <span class="ml-auto font-mono text-xs text-muted">{{ $feature['count'] }}</span>
-          </label>
+          @foreach($single->flatten(1) as $feature)
+          @include('catalog._filter', ['icon' => true])
           @endforeach
         </fieldset>
         @endif
+        @foreach($lists as $group)
+        <details class="border-0 border-b border-solid border-line" @if($group->contains('active', true)) open @endif>
+          <summary class="flex min-h-11 cursor-pointer items-center gap-2 text-[13px] font-semibold text-ink">
+            <x-picture :of="$group[0]['parameter']" class="size-4 shrink-0 text-blue" />{{ $group[0]['parameter']->name() }}
+            @if($ticked = $group->where('active', true)->count())<span class="rounded-full bg-blue px-2 py-px font-mono text-[11px] text-surface">{{ $ticked }}</span>@endif
+            <svg viewBox="0 0 24 24" class="ml-auto size-4 fill-none stroke-current stroke-2 text-muted in-open:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="pb-3" role="group" aria-label="{{ $group[0]['parameter']->name() }}">
+            @foreach($group as $feature)
+            @include('catalog._filter', ['icon' => false])
+            @endforeach
+          </div>
+        </details>
+        @endforeach
 
         <fieldset class="cat-sort">
           <legend class="cat-sidebar-title">{{ __('catalog.sort') }}</legend>

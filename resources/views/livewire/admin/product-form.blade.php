@@ -1,13 +1,15 @@
 <div>
 {{-- ═══ Tab navigation ═══ --}}
 <div style="display:flex;gap:4px;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:20px;width:fit-content;max-width:100%;flex-wrap:wrap">
-    @foreach(['basic' => 'Asosiy', 'content' => 'Kontent', 'parameters' => 'Parametrlar', 'photo' => 'Foto', ...($this->isPart ? [] : ['parts' => "Ehtiyot va qo'shimcha qismlar"])] as $tab => $label)
+    @foreach(['basic' => 'Asosiy', 'content' => 'Kontent', 'parameters' => 'Parametrlar', 'specs' => 'Xususiyatlar', 'photo' => 'Foto', ...($this->isPart ? [] : ['parts' => "Ehtiyot va qo'shimcha qismlar"])] as $tab => $label)
     <button type="button" wire:click="setTab('{{ $tab }}')"
             style="padding:7px 18px;border-radius:9px;border:none;cursor:pointer;font-family:'Manrope',sans-serif;font-size:13px;font-weight:600;transition:all 0.15s;
                    {{ $activeTab === $tab ? 'background:var(--surface);color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,0.08)' : 'background:transparent;color:var(--muted)' }}">
         {{ $label }}
         @if($tab === 'parameters' && $this->parameters->count())
         <span style="font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--blue-soft);color:var(--blue);padding:1px 6px;border-radius:10px;margin-left:4px">{{ $this->parameters->count() }}</span>
+        @elseif($tab === 'specs' && count($specs))
+        <span class="ml-1 rounded-full bg-blue-soft px-1.5 py-px font-mono text-[10px] text-blue">{{ count($specs) }}</span>
         @elseif($tab === 'parts' && count($parts))
         <span class="ml-1 rounded-full bg-blue-soft px-1.5 py-px font-mono text-[10px] text-blue">{{ count($parts) }}</span>
         @endif
@@ -243,6 +245,39 @@
         </div>
         @endforeach
         @endif
+    </div>
+
+    {{-- ═══ TAB: Specs (the factory's spec sheet) ═══ --}}
+    <div @class(['hidden' => $activeTab !== 'specs'])>
+        <div class="card mb-4">
+            <div class="card-header"><div class="card-title">Texnik xususiyatlar</div></div>
+            <div class="flex flex-col gap-3 p-5">
+                <p class="m-0 text-[13px] text-muted">Mahsulot sahifasidagi «Texnik xususiyatlar» bo'limi, taqqoslash va PDF uchun. Nomlarni zavoddagidek inglizcha yozing: tanish nomlar saytda uz/ru tiliga o'giriladi va bo'limlarga ajratiladi.</p>
+                @if($this->leafletSpecs)
+                <p class="m-0 rounded-xl bg-bg-blue px-4 py-3 text-[13px] text-ink">{{ $this->leafletSpecs }} tilida PDF uchun alohida jadval yozilgan. Saytda va PDFda o'sha jadval ko'rinadi, <a href="{{ route('admin.products.leaflet.edit', $productId) }}" class="text-blue">uni ham yangilang</a>.</p>
+                @endif
+
+                <datalist id="spec-names">@foreach($this->specNames as $name)<option value="{{ $name }}"></option>@endforeach</datalist>
+                @foreach($specs as $i => $row)
+                <div wire:key="spec-{{ $i }}">
+                    <div class="grid grid-cols-[1fr_auto] gap-2 sm:grid-cols-[220px_1fr_auto]">
+                        <input type="text" list="spec-names" wire:model="specs.{{ $i }}.name" class="form-input max-sm:col-span-2" placeholder="Weight" aria-label="Xususiyat nomi" maxlength="100">
+                        <input type="text" wire:model="specs.{{ $i }}.value" class="form-input" placeholder="0.9 kg" aria-label="Qiymati" maxlength="1000">
+                        <button type="button" wire:click="removeSpec({{ $i }})" class="btn btn-ghost btn-sm" aria-label="O'chirish">✕</button>
+                    </div>
+                    @error("specs.{$i}")<div class="invalid-feedback block!">{{ $message }}</div>@enderror
+                </div>
+                @endforeach
+                <div><button type="button" wire:click="addSpec" class="btn btn-ghost btn-sm">+ Xususiyat qo'shish</button></div>
+
+                <details class="rounded-xl border border-line px-4 py-3">
+                    <summary class="cursor-pointer text-[13px] font-semibold text-ink">PDF yoki jadvaldan ro'yxat qo'yish</summary>
+                    <label for="specs-paste" class="mt-3 mb-2 block text-[13px] text-muted">Har qatorda bittadan: «Nomi: qiymati». Jadvalda bor nomning qiymati yangilanadi.</label>
+                    <textarea id="specs-paste" wire:model="specsPaste" rows="6" class="form-input" placeholder="Paper roll diameter: 80mm&#10;Cutter life: 1.5 million cuts"></textarea>
+                    <button type="button" wire:click="pasteSpecs" class="btn btn-ghost btn-sm mt-2">Jadvalga qo'shish</button>
+                </details>
+            </div>
+        </div>
     </div>
 
     {{-- ═══ TAB: Photo ═══ --}}

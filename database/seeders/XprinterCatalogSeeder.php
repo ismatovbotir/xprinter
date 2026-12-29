@@ -196,7 +196,7 @@ class XprinterCatalogSeeder extends Seeder
             'model_number' => $def['model'],
             'source_url'   => $def['source_url'] ?? null,
             'video_url'    => $def['video_url'] ?? $product->video_url,
-            'specs'        => $def['specs'] ?: null,
+            'specs'        => $product->specs ?: ($def['specs'] ?: null),   // the admin edits them in the panel
         ])->save();
 
         $product->categories()->sync(
