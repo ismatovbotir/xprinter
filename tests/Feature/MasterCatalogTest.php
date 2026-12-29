@@ -97,7 +97,7 @@ class MasterCatalogTest extends TestCase
         $color->values()->create()->translations()->create(['lang' => 'uz', 'name' => 'Qizil']);
         $this->seed(\Database\Seeders\TagSeeder::class);
 
-        $this->assertSame(2, \App\Models\Parameter::count());   // color and the paper holder
+        $this->assertSame(2, \App\Models\Parameter::count());   // color and the paper adjuster
         $names = $color->values()->with('translations')->get()->map(fn ($v) => $v->translations->firstWhere('lang', 'uz')->name);
         $this->assertSame(['Oq', 'Kulrang', 'Qora', 'Qizil'], $names->all());
     }

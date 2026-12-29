@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * Tags a dealer ticks on its listing (is_tag + is_variant): they never make a separate product, version or price.
- * Color is for every printer category, the plastic holder for 57 mm paper for 80 mm receipt printers.
+ * Color is for every printer category, the 58/80 paper adjuster (a plastic plate in the box) for 80 mm receipt printers.
  * Safe to run again: existing parameters and their other values are kept, and a parameter is linked
  * to categories only the first time, later the admin decides in Kategoriyalar.
  */
@@ -27,8 +27,8 @@ class TagSeeder extends Seeder
             'categories' => null,
         ],
         [
-            'name'       => ['uz' => "Qog'oz ushlagichi", 'ru' => 'Держатель бумаги', 'en' => 'Paper holder'],
-            'values'     => [['uz' => '57 mm', 'ru' => '57 мм', 'en' => '57 mm']],
+            'name'       => ['uz' => "Qog'oz moslagichi", 'ru' => 'Адаптер бумаги', 'en' => 'Paper adjuster'],
+            'values'     => [['uz' => '58/80 mm', 'ru' => '58/80 мм', 'en' => '58/80 mm']],
             'categories' => ['receipt-80mm'],
         ],
     ];

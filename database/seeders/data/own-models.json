@@ -35,20 +35,20 @@
    "texts": {
     "uz": {
      "name": "Chek printeri XP-Q807K",
-     "description": "Xprinter XP-Q807K — do'kon, kafe va dorixonalar uchun avtokesuvchili 80 mm chek printeri. Tezligi USB va USB + LAN variantlarida 230 mm/s, USB + Serial + LAN variantida 260 mm/s. 57 mm qog'oz plastik ushlagich bilan ishlatiladi. QR-kod chop etadi, devorga o'rnatish mumkin. Windows, Linux, macOS, Android va iOS bilan ishlaydi."
+     "description": "Xprinter XP-Q807K — do'kon, kafe va dorixonalar uchun avtokesuvchili 80 mm chek printeri. Tezligi USB va USB + LAN variantlarida 230 mm/s, USB + Serial + LAN variantida 260 mm/s. 58 mm qog'oz 58/80 moslagich bilan ishlatiladi. QR-kod chop etadi, devorga o'rnatish mumkin. Windows, Linux, macOS, Android va iOS bilan ishlaydi."
     },
     "ru": {
      "name": "Принтер чеков XP-Q807K",
-     "description": "Xprinter XP-Q807K — принтер чеков 80 мм с автообрезчиком для магазинов, кафе и аптек. Скорость 230 мм/с в вариантах USB и USB + LAN, 260 мм/с в варианте USB + Serial + LAN. Бумага 57 мм ставится с пластиковым держателем. Печатает QR-коды, можно закрепить на стене. Работает с Windows, Linux, macOS, Android и iOS."
+     "description": "Xprinter XP-Q807K — принтер чеков 80 мм с автообрезчиком для магазинов, кафе и аптек. Скорость 230 мм/с в вариантах USB и USB + LAN, 260 мм/с в варианте USB + Serial + LAN. Бумага 58 мм ставится с адаптером 58/80. Печатает QR-коды, можно закрепить на стене. Работает с Windows, Linux, macOS, Android и iOS."
     },
     "en": {
      "name": "XP-Q807K Desktop Thermal Receipt Printer",
-     "description": "Xprinter XP-Q807K is an 80 mm receipt printer with an auto-cutter for shops, cafes and pharmacies. It prints at 230 mm/s in the USB and USB + LAN versions and at 260 mm/s in the USB + Serial + LAN version. 57 mm paper is used with a plastic paper holder. Prints QR codes and can be mounted on a wall. Works with Windows, Linux, macOS, Android and iOS."
+     "description": "Xprinter XP-Q807K is an 80 mm receipt printer with an auto-cutter for shops, cafes and pharmacies. It prints at 230 mm/s in the USB and USB + LAN versions and at 260 mm/s in the USB + Serial + LAN version. 58 mm paper is used with the 58/80 paper adjuster. Prints QR codes and can be mounted on a wall. Works with Windows, Linux, macOS, Android and iOS."
     }
    },
    "specs": {
     "Printing method": "Direct thermal",
-    "Paper width": "80mm; 57/58mm with a plastic paper holder",
+    "Paper width": "80mm; 58mm with the 58/80 paper adjuster",
     "Printing width": "72mm",
     "Resolution": "203 DPI",
     "Max. print speed": "230 mm/s (USB, USB+LAN) / 260 mm/s (USB+Serial+LAN)",

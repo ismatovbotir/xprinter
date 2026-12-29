@@ -36,9 +36,9 @@ class FreshInstallTest extends TestCase
         Storage::disk('public')->assertExists($q807k->photo);
         $this->assertCount(8, $q807k->parameterValues()->where('parameter_id', $q807k->versionParameters()->sole()->id)->get());
         $this->assertSame(2, Parameter::where('is_tag', true)->count());
-        $holder = Parameter::whereHas('translations', fn ($q) => $q->where('name', 'Paper holder'))->sole();   // for 80 mm receipt printers only
-        $this->assertSame(['receipt-80mm'], Category::whereHas('parameters', fn ($q) => $q->where('parameters.id', $holder->id))->pluck('slug')->all());
-        $this->assertTrue(\App\Models\CategoryParameter::where('parameter_id', $holder->id)->sole()->is_variant);   // the seller ticks it
+        $adjuster = Parameter::whereHas('translations', fn ($q) => $q->where('name', 'Paper adjuster'))->sole();   // for 80 mm receipt printers only
+        $this->assertSame(['receipt-80mm'], Category::whereHas('parameters', fn ($q) => $q->where('parameters.id', $adjuster->id))->pluck('slug')->all());
+        $this->assertTrue(\App\Models\CategoryParameter::where('parameter_id', $adjuster->id)->sole()->is_variant);   // the seller ticks it
         $this->assertSame(['box', 'pallet'], \App\Models\Unit::orderBy('id')->pluck('code')->all());
         $this->assertSame(24, Product::where('slug', 'xp-mp10-b')->sole()->units()->sole()->quantity);
         $this->get(route('home'))->assertOk()->assertSee(__('front.parts_title'));
