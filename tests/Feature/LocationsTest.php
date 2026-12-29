@@ -13,7 +13,7 @@ class LocationsTest extends TestCase
 
     private function payload(array $attrs = []): array
     {
-        return $attrs + ['name' => 'Chilonzor filiali', 'city_id' => $this->makeCity()->id, 'description' => 'Bunyodkor 1'];
+        return $attrs + ['name' => 'Chilonzor filiali', 'city_id' => $this->makeCity()->id, 'description' => 'Bunyodkor 1', 'location' => '41.285, 69.203'];
     }
 
     public function test_owner_adds_edits_and_deletes_locations(): void
@@ -116,6 +116,25 @@ class LocationsTest extends TestCase
         $city = $this->makeCity();
         $owner = $this->makeOwnerWithCompany();
         $this->actingAs($owner)->post(route('marketplace.locations.store'), ['name' => 'Do\'kon', 'city_id' => $city->id, 'description' => 'Navoiy 1', 'location' => $long])->assertSessionHasNoErrors();
-        $this->assertSame('41.311158, 69.279737', $owner->company->addresses()->sole()->location);
+        $address = $owner->company->addresses()->sole();
+        $this->assertSame('41.311158, 69.279737', $address->location);
+        $this->assertSame([41.311158, 69.279737], [$address->latitude, $address->longitude]);
+    }
+
+    public function test_a_location_needs_a_point_in_uzbekistan(): void
+    {
+        $owner = $this->makeOwnerWithCompany();
+        $this->actingAs($owner);
+
+        // Empty, a street, a short link without coordinates, longitude first, another country.
+        foreach (['', 'Chilonzor 1', 'https://yandex.uz/maps/-/CDabc123', '69.279737, 41.311158', '55.75, 37.61'] as $bad) {
+            $this->post(route('marketplace.locations.store'), $this->payload(['location' => $bad]))->assertSessionHasErrors('location');
+        }
+        $this->assertSame(0, $owner->company->addresses()->count());
+
+        $this->post(route('marketplace.locations.store'), $this->payload())->assertSessionHasNoErrors();
+        $address = $owner->company->addresses()->sole();
+        $address->update(['location' => '40.1, 67.8']);
+        $this->assertSame([40.1, 67.8], [$address->fresh()->latitude, $address->fresh()->longitude]);
     }
 }

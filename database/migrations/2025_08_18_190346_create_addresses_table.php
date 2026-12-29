@@ -19,7 +19,11 @@ return new class extends Migration
             $table->string('name');
             $table->string('postal_code')->nullable();
             $table->text('description')->nullable();
-            $table->string('location')->nullable();
+            $table->string('location')->nullable();   // what the owner entered: "41.311158, 69.279737"
+            // The same point as numbers, filled by the model.
+            $table->decimal('latitude', 9, 6)->nullable();
+            $table->decimal('longitude', 9, 6)->nullable();
+            $table->index(['latitude', 'longitude']);
 
             $table->timestamps();
         });

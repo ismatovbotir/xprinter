@@ -67,8 +67,13 @@ class LocationController extends Controller
             'city_id' => ['required', 'integer', 'exists:cities,id'],
             'description' => ['required', 'string', 'max:500'],
             'postal_code' => ['nullable', 'string', 'max:20'],
-            'location' => ['nullable', 'string', 'max:255'],
-        ], [], [
+            // Buyers find the nearest dealer by this point.
+            'location' => ['bail', 'required', 'string', 'max:255', function ($field, $value, $fail) {
+                if (! Address::inUzbekistan(Address::point($value))) {
+                    $fail(__('locations.bad_point'));
+                }
+            }],
+        ], ['location.required' => __('locations.bad_point')], [
             'name' => __('locations.name'),
             'city_id' => __('locations.city'),
             'description' => __('locations.street'),

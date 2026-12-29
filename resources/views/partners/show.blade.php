@@ -18,12 +18,15 @@
     'telephone' => $phones->first(),
     'logo'      => $partner->logoUrl(),
     'image'     => $partner->logoUrl(),
-    'address'   => $partner->addresses->first() ? array_filter([
+    'address'   => ($main = $partner->addresses->first(fn ($a) => $a->latitude !== null) ?? $partner->addresses->first()) ? array_filter([
         '@type'           => 'PostalAddress',
-        'streetAddress'   => $partner->addresses->first()->name,
-        'addressLocality' => $cities[0] ?? null,
+        'streetAddress'   => $main->description ?: $main->name,
+        'addressLocality' => $main->city?->translations->firstWhere('lang', $locale)?->name,
         'addressCountry'  => 'UZ',
     ]) : null,
+    'geo'       => ($pin = $partner->addresses->first(fn ($a) => $a->latitude !== null)) ? [
+        '@type' => 'GeoCoordinates', 'latitude' => $pin->latitude, 'longitude' => $pin->longitude,
+    ] : null,
 ]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) !!}</script>
 @endpush
 

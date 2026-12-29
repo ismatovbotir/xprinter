@@ -11,7 +11,32 @@ class Address extends Model
         'company_id', 'user_id', 'city_id', 'name', 'postal_code', 'description', 'location',
     ];
 
-    /** Yandex Maps link: a pin for "41.285, 69.203" (latitude first), a search for older text values. */
+    protected $casts = ['latitude' => 'float', 'longitude' => 'float'];
+
+    /** latitude and longitude always follow the location field. */
+    protected static function booted(): void
+    {
+        static::saving(function (self $address): void {
+            [$address->latitude, $address->longitude] = self::point($address->location) ?? [null, null];
+        });
+    }
+
+    /** "41.311158, 69.279737" => [41.311158, 69.279737]; null for text, short links and impossible values. */
+    public static function point(?string $value): ?array
+    {
+        if (! preg_match('/^\s*(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/', (string) $value, $m)) {
+            return null;
+        }
+
+        return abs((float) $m[1]) <= 90 && abs((float) $m[2]) <= 180 ? [(float) $m[1], (float) $m[2]] : null;
+    }
+
+    /** The borders of Uzbekistan, roughly. Also catches longitude written first. */
+    public static function inUzbekistan(?array $point): bool
+    {
+        return $point && $point[0] >= 37 && $point[0] <= 46 && $point[1] >= 55.9 && $point[1] <= 73.3;
+    }
+
     /**
      * What the owner pasted => what we store: "lat, lng" when a Yandex Maps link holds a point,
      * otherwise the text as it is (short links have no coordinates and stay links).
@@ -37,6 +62,7 @@ class Address extends Model
         return (bool) preg_match('~^https://(?:www\.)?(?:yandex\.(?:uz|ru|com|kz)/(?:maps|navi)|maps\.yandex\.(?:uz|ru|com|kz))(?:[/?]|$)~i', $value);
     }
 
+    /** Yandex Maps link: a pin for "41.285, 69.203" (latitude first), a search for older text values. */
     public function mapUrl(): ?string
     {
         if (! $this->location) {
@@ -47,8 +73,8 @@ class Address extends Model
             return $this->location;
         }
 
-        return preg_match('/^\s*(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/', $this->location, $m)
-            ? "https://yandex.uz/maps/?pt={$m[2]},{$m[1]}&z=17&l=map"
+        return ($point = self::point($this->location))
+            ? "https://yandex.uz/maps/?pt={$point[1]},{$point[0]}&z=17&l=map"
             : 'https://yandex.uz/maps/?text='.urlencode($this->location);
     }
 
