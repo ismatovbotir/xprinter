@@ -30,7 +30,7 @@ return [
     'need_title' => 'What you need',
     'need1' => 'Your company\'s INN: the administrator checks it',
     'need2' => 'Genuine Xprinter products',
-    'need3' => 'Prices not below the platform minimum',
+    'need3' => 'Real prices and stock that you keep up to date',
     'need4' => 'Timely answers to buyer requests',
     'need5' => 'Telegram on your phone: you connect the bot right after sign-up',
     'faq_title' => 'Frequently asked questions',
@@ -41,7 +41,7 @@ return [
         ],
         'price' => [
             'q' => 'Who sets the prices?',
-            'a' => 'You do. Enter them in UZS or USD; dollar prices are converted to UZS at the exchange rate. A price can\'t be below the minimum set for the model.',
+            'a' => 'You do. Enter them in UZS or USD; dollar prices are converted to UZS at the exchange rate.',
         ],
         'pay' => [
             'q' => 'Who does the buyer pay?',

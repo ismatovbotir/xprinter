@@ -61,6 +61,58 @@ class PublicPricesTest extends TestCase
             ->assertSee('"lowPrice": 1200000', false);
     }
 
+    public function test_offer_table_has_what_sorting_by_price_and_place_needs(): void
+    {
+        $product = $this->makeProduct();
+        $url = route('products.show', [$product->category->slug, $product->slug]);
+        $near = $this->offer($product, ['brand' => 'Near', 'vat_status' => 'payer'], 1000000);
+        $near->company->addresses()->create(['name' => 'Ofis', 'city_id' => $this->makeCity()->id, 'location' => '41.311158, 69.279737']);
+        $this->get($url)->assertOk()->assertDontSee('id="offers-sort"', false);   // one offer: nothing to sort
+
+        $this->offer($product, ['brand' => 'Plain'], 900000);
+        $html = $this->get($url)->assertOk()->assertSee('id="offers-sort"', false)
+            ->assertSee('data-price="1120000"', false)->assertSee('data-points="[[41.311158,69.279737]]"', false)->assertSee('data-points="[]"', false)
+            ->assertSeeInOrder([__('front.col_company', [], 'uz'), __('front.col_location', [], 'uz'), __('front.col_options', [], 'uz'), 'Near', 'Plain'])->getContent();
+        $this->assertSame(1, substr_count($html, 'class="offers-vat'));   // only the VAT payer has the tag
+    }
+
+    public function test_offers_come_by_region_then_city_then_price(): void
+    {
+        $product = $this->makeProduct();
+        $region = \App\Models\Region::create(['country_id' => $this->makeCity()->region->country_id]);
+        $region->translations()->create(['lang' => 'uz', 'name' => 'Andijon viloyati']);
+        $city = function (string $name) use ($region) {
+            $city = \App\Models\City::create(['region_id' => $region->id]);
+            $city->translations()->create(['lang' => 'uz', 'name' => $name]);
+
+            return $city;
+        };
+        $asaka = $city('Asaka');
+        $xonobod = $city('Xonobod');
+        foreach ([['No address', null, 100], ['Xonobod shop', $xonobod, 200], ['Asaka dear', $asaka, 900], ['Asaka cheap', $asaka, 500]] as [$brand, $place, $price]) {
+            $item = $this->offer($product, ['brand' => $brand], $price);
+            $place && $item->company->addresses()->create(['name' => 'Ofis', 'city_id' => $place->id]);
+        }
+
+        $offers = $this->get(route('products.show', [$product->category->slug, $product->slug]))->assertOk()
+            ->assertSee('Andijon viloyati, Asaka')->viewData('offers');
+        $this->assertSame(['Asaka cheap', 'Asaka dear', 'Xonobod shop', 'No address'], $offers->map(fn ($o) => $o['company']->brand)->all());
+    }
+
+    public function test_catalog_sorts_by_price_with_unpriced_models_last(): void
+    {
+        $none = $this->makeProduct(['model_number' => 'XP-NONE']);
+        $high = $this->makeProduct(['model_number' => 'XP-HIGH']);
+        $low = $this->makeProduct(['model_number' => 'XP-LOW']);
+        $this->offer($high, [], 900000);
+        $this->offer($low, [], 500000);
+        $this->offer($none, ['status' => 'pending'], 100000);   // not public: does not count
+
+        $ids = $this->get('/catalog?sort=price')->assertOk()->viewData('products')->pluck('id')->all();
+        $this->assertSame([$low->id, $high->id, $none->id], $ids);
+        $this->get(route('catalog.category', ['slug' => $low->category->slug, 'sort' => 'price']))->assertOk();
+    }
+
     public function test_catalog_card_shows_from_price_and_dealer_count(): void
     {
         $product = $this->makeProduct();
@@ -73,62 +125,37 @@ class PublicPricesTest extends TestCase
         $this->get(route('catalog'))->assertOk()->assertSee('1 120 000');
     }
 
-    public function test_dealer_cannot_save_retail_price_below_floor(): void
+    public function test_dealer_sets_any_price_and_only_the_admin_sees_the_minimum(): void
     {
-        $owner = $this->makeOwnerWithCompany();
-        $product = $this->makeProduct(['min_price' => 1000000]);
+        $owner = $this->makeOwnerWithCompany(['brand' => 'Dumper']);
+        $product = $this->makeProduct(['min_price' => 1234567]);
+        $form = ['price_retail' => 999999, 'price_wholesale' => 900000, 'currency' => 'uzs', 'is_available' => 1];
+        $this->actingAs($owner);
 
-        $this->actingAs($owner)->post(route('marketplace.assortiment.store'), [
-            'subscription_accepted' => 1,   // first product: dealer accepts the subscription terms
-            'product_id' => $product->id, 'price_retail' => 999999, 'price_wholesale' => 900000, 'currency' => 'uzs',
-        ])->assertSessionHasErrors('price_retail');
-        $this->assertDatabaseCount('company_products', 0);
-
-        $this->actingAs($owner)->post(route('marketplace.assortiment.store'), [
-            'subscription_accepted' => 1,   // first product: dealer accepts the subscription terms
-            'product_id' => $product->id, 'price_retail' => 1000000, 'price_wholesale' => 900000, 'currency' => 'uzs',
-        ])->assertRedirect(route('marketplace.assortiment.index'));
-    }
-
-    public function test_floor_for_vat_payer_is_checked_on_the_vat_inclusive_price(): void
-    {
-        $owner = $this->makeOwnerWithCompany(['vat_status' => 'payer']);
-        $product = $this->makeProduct(['min_price' => 1120000]);
-
-        // 1 000 000 net + 12% VAT = 1 120 000 for the buyer: allowed.
-        $this->assertSame(1000000, Pricing::minimumAllowed($product, 'uzs', 'payer'));
-        $this->actingAs($owner)->post(route('marketplace.assortiment.store'), [
-            'subscription_accepted' => 1,   // first product: dealer accepts the subscription terms
-            'product_id' => $product->id, 'price_retail' => 1000000, 'price_wholesale' => 900000, 'currency' => 'uzs',
-        ])->assertSessionHasNoErrors();
-    }
-
-    public function test_price_form_shows_the_minimum_and_accepts_round_prices(): void
-    {
-        $owner = $this->makeOwnerWithCompany(['vat_status' => 'payer']);
-        $product = $this->makeProduct(['min_price' => 1120000]);
-        $cp = CompanyProduct::create(['company_id' => $owner->company_id, 'product_id' => $product->id]);
-
-        $this->assertSame(1000000, Pricing::floors($product, 'payer')['uzs']);
-        $this->actingAs($owner)->get(route('marketplace.assortiment.edit', $cp))->assertOk()
-            ->assertSee('showPriceFloor({"uzs":1000000', false)
+        $this->get(route('marketplace.assortiment.create'))->assertOk()->assertDontSee('1234567')->assertDontSee('1 234 567');
+        $this->post(route('marketplace.assortiment.store'), $form + ['subscription_accepted' => 1, 'product_id' => $product->id])->assertSessionHasNoErrors();
+        $item = $owner->company->companyProducts()->sole();
+        $this->put(route('marketplace.assortiment.update', $item), ['price_retail' => 500000] + $form)->assertSessionHasNoErrors();
+        $this->assertSame(500000, $item->fresh()->showcase_price);
+        $this->get(route('marketplace.assortiment.edit', $item))->assertOk()->assertDontSee('1234567')->assertDontSee('1 234 567')
             ->assertDontSee('step="1000"', false);   // with min="1" browsers would reject 1 250 000
+
+        $this->get(route('admin.price-floor.index'))->assertForbidden();
+        $this->actingAs($this->makeAdmin())->withSession(['2fa_passed' => true])->get(route('admin.price-floor.index'))->assertOk()
+            ->assertSee('Dumper')->assertSee('500 000')->assertSee('1 234 567');
     }
 
-    public function test_floor_update_is_blocked_too(): void
+    public function test_report_compares_the_price_with_vat(): void
     {
-        $owner = $this->makeOwnerWithCompany();
-        $product = $this->makeProduct(['min_price' => 1000000]);
-        $cp = CompanyProduct::create(['company_id' => $owner->company_id, 'product_id' => $product->id]);
-        $cp->prices()->create(['type' => 'retail', 'value' => 1100000, 'currency' => 'uzs']);
+        $product = $this->makeProduct(['min_price' => 1120000]);
+        $this->offer($product, ['brand' => 'Exact', 'vat_status' => 'payer'], 1000000);   // 1 120 000 for the buyer
+        $this->offer($product, ['brand' => 'Lower', 'vat_status' => 'payer'], 999000);
 
-        $this->actingAs($owner)->put(route('marketplace.assortiment.update', $cp), [
-            'price_retail' => 500000, 'price_wholesale' => 400000, 'currency' => 'uzs', 'is_available' => 1,
-        ])->assertSessionHasErrors('price_retail');
-        $this->assertSame(1100000, $cp->retailPrice()->value);
+        $this->actingAs($this->makeAdmin())->withSession(['2fa_passed' => true])->get(route('admin.price-floor.index'))->assertOk()
+            ->assertSee('Lower')->assertDontSee('Exact');
     }
 
-    public function test_admin_report_lists_existing_violations(): void
+    public function test_admin_report_lists_offers_below_the_minimum(): void
     {
         $product = $this->makeProduct(['min_price' => 1000000]);
         $this->offer($product, ['brand' => 'Dumper'], 800000);

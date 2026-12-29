@@ -60,7 +60,7 @@ class PartnerTermsSeeder extends Seeder
 <h2>4. Narxlar</h2>
 <ol>
 <li>Kompaniya haqiqiy chakana narxni ko'rsatadi. U xaridorlarga ochiq va boshqa dilerlar narxlari bilan yonma-yon ko'rinadi.</li>
-<li>Chakana narx model uchun belgilangan minimal narxdan past bo'lmaydi.</li>
+<li>Narxni kompaniyaning o'zi belgilaydi.</li>
 <li>Saytdagi narx so'mda ko'rsatiladi. Dollarda kiritilgan narx platforma kursi yoki kompaniyaning o'z kursi bo'yicha hisoblanadi; o'z kursi har 3 kunda yangilanadi.</li>
 <li>QQS holati tasdiqlangan kompaniya narxlari «QQS bilan» belgisi bilan ko'rsatiladi.</li>
 </ol>
@@ -131,7 +131,7 @@ HTML],
 <h2>4. Цены</h2>
 <ol>
 <li>Компания указывает реальную розничную цену. Она видна покупателям и показывается рядом с ценами других дилеров.</li>
-<li>Розничная цена не бывает ниже минимальной цены, установленной для модели.</li>
+<li>Цену устанавливает сама компания.</li>
 <li>Цена на сайте показывается в сумах. Цена, введённая в долларах, пересчитывается по курсу платформы или по собственному курсу компании; собственный курс обновляется каждые 3 дня.</li>
 <li>Цены компаний с подтверждённым статусом НДС показываются с пометкой «С НДС».</li>
 </ol>
@@ -202,7 +202,7 @@ HTML],
 <h2>4. Prices</h2>
 <ol>
 <li>The company shows its real retail price. Buyers see it next to the prices of other dealers.</li>
-<li>The retail price is never below the minimum price set for the model.</li>
+<li>The company sets its own price.</li>
 <li>Prices on the site are shown in UZS. A price entered in dollars is converted at the platform rate or the company's own rate; an own rate is updated every 3 days.</li>
 <li>Prices of companies with a confirmed VAT status are shown with the "With VAT" label.</li>
 </ol>

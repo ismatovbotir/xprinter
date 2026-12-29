@@ -86,21 +86,7 @@ class CompanyRateTest extends TestCase
         $this->assertSame(1344000, Pricing::publicPrice(1200000, 'uzs', 'payer', $rate)); // sum prices untouched
     }
 
-    public function test_minimum_in_usd_respects_rounding(): void
-    {
-        $product = $this->makeProduct(['min_price' => 1300000]);
-
-        foreach (Rate::ROUND_TO as $step) {
-            foreach ([-9, 0, 9] as $correction) {
-                $rate = new Rate(['rate' => 12850, 'round_to' => $step, 'correction' => $correction, 'expires_at' => now()->addDay()]);
-                $min = Pricing::minimumAllowed($product, 'usd', 'payer', $rate);
-                $this->assertGreaterThanOrEqual(1300000, Pricing::publicPrice($min, 'usd', 'payer', $rate));
-                $this->assertLessThan(1300000, Pricing::publicPrice($min - 1, 'usd', 'payer', $rate));
-            }
-        }
-    }
-
-    public function test_bad_rules_and_rates_below_the_floor_are_refused(): void
+    public function test_bad_rules_are_refused_and_a_low_rate_is_the_dealers_choice(): void
     {
         $owner = $this->makeOwnerWithCompany();
         $product = $this->makeProduct(['min_price' => 1280000, 'model_number' => 'XP-FLOOR']);
@@ -109,11 +95,11 @@ class CompanyRateTest extends TestCase
         $this->save($owner, ['round_to' => 10, 'correction' => '-11'])->assertSessionHasErrors('correction');
         $this->save($owner, ['round_to' => 500])->assertSessionHasErrors('round_to');
         $this->save($owner, ['rate' => 0])->assertSessionHasErrors('rate');
-        $this->save($owner, ['rate' => 12000])->assertSessionHasErrors('rate');
-        $this->assertStringContainsString('XP-FLOOR', session('errors')->first('rate'));
         $this->assertDatabaseCount('rates', 0);
 
-        $this->save($owner, ['rate' => 13000])->assertSessionHasNoErrors();
+        // Pushes the price below the minimum: allowed, the admin sees it in the report.
+        $this->save($owner, ['rate' => 12000])->assertSessionHasNoErrors();
+        $this->actingAs($this->makeAdmin())->get(route('admin.price-floor.index'))->assertOk()->assertSee('XP-FLOOR');
     }
 
     public function test_owner_is_told_once_per_period_when_the_rate_expires(): void
@@ -223,7 +209,7 @@ class CompanyRateTest extends TestCase
         $this->assertDatabaseCount('rates', 0);
         $this->assertSame(1280000, $item->fresh()->showcase_price);
 
-        $this->postJson(route('marketplace.rate.preview'), ['rate' => 11000, 'round_to' => 10])->assertStatus(422)->assertJsonValidationErrors('rate');
+        $this->postJson(route('marketplace.rate.preview'), ['rate' => 0, 'round_to' => 10])->assertStatus(422)->assertJsonValidationErrors('rate');
 
         // Confirmed: exactly the previewed price is stored; "remove" previews the way back.
         $this->save($owner, []);

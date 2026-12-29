@@ -301,6 +301,16 @@ class Company extends Model
         return $this->brand ?: $this->name;
     }
 
+    /** "Samarqand viloyati, Urgut": region first, in alphabetical order, current locale. */
+    public function places(): array
+    {
+        $name = fn ($model) => ($model?->translations->firstWhere('lang', app()->getLocale()) ?? $model?->translations->first())?->name;
+
+        return $this->addresses
+            ->map(fn (Address $a) => implode(', ', array_unique(array_filter([$name($a->city?->region), $name($a->city)]))))
+            ->filter()->unique()->sort()->values()->all();
+    }
+
     /** "Toshkent, Toshkent shahri" style labels of the company's cities, current locale. */
     public function cityLabels(): array
     {

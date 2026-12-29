@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  * USD is converted with the company's own rate if it has one (then rounded by its rule),
  * otherwise with the platform rate. An expired own rate stays in use until the owner updates it; VAT payers add 12% VAT.
  * The result is stored in company_products.showcase_price (refreshShowcase) and public pages read it from there.
- * The price floor (products.min_price) is compared against that same buyer price.
+ * products.min_price limits nobody: the super admin's report compares it with that same buyer price.
  */
 class Pricing
 {
@@ -74,66 +74,6 @@ class Pricing
                     }
                 }
             });
-    }
-
-    /**
-     * Smallest net price (in the dealer's currency) that still satisfies the floor,
-     * or null when there is no floor or it can't be checked.
-     */
-    public static function minimumAllowed(Product $product, string $currency, string $vatStatus, ?Rate $own = null): ?int
-    {
-        if (! $product->min_price) {
-            return null;
-        }
-
-        if ($currency === 'usd' && $own) {
-            // Rounding has no exact inverse: start safely below the answer and step up by 1 USD.
-            $perUsd = $own->rate * ($vatStatus === 'payer' ? 1 + self::VAT_RATE : 1);
-            $usd = max(1, (int) floor(($product->min_price - 2 * $own->round_to) / $perUsd));
-            while (self::publicPrice($usd, 'usd', $vatStatus, $own) < $product->min_price) {
-                $usd++;
-            }
-
-            return $usd;
-        }
-
-        $min = $product->min_price / ($vatStatus === 'payer' ? 1 + self::VAT_RATE : 1);
-
-        if ($currency === 'usd') {
-            $rate = self::usdRate();
-            if (! $rate) {
-                return null;
-            }
-            $min /= $rate;
-        }
-
-        return (int) ceil(round($min, 4));
-    }
-
-    /** Smallest allowed net retail price per currency, for the hint in the dealer's price form. */
-    public static function floors(Product $product, string $vatStatus, ?Rate $own = null): array
-    {
-        return [
-            'uzs' => self::minimumAllowed($product, 'uzs', $vatStatus),
-            'usd' => self::minimumAllowed($product, 'usd', $vatStatus, $own),
-        ];
-    }
-
-    /** True when the buyer price is below the model's floor. */
-    public static function violatesFloor(Product $product, int $value, string $currency, string $vatStatus, ?Rate $own = null): bool
-    {
-        $min = self::minimumAllowed($product, $currency, $vatStatus, $own);
-
-        return $min !== null && $value < $min;
-    }
-
-    /** The model with the floor of a whole pack: a box may not be cheaper than its pieces at the lowest price. */
-    public static function packOf(Product $product, int $quantity): Product
-    {
-        $pack = clone $product;
-        $pack->min_price = $product->min_price ? $product->min_price * $quantity : null;
-
-        return $pack;
     }
 
     /**

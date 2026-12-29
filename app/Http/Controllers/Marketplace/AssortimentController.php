@@ -120,13 +120,6 @@ class AssortimentController extends Controller
             return back()->withErrors([$chosen => __('cabinet.choose_value')])->withInput();
         }
 
-        if ($error = $this->floorError($product, $data, $company)) {
-            return back()->withErrors(['price_retail' => $error])->withInput();
-        }
-        if ($errors = $this->unitFloorErrors($product, $data, $company)) {
-            return back()->withErrors($errors)->withInput();
-        }
-
         $cp = CompanyProduct::create([
             'company_id'   => $company->id,
             'product_id'   => $data['product_id'],
@@ -201,13 +194,6 @@ class AssortimentController extends Controller
             return back()->withErrors([$chosen => __('cabinet.choose_value')])->withInput();
         }
 
-        if ($error = $this->floorError($companyProduct->product, $data, $this->company())) {
-            return back()->withErrors(['price_retail' => $error])->withInput();
-        }
-        if ($errors = $this->unitFloorErrors($companyProduct->product, $data, $this->company())) {
-            return back()->withErrors($errors)->withInput();
-        }
-
         $companyProduct->update([
             'is_available' => $data['is_available'] ?? false,
             'quantity'     => $data['quantity'] ?? null,
@@ -232,39 +218,6 @@ class AssortimentController extends Controller
         $companyProduct->delete();
 
         return back()->with('success', __('cabinet.product_removed'));
-    }
-
-    /** Partnership rule: the buyer-facing retail price may not go below the model's floor. */
-    private function floorError(Product $product, array $data, Company $company): ?string
-    {
-        $vatStatus = $company->vat_status;
-        if (!Pricing::violatesFloor($product, (int) $data['price_retail'], $data['currency'], $vatStatus, $company->rate)) {
-            return null;
-        }
-
-        $min      = Pricing::minimumAllowed($product, $data['currency'], $vatStatus, $company->rate);
-        $currency = $data['currency'] === 'usd' ? 'USD' : __('cabinet.som');
-
-        return __($vatStatus === 'payer' ? 'cabinet.floor_vat' : 'cabinet.floor', [
-            'min' => Pricing::format($min), 'currency' => $currency, 'gross' => Pricing::format($product->min_price),
-        ]);
-    }
-
-    /** @return array<string, string> form field => message, for packs cheaper than their pieces at the lowest price */
-    private function unitFloorErrors(Product $product, array $data, Company $company): array
-    {
-        $errors = [];
-        foreach ($product->units as $unit) {
-            if (! $value = $data['unit_prices'][$unit->id]['retail'] ?? null) {
-                continue;
-            }
-            $error = $this->floorError(Pricing::packOf($product, $unit->quantity), ['price_retail' => $value] + $data, $company);
-            if ($error) {
-                $errors["unit_prices.{$unit->id}.retail"] = $error;
-            }
-        }
-
-        return $errors;
     }
 
     /** Only the units of this very product; an empty price removes the row. */

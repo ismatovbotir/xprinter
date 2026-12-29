@@ -30,7 +30,7 @@ return [
     'need_title' => 'Nima kerak bo\'ladi',
     'need1' => 'Kompaniya STIRi: administrator uni tekshiradi',
     'need2' => 'Original Xprinter mahsulotlari',
-    'need3' => 'Platformadagi minimal narxdan past bo\'lmagan narx',
+    'need3' => 'Haqiqiy narx va qoldiq: ularni yangilab turasiz',
     'need4' => 'Xaridorlar so\'rovlariga o\'z vaqtida javob',
     'need5' => 'Telefoningizda Telegram: ro\'yxatdan o\'tgach, botni ulaysiz',
     'faq_title' => 'Ko\'p so\'raladigan savollar',
@@ -41,7 +41,7 @@ return [
         ],
         'price' => [
             'q' => 'Narxni kim belgilaydi?',
-            'a' => 'O\'zingiz. So\'mda yoki dollarda kiritasiz, dollar narxi kurs bo\'yicha so\'mga o\'giriladi. Narx model uchun belgilangan minimal narxdan past bo\'lmasligi kerak.',
+            'a' => 'O\'zingiz. So\'mda yoki dollarda kiritasiz, dollar narxi kurs bo\'yicha so\'mga o\'giriladi.',
         ],
         'pay' => [
             'q' => 'Xaridor kimga to\'laydi?',

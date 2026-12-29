@@ -33,7 +33,6 @@ return [
     'preview_failed' => 'Narxlarni hisoblab bo\'lmadi. Hech narsa saqlanmadi, qayta urinib ko\'ring.',
     'remove' => 'Platforma kursiga qaytish',
     'removed' => 'Endi platforma kursi ishlatiladi',
-    'below_floor' => 'Bu kurs bilan narx minimal narxdan past bo\'lib qoladi: :models',
     'showcase' => 'Vitrina narxi',
     'update' => 'Kursni yangilash',
     'expired_title' => 'Dollar kursingiz muddati tugadi',

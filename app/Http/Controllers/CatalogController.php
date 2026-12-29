@@ -30,7 +30,8 @@ class CatalogController extends Controller
                 [app()->getLocale()]
             ))
             ->when($sort === 'newest', fn($q) => $q->printersFirst()->latest())
-            ->when(!in_array($sort, ['model', 'name', 'newest'], true), fn($q) => $q->sellingFirst()->printersFirst()->latest())
+            ->when($sort === 'price', fn($q) => $q->cheapestFirst()->printersFirst()->latest())
+            ->when(!in_array($sort, ['model', 'name', 'newest', 'price'], true), fn($q) => $q->sellingFirst()->printersFirst()->latest())
             ->paginate(12)
             ->withQueryString();
 
@@ -67,7 +68,8 @@ class CatalogController extends Controller
                 [app()->getLocale()]
             ))
             ->when($sort === 'newest', fn($q) => $q->printersFirst()->latest())
-            ->when(!in_array($sort, ['model', 'name', 'newest'], true), fn($q) => $q->sellingFirst()->printersFirst()->latest())
+            ->when($sort === 'price', fn($q) => $q->cheapestFirst()->printersFirst()->latest())
+            ->when(!in_array($sort, ['model', 'name', 'newest', 'price'], true), fn($q) => $q->sellingFirst()->printersFirst()->latest())
             ->paginate(12)
             ->withQueryString();
 
@@ -135,8 +137,16 @@ class CatalogController extends Controller
             ->with(['translations', 'category.translations', 'category.parent'])->get()
             ->groupBy(fn (Product $p) => $p->category->parent?->slug ?? $p->category->slug)->sortKeys();
 
-        // Every approved dealer's public retail price, in stock first, cheapest first.
-        $offers = Pricing::offersFor($product);
+        // Every approved dealer's public retail price: in stock first, then by region and city,
+        // the cheapest first within one city. Dealers without an address go last.
+        $offers = Pricing::offersFor($product)
+            ->map(fn (array $o) => $o + ['places' => $o['company']->places()])
+            ->sortBy([
+                fn ($a, $b) => $b['available'] <=> $a['available'],
+                fn ($a, $b) => ($a['places'] === []) <=> ($b['places'] === []),
+                fn ($a, $b) => ($a['places'][0] ?? '') <=> ($b['places'][0] ?? ''),
+                fn ($a, $b) => ($a['price'] ?? PHP_INT_MAX) <=> ($b['price'] ?? PHP_INT_MAX),
+            ])->values();
 
         // Knowledge base: setup / troubleshooting articles for this model or its category.
         $supportArticles = \App\Models\KbArticle::published()

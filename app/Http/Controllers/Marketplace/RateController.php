@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Marketplace;
 
 use App\Http\Controllers\Controller;
-use App\Models\Company;
 use App\Models\Rate;
 use App\Services\Ai\SalesAssistant;
 use App\Services\Pricing;
@@ -100,44 +99,6 @@ class RateController extends Controller
             throw ValidationException::withMessages(['correction' => __('rate.correction_too_big', ['step' => Pricing::format($data['round_to'])])]);
         }
 
-        $new = new Rate($data + ['expires_at' => now()->addDays(Rate::VALID_DAYS)]);
-
-        if ($below = $this->belowFloor($request->user()->company, $new)) {
-            throw ValidationException::withMessages(['rate' => __('rate.below_floor', ['models' => implode(', ', $below)])]);
-        }
-
-        return $new;
-    }
-
-    /**
-     * Models this rate would push below the platform minimum. Prices that were already
-     * too low don't block a rate that leaves them the same or raises them.
-     *
-     * @return string[]
-     */
-    private function belowFloor(Company $company, Rate $new): array
-    {
-        return $company->companyProducts()
-            ->whereHas('product', fn ($q) => $q->whereNotNull('min_price'))
-            ->with(['product', 'company.rate', 'unitPrices.unit', 'prices' => fn ($q) => $q->where('type', 'retail')->where('currency', 'usd')])
-            ->get()
-            ->filter(function ($item) use ($company, $new) {
-                if (! $value = $item->prices->first()?->value) {
-                    return false;
-                }
-
-                return Pricing::unitOffers($item)
-                    ->map(fn ($pack) => [$pack['value'], $pack['price'], $item->product->min_price * $pack['unit']->quantity])
-                    ->push([$value, $item->showcase_price, $item->product->min_price])
-                    ->contains(function ($row) use ($company, $new) {
-                        [$usd, $before, $floor] = $row;
-                        $after = Pricing::publicPrice($usd, 'usd', $company->vat_status, $new);
-
-                        return $after < $floor && ($before === null || $after < $before);
-                    });
-            })
-            ->map(fn ($item) => $item->product->model_number)
-            ->values()
-            ->all();
+        return new Rate($data + ['expires_at' => now()->addDays(Rate::VALID_DAYS)]);
     }
 }

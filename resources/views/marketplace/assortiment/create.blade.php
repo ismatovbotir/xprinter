@@ -76,7 +76,6 @@
                        data-name="{{ $product->model_number }}" data-packing="{{ $product->packing() }}"
                        data-units="{{ json_encode($product->units->map(fn ($u) => ['id' => $u->id, 'label' => $u->label(), 'quantity' => $u->quantity])) }}"
                        data-values="{{ json_encode($product->parameterValues->pluck('id')) }}"
-                       data-floor="{{ json_encode(\App\Services\Pricing::floors($product, $company->vat_status, $company->rate)) }}"
                        @checked((int) old('product_id', request()->integer('product')) === $product->id)>
                 @if($product->photo)<img src="{{ Storage::disk('public')->url($product->photo) }}" alt="" loading="lazy" class="size-12 shrink-0 rounded-lg bg-white object-contain">@endif
                 <span class="min-w-0">
@@ -106,7 +105,6 @@
                 <div class="form-group">
                     <label class="form-label" for="p-retail">{{ __('cabinet.price_retail') }}</label>
                     <input id="p-retail" type="number" name="price_retail" class="no-arrows form-input @error('price_retail') error @enderror" value="{{ old('price_retail') }}" min="1" step="1" required>
-                    @include('marketplace.assortiment._floor', ['floor' => null])
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="p-partner">{{ __('cabinet.price_partner') }}</label>
@@ -273,7 +271,6 @@
         renderVariants(variants[category] || [], JSON.parse(radio.dataset.values || '[]'));
         document.getElementById('p-packing').textContent = radio.dataset.packing;
         showUnitPrices(JSON.parse(radio.dataset.units || '[]'));
-        showPriceFloor(JSON.parse(radio.dataset.floor || 'null'));
     }
 
     // The model's own values come first; when it has only one, it is already chosen.

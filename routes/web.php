@@ -177,7 +177,7 @@ Route::prefix('admin')
         Route::post('terms/{term}/publish', [\App\Http\Controllers\Admin\PartnerTermController::class, 'publish'])->name('terms.publish');
         Route::delete('terms/{term}',       [\App\Http\Controllers\Admin\PartnerTermController::class, 'destroy'])->name('terms.destroy');
 
-        // Partnership rules: price floor violations
+        // Report: offers below the minimal price
         Route::get('price-floor', [\App\Http\Controllers\Admin\PriceFloorController::class, 'index'])->name('price-floor.index');
 
         // Geography

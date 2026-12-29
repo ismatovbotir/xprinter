@@ -1,25 +1,27 @@
 @extends('layouts.admin')
-@section('title', 'Minimal narx buzilishlari')
+@section('title', 'Minimal narxdan past takliflar')
 @section('breadcrumb', 'Minimal narx')
 
 @section('content')
-@php $fmt = fn($v) => \App\Services\Pricing::format($v); @endphp
+@php $fmt = fn ($v) => \App\Services\Pricing::format($v); @endphp
 
 <div class="page-header">
   <div>
-    <h1 class="page-title">Minimal narx buzilishlari</h1>
-    <div class="page-subtitle">Xaridorga ko'rinadigan chakana narxi model uchun belgilangan minimal narxdan past bo'lgan dilerlar</div>
+    <h1 class="page-title">Minimal narxdan past takliflar</h1>
+    <div class="page-subtitle">Xaridor ko'radigan chakana narxi siz belgilagan minimal narxdan past bo'lgan takliflar. Dilerlar istalgan narxni qo'yadi va minimal narxni ko'rmaydi, bu hisobot faqat sizga ko'rinadi.</div>
   </div>
 </div>
 
-<div class="card" style="margin-bottom:16px">
-  <div style="padding:16px 20px;display:flex;gap:32px;flex-wrap:wrap">
-    <div><div class="form-hint">Minimal narx belgilangan modellar</div><div style="font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700">{{ $floorsSet }}</div></div>
-    <div><div class="form-hint">Buzilishlar</div><div style="font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:{{ $violations->isEmpty() ? 'var(--green)' : 'var(--red)' }}">{{ $violations->count() }}</div></div>
-    <div><div class="form-hint">USD kursi</div><div style="font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700">{{ $usdRate ? $fmt($usdRate) . " so'm" : '—' }}</div></div>
+<div class="card mb-4">
+  <div class="flex flex-wrap gap-8 px-5 py-4">
+    <div><div class="form-hint">Minimal narx belgilangan modellar</div><div class="font-mono text-xl font-bold">{{ $floorsSet }}</div></div>
+    <div><div class="form-hint">Past narxli takliflar</div><div @class(['font-mono text-xl font-bold', 'text-orange' => $offers->isNotEmpty()])>{{ $offers->count() }}</div></div>
+    <div><div class="form-hint">Dilerlar</div><div class="font-mono text-xl font-bold">{{ $offers->pluck('item.company_id')->unique()->count() }}</div></div>
+    <div><div class="form-hint">Shundan QQS bilan</div><div class="font-mono text-xl font-bold">{{ $offers->where('item.company.vat_status', 'payer')->count() }}</div></div>
+    <div><div class="form-hint">USD kursi</div><div class="font-mono text-xl font-bold">{{ $usdRate ? $fmt($usdRate) . " so'm" : '—' }}</div></div>
   </div>
   @unless($usdRate)
-  <div style="padding:0 20px 16px;font-size:13px;color:var(--muted)">USD kursi kiritilmagan: dollardagi narxlar tekshirilmaydi. <a href="{{ route('admin.settings.edit') }}">Sozlamalar →</a></div>
+  <div class="px-5 pb-4 text-[13px] text-muted">USD kursi kiritilmagan: o'z kursi yo'q dilerlarning dollardagi narxlari hisobotga kirmaydi. <a href="{{ route('admin.settings.edit') }}">Sozlamalar →</a></div>
   @endunless
 </div>
 
@@ -30,27 +32,27 @@
         <tr>
           <th>Model</th>
           <th>Diler</th>
-          <th style="text-align:right">Xaridor narxi</th>
-          <th style="text-align:right">Minimal narx</th>
-          <th style="text-align:right">Farq</th>
+          <th class="text-right">Xaridor narxi</th>
+          <th class="text-right">Minimal narx</th>
+          <th class="text-right">Farq</th>
           <th>Yangilangan</th>
         </tr>
       </thead>
       <tbody>
-      @forelse($violations as $v)
+      @forelse($offers as $row)
         <tr>
-          <td><a href="{{ route('admin.products.edit', $v['item']->product) }}" style="font-family:'JetBrains Mono',monospace;font-weight:600">{{ $v['item']->product->model_number }}</a>@if($v['unit'])<div class="form-hint">{{ $v['unit'] }}</div>@endif</td>
+          <td><a href="{{ route('admin.products.edit', $row['item']->product) }}" class="font-mono font-semibold">{{ $row['item']->product->model_number }}</a>@if($row['unit'])<div class="form-hint">{{ $row['unit'] }}</div>@endif</td>
           <td>
-            <a href="{{ route('admin.companies.show', $v['item']->company) }}">{{ $v['item']->company->displayName() }}</a>
-            <div class="form-hint">{{ implode(' · ', array_filter([$v['item']->company->vat_status === 'payer' ? 'QQS bilan' : null, $v['item']->is_available ? null : 'mavjud emas'])) }}</div>
+            <a href="{{ route('admin.companies.show', $row['item']->company) }}">{{ $row['item']->company->displayName() }}</a>
+            <div class="form-hint">{{ implode(' · ', array_filter([$row['item']->company->vat_status === 'payer' ? 'QQS bilan' : null, $row['item']->is_available ? null : 'mavjud emas'])) }}</div>
           </td>
-          <td style="text-align:right;font-family:'JetBrains Mono',monospace">{{ $fmt($v['price']) }}</td>
-          <td style="text-align:right;font-family:'JetBrains Mono',monospace">{{ $fmt($v['floor']) }}</td>
-          <td style="text-align:right;font-family:'JetBrains Mono',monospace;color:var(--red)">−{{ $v['gap'] }}%</td>
-          <td class="form-hint">{{ $v['item']->updated_at?->format('d.m.Y') }}</td>
+          <td class="text-right font-mono">{{ $fmt($row['price']) }}</td>
+          <td class="text-right font-mono">{{ $fmt($row['floor']) }}</td>
+          <td class="text-right font-mono font-semibold text-orange">−{{ $row['gap'] }}%</td>
+          <td class="form-hint">{{ $row['item']->updated_at?->format('d.m.Y') }}</td>
         </tr>
       @empty
-        <tr><td colspan="6" style="text-align:center;padding:32px;color:var(--muted)">Buzilishlar yo'q.</td></tr>
+        <tr><td colspan="6" class="p-8 text-center text-muted">Hozircha bunday takliflar yo'q.</td></tr>
       @endforelse
       </tbody>
     </table>

@@ -276,22 +276,46 @@
     @if($offers->isEmpty())
       <p class="partner-muted">{{ __('partners.sellers_empty') }} <a href="{{ route('partners.index') }}">{{ __('partners.title') }} →</a></p>
     @else
+      @if($offers->count() > 1)
+      {{-- Works in the browser: the buyer's location is never sent to the site. --}}
+      <div class="mb-4 flex flex-wrap items-center gap-2 [&[hidden]]:hidden" id="offers-sort" hidden
+           data-km="{{ __('front.sort_km') }}" data-denied="{{ __('front.sort_denied') }}" data-wait="{{ __('front.sort_wait') }}" data-near="{{ __('front.sort_near_hint') }}">
+        <span class="mr-1 text-[13px] text-muted">{{ __('catalog.sort') }}:</span>
+        @foreach(['place' => __('front.sort_place'), 'price' => __('front.sort_price'), 'near' => __('front.sort_near')] as $key => $label)
+        <button type="button" data-sort="{{ $key }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
+          class="min-h-10 cursor-pointer rounded-full border border-solid border-line-hi bg-surface px-4 py-2 font-[inherit] text-[13px] font-semibold text-ink-soft hover:border-blue hover:text-blue aria-pressed:border-blue aria-pressed:bg-blue aria-pressed:text-white">{{ $label }}</button>
+        @endforeach
+        @php
+          $regions = $offers->flatMap(fn ($o) => $o['company']->addresses)->pluck('city.region')->filter()->unique('id')
+              ->mapWithKeys(fn ($r) => [$r->id => ($r->translations->firstWhere('lang', $locale) ?? $r->translations->first())?->name])->sort();
+        @endphp
+        @if($regions->count() > 1)
+        <select data-region aria-label="{{ __('front.sort_region') }}" class="min-h-10 rounded-full border border-solid border-line-hi bg-surface px-4 py-2 font-[inherit] text-[13px] font-semibold text-ink-soft">
+          <option value="">{{ __('front.sort_region') }}</option>
+          @foreach($regions as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
+        </select>
+        @endif
+        <span data-status role="status" class="text-[13px] text-muted"></span>
+      </div>
+      @endif
       <div class="offers-table-wrap">
         <table class="offers-table">
           <thead>
             <tr>
-              <th scope="col">{{ __('offers.col_dealer') }}</th>
-              <th scope="col">{{ __('front.territory') }}</th>
-              <th scope="col">{{ __('offers.col_stock') }}</th>
+              <th scope="col">{{ __('front.col_company') }}</th>
+              <th scope="col">{{ __('front.col_location') }}</th>
+              <th scope="col">{{ __('front.col_options') }}</th>
               <th scope="col" class="text-right">{{ __('offers.col_price') }}</th>
               <th scope="col"><span class="sr-only">{{ __('offers.col_contact') }}</span></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody id="offers-rows">
           @foreach($offers as $offer)
             @php $c = $offer['company']; @endphp
-            <tr @class(['offers-out' => !$offer['available']])>
-              <td data-label="{{ __('offers.col_dealer') }}">
+            <tr @class(['offers-out' => !$offer['available']]) data-available="{{ (int) $offer['available'] }}" data-price="{{ $offer['price'] }}"
+                data-points="{{ json_encode($c->addresses->whereNotNull('latitude')->map(fn ($a) => [$a->latitude, $a->longitude])->values()) }}"
+                data-regions="{{ json_encode($c->addresses->pluck('city.region_id')->filter()->unique()->values()) }}">
+              <td data-label="{{ __('front.col_company') }}">
                 @if($c->logo)<x-company-logo :company="$c" class="float-left mr-3 size-10" />@endif
                 <a href="{{ route('partners.show', $c->slug) }}" class="offers-dealer">{{ $c->displayName() }}</a>
                 @if($c->isAuthorized())
@@ -299,27 +323,23 @@
                 @else
                   <span class="partner-badge">{{ __('partners.verified') }}</span>
                 @endif
-                @if($offer['options'])<div class="mt-1 text-[13px] text-muted">{{ implode(' · ', $offer['options']) }}</div>@endif
               </td>
-              <td data-label="{{ __('front.territory') }}">{{ implode(', ', $c->cityLabels()) ?: '—' }}</td>
-              <td data-label="{{ __('offers.col_stock') }}">
-                @if($offer['available'])
-                  <span class="offers-stock offers-stock-in">{{ $offer['quantity'] ? __('offers.in_stock_qty', ['n' => $offer['quantity']]) : __('offers.in_stock') }}</span>
-                @else
-                  <span class="offers-stock">{{ __('offers.out_of_stock') }}</span>
-                @endif
+              <td data-label="{{ __('front.col_location') }}">@forelse($offer['places'] as $place)<span class="block">{{ $place }}</span>@empty — @endforelse<span data-distance class="block [&[hidden]]:hidden text-[13px] font-semibold text-blue" hidden></span></td>
+              <td @if($offer['options']) data-label="{{ __('front.col_options') }}" @endif>
+                @foreach($offer['options'] as $option)<span class="block text-[13px]">{{ $option }}</span>@endforeach
               </td>
               <td data-label="{{ __('offers.col_price') }}" class="offers-num">
                 @if($offer['price'])
                   <span class="offers-price">{{ \App\Services\Pricing::format($offer['price']) }} {{ __('offers.sum') }}</span>
                   {{-- Only for VAT payers confirmed by an admin; other prices carry no VAT sign. --}}
-                  @if($offer['vat'])<span class="offers-vat">{{ __('offers.with_vat') }}</span>@endif
+                  @if($offer['vat'])<span class="offers-vat mt-1 inline-block! rounded-full bg-bg-blue px-2 py-0.5 font-semibold text-blue-deep!">{{ __('offers.with_vat') }}</span>@endif
                   @foreach($offer['units'] as $pack)
                   <span class="mt-1 block text-[13px] text-muted">{{ __('parts.unit_price', ['unit' => $pack['unit']->name(), 'n' => $pack['unit']->quantity]) }}: <b class="whitespace-nowrap text-ink">{{ \App\Services\Pricing::format($pack['price']) }} {{ __('offers.sum') }}</b></span>
                   @endforeach
                 @else
                   <span class="partner-muted">{{ __('offers.ask') }}</span>
                 @endif
+                <span @class(['offers-stock mt-1 block', 'offers-stock-in' => $offer['available']])>{{ ! $offer['available'] ? __('offers.out_of_stock') : ($offer['quantity'] ? __('offers.in_stock_qty', ['n' => $offer['quantity']]) : __('offers.in_stock')) }}</span>
               </td>
               <td class="offers-action">
                 @if($offer['available'])
@@ -454,7 +474,7 @@
 </div>
 
 @push('scripts')
-@vite('resources/js/datasheet.js')
+@vite(['resources/js/datasheet.js', 'resources/js/offers-sort.js'])
 <script>
   // Request form modal
   (function () {

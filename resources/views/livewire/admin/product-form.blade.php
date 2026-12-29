@@ -81,7 +81,7 @@
                            placeholder="masalan, 1250000"
                            style="font-family:'JetBrains Mono',monospace">
                     @error('minPrice')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    <div style="font-size:11px;color:var(--faint);margin-top:4px">Hamkorlik sharti: dilerlar xaridorga bundan arzon narx ko'rsata olmaydi (QQS to'lovchilar uchun QQS bilan). Bo'sh — cheklov yo'q.</div>
+                    <div class="mt-1 text-[11px] text-faint">Faqat sizning hisobotingiz uchun: dilerlar buni ko'rmaydi va istalgan narxni qo'yadi. Narxi bundan past takliflar «Minimal narx» bo'limida chiqadi (QQS to'lovchilarda QQS bilan solishtiriladi).</div>
                 </div>
 
             </div>

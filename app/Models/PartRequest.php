@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Notifications\PartReviewed;
-use App\Services\Pricing;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
@@ -79,15 +78,14 @@ class PartRequest extends Model
         }
     }
 
-    /** Only with a price the rules allow; otherwise the dealer adds the part in the usual way. */
+    /** Only when nothing is left to ask; otherwise the dealer adds the part in the usual way. */
     private function addToAssortment(Product $product): bool
     {
         $company = $this->company;
         $needsChoice = $product->category->parameters()->wherePivot('is_variant', true)->get()->contains(fn ($p) => ! $p->is_tag);
 
         if (! $company || ! $this->price_retail || ! $company->trial_started_at || ! $company->isApproved() || $needsChoice
-            || $company->companyProducts()->where('product_id', $product->id)->exists()
-            || Pricing::violatesFloor($product, $this->price_retail, $this->currency, $company->vat_status, $company->rate)) {
+            || $company->companyProducts()->where('product_id', $product->id)->exists()) {
             return false;
         }
 

@@ -8,15 +8,14 @@ use App\Services\Pricing;
 use Illuminate\View\View;
 
 /**
- * Dealers whose current buyer-facing retail price is below the model's floor.
- * New prices are blocked at save time; this catches prices set before a floor
- * existed or changed, and USD prices after a rate change.
+ * Offers cheaper for the buyer than the model's minimal price. Only a report for the super admin:
+ * dealers set any price and never see the minimum.
  */
 class PriceFloorController extends Controller
 {
     public function index(): View
     {
-        $violations = CompanyProduct::query()
+        $offers = CompanyProduct::query()
             ->whereHas('product', fn ($q) => $q->whereNotNull('min_price'))
             ->whereHas('company', fn ($q) => $q->where('status', 'approved'))
             ->with([
@@ -35,6 +34,6 @@ class PriceFloorController extends Controller
         $floorsSet = \App\Models\Product::whereNotNull('min_price')->count();
         $usdRate = Pricing::usdRate();
 
-        return view('admin.price-floor.index', compact('violations', 'floorsSet', 'usdRate'));
+        return view('admin.price-floor.index', compact('offers', 'floorsSet', 'usdRate'));
     }
 }

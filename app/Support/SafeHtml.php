@@ -38,6 +38,8 @@ final class SafeHtml
                 ->withMaxInputLength(500_000)
         );
 
-        return self::$sanitizer->sanitize($html);
+        // The parser reads in blocks and breaks a letter that falls on their border ("НДС" => "\u{FFFD}ДС").
+        // As numeric entities every letter is plain ASCII on the way in; it comes out as normal text.
+        return self::$sanitizer->sanitize(mb_encode_numericentity($html, [0x80, 0x10FFFF, 0, 0x1FFFFF], 'UTF-8'));
     }
 }

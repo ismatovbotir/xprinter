@@ -153,6 +153,16 @@ class PartnerTermsTest extends TestCase
         $this->actingAs($this->makeOwnerWithCompany())->get(route('admin.terms.index'))->assertForbidden();
     }
 
+    public function test_cleaning_never_breaks_a_letter(): void
+    {
+        // Every position of a two-byte letter around the parser's block border.
+        foreach ([0, 1] as $shift) {
+            $html = '<p>'.str_repeat('a', $shift).str_repeat('Ж', 6000).' <a href="/?q=чек">o‘z</a></p>';
+            $clean = \App\Support\SafeHtml::clean($html);
+            $this->assertSame(strip_tags($html), strip_tags($clean));
+        }
+    }
+
     public function test_seeded_sample_is_a_complete_draft_until_the_admin_publishes_it(): void
     {
         $this->seed(\Database\Seeders\PartnerTermsSeeder::class);

@@ -97,7 +97,7 @@
 
         <fieldset class="cat-sort">
           <legend class="cat-sidebar-title">{{ __('catalog.sort') }}</legend>
-          @foreach(['stock' => __('front.sort_stock'), 'newest' => __('catalog.sort_newest'), 'name' => __('catalog.sort_name'), 'model' => __('catalog.sort_model')] as $val => $label)
+          @foreach(['stock' => __('front.sort_stock'), 'price' => __('front.sort_price'), 'newest' => __('catalog.sort_newest'), 'name' => __('catalog.sort_name'), 'model' => __('catalog.sort_model')] as $val => $label)
           <label class="cat-sort-option {{ $sort === $val ? 'active' : '' }}">
             <input type="radio" name="sort" value="{{ $val }}" {{ $sort === $val ? 'checked' : '' }} onchange="this.form.submit()">
             {{ $label }}

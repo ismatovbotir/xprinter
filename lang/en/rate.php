@@ -33,7 +33,6 @@ return [
     'preview_failed' => 'The prices could not be calculated. Nothing was saved; please try again.',
     'remove' => 'Return to the platform rate',
     'removed' => 'The platform rate is now in use',
-    'below_floor' => 'With this rate the price would fall below the minimum: :models',
     'showcase' => 'Showcase price',
     'update' => 'Update the rate',
     'expired_title' => 'Your USD rate has expired',

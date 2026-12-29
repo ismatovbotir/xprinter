@@ -91,7 +91,7 @@ class PartFlowTest extends TestCase
             ->assertSee('HEAD-365')->assertDontSee('HEAD-2');
     }
 
-    public function test_price_below_the_floor_is_not_listed(): void
+    public function test_price_below_the_minimum_is_listed_too(): void
     {
         $owner = $this->makeOwnerWithCompany();
         $owner->company->startTrial();
@@ -99,8 +99,8 @@ class PartFlowTest extends TestCase
             ->set('retail', '1000')->set('partner', '900')->call('save')->assertHasNoErrors();
 
         $this->publish(PartRequest::sole(), ['minPrice' => '200000']);
-        $this->assertSame(0, $owner->company->companyProducts()->count());
-        Notification::assertSentTo($owner, PartReviewed::class, fn ($n) => ! $n->listed);
+        $this->assertSame(1000, $owner->company->companyProducts()->sole()->showcase_price);
+        Notification::assertSentTo($owner, PartReviewed::class, fn ($n) => $n->listed);
     }
 
     public function test_dealer_before_the_free_period_sends_no_price_and_later_opens_the_price_step(): void

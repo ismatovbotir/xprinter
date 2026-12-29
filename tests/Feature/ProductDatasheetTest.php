@@ -62,7 +62,7 @@ class ProductDatasheetTest extends TestCase
         $city->translations()->firstOrCreate(['lang' => 'uz'], ['name' => 'Chirchiq']);
         $company->addresses()->create(['name' => 'Ofis', 'city_id' => $city->id]);
         $company->companyProducts()->create(['product_id' => $product->id, 'is_available' => true]);
-        $this->get($url)->assertOk()->assertSeeInOrder(['href="#offers"', 'id="offers"', __('front.territory', [], 'uz'), $company->displayName(), $company->fresh()->cityLabels()[0], 'href="#lead"', '<dialog id="lead"'], false)->assertDontSee('href="tel:'.preg_replace('/[^\d+]/', '', (string) $company->phone), false);
+        $this->get($url)->assertOk()->assertSeeInOrder(['href="#offers"', 'id="offers"', __('front.col_location', [], 'uz'), $company->displayName(), $company->fresh()->cityLabels()[0], 'href="#lead"', '<dialog id="lead"'], false)->assertDontSee('href="tel:'.preg_replace('/[^\d+]/', '', (string) $company->phone), false);
     }
 
     public function test_admin_prepares_leaflet_texts_and_the_pdf_uses_them_in_the_chosen_language(): void

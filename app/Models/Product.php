@@ -110,6 +110,17 @@ class Product extends Model
     }
 
     /** Models that dealers have right now come first, those with more dealers on top. */
+    /** By the lowest price buyers see now ("from X"); models without a price go last. */
+    public function scopeCheapestFirst(Builder $query): Builder
+    {
+        $from = fn () => CompanyProduct::selectRaw('min(showcase_price)')
+            ->whereColumn('product_id', 'products.id')
+            ->where('is_available', true)
+            ->whereHas('company', fn ($q) => $q->listed());
+
+        return $query->orderByRaw('('.$from()->toRawSql().') is null')->orderBy($from());
+    }
+
     public function scopeSellingFirst(Builder $query): Builder
     {
         return $query->orderByDesc(CompanyProduct::selectRaw('count(*)')

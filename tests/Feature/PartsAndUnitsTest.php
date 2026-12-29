@@ -195,8 +195,6 @@ class PartsAndUnitsTest extends TestCase
 
         $form = ['product_id' => $product->id, 'price_retail' => 200, 'price_wholesale' => 150, 'currency' => 'uzs'];
         $this->actingAs($owner)->get(route('marketplace.assortiment.create'))->assertOk()->assertSee('unit-prices');
-        // Ten pieces at the lowest price are 1000 for the buyer: 800 + VAT is below that.
-        $this->post(route('marketplace.assortiment.store'), $form + ['unit_prices' => [$box->id => ['retail' => 800]]])->assertSessionHasErrors("unit_prices.{$box->id}.retail");
         $this->post(route('marketplace.assortiment.store'), $form + ['unit_prices' => [$box->id => ['wholesale' => 800]]])->assertSessionHasErrors("unit_prices.{$box->id}.retail");
         $this->post(route('marketplace.assortiment.store'), $form + ['unit_prices' => [$box->id => ['retail' => 1500, 'wholesale' => 1200], $foreign->id => ['retail' => 5000]]])->assertSessionHasNoErrors();
 
@@ -206,7 +204,7 @@ class PartsAndUnitsTest extends TestCase
         $this->get(route('marketplace.assortiment.index'))->assertOk()->assertSee('1 quti = 10 dona');
         $this->get($this->url($product))->assertOk()->assertSee('1 quti (10 dona)')->assertSee('1 680');   // with VAT
 
-        // The floor went up later: the admin sees the box as well.
+        // The admin's report compares the box with ten minimal prices.
         $product->update(['min_price' => 170]);
         $this->actingAs($this->makeAdmin())->get(route('admin.price-floor.index'))->assertOk()->assertSee('1 quti = 10 dona');
 
@@ -232,7 +230,5 @@ class PartsAndUnitsTest extends TestCase
 
         $rows = $this->postJson(route('marketplace.rate.preview'), ['rate' => 12000, 'round_to' => 1000])->assertOk()->json('items');
         $this->assertSame([2400000, 10800000], array_column($rows, 'new'));
-        // 200 x 11 000 is fine for one piece, 900 x 11 000 is not for a box of ten.
-        $this->postJson(route('marketplace.rate.preview'), ['rate' => 11000, 'round_to' => 1000])->assertJsonValidationErrors('rate');
     }
 }
