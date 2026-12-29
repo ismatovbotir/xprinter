@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CategoryParameter extends Model
 {
-    protected $fillable = ['category_id', 'parameter_id', 'sort_order'];
+    protected $fillable = ['category_id', 'parameter_id', 'sort_order', 'is_variant'];
+
+    protected $casts = ['is_variant' => 'boolean'];
 
     public function category(): BelongsTo
     {

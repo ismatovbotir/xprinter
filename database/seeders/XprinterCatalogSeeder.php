@@ -67,7 +67,6 @@ class XprinterCatalogSeeder extends Seeder
         'addon-cutter'           => ['Kesgich (cutter)', 'Отрезчик (cutter)', 'Cutter', 'accessories', null, ['Kesgich', 'Отрезчик']],
         'addon-peeler'           => ['Etiketka ajratgich (peeler)', 'Отделитель этикеток (peeler)', 'Peeler', 'accessories', null, ['Etiketka ajratgich', 'Отделитель этикеток']],
         'addon-label-holder'     => ['Etiketka rulon ushlagichi', 'Держатель рулона этикеток', 'Label roll holder', 'accessories', null, ['Rulon ushlagichi', 'Держатель рулона']],
-        'addon-paper-holder'     => ['Qog\'oz ushlagichlari', 'Держатели бумаги', 'Paper holders', 'accessories', null, ['Qog\'oz ushlagichi', 'Держатель бумаги']],
         'spare-parts'            => ['Ehtiyot qismlar', 'Запчасти', 'Spare parts', null, [], ['Ehtiyot qism', 'Запчасть']],
         'spare-print-heads'      => ['Termogolovkalar', 'Термоголовки', 'Print heads', 'spare-parts', null, ['Termogolovka', 'Термоголовка']],
         'spare-rollers'          => ['Rezina vallar', 'Прижимные валы', 'Platen rollers', 'spare-parts', null, ['Rezina val', 'Прижимной вал']],
@@ -128,7 +127,7 @@ class XprinterCatalogSeeder extends Seeder
     }
 
     /**
-     * data/own-models.json: models the factory site doesn't list, and parts for them. Photos are files next to it.
+     * data/own-models.json: models the factory site doesn't list. Photos are files next to it.
      *
      * @return list<int>
      */
@@ -138,15 +137,7 @@ class XprinterCatalogSeeder extends Seeder
         $this->parameters ?: $this->loadParameters();
         $data = json_decode(file_get_contents(database_path('seeders/data/own-models.json')), true, flags: JSON_THROW_ON_ERROR);
 
-        return array_map(function (array $def) {
-            $product = $this->seedProduct($def);
-            // Only the first time: later the admin decides which printers a part fits.
-            if ($product->wasRecentlyCreated && isset($def['fits'])) {
-                $product->fits()->sync(Product::whereIn('model_number', $def['fits'])->pluck('id'));
-            }
-
-            return $product->id;
-        }, $data['products']);
+        return array_map(fn (array $def) => $this->seedProduct($def)->id, $data['products']);
     }
 
     private function seedTree(?array $roots = null): void

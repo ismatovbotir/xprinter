@@ -38,7 +38,7 @@ class DatabaseSeeder extends Seeder
         $this->call(CatalogSeeder::class);
         $this->call(UnitSeeder::class);             // the catalog sets how many printers a box holds
         $this->call(XprinterCatalogSeeder::class);   // master catalog from xprintertech.com (needs CatalogSeeder's parameters)
-        $this->call(ColorSeeder::class);            // needs the category tree
+        $this->call(TagSeeder::class);            // needs the category tree
         $this->call(LinerlessSeeder::class);        // needs the category tree and the models
         $this->call(WorkEnvironmentSeeder::class);  // kitchen printers; same needs
         $this->call(IconSeeder::class);             // needs all categories and parameters

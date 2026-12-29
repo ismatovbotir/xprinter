@@ -76,29 +76,6 @@
     "Utility": "Windows & Linux test Utility",
     "SDK": "iOS/Android/Windows"
    }
-  },
-  {
-   "model": "Holder 57 mm",
-   "title": "Plastic holder for 57 mm paper",
-   "category": "addon-paper-holder",
-   "fits": [
-    "XP-Q807K"
-   ],
-   "texts": {
-    "uz": {
-     "name": "57 mm qog'oz uchun plastik ushlagich",
-     "description": "80 mm chek printeriga 57 mm qog'oz rulonini qo'yish uchun plastik moslama. Rulon joyidan siljimaydi. Mos modellar shu sahifada ko'rsatilgan."
-    },
-    "ru": {
-     "name": "Пластиковый держатель для бумаги 57 мм",
-     "description": "Пластиковая вставка, с которой в принтер чеков 80 мм можно поставить рулон 57 мм. Рулон не смещается. Подходящие модели указаны на этой странице."
-    },
-    "en": {
-     "name": "Plastic holder for 57 mm paper",
-     "description": "A plastic insert that lets an 80 mm receipt printer take a 57 mm paper roll. It keeps the roll in place. The models it fits are listed on this page."
-    }
-   },
-   "specs": null
   }
  ]
 }

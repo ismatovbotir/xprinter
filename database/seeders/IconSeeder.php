@@ -14,14 +14,14 @@ class IconSeeder extends Seeder
         'receipt-printers' => 'receipt', 'label-printers' => 'label',
         'cloud-printers' => 'cloud', 'linerless-printers' => 'linerless', 'kiosk-printers' => 'kiosk',
         'mobile-printers' => 'mobile', 'dot-matrix-printers' => 'matrix', 'consumer-electronics' => 'home',
-        'accessories' => 'box', 'addon-cutter' => 'cutter', 'addon-peeler' => 'peeler', 'addon-label-holder' => 'roll', 'addon-paper-holder' => 'width',
+        'accessories' => 'box', 'addon-cutter' => 'cutter', 'addon-peeler' => 'peeler', 'addon-label-holder' => 'roll',
         'spare-parts' => 'tools', 'spare-print-heads' => 'heat', 'spare-rollers' => 'roller', 'spare-boards' => 'chip', 'spare-power' => 'power',
     ];
 
     /** By English name: parameters have no slug. */
     private const PARAMETERS = [
         'Paper Width' => 'width', 'Print Speed' => 'speed', 'Resolution' => 'resolution', 'Interface' => 'plug',
-        'Connectivity' => 'wifi', 'Auto-cutter' => 'cutter', 'Color' => 'color', 'Linerless printing' => 'linerless', 'Work environment' => 'kitchen',
+        'Connectivity' => 'wifi', 'Auto-cutter' => 'cutter', 'Color' => 'color', 'Paper holder' => 'roll', 'Linerless printing' => 'linerless', 'Work environment' => 'kitchen',
     ];
 
     public function run(): void

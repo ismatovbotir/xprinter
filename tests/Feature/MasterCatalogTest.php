@@ -92,12 +92,12 @@ class MasterCatalogTest extends TestCase
 
     public function test_color_seeder_adds_the_main_colors_once_and_keeps_others(): void
     {
-        $this->seed(\Database\Seeders\ColorSeeder::class);
-        $color = \App\Models\Parameter::sole();
+        $this->seed(\Database\Seeders\TagSeeder::class);
+        $color = \App\Models\Parameter::whereHas('translations', fn ($q) => $q->where('name', 'Color'))->sole();
         $color->values()->create()->translations()->create(['lang' => 'uz', 'name' => 'Qizil']);
-        $this->seed(\Database\Seeders\ColorSeeder::class);
+        $this->seed(\Database\Seeders\TagSeeder::class);
 
-        $this->assertSame(1, \App\Models\Parameter::count());
+        $this->assertSame(2, \App\Models\Parameter::count());   // color and the paper holder
         $names = $color->values()->with('translations')->get()->map(fn ($v) => $v->translations->firstWhere('lang', 'uz')->name);
         $this->assertSame(['Oq', 'Kulrang', 'Qora', 'Qizil'], $names->all());
     }
@@ -106,8 +106,8 @@ class MasterCatalogTest extends TestCase
     {
         $product = $this->makeProduct();
         (new \Database\Seeders\XprinterCatalogSeeder)->seedPartCategories();
-        $this->seed(\Database\Seeders\ColorSeeder::class);
-        $color = \App\Models\Parameter::sole();
+        $this->seed(\Database\Seeders\TagSeeder::class);
+        $color = \App\Models\Parameter::whereHas('translations', fn ($q) => $q->where('name', 'Color'))->sole();
         $this->assertFalse(Category::whereIn('id', Category::partIds())->whereHas('parameters')->exists());
         $black = $color->values()->get()->last();
         $foreign = \App\Models\Parameter::create(['type' => 'string'])->values()->create();

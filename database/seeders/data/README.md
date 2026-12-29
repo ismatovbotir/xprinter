@@ -60,6 +60,6 @@ dpi, interface combos, connectivity, auto-cutter), `features` (EN bullet list) a
 
 # Our own additions — `own-models.json`
 
-Models that the factory site doesn't list, taken from factory leaflets, and accessories for them. Same fields as the
-master catalog, plus `texts` (hand-written uz/ru/en), `fits` (printers a part fits, set only on the first run) and
+Models that the factory site doesn't list, taken from factory leaflets. Same fields as the
+master catalog, plus `texts` (hand-written uz/ru/en) and
 `images` as files in `photos/`. Seeded by the same `XprinterCatalogSeeder`, as drafts.

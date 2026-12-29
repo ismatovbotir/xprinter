@@ -28,15 +28,17 @@ class FreshInstallTest extends TestCase
         config(['services.telegram.chat_id' => '555001']);
 
         $this->assertGreaterThanOrEqual(154, Product::count());
-        $this->assertCount(10, Category::partIds());
+        $this->assertCount(9, Category::partIds());
 
-        // A model from a leaflet: its own photos, all interface versions, and the holder for narrow paper.
+        // A model from a leaflet: its own photos and all interface versions.
         $q807k = Product::where('slug', 'xp-q807k')->sole();
         $this->assertSame(6, $q807k->photos()->count());
         Storage::disk('public')->assertExists($q807k->photo);
         $this->assertCount(8, $q807k->parameterValues()->where('parameter_id', $q807k->versionParameters()->sole()->id)->get());
-        $this->assertSame(['XP-Q807K'], Product::where('slug', 'holder-57-mm')->sole()->fits->pluck('model_number')->all());
-        $this->assertSame(1, Parameter::where('is_tag', true)->count());
+        $this->assertSame(2, Parameter::where('is_tag', true)->count());
+        $holder = Parameter::whereHas('translations', fn ($q) => $q->where('name', 'Paper holder'))->sole();   // for 80 mm receipt printers only
+        $this->assertSame(['receipt-80mm'], Category::whereHas('parameters', fn ($q) => $q->where('parameters.id', $holder->id))->pluck('slug')->all());
+        $this->assertTrue(\App\Models\CategoryParameter::where('parameter_id', $holder->id)->sole()->is_variant);   // the seller ticks it
         $this->assertSame(['box', 'pallet'], \App\Models\Unit::orderBy('id')->pluck('code')->all());
         $this->assertSame(24, Product::where('slug', 'xp-mp10-b')->sole()->units()->sole()->quantity);
         $this->get(route('home'))->assertOk()->assertSee(__('front.parts_title'));
