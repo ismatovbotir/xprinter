@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">{{ isset($country) ? 'Davlatni tahrirlash' : "Davlat qo'shish" }}</div>
+    <h1 class="page-title">{{ isset($country) ? 'Davlatni tahrirlash' : "Davlat qo'shish" }}</h1>
     <div class="page-subtitle">
       <a href="{{ route('admin.countries.index') }}" style="color:var(--blue);text-decoration:none">
         ← Davlatlar ro'yxatiga qaytish
@@ -24,8 +24,8 @@
       @isset($country) @method('PUT') @endisset
 
       <div class="form-group" style="margin-bottom:24px">
-        <label class="form-label">ISO kodi <span style="color:var(--muted);font-weight:400">(ixtiyoriy)</span></label>
-        <input type="text" name="code"
+        <label class="form-label" for="f-code">ISO kodi <span style="color:var(--muted);font-weight:400">(ixtiyoriy)</span></label>
+        <input id="f-code" type="text" name="code"
                class="form-input @error('code') error @enderror"
                value="{{ old('code', $country->code ?? '') }}"
                placeholder="UZ" maxlength="2"
@@ -36,24 +36,24 @@
 
       <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:28px">
         <div class="form-group">
-          <label class="form-label">O'zbekcha <span style="color:#D32F2F">*</span></label>
-          <input type="text" name="name_uz"
+          <label class="form-label" for="f-name_uz">O'zbekcha <span style="color:#D32F2F">*</span></label>
+          <input id="f-name_uz" type="text" name="name_uz"
                  class="form-input @error('name_uz') error @enderror"
                  value="{{ old('name_uz', isset($country) ? ($country->translations->firstWhere('lang','uz')?->name ?? '') : '') }}"
                  placeholder="O'zbekiston">
           @error('name_uz') <span class="form-error">{{ $message }}</span> @enderror
         </div>
         <div class="form-group">
-          <label class="form-label">Ruscha <span style="color:#D32F2F">*</span></label>
-          <input type="text" name="name_ru"
+          <label class="form-label" for="f-name_ru">Ruscha <span style="color:#D32F2F">*</span></label>
+          <input id="f-name_ru" type="text" name="name_ru"
                  class="form-input @error('name_ru') error @enderror"
                  value="{{ old('name_ru', isset($country) ? ($country->translations->firstWhere('lang','ru')?->name ?? '') : '') }}"
                  placeholder="Узбекистан">
           @error('name_ru') <span class="form-error">{{ $message }}</span> @enderror
         </div>
         <div class="form-group">
-          <label class="form-label">English <span style="color:#D32F2F">*</span></label>
-          <input type="text" name="name_en"
+          <label class="form-label" for="f-name_en">English <span style="color:#D32F2F">*</span></label>
+          <input id="f-name_en" type="text" name="name_en"
                  class="form-input @error('name_en') error @enderror"
                  value="{{ old('name_en', isset($country) ? ($country->translations->firstWhere('lang','en')?->name ?? '') : '') }}"
                  placeholder="Uzbekistan">

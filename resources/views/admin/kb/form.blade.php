@@ -6,7 +6,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">{{ isset($article) ? 'Maqolani tahrirlash' : 'Yangi maqola' }}</div>
+    <h1 class="page-title">{{ isset($article) ? 'Maqolani tahrirlash' : 'Yangi maqola' }}</h1>
     <div class="page-subtitle">Bilimlar bazasi — /support sahifasida va chatbot javoblarida ishlatiladi</div>
   </div>
   <a href="{{ route('admin.kb.index') }}" class="btn btn-ghost">← Ro'yxatga qaytish</a>
@@ -41,8 +41,8 @@
 
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
         <div class="form-group">
-          <label class="form-label">Turi <span style="color:var(--red)">*</span></label>
-          <select name="type" class="form-input" required>
+          <label class="form-label" for="f-type">Turi <span style="color:var(--red)">*</span></label>
+          <select id="f-type" name="type" class="form-input" required>
             @foreach($types as $key => $label)
               <option value="{{ $key }}" @selected($old('type', $article->type ?? 'troubleshooting') === $key)>{{ $label }}</option>
             @endforeach
@@ -51,8 +51,8 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Qiyinlik</label>
-          <select name="difficulty" class="form-input">
+          <label class="form-label" for="f-difficulty">Qiyinlik</label>
+          <select id="f-difficulty" name="difficulty" class="form-input">
             @foreach($difficulties as $d)
               <option value="{{ $d }}" @selected($old('difficulty', $article->difficulty ?? 'easy') === $d)>{{ ['easy' => 'Oson (har kim)', 'medium' => "O'rta (operator)", 'pro' => 'Murakkab (texnik)'][$d] }}</option>
             @endforeach
@@ -60,8 +60,8 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Butun kategoriyaga tegishli</label>
-          <select name="category_id" class="form-input">
+          <label class="form-label" for="f-category_id">Butun kategoriyaga tegishli</label>
+          <select id="f-category_id" name="category_id" class="form-input">
             <option value="">— Yo'q —</option>
             @foreach($categories as $cat)
               <option value="{{ $cat->id }}" @selected((int) $old('category_id', $article->category_id ?? 0) === $cat->id)>
@@ -73,8 +73,8 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label">Kalit so'zlar / simptomlar</label>
-        <input type="text" name="keywords" class="form-input" value="{{ $old('keywords', $article->keywords ?? '') }}"
+        <label class="form-label" for="f-keywords">Kalit so'zlar / simptomlar</label>
+        <input id="f-keywords" type="text" name="keywords" class="form-input" value="{{ $old('keywords', $article->keywords ?? '') }}"
                placeholder="bo'sh chek, пустой чек, blank print, qog'oz teskari, light print...">
         <span class="form-hint">Har qanday tilda, vergul bilan. Qidiruv va chatbot shu so'zlar bo'yicha topadi.</span>
         @error('keywords')<span class="form-error">{{ $message }}</span>@enderror
@@ -82,8 +82,8 @@
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
         <div class="form-group">
-          <label class="form-label">Saralash tartibi</label>
-          <input type="number" name="sort_order" class="form-input" value="{{ $old('sort_order', $article->sort_order ?? 0) }}" min="0">
+          <label class="form-label" for="f-sort_order">Saralash tartibi</label>
+          <input id="f-sort_order" type="number" name="sort_order" class="form-input" value="{{ $old('sort_order', $article->sort_order ?? 0) }}" min="0">
         </div>
         <div class="form-group" style="display:flex;align-items:flex-end">
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none">
@@ -121,20 +121,20 @@
     </div>
     <div style="padding:20px;display:flex;flex-direction:column;gap:14px">
       <div class="form-group">
-        <label class="form-label">Sarlavha <span style="color:var(--red)">*</span></label>
-        <input type="text" name="title_{{ $lang }}" class="form-input @error("title_$lang") error @enderror"
+        <label class="form-label" for="f-title_{{ $lang }}">Sarlavha <span style="color:var(--red)">*</span></label>
+        <input id="f-title_{{ $lang }}" type="text" name="title_{{ $lang }}" class="form-input @error("title_$lang") error @enderror"
                value="{{ $old("title_$lang", $tr($lang, 'title')) }}" required>
         @error("title_$lang")<span class="form-error">{{ $message }}</span>@enderror
       </div>
       <div class="form-group">
-        <label class="form-label">Qisqa javob (excerpt)</label>
-        <textarea name="excerpt_{{ $lang }}" class="form-input" rows="2"
+        <label class="form-label" for="f-excerpt_{{ $lang }}">Qisqa javob (excerpt)</label>
+        <textarea id="f-excerpt_{{ $lang }}" name="excerpt_{{ $lang }}" class="form-input" rows="2"
                   placeholder="1–2 gap: chatbot shu matnni javob sifatida yuboradi">{{ $old("excerpt_$lang", $tr($lang, 'excerpt')) }}</textarea>
         @error("excerpt_$lang")<span class="form-error">{{ $message }}</span>@enderror
       </div>
       <div class="form-group">
-        <label class="form-label">Matn (HTML: p, ol, ul, li, strong, code, a, h3) <span style="color:var(--red)">*</span></label>
-        <textarea name="body_{{ $lang }}" class="form-input @error("body_$lang") error @enderror" rows="12"
+        <label class="form-label" for="f-body_{{ $lang }}">Matn (HTML: p, ol, ul, li, strong, code, a, h3) <span style="color:var(--red)">*</span></label>
+        <textarea id="f-body_{{ $lang }}" name="body_{{ $lang }}" class="form-input @error("body_$lang") error @enderror" rows="12"
                   style="font-family:'JetBrains Mono',monospace;font-size:12.5px" required>{{ $old("body_$lang", $tr($lang, 'body')) }}</textarea>
         @error("body_$lang")<span class="form-error">{{ $message }}</span>@enderror
       </div>

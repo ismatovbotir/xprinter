@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Viloyatlar</div>
+    <h1 class="page-title">Viloyatlar</h1>
     <div class="page-subtitle">Jami {{ $regions->total() }} ta viloyat</div>
   </div>
   <a href="{{ route('admin.regions.create') }}" class="btn btn-primary">

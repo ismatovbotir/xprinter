@@ -11,7 +11,7 @@
 @section('content')
 <div class="page-header">
   <div>
-    <div class="page-title">Obuna va to'lovlar</div>
+    <h1 class="page-title">Obuna va to'lovlar</h1>
     <div class="page-subtitle">Obuna narxi: {{ $sum($price) }} so'm / oy. Pul bank orqali tushadi, to'lov shu yerda qayd etiladi.</div>
   </div>
   <button type="button" class="btn btn-ghost" data-open="billing-settings">Narx va rekvizitlar</button>

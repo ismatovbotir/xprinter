@@ -14,7 +14,7 @@
     @if($tgUser->telegram_chat_id)
       <div>
         <div class="font-bold text-ink">✅ {{ __('telegram_link.connected') }}</div>
-        <div class="form-hint">{{ __('telegram_link.connected_text') }}</div>
+        <div class="form-hint">{{ \App\Models\SiteSetting::telegramText('telegram_link.connected_text') }}</div>
       </div>
       <form method="POST" action="{{ route('telegram.link.destroy') }}" @if($tgUser->isOwner()) data-confirm="{{ __('telegram_link.disconnect_owner') }}" @endif>
         @csrf @method('DELETE')
@@ -23,7 +23,7 @@
     @else
       <div class="max-w-xl flex-1 basis-72">
         <div class="mb-1 text-base font-bold text-ink">{{ __('telegram_link.title') }}</div>
-        <div class="mb-4 text-sm text-muted">{{ __($tgUser->isOwner() ? 'telegram_link.text_owner' : 'telegram_link.text_staff') }}</div>
+        <div class="mb-4 text-sm text-muted">{{ \App\Models\SiteSetting::telegramText($tgUser->isOwner() ? 'telegram_link.text_owner' : 'telegram_link.text_staff') }}</div>
         <button type="button" class="btn btn-primary" data-telegram-open>{{ __('telegram_link.connect') }}</button>
       </div>
       @if($tgQr)

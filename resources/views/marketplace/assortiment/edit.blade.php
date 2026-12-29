@@ -6,7 +6,7 @@
 
 <div class="page-header">
     <div>
-        <div class="page-title">{{ $companyProduct->product->translation?->name ?? $companyProduct->product->model_number }}</div>
+        <h1 class="page-title">{{ $companyProduct->product->translation?->name ?? $companyProduct->product->model_number }}</h1>
         <div class="page-subtitle">{{ __('cabinet.edit_price_sub') }}</div>
     </div>
     <a href="{{ route('marketplace.assortiment.index') }}" class="btn btn-secondary">
@@ -49,13 +49,18 @@
             @foreach($variantParams->where('is_tag', false) as $param)
             @php $selectedValueId = old("variant_values.{$param->id}", $currentValues->get($param->id)?->parameter_value_id); @endphp
             <div class="form-group" style="margin:0">
-                <label class="form-label">{{ ($param->translations->firstWhere('lang', app()->getLocale()) ?? $param->translations->first())?->name ?? __('cabinet.parameter', ['id' => $param->id]) }}</label>
-                <select name="variant_values[{{ $param->id }}]" class="form-input @error("variant_values.{$param->id}") is-invalid @enderror" required>
+                <label class="form-label" for="f-variant_values-{{ $param->id }}">{{ ($param->translations->firstWhere('lang', app()->getLocale()) ?? $param->translations->first())?->name ?? __('cabinet.parameter', ['id' => $param->id]) }}</label>
+                <select id="f-variant_values-{{ $param->id }}" name="variant_values[{{ $param->id }}]" class="form-input @error("variant_values.{$param->id}") is-invalid @enderror" required>
                     <option value="">{{ __('cabinet.choose') }}</option>
-                    @foreach($param->values as $value)
+                    @php [$mine, $rest] = $param->values->partition(fn ($v) => $companyProduct->product->parameterValues->contains('id', $v->id)); @endphp
+                    @foreach(array_filter(['cabinet.values_own' => $mine, 'cabinet.values_other' => $rest], fn ($group) => $group->isNotEmpty()) as $title => $group)
+                    @if($mine->isNotEmpty())<optgroup label="{{ __($title) }}">@endif
+                    @foreach($group as $value)
                     <option value="{{ $value->id }}" {{ (string) $selectedValueId === (string) $value->id ? 'selected' : '' }}>
                         {{ ($value->translations->firstWhere('lang', app()->getLocale()) ?? $value->translations->first())?->name ?? "#{$value->id}" }}
                     </option>
+                    @endforeach
+                    @if($mine->isNotEmpty())</optgroup>@endif
                     @endforeach
                 </select>
                 @error("variant_values.{$param->id}")<div class="invalid-feedback">{{ $message }}</div>@enderror
@@ -63,24 +68,24 @@
             @endforeach
 
             <div class="form-group" style="margin:0">
-                <label class="form-label">{{ __('cabinet.currency') }}</label>
-                <select name="currency" class="form-input">
+                <label class="form-label" for="f-currency">{{ __('cabinet.currency') }}</label>
+                <select id="f-currency" name="currency" class="form-input">
                     <option value="uzs" {{ old('currency', $retail?->currency ?? 'uzs') === 'uzs' ? 'selected' : '' }}>{{ __('cabinet.uzs') }}</option>
                     <option value="usd" {{ old('currency', $retail?->currency) === 'usd' ? 'selected' : '' }}>{{ __('cabinet.usd') }}</option>
                 </select>
             </div>
 
             <div class="form-group" style="margin:0">
-                <label class="form-label">{{ __('cabinet.price_retail') }}</label>
-                <input type="number" name="price_retail" class="form-input @error('price_retail') is-invalid @enderror"
+                <label class="form-label" for="f-price_retail">{{ __('cabinet.price_retail') }}</label>
+                <input id="f-price_retail" type="number" name="price_retail" class="form-input @error('price_retail') is-invalid @enderror"
                        value="{{ old('price_retail', $retail?->value) }}" min="1" step="1">
                 @error('price_retail')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         @include('marketplace.assortiment._floor', ['floor' => \App\Services\Pricing::floors($companyProduct->product, $companyProduct->company->vat_status, $companyProduct->company->rate)])
             </div>
 
             <div class="form-group" style="margin:0">
-                <label class="form-label">{{ __('cabinet.price_partner') }}</label>
-                <input type="number" name="price_wholesale" class="form-input @error('price_wholesale') is-invalid @enderror"
+                <label class="form-label" for="f-price_wholesale">{{ __('cabinet.price_partner') }}</label>
+                <input id="f-price_wholesale" type="number" name="price_wholesale" class="form-input @error('price_wholesale') is-invalid @enderror"
                        value="{{ old('price_wholesale', $wholesale?->value) }}" min="1" step="1">
                 @error('price_wholesale')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
@@ -98,8 +103,8 @@
             </div>
 
             <div class="form-group" style="margin:0">
-                <label class="form-label">{{ __('cabinet.quantity') }}</label>
-                <input type="number" name="quantity" class="form-input"
+                <label class="form-label" for="f-quantity">{{ __('cabinet.quantity') }}</label>
+                <input id="f-quantity" type="number" name="quantity" class="form-input"
                        value="{{ old('quantity', $companyProduct->quantity) }}" min="0">
             </div>
         </div>

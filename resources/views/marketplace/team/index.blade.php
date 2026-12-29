@@ -6,7 +6,7 @@
 
 <div class="page-header">
     <div>
-        <div class="page-title">{{ __('cabinet.team') }} <x-help-icon section="marketplace.team" /></div>
+        <h1 class="page-title">{{ __('cabinet.team') }} <x-help-icon section="marketplace.team" /></h1>
         <div class="page-subtitle">{{ __('cabinet.operators_of', ['company' => $company->brand ?? $company->name]) }}</div>
     </div>
     <a href="{{ route('marketplace.team.create') }}" class="btn btn-primary">
@@ -26,13 +26,13 @@
     </div>
     @else
     <div class="table-wrap">
-        <table>
+        <table class="max-md:min-w-0">
             <thead>
                 <tr>
                     <th>{{ __('cabinet.employee') }}</th>
-                    <th>Email</th>
-                    <th>{{ __('cabinet.permissions') }}</th>
-                    <th>{{ __('cabinet.added') }}</th>
+                    <th class="max-md:hidden">Email</th>
+                    <th class="max-md:hidden">{{ __('cabinet.permissions') }}</th>
+                    <th class="max-md:hidden">{{ __('cabinet.added') }}</th>
                     <th class="w-24"></th>
                 </tr>
             </thead>
@@ -42,16 +42,17 @@
                     <td>
                         <div style="display:flex;align-items:center;gap:10px">
                             <div class="user-avatar" style="width:32px;height:32px;font-size:11px;border-radius:8px">
-                                {{ strtoupper(substr($operator->name, 0, 1)) }}
+                                {{ mb_strtoupper(mb_substr($operator->name, 0, 1)) }}
                             </div>
                             <div>
                                 <div class="font-medium text-ink">{{ trim($operator->name.' '.$operator->last_name) }}</div>
                                 @if($operator->phone)<div class="font-mono text-xs text-muted">{{ $operator->phone }}</div>@endif
+                                <div class="break-all text-xs text-muted md:hidden">{{ $operator->email }}</div>
                             </div>
                         </div>
                     </td>
-                    <td style="color:var(--muted);font-size:13px">{{ $operator->email }}</td>
-                    <td>
+                    <td class="text-[13px] text-muted max-md:hidden">{{ $operator->email }}</td>
+                    <td class="max-md:hidden">
                         <div class="flex flex-wrap gap-1.5">
                             @forelse(array_filter($company->grantablePermissions(), fn ($key) => $operator->hasPermission($key)) as $key)
                             <span class="rounded-md bg-blue-soft px-2 py-0.5 text-xs text-blue-deep">{{ __("cabinet.permission.{$key}") }}</span>
@@ -60,7 +61,7 @@
                             @endforelse
                         </div>
                     </td>
-                    <td style="color:var(--muted);font-size:13px">{{ $operator->created_at->format('d.m.Y') }}</td>
+                    <td class="text-[13px] text-muted max-md:hidden">{{ $operator->created_at->format('d.m.Y') }}</td>
                     <td>
                         <div class="flex justify-end gap-2">
                         <a href="{{ route('marketplace.team.edit', $operator) }}" class="action-btn" title="{{ __('staff.edit') }}" aria-label="{{ __('staff.edit') }}">
@@ -87,7 +88,7 @@
 <div class="card" style="margin-top:16px;padding:16px">
     <div style="display:flex;align-items:center;gap:12px">
         <div class="user-avatar" style="width:40px;height:40px;font-size:14px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--cyan))">
-            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+            {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
         </div>
         <div>
             <div style="font-weight:600;color:var(--ink);font-size:14px">{{ auth()->user()->name }}</div>

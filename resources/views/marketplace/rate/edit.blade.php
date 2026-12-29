@@ -13,7 +13,7 @@
 @section('content')
 <div class="page-header">
     <div>
-        <div class="page-title">{{ __('rate.title') }}</div>
+        <h1 class="page-title">{{ __('rate.title') }}</h1>
         <div class="page-subtitle">{{ __('rate.subtitle') }}</div>
     </div>
 </div>

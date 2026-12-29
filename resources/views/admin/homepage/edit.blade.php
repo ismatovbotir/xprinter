@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Bosh sahifa</div>
+    <h1 class="page-title">Bosh sahifa</h1>
     <div class="page-subtitle">Sayt bosh sahifasidagi matnlar, banner ostidagi modellar, qo'llanilish sohalari va statistika</div>
   </div>
   <a href="{{ route('home') }}" target="_blank" class="btn btn-ghost">
@@ -32,32 +32,32 @@
     <div style="padding:24px">
 
       <div class="form-group" style="margin-bottom:16px">
-        <label class="form-label">Yorliq (tag)</label>
-        <input type="text" name="hero_tag" class="form-input"
+        <label class="form-label" for="f-hero_tag">Yorliq (tag)</label>
+        <input id="f-hero_tag" type="text" name="hero_tag" class="form-input"
                value="{{ old('hero_tag', $content->hero_tag) }}" placeholder="Rasmiy distribyutor · O'zbekiston">
       </div>
 
       <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:16px">
         <div class="form-group">
-          <label class="form-label">Sarlavha 1-qator</label>
-          <input type="text" name="hero_line1" class="form-input"
+          <label class="form-label" for="f-hero_line1">Sarlavha 1-qator</label>
+          <input id="f-hero_line1" type="text" name="hero_line1" class="form-input"
                  value="{{ old('hero_line1', $content->hero_line1) }}" placeholder="Xprinter">
         </div>
         <div class="form-group">
-          <label class="form-label">2-qator (ajratilgan)</label>
-          <input type="text" name="hero_line2" class="form-input"
+          <label class="form-label" for="f-hero_line2">2-qator (ajratilgan)</label>
+          <input id="f-hero_line2" type="text" name="hero_line2" class="form-input"
                  value="{{ old('hero_line2', $content->hero_line2) }}" placeholder="termoprinterlar">
         </div>
         <div class="form-group">
-          <label class="form-label">3-qator</label>
-          <input type="text" name="hero_line3" class="form-input"
+          <label class="form-label" for="f-hero_line3">3-qator</label>
+          <input id="f-hero_line3" type="text" name="hero_line3" class="form-input"
                  value="{{ old('hero_line3', $content->hero_line3) }}" placeholder="O'zbekistonda">
         </div>
       </div>
 
       <div class="form-group" style="margin-bottom:16px">
-        <label class="form-label">Subtitle</label>
-        <textarea name="hero_subtitle" rows="3" class="form-input">{{ old('hero_subtitle', $content->hero_subtitle) }}</textarea>
+        <label class="form-label" for="f-hero_subtitle">Subtitle</label>
+        <textarea id="f-hero_subtitle" name="hero_subtitle" rows="3" class="form-input">{{ old('hero_subtitle', $content->hero_subtitle) }}</textarea>
       </div>
 
       <div class="form-group">
@@ -142,20 +142,20 @@
     <div style="padding:24px">
 
       <div class="form-group" style="margin-bottom:16px">
-        <label class="form-label">Yorliq (tag)</label>
-        <input type="text" name="about_tag" class="form-input"
+        <label class="form-label" for="f-about_tag">Yorliq (tag)</label>
+        <input id="f-about_tag" type="text" name="about_tag" class="form-input"
                value="{{ old('about_tag', $content->about_tag) }}" placeholder="// Nega biz">
       </div>
 
       <div class="form-grid" style="margin-bottom:16px">
         <div class="form-group">
-          <label class="form-label">Sarlavha</label>
-          <input type="text" name="about_title" class="form-input"
+          <label class="form-label" for="f-about_title">Sarlavha</label>
+          <input id="f-about_title" type="text" name="about_title" class="form-input"
                  value="{{ old('about_title', $content->about_title) }}" placeholder="Xprinter.uz — distribyutorlar tarmog'i">
         </div>
         <div class="form-group">
-          <label class="form-label">Subtitle</label>
-          <input type="text" name="about_subtitle" class="form-input"
+          <label class="form-label" for="f-about_subtitle">Subtitle</label>
+          <input id="f-about_subtitle" type="text" name="about_subtitle" class="form-input"
                  value="{{ old('about_subtitle', $content->about_subtitle) }}" placeholder="Qisqacha izoh">
         </div>
       </div>

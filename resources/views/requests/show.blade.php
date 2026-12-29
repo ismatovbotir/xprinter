@@ -74,7 +74,7 @@
       <p class="m-0 min-w-60 flex-1 text-sm text-ink-soft">{{ __('track.telegram_text') }}</p>
       <a href="{{ $telegram }}" target="_blank" rel="noopener noreferrer" class="pub-btn pub-btn-ghost">{{ __('track.telegram') }}</a>
     </section>
-    @elseif($item->telegram_chat_id)
+    @elseif($item->telegram_chat_id && \App\Models\SiteSetting::notifies('telegram'))
     <p class="m-0 text-sm text-muted">✓ {{ __('track.telegram_on') }}</p>
     @endif
 

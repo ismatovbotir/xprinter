@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Savolga javob berish</div>
+    <h1 class="page-title">Savolga javob berish</h1>
     <div class="page-subtitle">
       {{ $question->user ? trim($question->user->name . ' ' . $question->user->last_name) . ($question->user->phone ? ' · ' . $question->user->phone : '') : 'Mehmon (sayt)' }}
       · {{ strtoupper($question->channel) }} · {{ $question->created_at->format('d.m.Y H:i') }}
@@ -46,8 +46,8 @@
       </label>
 
       <div class="form-group">
-        <label class="form-label">Bilim uchun savol (ixtiyoriy, umumlashtirilgan holda)</label>
-        <input type="text" name="teach_question" class="form-input" value="{{ old('teach_question') }}"
+        <label class="form-label" for="f-teach_question">Bilim uchun savol (ixtiyoriy, umumlashtirilgan holda)</label>
+        <input id="f-teach_question" type="text" name="teach_question" class="form-input" value="{{ old('teach_question') }}"
                placeholder="{{ Str::limit($question->question, 80) }}">
       </div>
     </div>

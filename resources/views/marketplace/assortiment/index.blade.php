@@ -6,7 +6,7 @@
 
 <div class="page-header">
     <div>
-        <div class="page-title">{{ __('cabinet.assortment') }} <x-help-icon section="marketplace.assortiment" /></div>
+        <h1 class="page-title">{{ __('cabinet.assortment') }} <x-help-icon section="marketplace.assortiment" /></h1>
         <div class="page-subtitle">{{ __('cabinet.assortment_sub', ['company' => $company->brand ?? $company->name]) }}</div>
     </div>
     <a href="{{ route('marketplace.assortiment.create') }}" class="btn btn-primary">
@@ -28,16 +28,16 @@
     </div>
     @else
     <div class="table-wrap">
-        <table>
+        <table class="max-md:min-w-0">
             <thead>
                 <tr>
-                    <th>{{ __('cabinet.product') }}</th>
-                    <th>{{ __('cabinet.category') }}</th>
-                    <th style="text-align:right">{{ __('cabinet.price_retail') }}</th>
-                    <th class="text-right">{{ __('rate.showcase') }}</th>
-                    <th style="text-align:right">{{ __('cabinet.price_partner') }}</th>
-                    <th>{{ __('cabinet.status') }}</th>
-                    <th style="width:80px"></th>
+                    <th class="max-md:px-4">{{ __('cabinet.product') }}</th>
+                    <th class="max-md:hidden">{{ __('cabinet.category') }}</th>
+                    <th class="text-right max-md:hidden">{{ __('cabinet.price_retail') }}</th>
+                    <th class="text-right max-md:hidden">{{ __('rate.showcase') }}</th>
+                    <th class="text-right max-md:hidden">{{ __('cabinet.price_partner') }}</th>
+                    <th class="max-md:hidden">{{ __('cabinet.status') }}</th>
+                    <th class="w-20 max-md:px-4"></th>
                 </tr>
             </thead>
             <tbody>
@@ -50,7 +50,7 @@
                                  ?? $item->product->category->translations->first()?->name;
                 @endphp
                 <tr>
-                    <td>
+                    <td class="max-md:px-4">
                         <div style="font-weight:600;color:var(--ink);font-size:14px">{{ $name }}</div>
                         <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:2px">{{ $item->product->model_number }}</div>
                         @unless($item->product->is_published)
@@ -65,9 +65,16 @@
                             @endforeach
                         </div>
                         @endif
+                        {{-- Phones: the other columns in short --}}
+                        <div class="mt-2 flex flex-col items-start gap-1 md:hidden">
+                            @if($retail)<div class="font-semibold text-ink">{{ \App\Services\Pricing::format($retail->value) }} {{ strtoupper($retail->currency) }}</div>@endif
+                            @if($item->showcase_price)<div class="text-xs text-muted">{{ __('rate.showcase') }}: <span class="font-semibold text-blue">{{ \App\Services\Pricing::format($item->showcase_price) }} {{ __('rate.som') }}</span></div>@endif
+                            @if($wholesale)<div class="text-xs text-muted">{{ __('cabinet.price_partner') }}: {{ \App\Services\Pricing::format($wholesale->value) }} {{ strtoupper($wholesale->currency) }}</div>@endif
+                            @include('marketplace.assortiment._status')
+                        </div>
                     </td>
-                    <td style="color:var(--muted);font-size:13px">{{ $catName }}</td>
-                    <td style="text-align:right">
+                    <td class="text-[13px] text-muted max-md:hidden">{{ $catName }}</td>
+                    <td class="text-right max-md:hidden">
                         @if($retail)
                         <div style="font-weight:600;color:var(--ink);font-size:14px">{{ number_format($retail->value, 0, '.', ' ') }}</div>
                         <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--faint);text-transform:uppercase">{{ $retail->currency }}</div>
@@ -75,7 +82,7 @@
                         <span style="color:var(--faint)">—</span>
                         @endif
                     </td>
-                    <td class="whitespace-nowrap text-right">
+                    <td class="whitespace-nowrap text-right max-md:hidden">
                         @if($item->showcase_price)
                         <div class="text-sm font-semibold text-blue">{{ \App\Services\Pricing::format($item->showcase_price) }}</div>
                         <div class="text-[11px] text-muted">{{ __('rate.som') }}</div>
@@ -83,7 +90,7 @@
                         <span class="text-faint">—</span>
                         @endif
                     </td>
-                    <td style="text-align:right">
+                    <td class="text-right max-md:hidden">
                         @if($wholesale)
                         <div style="font-weight:600;color:var(--ink);font-size:14px">{{ number_format($wholesale->value, 0, '.', ' ') }}</div>
                         <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--faint);text-transform:uppercase">{{ $wholesale->currency }}</div>
@@ -91,30 +98,17 @@
                         <span style="color:var(--faint)">—</span>
                         @endif
                     </td>
-                    <td>
-                        @if($item->is_available)
-                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:linear-gradient(135deg,#E8F5E9,#C8E6C9);border-radius:20px">
-                            <span style="width:5px;height:5px;border-radius:50%;background:#388E3C;display:inline-block"></span>
-                            <span style="font-size:11px;font-weight:600;color:#1B5E20">{{ __('cabinet.available') }}</span>
-                        </span>
-                        @else
-                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:var(--bg-soft);border-radius:20px">
-                            <span style="width:5px;height:5px;border-radius:50%;background:var(--faint);display:inline-block"></span>
-                            <span style="font-size:11px;font-weight:600;color:var(--muted)">{{ __('cabinet.unavailable') }}</span>
-                        </span>
-                        @endif
-                        @if($item->quantity !== null)
-                        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--faint);margin-top:3px">{{ __('cabinet.pieces', ['count' => $item->quantity]) }}</div>
-                        @endif
+                    <td class="max-md:hidden">
+                        @include('marketplace.assortiment._status')
                     </td>
-                    <td>
-                        <div style="display:flex;gap:6px">
-                            <a href="{{ route('marketplace.assortiment.edit', $item) }}" class="action-btn" title="{{ __('cabinet.edit') }}">
+                    <td class="max-md:px-4 max-md:align-top">
+                        <div class="flex justify-end gap-1.5">
+                            <a href="{{ route('marketplace.assortiment.edit', $item) }}" class="action-btn" title="{{ __('cabinet.edit') }}" aria-label="{{ __('cabinet.edit') }}: {{ $name }}">
                                 <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                             </a>
                             <form method="POST" action="{{ route('marketplace.assortiment.destroy', $item) }}" data-confirm="{{ __('cabinet.remove_confirm', ['name' => $name]) }}">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="action-btn danger" title="{{ __('cabinet.delete') }}">
+                                <button type="submit" class="action-btn danger" title="{{ __('cabinet.delete') }}" aria-label="{{ __('cabinet.delete') }}: {{ $name }}">
                                     <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
                                 </button>
                             </form>

@@ -59,8 +59,8 @@
     .dev-rs button { display: block; width: 100%; text-align: left; border: 0; background: none; cursor: pointer; border-radius: 6px; font: inherit; color: inherit; }
     .dev-rs button:hover { background: #EAF2FD; }
     .dev-rs-role { padding: 5px 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
-    .dev-rs-role em { font-style: normal; font-weight: 500; color: #6B7B95; text-transform: none; letter-spacing: 0; margin-left: 4px; }
-    .dev-rs-user { padding: 3px 8px 3px 20px; color: #6B7B95; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dev-rs-role em { font-style: normal; font-weight: 500; color: #5A6A84; text-transform: none; letter-spacing: 0; margin-left: 4px; }
+    .dev-rs-user { padding: 3px 8px 3px 20px; color: #5A6A84; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .dev-rs .is-active { color: #0066FF; background: #EAF2FD; }
 </style>
 @endif

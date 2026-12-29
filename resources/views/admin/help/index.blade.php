@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Yordam maqolalari</div>
+    <h1 class="page-title">Yordam maqolalari</h1>
     <div class="page-subtitle">Marketplace-da qo'llaniladigan yordam va qo'llanma</div>
   </div>
   <a href="{{ route('admin.help.create') }}" class="btn btn-primary">+ Yangi maqola</a>

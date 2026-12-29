@@ -5,7 +5,7 @@
 
 <div class="page-header">
     <div>
-        <div class="page-title">Bannerlar <x-help-icon section="admin.banners" /></div>
+        <h1 class="page-title">Bannerlar <x-help-icon section="admin.banners" /></h1>
         <div class="page-subtitle">Bosh sahifa slayderlari</div>
     </div>
     <a href="{{ route('admin.banners.create') }}" class="btn btn-primary">

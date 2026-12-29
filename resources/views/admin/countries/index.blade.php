@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Davlatlar</div>
+    <h1 class="page-title">Davlatlar</h1>
     <div class="page-subtitle">Jami {{ $countries->total() }} ta davlat</div>
   </div>
   <a href="{{ route('admin.countries.create') }}" class="btn btn-primary">

@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">{{ isset($article) ? 'Maqolani tahrirlash' : 'Yangi maqola' }}</div>
+    <h1 class="page-title">{{ isset($article) ? 'Maqolani tahrirlash' : 'Yangi maqola' }}</h1>
     <div class="page-subtitle">Yordam va qo'llanmalar</div>
   </div>
   <a href="{{ route('admin.help.index') }}" class="btn btn-ghost">← Ro'yxatga qaytish</a>
@@ -39,8 +39,8 @@
 
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
                 <div class="form-group">
-                    <label class="form-label">Bo'lim <span style="color:var(--red)">*</span></label>
-                    <select name="section" class="form-input {{ $errors->has('section') ? 'is-invalid' : '' }}" required>
+                    <label class="form-label" for="f-section">Bo'lim <span style="color:var(--red)">*</span></label>
+                    <select id="f-section" name="section" class="form-input {{ $errors->has('section') ? 'is-invalid' : '' }}" required>
                         <option value="">— Tanlang —</option>
                         <optgroup label="Marketplace">
                             <option value="marketplace.dashboard" @selected(old('section', $article->section ?? '') === 'marketplace.dashboard')>Bosh sahifa (Dashboard)</option>
@@ -59,8 +59,8 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Joylashish <span style="color:var(--red)">*</span></label>
-                    <select name="placement" class="form-input {{ $errors->has('placement') ? 'is-invalid' : '' }}" required>
+                    <label class="form-label" for="f-placement">Joylashish <span style="color:var(--red)">*</span></label>
+                    <select id="f-placement" name="placement" class="form-input {{ $errors->has('placement') ? 'is-invalid' : '' }}" required>
                         <option value="icon" @selected(old('placement', $article->placement ?? 'icon') === 'icon')>Icon (?))</option>
                         <option value="tooltip" @selected(old('placement', $article->placement ?? 'icon') === 'tooltip')>Tooltip</option>
                         <option value="modal" @selected(old('placement', $article->placement ?? 'icon') === 'modal')>Modal</option>
@@ -72,8 +72,8 @@
 
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
                 <div class="form-group">
-                    <label class="form-label">Saralash tartibi</label>
-                    <input type="number" name="sort_order" class="form-input" value="{{ old('sort_order', $article->sort_order ?? 0) }}" min="0">
+                    <label class="form-label" for="f-sort_order">Saralash tartibi</label>
+                    <input id="f-sort_order" type="number" name="sort_order" class="form-input" value="{{ old('sort_order', $article->sort_order ?? 0) }}" min="0">
                 </div>
 
                 <div class="form-group" style="display:flex;align-items:flex-end">
@@ -97,16 +97,16 @@
                     <div style="font-weight:600;color:var(--blue);margin-bottom:12px;font-size:12px;text-transform:uppercase">{{ $langName }}</div>
 
                     <div class="form-group" style="margin-bottom:12px">
-                        <label class="form-label">Sarlavha <span style="color:var(--red)">*</span></label>
-                        <input type="text" name="title_{{ $lang }}" class="form-input {{ $errors->has("title_$lang") ? 'is-invalid' : '' }}"
+                        <label class="form-label" for="f-title_{{ $lang }}">Sarlavha <span style="color:var(--red)">*</span></label>
+                        <input id="f-title_{{ $lang }}" type="text" name="title_{{ $lang }}" class="form-input {{ $errors->has("title_$lang") ? 'is-invalid' : '' }}"
                                value="{{ old("title_$lang", ($article ?? null)?->translations->firstWhere('lang', $lang)?->title ?? '') }}"
                                placeholder="Yordam sarlavhasi" required>
                         @error("title_$lang")<div class="invalid-feedback" style="display:block">{{ $message }}</div>@enderror
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">Mazmun <span style="color:var(--red)">*</span></label>
-                        <textarea name="content_{{ $lang }}" rows="5" class="form-input {{ $errors->has("content_$lang") ? 'is-invalid' : '' }}"
+                        <label class="form-label" for="f-content_{{ $lang }}">Mazmun <span style="color:var(--red)">*</span></label>
+                        <textarea id="f-content_{{ $lang }}" name="content_{{ $lang }}" rows="5" class="form-input {{ $errors->has("content_$lang") ? 'is-invalid' : '' }}"
                                   placeholder="Batafsil yordam matni..."
                                   required>{{ old("content_$lang", ($article ?? null)?->translations->firstWhere('lang', $lang)?->content ?? '') }}</textarea>
                         @error("content_$lang")<div class="invalid-feedback" style="display:block">{{ $message }}</div>@enderror

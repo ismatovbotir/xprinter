@@ -21,7 +21,7 @@
     .ob-title { font-family: 'Manrope', sans-serif; font-size: 17px; letter-spacing: -.02em; margin: 8px 0 6px; }
     .ob-text { font-size: 14px; line-height: 1.55; color: #2C3E5C; margin: 0; }
     .ob-actions { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
-    .ob-actions .ob-skip { margin-right: auto; background: none; border: 0; color: #6B7B95; cursor: pointer; font: inherit; font-size: 13px; padding: 0; }
+    .ob-actions .ob-skip { margin-right: auto; background: none; border: 0; color: #5A6A84; cursor: pointer; font: inherit; font-size: 13px; padding: 0; }
     .ob-btn { border: 1px solid #C9D6E8; background: #fff; color: #0A1B3D; border-radius: 9999px; padding: 7px 16px; font: 600 13px 'Manrope', sans-serif; cursor: pointer; }
     .ob-btn.is-primary { background: #0066FF; border-color: #0066FF; color: #fff; box-shadow: 0 6px 20px rgba(0,102,255,.3); }
     .ob-dot { display: inline-block; width: 8px; height: 8px; border-radius: 9999px; background: #0066FF; margin-left: auto;

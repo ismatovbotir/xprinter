@@ -7,7 +7,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">{{ $t?->title ?? __('cabinet.terms') }}</div>
+    <h1 class="page-title">{{ $t?->title ?? __('cabinet.terms') }}</h1>
     <div class="page-subtitle">{{ __('cabinet.version_no', ['v' => $term->version]) }} · {{ $term->published_at?->format('d.m.Y') }}</div>
   </div>
 </div>

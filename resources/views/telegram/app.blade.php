@@ -8,7 +8,7 @@
 <style>
     :root {
         --ink: #0A1B3D;
-        --muted: #6B7B95;
+        --muted: #5A6A84;
         --line: #E3EBF5;
         --blue: #0066FF;
         --bg-soft: #F4F8FE;

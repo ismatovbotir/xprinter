@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Chatbot</div>
+    <h1 class="page-title">Chatbot</h1>
     <div class="page-subtitle">Bot javob bera olmagan savollar va botga o'rgatilgan bilimlar</div>
   </div>
   <a href="{{ route('admin.chatbot.knowledge.create') }}" class="btn btn-primary">+ Bilim qo'shish</a>

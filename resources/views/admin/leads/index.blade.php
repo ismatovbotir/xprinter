@@ -5,7 +5,7 @@
 @section('content')
 <div class="page-header">
   <div>
-    <div class="page-title">Xaridor so'rovlari</div>
+    <h1 class="page-title">Xaridor so'rovlari</h1>
     <div class="page-subtitle">Dilerlarga yuborilgan barcha so'rovlar va sotuvchisi yo'q modellar bo'yicha sizga kelganlari</div>
   </div>
 </div>

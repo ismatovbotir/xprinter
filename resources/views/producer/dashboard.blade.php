@@ -5,7 +5,7 @@
 
 <div class="page-header">
     <div>
-        <div class="page-title">{{ __('producer.dashboard') }}</div>
+        <h1 class="page-title">{{ __('producer.dashboard') }}</h1>
         <div class="page-subtitle">{{ __('producer.subtitle') }}</div>
     </div>
 </div>

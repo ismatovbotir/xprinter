@@ -77,6 +77,12 @@ class SiteSetting extends Model
         return (bool) static::current()->{"notify_{$channel}"};
     }
 
+    /** Text that mentions Telegram messages, or its "_plain" version while the super admin keeps them switched off. */
+    public static function telegramText(string $key): string
+    {
+        return __(static::notifies('telegram') ? $key : "{$key}_plain");
+    }
+
     /** UZS per month: set on the billing page, otherwise the default from config. */
     public function subscriptionPrice(): int
     {

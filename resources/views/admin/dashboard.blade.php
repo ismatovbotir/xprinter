@@ -5,7 +5,7 @@
 @section('content')
 <div class="page-header">
   <div>
-    <div class="page-title">Dashboard</div>
+    <h1 class="page-title">Dashboard</h1>
     <div class="page-subtitle">Xush kelibsiz, {{ auth()->user()->name }}. {{ now(\App\Services\PageViews::TIMEZONE)->format('d.m.Y') }}</div>
   </div>
   <a href="{{ route('admin.statistics.index') }}" class="btn btn-ghost">Statistika</a>

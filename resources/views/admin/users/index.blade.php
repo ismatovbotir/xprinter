@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Foydalanuvchilar</div>
+    <h1 class="page-title">Foydalanuvchilar</h1>
     <div class="page-subtitle">Jami {{ $users->total() }} ta foydalanuvchi</div>
   </div>
   <a href="{{ route('admin.users.create') }}" class="btn btn-primary">
@@ -49,7 +49,7 @@
           <td>
             <div style="display:flex;align-items:center;gap:10px">
               <div style="width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:flex;align-items:center;justify-content:center;font-family:'Manrope',sans-serif;font-size:11px;font-weight:800;color:#fff;flex-shrink:0">
-                {{ strtoupper(substr($user->name, 0, 1)) }}
+                {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
               </div>
               <div>
                 <div style="font-weight:600;color:var(--ink)">{{ trim($user->name.' '.$user->last_name) }}</div>

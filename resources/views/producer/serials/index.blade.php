@@ -10,7 +10,7 @@
 
 <div class="page-header">
     <div>
-        <div class="page-title">{{ __('producer.serials') }}</div>
+        <h1 class="page-title">{{ __('producer.serials') }}</h1>
         <div class="page-subtitle">{{ __('producer.serials_count', ['count' => number_format($serials->total(), 0, '.', ' ')]) }}</div>
     </div>
     <a href="{{ route('producer.serials.import') }}" class="btn btn-primary">{{ __('producer.import') }}</a>

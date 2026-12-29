@@ -29,8 +29,8 @@
             --line-hi: #C9D6E8;
             --ink: #0A1B3D;
             --ink-soft: #2C3E5C;
-            --muted: #6B7B95;
-            --faint: #A5B0C4;
+            --muted: #5A6A84;
+            --faint: #637189;
             --blue: #0066FF;
             --blue-hi: #1A75FF;
             --blue-deep: #0040B8;
@@ -1384,7 +1384,7 @@
         {{-- User footer --}}
         <div class="sidebar-footer">
             <a href="{{ route('admin.profile') }}" class="user-card">
-                <div class="user-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
+                <div class="user-avatar">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</div>
                 <div>
                     <div class="user-name">{{ auth()->user()->name }}</div>
                     <div class="user-role">Admin</div>

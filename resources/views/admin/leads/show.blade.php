@@ -5,7 +5,7 @@
 @section('content')
 <div class="page-header">
   <div>
-    <div class="page-title">So'rov {{ $lead->number() }}</div>
+    <h1 class="page-title">So'rov {{ $lead->number() }}</h1>
     <div class="page-subtitle">{{ $lead->created_at->timezone('Asia/Tashkent')->format('d.m.Y H:i') }} · Bu modelni hozircha hech kim sotmaydi, xaridorga siz javob berasiz.</div>
   </div>
   <a href="{{ route('admin.leads.index', ['filter' => 'platform']) }}" class="btn btn-ghost">← Ro'yxat</a>

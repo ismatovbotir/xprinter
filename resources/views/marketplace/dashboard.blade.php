@@ -6,7 +6,7 @@
 
 <div class="page-header">
     <div>
-        <div class="page-title">{{ __('cabinet.welcome', ['name' => auth()->user()->name]) }} <x-help-icon section="marketplace.dashboard" /></div>
+        <h1 class="page-title">{{ __('cabinet.welcome', ['name' => auth()->user()->name]) }} <x-help-icon section="marketplace.dashboard" /></h1>
         <div class="page-subtitle">{{ __('cabinet.dashboard_sub', ['company' => $company->brand ?? $company->name]) }}</div>
     </div>
 </div>

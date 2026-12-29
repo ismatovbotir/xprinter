@@ -9,7 +9,7 @@
         'months' => max(1, intdiv((int) config('subscription.trial_days'), 30)),
         'price' => \App\Services\Pricing::format($siteSettings->subscriptionPrice()),
     ];
-    $faq = collect(__('join.faq'))->map(fn ($item) => ['q' => $item['q'], 'a' => strtr($item['a'], [':months' => $plan['months'], ':price' => $plan['price']])]);
+    $faq = collect(__('join.faq'))->map(fn ($item) => ['q' => $item['q'], 'a' => strtr(! \App\Models\SiteSetting::notifies('telegram') && isset($item['a_plain']) ? $item['a_plain'] : $item['a'], [':months' => $plan['months'], ':price' => $plan['price']])]);
     $telegram = $siteSettings->telegram_url ?: 'https://t.me/xprinter_admin_bot';
     $json = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
 @endphp
@@ -70,7 +70,7 @@
                         <div class="dealer-benefit-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{!! $icon !!}</svg></div>
                         <div>
                             <h3 class="dealer-benefit-title">{{ __($title) }}</h3>
-                            <p class="dealer-benefit-text">{{ __($text) }}</p>
+                            <p class="dealer-benefit-text">{{ $text === 'front.benefit_leads_text' ? \App\Models\SiteSetting::telegramText($text) : __($text) }}</p>
                         </div>
                     </div>
                     @endforeach

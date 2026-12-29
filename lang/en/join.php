@@ -50,6 +50,7 @@ return [
         'approve' => [
             'q' => 'When can I add products?',
             'a' => 'After the administrator approves your company. The decision arrives in Telegram.',
+            'a_plain' => 'After the administrator approves your company. You will see the decision in your account.',
         ],
         'end' => [
             'q' => 'What happens when the subscription ends?',

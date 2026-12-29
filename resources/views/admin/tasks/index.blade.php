@@ -15,7 +15,7 @@
 @section('content')
 <div class="page-header">
   <div>
-    <div class="page-title">Vazifalar monitori</div>
+    <h1 class="page-title">Vazifalar monitori</h1>
     <div class="page-subtitle">Saytning fon ishlari: rejadagi vazifalar, xabarlar navbati va Telegram bot. Vaqt — Toshkent bo'yicha.</div>
   </div>
   <a href="{{ route('admin.tasks.index') }}" class="btn btn-ghost">Yangilash</a>

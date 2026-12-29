@@ -7,7 +7,7 @@
 
 <div class="page-header">
     <div>
-        <div class="page-title">{{ $editing ? 'Bannerni tahrirlash' : "Banner qo'shish" }}</div>
+        <h1 class="page-title">{{ $editing ? 'Bannerni tahrirlash' : "Banner qo'shish" }}</h1>
         <div class="page-subtitle">Bosh sahifa slider banneri</div>
     </div>
     <a href="{{ route('admin.banners.index') }}" class="btn btn-ghost">← Ro'yxatga qaytish</a>
@@ -27,15 +27,15 @@
         <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
 
             <div class="form-group">
-                <label class="form-label">Sarlavha <span style="color:var(--red)">*</span></label>
-                <input type="text" name="title" class="form-input {{ $errors->has('title') ? 'is-invalid' : '' }}"
+                <label class="form-label" for="f-title">Sarlavha <span style="color:var(--red)">*</span></label>
+                <input id="f-title" type="text" name="title" class="form-input {{ $errors->has('title') ? 'is-invalid' : '' }}"
                        value="{{ old('title', $banner->title ?? '') }}" placeholder="Xprinter — rasmiy distribyutor">
                 @error('title')<div class="invalid-feedback" style="display:block">{{ $message }}</div>@enderror
             </div>
 
             <div class="form-group">
-                <label class="form-label">Qo'shimcha matn</label>
-                <input type="text" name="subtitle" class="form-input {{ $errors->has('subtitle') ? 'is-invalid' : '' }}"
+                <label class="form-label" for="f-subtitle">Qo'shimcha matn</label>
+                <input id="f-subtitle" type="text" name="subtitle" class="form-input {{ $errors->has('subtitle') ? 'is-invalid' : '' }}"
                        value="{{ old('subtitle', $banner->subtitle ?? '') }}" placeholder="Termoprinterlari, kafolat, servis">
                 @error('subtitle')<div class="invalid-feedback" style="display:block">{{ $message }}</div>@enderror
             </div>
@@ -48,14 +48,14 @@
         <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
 
             <div class="form-group">
-                <label class="form-label">Tugma matni</label>
-                <input type="text" name="button_text" class="form-input"
+                <label class="form-label" for="f-button_text">Tugma matni</label>
+                <input id="f-button_text" type="text" name="button_text" class="form-input"
                        value="{{ old('button_text', $banner->button_text ?? '') }}" placeholder="Katalogga o'tish">
             </div>
 
             <div class="form-group">
-                <label class="form-label">Tugma havolasi</label>
-                <input type="text" name="button_link" class="form-input"
+                <label class="form-label" for="f-button_link">Tugma havolasi</label>
+                <input id="f-button_link" type="text" name="button_link" class="form-input"
                        value="{{ old('button_link', $banner->button_link ?? '') }}" placeholder="/catalog">
                 <div style="font-size:11px;color:var(--muted);margin-top:4px">Ichki havola: /catalog, yoki to'liq URL</div>
             </div>
@@ -77,8 +77,8 @@
             @endif
 
             <div class="form-group">
-                <label class="form-label">{{ $editing && $banner->image_url ? 'Yangi rasm (ixtiyoriy)' : 'Rasm' }}</label>
-                <input type="file" name="image" accept="image/*"
+                <label class="form-label" for="f-image">{{ $editing && $banner->image_url ? 'Yangi rasm (ixtiyoriy)' : 'Rasm' }}</label>
+                <input id="f-image" type="file" name="image" accept="image/*"
                        class="form-input {{ $errors->has('image') ? 'is-invalid' : '' }}"
                        style="padding:8px"
                        onchange="previewImage(this)">
@@ -97,8 +97,8 @@
         <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
 
             <div class="form-group">
-                <label class="form-label">Tartib raqami</label>
-                <input type="number" name="sort_order" class="form-input" style="max-width:120px"
+                <label class="form-label" for="f-sort_order">Tartib raqami</label>
+                <input id="f-sort_order" type="number" name="sort_order" class="form-input" style="max-width:120px"
                        value="{{ old('sort_order', $banner->sort_order ?? 0) }}" min="0">
                 <div style="font-size:11px;color:var(--muted);margin-top:4px">Kichik raqam — birinchi ko'rinadi</div>
             </div>

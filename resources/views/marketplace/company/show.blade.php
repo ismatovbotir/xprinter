@@ -6,7 +6,7 @@
 
 <div class="page-header">
     <div>
-        <div class="page-title">{{ __('cabinet.company_profile') }} <x-help-icon section="marketplace.company" /></div>
+        <h1 class="page-title">{{ __('cabinet.company_profile') }} <x-help-icon section="marketplace.company" /></h1>
         <div class="page-subtitle">{{ $company->brand ?? $company->name }}</div>
     </div>
 </div>

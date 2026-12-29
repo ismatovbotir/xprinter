@@ -5,7 +5,7 @@
 @section('content')
 <div class="page-header">
   <div>
-    <div class="page-title">Hamkorlik shartlari</div>
+    <h1 class="page-title">Hamkorlik shartlari</h1>
     <div class="page-subtitle">Versiyalar. E'lon qilingan versiya o'zgarmaydi — o'zgartirish uchun yangi versiya yarating. E'londan keyin har bir kompaniya egasi yangi shartlarni qabul qilmaguncha kabinetga kira olmaydi.</div>
   </div>
   <a href="{{ route('admin.terms.create') }}" class="btn btn-primary">+ Yangi versiya</a>

@@ -6,7 +6,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Bilimlar bazasi</div>
+    <h1 class="page-title">Bilimlar bazasi</h1>
     <div class="page-subtitle">Muammolarni hal qilish, sozlamalar, drayverlar va utilitalar haqida maqolalar — /support va chatbot uchun</div>
   </div>
   <a href="{{ route('admin.kb.create') }}" class="btn btn-primary">

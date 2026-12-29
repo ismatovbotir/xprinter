@@ -6,7 +6,7 @@
 
 <div class="page-header">
     <div>
-        <div class="page-title">{{ __('cabinet.register_company') }}</div>
+        <h1 class="page-title">{{ __('cabinet.register_company') }}</h1>
         <div class="page-subtitle">{{ __('cabinet.onboarding_sub') }}</div>
     </div>
 </div>
@@ -157,7 +157,7 @@
             {{-- Country (hidden if only one) --}}
             @if($countryCount > 1)
             <div class="form-group">
-                <label class="form-label">{{ __('cabinet.country') }} <span style="color:var(--red)">*</span></label>
+                <label class="form-label" for="sel-country">{{ __('cabinet.country') }} <span style="color:var(--red)">*</span></label>
                 <select id="sel-country" class="form-input" onchange="filterRegions(this.value)">
                     <option value="">{{ __('cabinet.choose') }}</option>
                     @foreach($countries as $country)
@@ -172,14 +172,14 @@
             @endif
 
             <div class="form-group">
-                <label class="form-label">{{ __('cabinet.region') }} <span style="color:var(--red)">*</span></label>
+                <label class="form-label" for="sel-region">{{ __('cabinet.region') }} <span style="color:var(--red)">*</span></label>
                 <select id="sel-region" class="form-input" onchange="filterCities(this.value)" disabled>
                     <option value="">{{ __('cabinet.country_first') }}</option>
                 </select>
             </div>
 
             <div class="form-group">
-                <label class="form-label">{{ __('cabinet.city') }} <span style="color:var(--red)">*</span></label>
+                <label class="form-label" for="sel-city">{{ __('cabinet.city') }} <span style="color:var(--red)">*</span></label>
                 <select id="sel-city" name="city_id" class="form-input {{ $errors->has('city_id') ? 'is-invalid' : '' }}" disabled>
                     <option value="">{{ __('cabinet.region_first') }}</option>
                 </select>

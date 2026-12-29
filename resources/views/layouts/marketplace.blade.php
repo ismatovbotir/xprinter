@@ -224,7 +224,7 @@
 
     <div class="sidebar-footer">
         <a href="{{ route('profile.edit') }}" class="user-card" style="text-decoration:none">
-            <div class="user-avatar">{{ strtoupper(substr($authUser?->name ?? 'U', 0, 1)) }}</div>
+            <div class="user-avatar">{{ mb_strtoupper(mb_substr($authUser?->name ?? 'U', 0, 1)) }}</div>
             <div style="flex:1;min-width:0">
                 <div class="user-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
                     {{ $authUser?->name }}

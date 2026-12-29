@@ -5,7 +5,7 @@
 @section('content')
 <div class="page-header">
     <div>
-        <div class="page-title">{{ __('producer.import') }}</div>
+        <h1 class="page-title">{{ __('producer.import') }}</h1>
         <div class="page-subtitle">{{ __('producer.import_sub') }}</div>
     </div>
     <a href="{{ route('producer.serials.index') }}" class="btn btn-secondary">{{ __('producer.back') }}</a>

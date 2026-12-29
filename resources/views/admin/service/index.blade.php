@@ -5,7 +5,7 @@
 @section('content')
 <div class="page-header">
   <div>
-    <div class="page-title">Servis so'rovlari</div>
+    <h1 class="page-title">Servis so'rovlari</h1>
     <div class="page-subtitle">Ta'mir, sozlash va profilaktika so'rovlari. Qabul qilinmaganlarini servis markazlariga yo'naltiring.</div>
   </div>
 </div>

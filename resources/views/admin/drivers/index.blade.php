@@ -4,7 +4,7 @@
 @section('content')
 <div class="page-header">
     <div>
-        <div class="page-title">Fayllar <x-help-icon section="admin.files" /></div>
+        <h1 class="page-title">Fayllar <x-help-icon section="admin.files" /></h1>
         <div class="page-subtitle">Drayver va utilitalar: printer turi va operatsion tizim bo'yicha. Yangi versiya chiqsa, faqat faylni almashtiring: nomi va havolasi o'zgarmaydi.</div>
     </div>
     <a href="{{ route('admin.drivers.create') }}" class="btn btn-primary">

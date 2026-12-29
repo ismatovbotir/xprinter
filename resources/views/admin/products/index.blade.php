@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Mahsulotlar <x-help-icon section="admin.products" /></div>
+    <h1 class="page-title">Mahsulotlar <x-help-icon section="admin.products" /></h1>
     <div class="page-subtitle">Jami {{ $products->total() }} ta mahsulot. <a href="{{ route('admin.products.index', ['status' => 'draft']) }}" class="font-semibold text-blue">Qoralamalar: <span data-draft-count>{{ $draftCount }}</span> ta</a> <span class="text-red" role="alert" data-publish-error hidden>Saqlanmadi. Sahifani yangilab, qayta urinib ko'ring.</span></div>
   </div>
   <a href="{{ route('admin.products.create') }}" class="btn btn-primary">

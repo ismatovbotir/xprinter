@@ -5,7 +5,7 @@
 @section('content')
 <div class="page-header">
   <div>
-    <div class="page-title">{{ __('cabinet.service_no') }} <span style="font-family:'JetBrains Mono',monospace">{{ $item->code }}</span></div>
+    <h1 class="page-title">{{ __('cabinet.service_no') }} <span style="font-family:'JetBrains Mono',monospace">{{ $item->code }}</span></h1>
     <div class="page-subtitle">{{ $item->created_at->timezone('Asia/Tashkent')->format('d.m.Y H:i') }} · {{ ($item->region?->translations->firstWhere('lang', app()->getLocale()) ?? $item->region?->translations->first())?->name }}</div>
   </div>
   <a href="{{ route('marketplace.service.index') }}" class="btn btn-ghost">{{ __('cabinet.list_back') }}</a>
@@ -80,8 +80,8 @@
       <div class="card-header"><div class="card-title">{{ __('cabinet.work_status') }}</div></div>
       <div style="padding:20px 24px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
         <div class="form-group">
-          <label class="form-label">{{ __('cabinet.status') }}</label>
-          <select name="status" class="form-input">
+          <label class="form-label" for="f-status">{{ __('cabinet.status') }}</label>
+          <select id="f-status" name="status" class="form-input">
             @foreach(\App\Models\ServiceRequest::STATUSES as $key => $label)
               @continue($key === 'new')
               <option value="{{ $key }}" @selected($item->status === $key)>{{ __("cabinet.service_status.{$key}") }}</option>
@@ -89,8 +89,8 @@
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label">{{ __('cabinet.warranty') }}</label>
-          <select name="warranty" class="form-input">
+          <label class="form-label" for="f-warranty">{{ __('cabinet.warranty') }}</label>
+          <select id="f-warranty" name="warranty" class="form-input">
             @foreach(\App\Models\ServiceRequest::WARRANTY as $key => $label)
               <option value="{{ $key }}" @selected($item->warranty === $key)>{{ __("cabinet.warranty_type.{$key}") }}</option>
             @endforeach
@@ -98,8 +98,8 @@
           <div class="form-hint">{{ __('cabinet.warranty_hint') }}</div>
         </div>
         <div class="form-group">
-          <label class="form-label">{{ __('cabinet.technician') }}</label>
-          <select name="assigned_user_id" class="form-input">
+          <label class="form-label" for="f-assigned_user_id">{{ __('cabinet.technician') }}</label>
+          <select id="f-assigned_user_id" name="assigned_user_id" class="form-input">
             <option value="">—</option>
             @foreach($team as $member)
               <option value="{{ $member->id }}" @selected($item->assigned_user_id === $member->id)>{{ trim($member->name . ' ' . $member->last_name) }}</option>
@@ -111,11 +111,11 @@
           <label class="form-label" for="service-reply">{{ __('track.reply') }}</label>
           <textarea id="service-reply" name="reply" rows="3" class="form-input" maxlength="1000" placeholder="{{ __('track.reply_service_ph') }}">{{ old('reply', $item->reply) }}</textarea>
           @error('reply')<div class="text-[13px] text-red">{{ $message }}</div>@enderror
-          <div class="form-hint">{{ __($item->telegram_chat_id ? 'track.reply_telegram' : ($item->token ? 'track.reply_page' : 'track.reply_none')) }}</div>
+          <div class="form-hint">{{ __($item->telegram_chat_id && \App\Models\SiteSetting::notifies('telegram') ? 'track.reply_telegram' : ($item->token ? 'track.reply_page' : 'track.reply_none')) }}</div>
       </div>
       <div style="padding:0 24px 16px" class="form-group">
-        <label class="form-label">{{ __('cabinet.internal_note') }}</label>
-        <textarea name="center_note" rows="3" class="form-input" maxlength="2000">{{ old('center_note', $item->center_note) }}</textarea>
+        <label class="form-label" for="f-center_note">{{ __('cabinet.internal_note') }}</label>
+        <textarea id="f-center_note" name="center_note" rows="3" class="form-input" maxlength="2000">{{ old('center_note', $item->center_note) }}</textarea>
       </div>
       <div style="padding:0 24px 20px"><button class="btn btn-primary" type="submit">{{ __('cabinet.save') }}</button></div>
     </form>

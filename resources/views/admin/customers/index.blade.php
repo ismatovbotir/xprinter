@@ -5,7 +5,7 @@
 @section('content')
 <div class="page-header">
   <div>
-    <div class="page-title">Mijozlar</div>
+    <h1 class="page-title">Mijozlar</h1>
     <div class="page-subtitle">Sayt chati va Telegram bot orqali kontakt qoldirgan xaridorlar</div>
   </div>
   <a href="{{ route('admin.customers.export', request()->query()) }}" class="btn btn-ghost">CSV yuklab olish</a>

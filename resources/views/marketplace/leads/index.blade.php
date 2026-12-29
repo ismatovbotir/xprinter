@@ -9,7 +9,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">{{ __('cabinet.leads') }}</div>
+    <h1 class="page-title">{{ __('cabinet.leads') }}</h1>
     <div class="page-subtitle">{{ __('cabinet.leads_sub') }}</div>
   </div>
 </div>
@@ -19,18 +19,21 @@
   <div class="card-header"><div class="card-title">📍 {{ __('cabinet.open_region', ['count' => $open->count()]) }}</div></div>
   <div style="padding:4px 20px 8px;font-size:13px;color:var(--muted)">{{ __('cabinet.open_leads_text') }}</div>
   <div class="table-wrap">
-    <table>
-      <thead><tr><th>{{ __('cabinet.when') }}</th><th>{{ __('cabinet.model') }}</th><th>{{ __('cabinet.region') }}</th><th>{{ __('cabinet.message') }}</th><th></th></tr></thead>
+    <table class="max-md:min-w-0">
+      <thead><tr><th class="max-md:hidden">{{ __('cabinet.when') }}</th><th class="max-md:px-4">{{ __('cabinet.model') }}</th><th class="max-md:hidden">{{ __('cabinet.region') }}</th><th class="max-md:hidden">{{ __('cabinet.message') }}</th><th></th></tr></thead>
       <tbody>
       @foreach($open as $lead)
         <tr>
-          <td class="form-hint">{{ $lead->created_at->locale(app()->getLocale() === 'uz' ? 'uz_Latn' : app()->getLocale())->diffForHumans() }}</td>
-          <td style="font-family:'JetBrains Mono',monospace;font-weight:600">{{ $lead->product?->model_number ?? '—' }}</td>
-          <td>{{ ($lead->region?->translations->firstWhere('lang', app()->getLocale()) ?? $lead->region?->translations->first())?->name }}</td>
-          <td style="max-width:320px">{{ \Illuminate\Support\Str::limit($lead->message, 90) ?: '—' }}</td>
-          <td style="text-align:right">
+          <td class="form-hint max-md:hidden">{{ $lead->created_at->locale(app()->getLocale() === 'uz' ? 'uz_Latn' : app()->getLocale())->diffForHumans() }}</td>
+          @php($regionName = ($lead->region?->translations->firstWhere('lang', app()->getLocale()) ?? $lead->region?->translations->first())?->name)
+          <td class="max-md:px-4"><span class="font-mono font-semibold">{{ $lead->product?->model_number ?? '—' }}</span>
+            <div class="form-hint md:hidden">{{ $regionName }}, {{ $lead->created_at->timezone('Asia/Tashkent')->format('d.m.Y') }}</div>
+            @if($lead->message)<div class="mt-1 text-[13px] md:hidden">{{ \Illuminate\Support\Str::limit($lead->message, 90) }}</div>@endif</td>
+          <td class="max-md:hidden">{{ ($lead->region?->translations->firstWhere('lang', app()->getLocale()) ?? $lead->region?->translations->first())?->name }}</td>
+          <td class="max-w-80 max-md:hidden">{{ \Illuminate\Support\Str::limit($lead->message, 90) ?: '—' }}</td>
+          <td class="text-right max-md:px-4">
             <form method="POST" action="{{ route('marketplace.leads.accept', $lead) }}">@csrf
-              <button class="btn btn-primary" type="submit">{{ __('cabinet.accept') }}</button>
+              <button class="btn btn-primary whitespace-nowrap" type="submit">{{ __('cabinet.accept') }}</button>
             </form>
           </td>
         </tr>
@@ -51,20 +54,21 @@
 
 <div class="card">
   <div class="table-wrap">
-    <table>
-      <thead><tr><th>{{ __('cabinet.when') }}</th><th>{{ __('cabinet.customer') }}</th><th>{{ __('cabinet.model') }}</th><th>{{ __('cabinet.source') }}</th><th>{{ __('cabinet.status') }}</th><th>{{ __('cabinet.responsible') }}</th></tr></thead>
+    <table class="max-md:min-w-0">
+      <thead><tr><th class="max-md:hidden">{{ __('cabinet.when') }}</th><th class="max-md:px-4">{{ __('cabinet.customer') }}</th><th class="max-md:hidden">{{ __('cabinet.model') }}</th><th class="max-md:hidden">{{ __('cabinet.source') }}</th><th class="max-md:px-4">{{ __('cabinet.status') }}</th><th class="max-md:hidden">{{ __('cabinet.responsible') }}</th></tr></thead>
       <tbody>
       @forelse($leads as $lead)
         <tr style="cursor:pointer" onclick="location.href='{{ route('marketplace.leads.show', $lead) }}'">
-          <td class="form-hint">{{ $lead->created_at->timezone('Asia/Tashkent')->format('d.m.Y H:i') }}</td>
-          <td>
+          <td class="form-hint max-md:hidden">{{ $lead->created_at->timezone('Asia/Tashkent')->format('d.m.Y H:i') }}</td>
+          <td class="max-md:px-4">
             <a href="{{ route('marketplace.leads.show', $lead) }}" style="font-weight:600">{{ $lead->name }}</a>
             <div class="form-hint" style="font-family:'JetBrains Mono',monospace">{{ $lead->phone }}</div>
+            <div class="form-hint md:hidden">{{ $lead->product?->model_number ? $lead->product->model_number.', ' : '' }}{{ $lead->created_at->timezone('Asia/Tashkent')->format('d.m.Y H:i') }}</div>
           </td>
-          <td style="font-family:'JetBrains Mono',monospace">{{ $lead->product?->model_number ?? '—' }}</td>
-          <td class="form-hint">{{ Lang::has("cabinet.lead_source.{$lead->source}") ? __("cabinet.lead_source.{$lead->source}") : $lead->source }}{{ $lead->type === 'region' ? ' · '.__('cabinet.by_region') : '' }}</td>
-          <td><span class="badge {{ $badge[$lead->status] ?? '' }}">{{ __("cabinet.lead_status.{$lead->status}") }}</span></td>
-          <td class="form-hint">{{ $lead->assignedUser?->name ?? '—' }}</td>
+          <td class="font-mono max-md:hidden">{{ $lead->product?->model_number ?? '—' }}</td>
+          <td class="form-hint max-md:hidden">{{ Lang::has("cabinet.lead_source.{$lead->source}") ? __("cabinet.lead_source.{$lead->source}") : $lead->source }}{{ $lead->type === 'region' ? ' · '.__('cabinet.by_region') : '' }}</td>
+          <td class="max-md:px-4"><span class="badge {{ $badge[$lead->status] ?? '' }}">{{ __("cabinet.lead_status.{$lead->status}") }}</span></td>
+          <td class="form-hint max-md:hidden">{{ $lead->assignedUser?->name ?? '—' }}</td>
         </tr>
       @empty
         <tr><td colspan="6" style="padding:48px 16px;color:var(--muted)">

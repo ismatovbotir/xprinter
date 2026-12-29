@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Kutilayotganlar</div>
+    <h1 class="page-title">Kutilayotganlar</h1>
     <div class="page-subtitle">{{ $companies->count() }} ta kompaniya tasdiqni kutmoqda</div>
   </div>
   <a href="{{ route('admin.companies.index') }}" class="btn btn-ghost">
@@ -31,7 +31,7 @@
 
         {{-- Logo + name --}}
         <div class="company-logo" style="width:48px;height:48px;font-size:14px;border-radius:12px;flex-shrink:0">
-          {{ strtoupper(substr($company->brand ?? $company->name, 0, 2)) }}
+          {{ mb_strtoupper(mb_substr($company->brand ?? $company->name, 0, 2)) }}
         </div>
 
         <div style="flex:1;min-width:200px">

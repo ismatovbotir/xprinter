@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Tarjimalar</div>
+    <h1 class="page-title">Tarjimalar</h1>
     <div class="page-subtitle">Interfeys matnlarini UZ / RU / EN tillariga tarjima qilish</div>
   </div>
 </div>
@@ -20,24 +20,24 @@
       @csrf
       <div style="display:grid;grid-template-columns:140px 200px 1fr 1fr 1fr auto;gap:12px;align-items:end">
         <div class="form-group">
-          <label class="form-label">Guruh</label>
-          <input type="text" name="group" class="form-input" placeholder="menu" value="{{ old('group') }}" required>
+          <label class="form-label" for="f-group">Guruh</label>
+          <input id="f-group" type="text" name="group" class="form-input" placeholder="menu" value="{{ old('group') }}" required>
         </div>
         <div class="form-group">
-          <label class="form-label">Kalit</label>
-          <input type="text" name="key" class="form-input" placeholder="dashboard" value="{{ old('key') }}" required>
+          <label class="form-label" for="f-key">Kalit</label>
+          <input id="f-key" type="text" name="key" class="form-input" placeholder="dashboard" value="{{ old('key') }}" required>
         </div>
         <div class="form-group">
-          <label class="form-label">O'zbekcha <span style="color:#D32F2F">*</span></label>
-          <input type="text" name="value_uz" class="form-input" placeholder="Bosh sahifa" value="{{ old('value_uz') }}" required>
+          <label class="form-label" for="f-value_uz">O'zbekcha <span style="color:#D32F2F">*</span></label>
+          <input id="f-value_uz" type="text" name="value_uz" class="form-input" placeholder="Bosh sahifa" value="{{ old('value_uz') }}" required>
         </div>
         <div class="form-group">
-          <label class="form-label">Ruscha <span style="color:#D32F2F">*</span></label>
-          <input type="text" name="value_ru" class="form-input" placeholder="Дашборд" value="{{ old('value_ru') }}" required>
+          <label class="form-label" for="f-value_ru">Ruscha <span style="color:#D32F2F">*</span></label>
+          <input id="f-value_ru" type="text" name="value_ru" class="form-input" placeholder="Дашборд" value="{{ old('value_ru') }}" required>
         </div>
         <div class="form-group">
-          <label class="form-label">English <span style="color:#D32F2F">*</span></label>
-          <input type="text" name="value_en" class="form-input" placeholder="Dashboard" value="{{ old('value_en') }}" required>
+          <label class="form-label" for="f-value_en">English <span style="color:#D32F2F">*</span></label>
+          <input id="f-value_en" type="text" name="value_en" class="form-input" placeholder="Dashboard" value="{{ old('value_en') }}" required>
         </div>
         <button type="submit" class="btn btn-primary" style="height:42px">
           <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>

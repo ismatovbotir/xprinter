@@ -5,10 +5,10 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">
+    <h1 class="page-title">
       {{ trim($user->name . ' ' . ($user->last_name ?? '')) }}
       <a href="{{ route('admin.messages.index') }}" style="font-size:12px;font-weight:500;color:var(--muted);margin-left:10px;text-decoration:none">← Barcha xabarlar</a>
-    </div>
+    </h1>
     <div class="page-subtitle">{{ $user->phone ?? '—' }}</div>
   </div>
 </div>

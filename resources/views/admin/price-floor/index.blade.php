@@ -7,7 +7,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Minimal narx buzilishlari</div>
+    <h1 class="page-title">Minimal narx buzilishlari</h1>
     <div class="page-subtitle">Xaridorga ko'rinadigan chakana narxi model uchun belgilangan minimal narxdan past bo'lgan dilerlar</div>
   </div>
 </div>

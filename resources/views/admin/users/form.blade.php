@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">{{ isset($user) ? 'Foydalanuvchini tahrirlash' : 'Yangi foydalanuvchi' }}</div>
+    <h1 class="page-title">{{ isset($user) ? 'Foydalanuvchini tahrirlash' : 'Yangi foydalanuvchi' }}</h1>
     <div class="page-subtitle">{{ isset($user) ? $user->email : 'Yangi hisob yaratish' }}</div>
   </div>
   <a href="{{ route('admin.users.index') }}" class="btn btn-ghost">
@@ -22,14 +22,14 @@
 
       <div class="form-grid" style="margin-bottom:16px">
         <div class="form-group">
-          <label class="form-label">Ism <span style="color:#D32F2F">*</span></label>
-          <input type="text" name="name" class="form-input {{ $errors->has('name') ? 'error' : '' }}"
+          <label class="form-label" for="f-name">Ism <span style="color:#D32F2F">*</span></label>
+          <input id="f-name" type="text" name="name" class="form-input {{ $errors->has('name') ? 'error' : '' }}"
                  value="{{ old('name', $user->name ?? '') }}" placeholder="To'liq ism">
           @error('name') <div class="form-error">{{ $message }}</div> @enderror
         </div>
         <div class="form-group">
-          <label class="form-label">Email <span style="color:#D32F2F">*</span></label>
-          <input type="email" name="email" class="form-input {{ $errors->has('email') ? 'error' : '' }}"
+          <label class="form-label" for="f-email">Email <span style="color:#D32F2F">*</span></label>
+          <input id="f-email" type="email" name="email" class="form-input {{ $errors->has('email') ? 'error' : '' }}"
                  value="{{ old('email', $user->email ?? '') }}" placeholder="user@example.com">
           @error('email') <div class="form-error">{{ $message }}</div> @enderror
         </div>
@@ -51,8 +51,8 @@
 
       <div class="form-grid" style="margin-bottom:16px">
         <div class="form-group">
-          <label class="form-label">Rol <span style="color:#D32F2F">*</span></label>
-          <select name="role" class="form-input {{ $errors->has('role') ? 'error' : '' }}">
+          <label class="form-label" for="f-role">Rol <span style="color:#D32F2F">*</span></label>
+          <select id="f-role" name="role" class="form-input {{ $errors->has('role') ? 'error' : '' }}">
             @foreach(['admin','producer','owner','user','client'] as $r)
             <option value="{{ $r }}" {{ old('role', $user->role ?? 'user') === $r ? 'selected' : '' }}>
               {{ ['admin' => 'Admin', 'producer' => 'Zavod vakili', 'owner' => 'Kompaniya egasi', 'user' => 'Operator', 'client' => 'Xaridor'][$r] }}
@@ -62,8 +62,8 @@
           @error('role') <div class="form-error">{{ $message }}</div> @enderror
         </div>
         <div class="form-group">
-          <label class="form-label">Til <span style="color:#D32F2F">*</span></label>
-          <select name="lang" class="form-input">
+          <label class="form-label" for="f-lang">Til <span style="color:#D32F2F">*</span></label>
+          <select id="f-lang" name="lang" class="form-input">
             <option value="uz" {{ old('lang', $user->lang ?? 'uz') === 'uz' ? 'selected' : '' }}>O'zbek</option>
             <option value="ru" {{ old('lang', $user->lang ?? 'uz') === 'ru' ? 'selected' : '' }}>Русский</option>
             <option value="en" {{ old('lang', $user->lang ?? 'uz') === 'en' ? 'selected' : '' }}>English</option>
@@ -72,8 +72,8 @@
       </div>
 
       <div class="form-group" style="margin-bottom:16px">
-        <label class="form-label">Kompaniya</label>
-        <select name="company_id" class="form-input">
+        <label class="form-label" for="f-company_id">Kompaniya</label>
+        <select id="f-company_id" name="company_id" class="form-input">
           <option value="">— Bog'lanmagan —</option>
           @foreach($companies as $company)
           <option value="{{ $company->id }}"
@@ -87,11 +87,11 @@
       </div>
 
       <div class="form-group" style="margin-bottom:24px">
-        <label class="form-label">
+        <label class="form-label" for="f-password">
           Parol {{ isset($user) ? '(bo\'sh qoldirsa o\'zgarmaydi)' : '' }}
           @unless(isset($user)) <span style="color:#D32F2F">*</span> @endunless
         </label>
-        <input type="password" name="password" class="form-input {{ $errors->has('password') ? 'error' : '' }}"
+        <input id="f-password" type="password" name="password" class="form-input {{ $errors->has('password') ? 'error' : '' }}"
                placeholder="{{ isset($user) ? 'Yangi parol (ixtiyoriy)' : 'Kamida 8 ta belgi' }}"
                autocomplete="new-password">
         @error('password') <div class="form-error">{{ $message }}</div> @enderror

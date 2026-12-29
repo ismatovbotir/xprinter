@@ -6,7 +6,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Audit log</div>
+    <h1 class="page-title">Audit log</h1>
     <div class="page-subtitle">Kim, qachon va nimani o'zgartirgani — kompaniyalar, narxlar, seriya raqamlari, foydalanuvchilar</div>
   </div>
 </div>

@@ -5,8 +5,8 @@
 @section('content')
 <div class="page-header">
     <div>
-        <div class="page-title">{{ __('telegram_link.connect') }}</div>
-        <div class="page-subtitle">{{ __($user->company ? 'telegram_link.required' : 'telegram_link.required_new') }}</div>
+        <h1 class="page-title">{{ __('telegram_link.connect') }}</h1>
+        <div class="page-subtitle">{{ $user->company ? \App\Models\SiteSetting::telegramText('telegram_link.required') : __('telegram_link.required_new') }}</div>
     </div>
 </div>
 

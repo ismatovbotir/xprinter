@@ -36,7 +36,13 @@
         <div>
             <div style="font-family:'Manrope',sans-serif;font-size:16px;font-weight:700;color:#92400E;margin-bottom:4px">{{ __('cabinet.reviewing') }}</div>
             <div style="font-size:13px;color:#92400E;opacity:0.8">
-                {{ __(auth()->user()->telegram_chat_id ? 'cabinet.review_time_tg' : 'cabinet.review_time') }}
+                @php($byTelegram = auth()->user()->telegram_chat_id && \App\Models\SiteSetting::notifies('telegram'))
+                {{ __(match (true) {
+                    $byTelegram && \App\Models\SiteSetting::notifies('mail') => 'cabinet.review_time_tg',
+                    $byTelegram => 'cabinet.review_time_bot',
+                    \App\Models\SiteSetting::notifies('mail') => 'cabinet.review_time',
+                    default => 'cabinet.review_time_here',
+                }) }}
             </div>
         </div>
     </div>

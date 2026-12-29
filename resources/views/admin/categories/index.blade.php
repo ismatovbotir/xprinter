@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Kategoriyalar</div>
+    <h1 class="page-title">Kategoriyalar</h1>
     <div class="page-subtitle">Jami {{ $categories->total() }} ta kategoriya</div>
   </div>
   <a href="{{ route('admin.categories.create') }}" class="btn btn-primary">

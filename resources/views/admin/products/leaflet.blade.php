@@ -5,7 +5,7 @@
 @php $names = ['uz' => "O'zbekcha", 'ru' => 'Русский', 'en' => 'English']; @endphp
 <div class="page-header">
   <div>
-    <div class="page-title">PDF varaqa: {{ $product->model_number }}</div>
+    <h1 class="page-title">PDF varaqa: {{ $product->model_number }}</h1>
     <div class="page-subtitle">Matnlar mahsulot kartasidan tayyor holda olinadi. Kerakli joyini tahrirlang; bo'sh qoldirilgan maydon yana kartadan to'ldiriladi. Suratlar mahsulot galereyasidan olinadi.</div>
   </div>
   <a href="{{ route('admin.products.edit', $product) }}" class="btn btn-ghost">← Mahsulot</a>

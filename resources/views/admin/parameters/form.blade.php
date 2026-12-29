@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">{{ isset($parameter) ? 'Parametrni tahrirlash' : 'Yangi parametr' }}</div>
+    <h1 class="page-title">{{ isset($parameter) ? 'Parametrni tahrirlash' : 'Yangi parametr' }}</h1>
     <div class="page-subtitle">{{ isset($parameter) ? $parameter->translations->firstWhere('lang','uz')?->name : 'Yangi parametr qo\'shish' }}</div>
   </div>
   <a href="{{ route('admin.parameters.index') }}" class="btn btn-ghost">
@@ -21,8 +21,8 @@
       @if(isset($parameter)) @method('PUT') @endif
 
       <div class="form-group" style="margin-bottom:20px">
-        <label class="form-label">Turi</label>
-        <select name="type" class="form-input">
+        <label class="form-label" for="f-type">Turi</label>
+        <select id="f-type" name="type" class="form-input">
           @php
             $currentType = old('type', ($parameter ?? null)?->type ?? 'string');
           @endphp
@@ -40,22 +40,22 @@
 
       <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr">
         <div class="form-group">
-          <label class="form-label">O'zbekcha <span style="color:#D32F2F">*</span></label>
-          <input type="text" name="name_uz" class="form-input {{ $errors->has('name_uz') ? 'is-error' : '' }}"
+          <label class="form-label" for="f-name_uz">O'zbekcha <span style="color:#D32F2F">*</span></label>
+          <input id="f-name_uz" type="text" name="name_uz" class="form-input {{ $errors->has('name_uz') ? 'is-error' : '' }}"
                  value="{{ old('name_uz', ($parameter ?? null)?->translations->firstWhere('lang','uz')?->name) }}"
                  placeholder="Bosib chiqarish tezligi">
           @error('name_uz') <div class="form-error">{{ $message }}</div> @enderror
         </div>
         <div class="form-group">
-          <label class="form-label">Ruscha <span style="color:#D32F2F">*</span></label>
-          <input type="text" name="name_ru" class="form-input {{ $errors->has('name_ru') ? 'is-error' : '' }}"
+          <label class="form-label" for="f-name_ru">Ruscha <span style="color:#D32F2F">*</span></label>
+          <input id="f-name_ru" type="text" name="name_ru" class="form-input {{ $errors->has('name_ru') ? 'is-error' : '' }}"
                  value="{{ old('name_ru', ($parameter ?? null)?->translations->firstWhere('lang','ru')?->name) }}"
                  placeholder="Скорость печати">
           @error('name_ru') <div class="form-error">{{ $message }}</div> @enderror
         </div>
         <div class="form-group">
-          <label class="form-label">English <span style="color:#D32F2F">*</span></label>
-          <input type="text" name="name_en" class="form-input {{ $errors->has('name_en') ? 'is-error' : '' }}"
+          <label class="form-label" for="f-name_en">English <span style="color:#D32F2F">*</span></label>
+          <input id="f-name_en" type="text" name="name_en" class="form-input {{ $errors->has('name_en') ? 'is-error' : '' }}"
                  value="{{ old('name_en', ($parameter ?? null)?->translations->firstWhere('lang','en')?->name) }}"
                  placeholder="Print speed">
           @error('name_en') <div class="form-error">{{ $message }}</div> @enderror

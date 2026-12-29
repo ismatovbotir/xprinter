@@ -5,7 +5,7 @@
 @section('content')
 <div class="page-header">
   <div class="min-w-0">
-    <div class="page-title break-words">{{ $message->subject }}</div>
+    <h1 class="page-title break-words">{{ $message->subject }}</h1>
     <div class="page-subtitle">{{ \App\Models\ProducerMessage::TYPES[$message->type] }} · {{ $message->user?->name ?? '—' }} · {{ $message->created_at->timezone('Asia/Tashkent')->format('d.m.Y H:i') }}</div>
   </div>
   <a href="{{ route('admin.producer-messages.index') }}" class="btn btn-ghost">← Ro'yxat</a>

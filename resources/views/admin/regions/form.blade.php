@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">{{ isset($region) ? 'Viloyatni tahrirlash' : "Viloyat qo'shish" }}</div>
+    <h1 class="page-title">{{ isset($region) ? 'Viloyatni tahrirlash' : "Viloyat qo'shish" }}</h1>
     <div class="page-subtitle">
       <a href="{{ route('admin.regions.index') }}" style="color:var(--blue);text-decoration:none">
         ← Viloyatlar ro'yxatiga qaytish
@@ -24,8 +24,8 @@
       @isset($region) @method('PUT') @endisset
 
       <div class="form-group" style="margin-bottom:24px">
-        <label class="form-label">Davlat <span style="color:#D32F2F">*</span></label>
-        <select name="country_id" class="form-input @error('country_id') error @enderror">
+        <label class="form-label" for="f-country_id">Davlat <span style="color:#D32F2F">*</span></label>
+        <select id="f-country_id" name="country_id" class="form-input @error('country_id') error @enderror">
           <option value="">— Davlatni tanlang —</option>
           @foreach($countries as $country)
             <option value="{{ $country->id }}"
@@ -39,24 +39,24 @@
 
       <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:28px">
         <div class="form-group">
-          <label class="form-label">O'zbekcha <span style="color:#D32F2F">*</span></label>
-          <input type="text" name="name_uz"
+          <label class="form-label" for="f-name_uz">O'zbekcha <span style="color:#D32F2F">*</span></label>
+          <input id="f-name_uz" type="text" name="name_uz"
                  class="form-input @error('name_uz') error @enderror"
                  value="{{ old('name_uz', isset($region) ? ($region->translations->firstWhere('lang','uz')?->name ?? '') : '') }}"
                  placeholder="Toshkent viloyati">
           @error('name_uz') <span class="form-error">{{ $message }}</span> @enderror
         </div>
         <div class="form-group">
-          <label class="form-label">Ruscha <span style="color:#D32F2F">*</span></label>
-          <input type="text" name="name_ru"
+          <label class="form-label" for="f-name_ru">Ruscha <span style="color:#D32F2F">*</span></label>
+          <input id="f-name_ru" type="text" name="name_ru"
                  class="form-input @error('name_ru') error @enderror"
                  value="{{ old('name_ru', isset($region) ? ($region->translations->firstWhere('lang','ru')?->name ?? '') : '') }}"
                  placeholder="Ташкентская область">
           @error('name_ru') <span class="form-error">{{ $message }}</span> @enderror
         </div>
         <div class="form-group">
-          <label class="form-label">English <span style="color:#D32F2F">*</span></label>
-          <input type="text" name="name_en"
+          <label class="form-label" for="f-name_en">English <span style="color:#D32F2F">*</span></label>
+          <input id="f-name_en" type="text" name="name_en"
                  class="form-input @error('name_en') error @enderror"
                  value="{{ old('name_en', isset($region) ? ($region->translations->firstWhere('lang','en')?->name ?? '') : '') }}"
                  placeholder="Tashkent region">

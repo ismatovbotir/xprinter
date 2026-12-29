@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Kompaniyalar <x-help-icon section="admin.companies" /></div>
+    <h1 class="page-title">Kompaniyalar <x-help-icon section="admin.companies" /></h1>
     <div class="page-subtitle">Jami {{ $companies->total() }} ta kompaniya</div>
   </div>
 </div>
@@ -45,7 +45,7 @@
         <tr>
           <td>
             <div class="company-cell">
-              <div class="company-logo">{{ strtoupper(substr($company->brand ?? $company->name, 0, 2)) }}</div>
+              <div class="company-logo">{{ mb_strtoupper(mb_substr($company->brand ?? $company->name, 0, 2)) }}</div>
               <div>
                 <div class="company-name">{{ $company->brand ?? $company->name }}</div>
                 <div class="company-inn" style="color:var(--muted);font-size:11px">{{ $company->name }}</div>

@@ -40,9 +40,10 @@ trait TrackedByBuyer
     }
 
     /** Opens the bot and connects the chat to this request; null when the bot is not set up. */
+    // No link while the messages are switched off: it promises one with every answer.
     public function telegramUrl(): ?string
     {
-        $bot = $this->token ? app(TelegramBotService::class)->username() : null;
+        $bot = $this->token && \App\Models\SiteSetting::notifies('telegram') ? app(TelegramBotService::class)->username() : null;
 
         return $bot ? "https://t.me/{$bot}?start=r_{$this->token}" : null;
     }

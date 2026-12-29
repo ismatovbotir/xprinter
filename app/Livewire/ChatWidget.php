@@ -16,7 +16,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
- * Floating site chat. Guests leave contacts first (country, region, name, phone); the browser
+ * Floating site chat. A guest types the question, then leaves a name and phone to get the answer; the browser
  * keeps only an opaque token cookie, so next visit starts with "Hello, {name}".
  * History lives in the visitor's session only.
  */
@@ -35,22 +35,26 @@ class ChatWidget extends Component
     #[Locked]
     public bool $pending = false;
 
-    /** First name shown in the greeting; null = contact form still needed. */
+    /** The guest's question waits in $input while the contact form is shown. */
+    #[Locked]
+    public bool $asking = false;
+
+    /** First name shown in the greeting; null = contact still unknown. */
     #[Locked]
     public ?string $customerName = null;
 
     // Contact form
-    public ?int $countryId = null;
     public ?int $regionId = null;
     public string $firstName = '';
-    public string $lastName = '';
     public string $phone = '';
     public bool $consent = false;
+
+    /** Just saved: its cookie reaches us only with the next request. */
+    private ?Customer $saved = null;
 
     public function mount(): void
     {
         $this->messages = session(self::SESSION_KEY, []);
-        $this->countryId = $this->uzbekistanId();
 
         if ($user = auth()->user()) {
             $this->customerName = $user->name;
@@ -62,7 +66,7 @@ class ChatWidget extends Component
     /** Signed-in users (dealers, admins) skip the form; guests are identified by the cookie token. */
     private function customer(): ?Customer
     {
-        return once(fn () => Customer::findByToken(request()->cookie(Customer::COOKIE)));
+        return $this->saved ?? once(fn () => Customer::findByToken(request()->cookie(Customer::COOKIE)));
     }
 
     private function needsContact(): bool
@@ -75,26 +79,22 @@ class ChatWidget extends Component
         return Cache::remember('country_uz_id', 3600, fn () => Country::where('code', 'UZ')->value('id'));
     }
 
+    /** Name and phone are enough for the answer; the region, if given, puts nearby dealers first. */
     public function saveContact(): void
     {
-        $isUz = $this->countryId === $this->uzbekistanId();
-
         $this->validate([
-            'countryId' => ['required', 'integer', 'exists:countries,id'],
-            'regionId' => [$isUz ? 'required' : 'nullable', 'integer',
-                Rule::exists('regions', 'id')->where('country_id', $this->countryId)],
+            'regionId' => ['nullable', 'integer', Rule::exists('regions', 'id')->where('country_id', $this->uzbekistanId())],
             'firstName' => ['required', 'string', 'max:100'],
-            'lastName' => ['required', 'string', 'max:100'],
             'phone' => ['required', 'string', 'max:30'],
             'consent' => ['accepted'],
         ], [], [
-            'countryId' => __('chat.country'), 'regionId' => __('chat.region'),
-            'firstName' => __('chat.first_name'), 'lastName' => __('chat.last_name'),
+            'regionId' => __('chat.region'), 'firstName' => __('chat.first_name'),
             'phone' => __('chat.phone'), 'consent' => __('chat.consent_short'),
         ]);
 
-        $phone = Customer::normalizePhone($this->phone, $isUz);
-        if ($isUz ? ! Customer::validUzPhone($phone) : ! preg_match('/^\+\d{8,15}$/', $phone)) {
+        // A number of another country has to start with "+".
+        $isUz = Customer::validUzPhone($phone = Customer::normalizePhone($this->phone));
+        if (! $isUz && ! preg_match('/^\+(?!998)\d{8,15}$/', str_starts_with(trim($this->phone), '+') ? $phone : '')) {
             $this->addError('phone', __('chat.phone_invalid'));
 
             return;
@@ -113,9 +113,8 @@ class ChatWidget extends Component
         $customer = Customer::firstOrNew(['phone' => $phone]);
         $customer->fill([
             'first_name' => Str::limit(trim(strip_tags($this->firstName)), 100, ''),
-            'last_name' => Str::limit(trim(strip_tags($this->lastName)), 100, ''),
-            'country_id' => $this->countryId,
-            'region_id' => $this->regionId,
+            'country_id' => $isUz ? $this->uzbekistanId() : $customer->country_id,
+            'region_id' => $this->regionId ?: $customer->region_id,
             'lang' => app()->getLocale(),
             'consent_at' => now(),
             'last_seen_at' => now(),
@@ -128,8 +127,21 @@ class ChatWidget extends Component
         Cookie::queue(Cookie::make(Customer::COOKIE, $customer->issueToken(), Customer::COOKIE_MINUTES,
             null, null, null, true, false, 'lax'));
 
+        $this->saved = $customer;
         $this->customerName = $customer->first_name;
-        $this->reset('firstName', 'lastName', 'phone', 'consent');
+        $this->asking = false;
+        $this->reset('firstName', 'phone', 'consent');
+
+        // The question that was waiting for the contact.
+        if (trim($this->input) !== '') {
+            $this->send();
+        }
+    }
+
+    /** Back from the contact form to the typed question. */
+    public function editQuestion(): void
+    {
+        $this->asking = false;
     }
 
     /** "Not you?": forget this browser's contact and history. */
@@ -139,13 +151,16 @@ class ChatWidget extends Component
         session()->forget(self::SESSION_KEY);
         $this->messages = [];
         $this->customerName = null;
+        $this->asking = false;
     }
 
     /** Step 1: show the visitor's message right away, then ask the client to request the answer. */
     public function send(): void
     {
         if ($this->needsContact()) {
+            $this->validate(['input' => ['required', 'string', 'max:'.self::MAX_LENGTH]]);
             $this->customerName = null;
+            $this->asking = true;
 
             return;
         }
@@ -268,15 +283,13 @@ class ChatWidget extends Component
 
     public function render()
     {
-        $needsContact = $this->customerName === null;
+        $guest = $this->customerName === null;
 
         return view('livewire.chat-widget', [
-            'needsContact' => $needsContact,
-            'countries' => $needsContact ? Cache::remember('chat_countries_'.app()->getLocale(), 3600,
-                fn () => Country::with('translation')->get()->map(fn ($c) => ['id' => $c->id, 'name' => $c->translation?->name ?? $c->code])->sortBy('name')->values()->all()) : [],
-            'regions' => $needsContact && $this->countryId ? Region::with('translation')->where('country_id', $this->countryId)->get()
+            'needsContact' => $guest && $this->asking,
+            'regions' => $guest && $this->asking ? Region::with('translation')->where('country_id', $this->uzbekistanId())->get()
                 ->map(fn ($r) => ['id' => $r->id, 'name' => $r->translation?->name])->sortBy('name')->values()->all() : [],
-            'telegramUrl' => $needsContact ? null : $this->telegramUrl(),
+            'telegramUrl' => $guest ? null : $this->telegramUrl(),
         ]);
     }
 }

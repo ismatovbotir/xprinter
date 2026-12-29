@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Telegram xabarlari</div>
+    <h1 class="page-title">Telegram xabarlari</h1>
     <div class="page-subtitle">Jami {{ $clients->count() }} ta suhbat</div>
   </div>
 </div>
@@ -28,7 +28,7 @@
         <tr>
           <td>
             <div class="company-cell">
-              <div class="company-logo">{{ strtoupper(substr($client->name, 0, 2)) }}</div>
+              <div class="company-logo">{{ mb_strtoupper(mb_substr($client->name, 0, 2)) }}</div>
               <div>
                 <div class="company-name">
                   {{ trim($client->name . ' ' . ($client->last_name ?? '')) }}

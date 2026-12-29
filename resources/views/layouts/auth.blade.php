@@ -18,8 +18,8 @@
       --line:      #E3EBF5;
       --ink:       #0A1B3D;
       --ink-soft:  #2C3E5C;
-      --muted:     #6B7B95;
-      --faint:     #A5B0C4;
+      --muted:     #5A6A84;
+      --faint:     #637189;
       --blue:      #0066FF;
       --blue-hi:   #1A75FF;
       --blue-deep: #0040B8;

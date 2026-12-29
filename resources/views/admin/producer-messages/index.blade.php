@@ -5,7 +5,7 @@
 @section('content')
 <div class="page-header">
   <div>
-    <div class="page-title">Xprinter vakili xabarlari</div>
+    <h1 class="page-title">Xprinter vakili xabarlari</h1>
     <div class="page-subtitle">Yangi mahsulotlar, ehtiyot qismlar va zavod yangiliklari.</div>
   </div>
 </div>

@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">{{ isset($category) ? 'Kategoriyani tahrirlash' : 'Yangi kategoriya' }}</div>
+    <h1 class="page-title">{{ isset($category) ? 'Kategoriyani tahrirlash' : 'Yangi kategoriya' }}</h1>
     <div class="page-subtitle">{{ isset($category) ? $category->translations->firstWhere('lang','uz')?->name : "Yangi kategoriya qo'shish" }}</div>
   </div>
   <a href="{{ route('admin.categories.index') }}" class="btn btn-ghost">
@@ -41,22 +41,22 @@
 
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:16px">
         <div class="form-group">
-          <label class="form-label">O'zbekcha <span style="color:var(--red)">*</span></label>
-          <input type="text" name="name_uz" class="form-input {{ $errors->has('name_uz') ? 'is-invalid' : '' }}"
+          <label class="form-label" for="f-name_uz">O'zbekcha <span style="color:var(--red)">*</span></label>
+          <input id="f-name_uz" type="text" name="name_uz" class="form-input {{ $errors->has('name_uz') ? 'is-invalid' : '' }}"
                  value="{{ old('name_uz', ($category ?? null)?->translations->firstWhere('lang','uz')?->name) }}"
                  placeholder="Chek printerlari">
           @error('name_uz') <div class="invalid-feedback" style="display:block">{{ $message }}</div> @enderror
         </div>
         <div class="form-group">
-          <label class="form-label">Ruscha <span style="color:var(--red)">*</span></label>
-          <input type="text" name="name_ru" class="form-input {{ $errors->has('name_ru') ? 'is-invalid' : '' }}"
+          <label class="form-label" for="f-name_ru">Ruscha <span style="color:var(--red)">*</span></label>
+          <input id="f-name_ru" type="text" name="name_ru" class="form-input {{ $errors->has('name_ru') ? 'is-invalid' : '' }}"
                  value="{{ old('name_ru', ($category ?? null)?->translations->firstWhere('lang','ru')?->name) }}"
                  placeholder="Принтеры чеков">
           @error('name_ru') <div class="invalid-feedback" style="display:block">{{ $message }}</div> @enderror
         </div>
         <div class="form-group">
-          <label class="form-label">English <span style="color:var(--red)">*</span></label>
-          <input type="text" name="name_en" class="form-input {{ $errors->has('name_en') ? 'is-invalid' : '' }}"
+          <label class="form-label" for="f-name_en">English <span style="color:var(--red)">*</span></label>
+          <input id="f-name_en" type="text" name="name_en" class="form-input {{ $errors->has('name_en') ? 'is-invalid' : '' }}"
                  value="{{ old('name_en', ($category ?? null)?->translations->firstWhere('lang','en')?->name) }}"
                  placeholder="Receipt printers">
           @error('name_en') <div class="invalid-feedback" style="display:block">{{ $message }}</div> @enderror
@@ -83,8 +83,8 @@
           @error('parent_id') <div class="invalid-feedback" style="display:block">{{ $message }}</div> @enderror
         </div>
         <div class="form-group">
-          <label class="form-label">Tartib raqami</label>
-          <input type="number" name="sort_order" min="0" class="form-input" value="{{ old('sort_order', ($category ?? null)?->sort_order ?? 0) }}">
+          <label class="form-label" for="f-sort_order">Tartib raqami</label>
+          <input id="f-sort_order" type="number" name="sort_order" min="0" class="form-input" value="{{ old('sort_order', ($category ?? null)?->sort_order ?? 0) }}">
           @error('sort_order') <div class="invalid-feedback" style="display:block">{{ $message }}</div> @enderror
         </div>
       </div>
@@ -209,8 +209,8 @@
           style="display:flex;gap:12px;align-items:flex-end;flex:1;min-width:240px">
       @csrf
       <div class="form-group" style="flex:1;margin:0">
-        <label class="form-label">Mavjud parametrni biriktirish</label>
-        <select name="parameter_id" class="form-input" required>
+        <label class="form-label" for="f-parameter_id">Mavjud parametrni biriktirish</label>
+        <select id="f-parameter_id" name="parameter_id" class="form-input" required>
           <option value="">— Tanlang —</option>
           @foreach($available as $param)
           <option value="{{ $param->id }}">
@@ -251,7 +251,7 @@
       <input type="hidden" name="category_ids[]" value="{{ $category->id }}">
 
       <div class="form-group">
-        <label class="form-label">Turi</label>
+        <label class="form-label" for="param-type">Turi</label>
         <select name="type" id="param-type" class="form-input">
           <option value="string">Matn (string)</option>
           <option value="integer">Son (integer)</option>
@@ -260,15 +260,15 @@
       </div>
 
       <div class="form-group" style="margin-top:16px">
-        <label class="form-label">O'zbekcha <span style="color:var(--red)">*</span></label>
+        <label class="form-label" for="param-name-uz">O'zbekcha <span style="color:var(--red)">*</span></label>
         <input type="text" name="name_uz" id="param-name-uz" class="form-input" required>
       </div>
       <div class="form-group" style="margin-top:16px">
-        <label class="form-label">Ruscha <span style="color:var(--red)">*</span></label>
+        <label class="form-label" for="param-name-ru">Ruscha <span style="color:var(--red)">*</span></label>
         <input type="text" name="name_ru" id="param-name-ru" class="form-input" required>
       </div>
       <div class="form-group" style="margin-top:16px">
-        <label class="form-label">English <span style="color:var(--red)">*</span></label>
+        <label class="form-label" for="param-name-en">English <span style="color:var(--red)">*</span></label>
         <input type="text" name="name_en" id="param-name-en" class="form-input" required>
       </div>
     </form>

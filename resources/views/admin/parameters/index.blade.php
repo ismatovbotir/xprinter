@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Parametrlar</div>
+    <h1 class="page-title">Parametrlar</h1>
     <div class="page-subtitle">Jami {{ $parameters->total() }} ta parametr</div>
   </div>
   <a href="{{ route('admin.parameters.create') }}" class="btn btn-primary">

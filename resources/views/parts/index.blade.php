@@ -7,7 +7,7 @@
 @section('content')
 <div class="page-header">
     <div>
-        <div class="page-title">{{ __('part_flow.title') }}</div>
+        <h1 class="page-title">{{ __('part_flow.title') }}</h1>
         <div class="page-subtitle">{{ __('part_flow.sub_marketplace') }}</div>
     </div>
     <a href="{{ route('marketplace.parts.create') }}" class="btn btn-primary">+ {{ __('part_flow.new') }}</a>

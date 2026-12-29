@@ -30,15 +30,21 @@ class ChatContactTest extends TestCase
         $this->region = Region::create(['country_id' => $this->uz->id]);
     }
 
-    public function test_guest_must_leave_contacts_before_chatting(): void
+    public function test_guest_types_the_question_first_and_gets_the_answer_after_the_contact(): void
     {
-        Livewire::test(ChatWidget::class)
-            ->assertSet('customerName', null)
-            ->assertSet('countryId', $this->uz->id)
-            ->set('input', 'Salom')
-            ->call('send')
-            ->assertSet('pending', false)
-            ->assertSet('messages', []);
+        $chat = Livewire::test(ChatWidget::class)->assertSet('customerName', null)->assertDontSee(__('chat_ask.contact'))
+            ->call('send')->assertHasErrors('input')->assertSet('asking', false)
+            ->set('input', 'Qaysi printer kerak?')->call('send')
+            ->assertSet('asking', true)->assertSet('pending', false)->assertSet('messages', [])   // nothing goes to the model yet
+            ->assertSee(__('chat_ask.contact'));
+        $chat->call('answer')->assertSet('messages', []);
+
+        $chat->call('editQuestion')->assertSet('asking', false)->assertSet('input', 'Qaysi printer kerak?')->call('send')
+            ->set('firstName', 'Botir')->set('phone', '90 123-45-67')->set('consent', true)
+            ->call('saveContact')->assertHasNoErrors()
+            ->assertSet('customerName', 'Botir')->assertSet('asking', false)->assertSet('pending', true)->assertSet('input', '')
+            ->assertSet('messages', [['role' => 'user', 'content' => 'Qaysi printer kerak?']])
+            ->assertDispatched('chatbot-pending');
     }
 
     public function test_contact_form_saves_customer_and_sets_cookie(): void
@@ -46,7 +52,6 @@ class ChatContactTest extends TestCase
         Livewire::test(ChatWidget::class)
             ->set('regionId', $this->region->id)
             ->set('firstName', 'Botir')
-            ->set('lastName', 'Ismatov')
             ->set('phone', '90 123-45-67')
             ->set('consent', true)
             ->call('saveContact')
@@ -56,26 +61,27 @@ class ChatContactTest extends TestCase
         $customer = Customer::firstOrFail();
         $this->assertSame('+998901234567', $customer->phone);
         $this->assertSame($this->region->id, $customer->region_id);
+        $this->assertSame($this->uz->id, $customer->country_id);
         $this->assertNotNull($customer->consent_at);
         $this->assertNotNull($customer->token_hash);
         $this->assertTrue(collect(\Illuminate\Support\Facades\Cookie::getQueuedCookies())
             ->contains(fn ($c) => $c->getName() === Customer::COOKIE && $c->isHttpOnly()));
     }
 
-    public function test_contact_form_validates_region_phone_and_consent(): void
+    public function test_contact_form_validates_name_phone_and_consent(): void
     {
-        Livewire::test(ChatWidget::class)
-            ->set('firstName', 'A')->set('lastName', 'B')->set('phone', '12345')
-            ->call('saveContact')
-            ->assertHasErrors(['regionId', 'consent']);
+        Livewire::test(ChatWidget::class)->call('saveContact')->assertHasErrors(['firstName', 'phone', 'consent'])->assertHasNoErrors('regionId');
 
-        Livewire::test(ChatWidget::class)
-            ->set('regionId', $this->region->id)->set('firstName', 'A')->set('lastName', 'B')
-            ->set('phone', '12345')->set('consent', true)
-            ->call('saveContact')
-            ->assertHasErrors(['phone']);
-
+        foreach (['12345', '7 701 123 45 67', '+99890123'] as $phone) {
+            Livewire::test(ChatWidget::class)->set('firstName', 'A')->set('phone', $phone)->set('consent', true)
+                ->call('saveContact')->assertHasErrors(['phone']);
+        }
         $this->assertSame(0, Customer::count());
+
+        // Another country, written with "+".
+        Livewire::test(ChatWidget::class)->set('firstName', 'A')->set('phone', '+7 701 123 45 67')->set('consent', true)
+            ->call('saveContact')->assertHasNoErrors();
+        $this->assertNull(Customer::sole()->country_id);
     }
 
     public function test_returning_visitor_is_greeted_by_name(): void
@@ -91,15 +97,16 @@ class ChatContactTest extends TestCase
 
     public function test_same_phone_reuses_one_customer_record(): void
     {
-        Customer::create(['first_name' => 'Old', 'phone' => '+998901234567']);
+        Customer::create(['first_name' => 'Old', 'last_name' => 'Karimov', 'phone' => '+998901234567', 'region_id' => $this->region->id]);
 
         Livewire::test(ChatWidget::class)
-            ->set('regionId', $this->region->id)->set('firstName', 'New')->set('lastName', 'Name')
+            ->set('firstName', 'New')
             ->set('phone', '+998 90 123 45 67')->set('consent', true)
             ->call('saveContact');
 
         $this->assertSame(1, Customer::count());
         $this->assertSame('New', Customer::first()->first_name);
+        $this->assertSame($this->region->id, Customer::first()->region_id);   // what was known stays
     }
 
     public function test_daily_message_limit_per_customer(): void

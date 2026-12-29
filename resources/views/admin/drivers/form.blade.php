@@ -5,7 +5,7 @@
 @section('content')
 <div class="page-header">
     <div>
-        <div class="page-title">{{ $editing ? $driver->name : "Drayver qo'shish" }}</div>
+        <h1 class="page-title">{{ $editing ? $driver->name : "Drayver qo'shish" }}</h1>
         <div class="page-subtitle">Yangi fayl eskisini almashtiradi. Mijozlar uni doim shu nom bilan yuklab oladi.</div>
     </div>
     <a href="{{ route('admin.drivers.index') }}" class="btn btn-ghost">← Ro'yxatga qaytish</a>

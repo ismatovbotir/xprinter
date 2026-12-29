@@ -50,6 +50,7 @@ return [
         'approve' => [
             'q' => 'Mahsulotni qachon qo\'shsa bo\'ladi?',
             'a' => 'Administrator kompaniyani tasdiqlagandan keyin. Natija Telegram\'ga keladi.',
+            'a_plain' => 'Administrator kompaniyani tasdiqlagandan keyin. Natijani kabinetda ko\'rasiz.',
         ],
         'end' => [
             'q' => 'Obuna tugasa nima bo\'ladi?',

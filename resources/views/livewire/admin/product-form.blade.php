@@ -25,16 +25,16 @@
 
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
                     <div class="form-group">
-                        <label class="form-label">Model raqami <span style="color:var(--red)">*</span></label>
-                        <input type="text" wire:model.live="modelNumber"
+                        <label class="form-label" for="f-modelNumber">Model raqami <span style="color:var(--red)">*</span></label>
+                        <input id="f-modelNumber" type="text" wire:model.live="modelNumber"
                                class="form-input {{ $errors->has('modelNumber') ? 'is-invalid' : '' }}"
                                placeholder="XP-Q890K"
                                style="font-family:'JetBrains Mono',monospace;font-weight:600;letter-spacing:0.03em">
                         @error('modelNumber')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Kategoriya <span style="color:var(--red)">*</span></label>
-                        <select wire:model.live="categoryId" class="form-input {{ $errors->has('categoryId') ? 'is-invalid' : '' }}">
+                        <label class="form-label" for="f-categoryId">Kategoriya <span style="color:var(--red)">*</span></label>
+                        <select id="f-categoryId" wire:model.live="categoryId" class="form-input {{ $errors->has('categoryId') ? 'is-invalid' : '' }}">
                             <option value="">— Tanlang —</option>
                             @foreach($this->categories as $cat)
                             <option value="{{ $cat->id }}">{{ $cat->translations->firstWhere('lang','uz')?->name ?? $cat->slug }}</option>
@@ -48,17 +48,17 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Video (YouTube havola)</label>
-                    <input type="url" wire:model="videoUrl" class="form-input {{ $errors->has('videoUrl') ? 'is-invalid' : '' }}"
+                    <label class="form-label" for="f-videoUrl">Video (YouTube havola)</label>
+                    <input id="f-videoUrl" type="url" wire:model="videoUrl" class="form-input {{ $errors->has('videoUrl') ? 'is-invalid' : '' }}"
                            placeholder="https://www.youtube.com/watch?v=...">
                     <div class="form-hint">Mahsulot sahifasida video sharh sifatida ko'rsatiladi.</div>
                     @error('videoUrl')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Slug <span style="color:var(--red)">*</span></label>
+                    <label class="form-label" for="f-slug">Slug <span style="color:var(--red)">*</span></label>
                     <div style="position:relative">
-                        <input type="text" wire:model.live="slug"
+                        <input id="f-slug" type="text" wire:model.live="slug"
                                class="form-input {{ $errors->has('slug') || $this->slugExists ? 'is-invalid' : '' }}"
                                placeholder="xp-q890k"
                                readonly
@@ -75,8 +75,8 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Minimal chakana narx (so'm)</label>
-                    <input type="number" min="1" wire:model="minPrice"
+                    <label class="form-label" for="f-minPrice">Minimal chakana narx (so'm)</label>
+                    <input id="f-minPrice" type="number" min="1" wire:model="minPrice"
                            class="form-input {{ $errors->has('minPrice') ? 'is-invalid' : '' }}"
                            placeholder="masalan, 1250000"
                            style="font-family:'JetBrains Mono',monospace">
@@ -143,20 +143,20 @@
             <div class="card-header"><div class="card-title">Nomlar</div></div>
             <div style="padding:20px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
                 <div class="form-group" style="margin:0">
-                    <label class="form-label">O'zbekcha <span style="color:var(--red)">*</span></label>
-                    <input type="text" wire:model.live="nameUz" class="form-input {{ $errors->has('nameUz') ? 'is-invalid' : '' }}"
+                    <label class="form-label" for="f-nameUz">O'zbekcha <span style="color:var(--red)">*</span></label>
+                    <input id="f-nameUz" type="text" wire:model.live="nameUz" class="form-input {{ $errors->has('nameUz') ? 'is-invalid' : '' }}"
                            placeholder="Chek printeri XP-Q890K">
                     @error('nameUz')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="form-group" style="margin:0">
-                    <label class="form-label">Ruscha <span style="color:var(--red)">*</span></label>
-                    <input type="text" wire:model="nameRu" class="form-input {{ $errors->has('nameRu') ? 'is-invalid' : '' }}"
+                    <label class="form-label" for="f-nameRu">Ruscha <span style="color:var(--red)">*</span></label>
+                    <input id="f-nameRu" type="text" wire:model="nameRu" class="form-input {{ $errors->has('nameRu') ? 'is-invalid' : '' }}"
                            placeholder="Принтер чеков XP-Q890K">
                     @error('nameRu')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="form-group" style="margin:0">
-                    <label class="form-label">English <span style="color:var(--red)">*</span></label>
-                    <input type="text" wire:model="nameEn" class="form-input {{ $errors->has('nameEn') ? 'is-invalid' : '' }}"
+                    <label class="form-label" for="f-nameEn">English <span style="color:var(--red)">*</span></label>
+                    <input id="f-nameEn" type="text" wire:model="nameEn" class="form-input {{ $errors->has('nameEn') ? 'is-invalid' : '' }}"
                            placeholder="Receipt Printer XP-Q890K">
                     @error('nameEn')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
@@ -166,18 +166,18 @@
             <div class="card-header"><div class="card-title">Tavsiflar</div></div>
             <div style="padding:20px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
                 <div class="form-group" style="margin:0">
-                    <label class="form-label">O'zbekcha</label>
-                    <textarea wire:model="descriptionUz" class="form-input" rows="5"
+                    <label class="form-label" for="f-descriptionUz">O'zbekcha</label>
+                    <textarea id="f-descriptionUz" wire:model="descriptionUz" class="form-input" rows="5"
                               placeholder="Mahsulot tavsifi..."></textarea>
                 </div>
                 <div class="form-group" style="margin:0">
-                    <label class="form-label">Ruscha</label>
-                    <textarea wire:model="descriptionRu" class="form-input" rows="5"
+                    <label class="form-label" for="f-descriptionRu">Ruscha</label>
+                    <textarea id="f-descriptionRu" wire:model="descriptionRu" class="form-input" rows="5"
                               placeholder="Описание товара..."></textarea>
                 </div>
                 <div class="form-group" style="margin:0">
-                    <label class="form-label">English</label>
-                    <textarea wire:model="descriptionEn" class="form-input" rows="5"
+                    <label class="form-label" for="f-descriptionEn">English</label>
+                    <textarea id="f-descriptionEn" wire:model="descriptionEn" class="form-input" rows="5"
                               placeholder="Product description..."></textarea>
                 </div>
             </div>
@@ -187,10 +187,10 @@
             <div style="padding:20px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
                 @foreach(['Uz' => "O'zbekcha", 'Ru' => 'Ruscha', 'En' => 'English'] as $L => $label)
                 <div style="display:flex;flex-direction:column;gap:8px">
-                    <label class="form-label">{{ $label }}: sarlavha (≤ 60)</label>
-                    <input type="text" wire:model="seoTitle{{ $L }}" maxlength="70" class="form-input {{ $errors->has('seoTitle'.$L) ? 'is-invalid' : '' }}">
-                    <label class="form-label">Meta tavsif (≤ 160)</label>
-                    <textarea wire:model="seoDescription{{ $L }}" maxlength="170" rows="3" class="form-input {{ $errors->has('seoDescription'.$L) ? 'is-invalid' : '' }}"></textarea>
+                    <label class="form-label" for="f-seoTitle{{ $L }}">{{ $label }}: sarlavha (≤ 60)</label>
+                    <input id="f-seoTitle{{ $L }}" type="text" wire:model="seoTitle{{ $L }}" maxlength="70" class="form-input {{ $errors->has('seoTitle'.$L) ? 'is-invalid' : '' }}">
+                    <label class="form-label" for="f-seoDescription{{ $L }}">Meta tavsif (≤ 160)</label>
+                    <textarea id="f-seoDescription{{ $L }}" wire:model="seoDescription{{ $L }}" maxlength="170" rows="3" class="form-input {{ $errors->has('seoDescription'.$L) ? 'is-invalid' : '' }}"></textarea>
                 </div>
                 @endforeach
             </div>
@@ -298,8 +298,8 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label">Rasm qo'shish (JPG, PNG, WebP — har biri max 2MB)</label>
-                <input type="file" wire:model="newPhotos" accept="image/*" multiple
+                <label class="form-label" for="f-newPhotos">Rasm qo'shish (JPG, PNG, WebP — har biri max 2MB)</label>
+                <input id="f-newPhotos" type="file" wire:model="newPhotos" accept="image/*" multiple
                        class="form-input {{ $errors->has('newPhotos') || $errors->has('newPhotos.*') ? 'is-invalid' : '' }}">
                 @error('newPhotos')<div class="invalid-feedback" style="display:block">{{ $message }}</div>@enderror
                 @error('newPhotos.*')<div class="invalid-feedback" style="display:block">{{ $message }}</div>@enderror

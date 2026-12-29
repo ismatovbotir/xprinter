@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Ehtiyot qismlar va qo'shimcha qurilmalar</div>
+    <h1 class="page-title">Ehtiyot qismlar va qo'shimcha qurilmalar</h1>
     <div class="page-subtitle">Jami {{ $parts->count() }} ta. Bo'limni tanlab qo'shing, so'ng qaysi printerlarga mosligini belgilang: qism o'sha printerlar sahifasida ko'rinadi.</div>
   </div>
 </div>

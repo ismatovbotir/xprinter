@@ -5,7 +5,7 @@
 @section('content')
 <div class="page-header">
     <div>
-        <div class="page-title">{{ __('staff.edit') }}</div>
+        <h1 class="page-title">{{ __('staff.edit') }}</h1>
         <div class="page-subtitle">{{ trim($operator->name.' '.$operator->last_name) }}</div>
     </div>
     <a href="{{ route('marketplace.team.index') }}" class="btn btn-ghost">

@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">{{ $company->brand ?? $company->name }}</div>
+    <h1 class="page-title">{{ $company->brand ?? $company->name }}</h1>
     <div class="page-subtitle">
       <span class="badge badge-{{ $company->status }}">
         {{ match($company->status) { 'pending' => 'Kutilmoqda', 'approved' => 'Tasdiqlangan', 'rejected' => 'Rad etildi', default => $company->status } }}
@@ -298,18 +298,18 @@
               x-data="{ months: 1 }">
           @csrf
           <div class="form-group" style="margin:0">
-            <label class="form-label">Oylar</label>
-            <input type="number" name="months" min="1" max="24" value="{{ old('months', 1) }}" class="form-input" required
+            <label class="form-label" for="f-months">Oylar</label>
+            <input id="f-months" type="number" name="months" min="1" max="24" value="{{ old('months', 1) }}" class="form-input" required
                    x-model.number="months">
           </div>
           <div class="form-group" style="margin:0">
-            <label class="form-label">Summa (so'm)</label>
-            <input type="number" name="amount" min="0" class="form-input" required
+            <label class="form-label" for="f-amount">Summa (so'm)</label>
+            <input id="f-amount" type="number" name="amount" min="0" class="form-input" required
                    value="{{ old('amount', $monthly) }}" x-bind:value="months * {{ $monthly }}">
           </div>
           <div class="form-group" style="margin:0">
-            <label class="form-label">Izoh (to'lov hujjati)</label>
-            <input type="text" name="note" maxlength="255" class="form-input" value="{{ old('note') }}" placeholder="Plateja №, sana">
+            <label class="form-label" for="f-note">Izoh (to'lov hujjati)</label>
+            <input id="f-note" type="text" name="note" maxlength="255" class="form-input" value="{{ old('note') }}" placeholder="Plateja №, sana">
           </div>
           <button type="submit" class="btn btn-primary">To'lovni qayd etish</button>
         </form>

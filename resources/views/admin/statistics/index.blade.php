@@ -10,7 +10,7 @@
 @section('content')
 <div class="page-header">
   <div>
-    <div class="page-title">Statistika</div>
+    <h1 class="page-title">Statistika</h1>
     <div class="page-subtitle">{{ $since ? 'Tashrif va qidiruvlar '.\Illuminate\Support\Carbon::parse($since)->format('d.m.Y').' dan beri yig\'iladi' : 'Tashrif va qidiruvlar bugundan yig\'ila boshlaydi' }}</div>
   </div>
   <a href="{{ route('admin.statistics.export', ['days' => $days]) }}" class="btn btn-ghost">CSV yuklab olish</a>

@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Asosiy sozlamalar</div>
+    <h1 class="page-title">Asosiy sozlamalar</h1>
     <div class="page-subtitle">Xabarnomalar, kontaktlar va ish vaqti</div>
   </div>
 </div>
@@ -45,14 +45,14 @@
 
       <div class="form-grid" style="margin-bottom:16px">
         <div class="form-group">
-          <label class="form-label">Telefon</label>
-          <input type="text" name="phone" class="form-input @error('phone') error @enderror"
+          <label class="form-label" for="f-phone">Telefon</label>
+          <input id="f-phone" type="text" name="phone" class="form-input @error('phone') error @enderror"
                  value="{{ old('phone', $settings->phone) }}" placeholder="+998 XX XXX XX XX">
           @error('phone') <span class="form-error">{{ $message }}</span> @enderror
         </div>
         <div class="form-group">
-          <label class="form-label">Email</label>
-          <input type="email" name="email" class="form-input @error('email') error @enderror"
+          <label class="form-label" for="f-email">Email</label>
+          <input id="f-email" type="email" name="email" class="form-input @error('email') error @enderror"
                  value="{{ old('email', $settings->email) }}" placeholder="info@xprinter.uz">
           @error('email') <span class="form-error">{{ $message }}</span> @enderror
         </div>
@@ -60,23 +60,23 @@
 
       <div class="form-grid" style="margin-bottom:16px">
         <div class="form-group">
-          <label class="form-label">Telegram</label>
-          <input type="text" name="telegram" class="form-input @error('telegram') error @enderror"
+          <label class="form-label" for="f-telegram">Telegram</label>
+          <input id="f-telegram" type="text" name="telegram" class="form-input @error('telegram') error @enderror"
                  value="{{ old('telegram', $settings->telegram) }}" placeholder="xprinter_admin_bot">
           <span class="form-hint">@ belgisisiz username, masalan: xprinter_admin_bot</span>
           @error('telegram') <span class="form-error">{{ $message }}</span> @enderror
         </div>
         <div class="form-group">
-          <label class="form-label">WhatsApp</label>
-          <input type="text" name="whatsapp" class="form-input @error('whatsapp') error @enderror"
+          <label class="form-label" for="f-whatsapp">WhatsApp</label>
+          <input id="f-whatsapp" type="text" name="whatsapp" class="form-input @error('whatsapp') error @enderror"
                  value="{{ old('whatsapp', $settings->whatsapp) }}" placeholder="+998 XX XXX XX XX">
           @error('whatsapp') <span class="form-error">{{ $message }}</span> @enderror
         </div>
       </div>
 
       <div class="form-group" style="margin-bottom:16px">
-        <label class="form-label">Manzil</label>
-        <input type="text" name="address" class="form-input @error('address') error @enderror"
+        <label class="form-label" for="f-address">Manzil</label>
+        <input id="f-address" type="text" name="address" class="form-input @error('address') error @enderror"
                value="{{ old('address', $settings->address) }}" placeholder="Toshkent, ko'cha, uy raqami">
         @error('address') <span class="form-error">{{ $message }}</span> @enderror
       </div>
@@ -99,15 +99,15 @@
       </div>
 
       <div class="form-group" style="margin-top:16px">
-        <label class="form-label">Ish boshlanishi</label>
-        <input type="time" name="work_time_from" class="form-input @error('work_time_from') error @enderror"
+        <label class="form-label" for="f-work_time_from">Ish boshlanishi</label>
+        <input id="f-work_time_from" type="time" name="work_time_from" class="form-input @error('work_time_from') error @enderror"
                value="{{ old('work_time_from', $settings->work_time_from) }}">
         @error('work_time_from') <span class="form-error">{{ $message }}</span> @enderror
       </div>
 
       <div class="form-group" style="margin-top:16px">
-        <label class="form-label">Ish tugashi</label>
-        <input type="time" name="work_time_to" class="form-input @error('work_time_to') error @enderror"
+        <label class="form-label" for="f-work_time_to">Ish tugashi</label>
+        <input id="f-work_time_to" type="time" name="work_time_to" class="form-input @error('work_time_to') error @enderror"
                value="{{ old('work_time_to', $settings->work_time_to) }}">
         @error('work_time_to') <span class="form-error">{{ $message }}</span> @enderror
       </div>
@@ -140,8 +140,8 @@
     <div style="padding:24px">
 
       <div class="form-group">
-        <label class="form-label">USD kursi (1 USD = ? so'm)</label>
-        <input type="number" min="1" name="usd_rate" class="form-input @error('usd_rate') error @enderror"
+        <label class="form-label" for="f-usd_rate">USD kursi (1 USD = ? so'm)</label>
+        <input id="f-usd_rate" type="number" min="1" name="usd_rate" class="form-input @error('usd_rate') error @enderror"
                value="{{ old('usd_rate', $settings->usd_rate) }}" placeholder="12800">
         <span class="form-hint">Dollarda narx kiritgan dilerlarning narxi saytda shu kurs bo'yicha so'mda ko'rsatiladi. O'z kursini kiritgan kompaniyalarga bu kurs ta'sir qilmaydi</span>
         @error('usd_rate') <span class="form-error">{{ $message }}</span> @enderror

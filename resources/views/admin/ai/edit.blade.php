@@ -10,7 +10,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">AI yordamchi (Claude)</div>
+    <h1 class="page-title">AI yordamchi (Claude)</h1>
     <div class="page-subtitle">Telegram bot va sayt chati uchun javoblar, mahsulot kartochkasi, SEO va maqolalar uchun qoralamalar</div>
   </div>
 </div>
@@ -72,8 +72,8 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Model</label>
-          <select name="model" class="form-input">
+          <label class="form-label" for="f-model">Model</label>
+          <select id="f-model" name="model" class="form-input">
             @foreach(\App\Models\AiSetting::MODELS as $id => $label)
               <option value="{{ $id }}" @selected(old('model', $settings->model) === $id)>{{ $label }}</option>
             @endforeach
@@ -81,24 +81,24 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Kunlik limit (so'rovlar soni)</label>
-          <input type="number" name="daily_limit" min="0" class="form-input @error('daily_limit') error @enderror"
+          <label class="form-label" for="f-daily_limit">Kunlik limit (so'rovlar soni)</label>
+          <input id="f-daily_limit" type="number" name="daily_limit" min="0" class="form-input @error('daily_limit') error @enderror"
                  value="{{ old('daily_limit', $settings->daily_limit) }}" style="max-width:200px">
           <span class="form-hint">Limit tugasa bot qoidalar rejimiga o'tadi. 0 — cheklovsiz.</span>
           @error('daily_limit') <span class="form-error">{{ $message }}</span> @enderror
         </div>
 
         <div class="form-group">
-          <label class="form-label">Kunlik byudjet (USD)</label>
-          <input type="number" name="daily_budget_usd" min="0" step="0.5" class="form-input @error('daily_budget_usd') error @enderror"
+          <label class="form-label" for="f-daily_budget_usd">Kunlik byudjet (USD)</label>
+          <input id="f-daily_budget_usd" type="number" name="daily_budget_usd" min="0" step="0.5" class="form-input @error('daily_budget_usd') error @enderror"
                  value="{{ old('daily_budget_usd', $settings->daily_budget_usd ?? 5) }}" style="max-width:200px">
           <span class="form-hint">Bugungi taxminiy xarajat shu summaga yetsa, bot qoidalar rejimiga o'tadi. 0 — cheklovsiz.</span>
           @error('daily_budget_usd') <span class="form-error">{{ $message }}</span> @enderror
         </div>
 
         <div class="form-group">
-          <label class="form-label">Bir mijozga kuniga xabarlar</label>
-          <input type="number" name="customer_daily_messages" min="1" class="form-input @error('customer_daily_messages') error @enderror"
+          <label class="form-label" for="f-customer_daily_messages">Bir mijozga kuniga xabarlar</label>
+          <input id="f-customer_daily_messages" type="number" name="customer_daily_messages" min="1" class="form-input @error('customer_daily_messages') error @enderror"
                  value="{{ old('customer_daily_messages', $settings->customer_daily_messages ?? 30) }}" style="max-width:200px">
           <span class="form-hint">Saytdagi chat. Limit tugasa mijozga Telegram va dilerlar taklif qilinadi.</span>
           @error('customer_daily_messages') <span class="form-error">{{ $message }}</span> @enderror
@@ -138,8 +138,8 @@
           </ul>
         </div>
         <div class="form-group">
-          <label class="form-label">Qo'shimcha ko'rsatmalar</label>
-          <textarea name="bot_instructions" rows="5" class="form-input @error('bot_instructions') error @enderror"
+          <label class="form-label" for="f-bot_instructions">Qo'shimcha ko'rsatmalar</label>
+          <textarea id="f-bot_instructions" name="bot_instructions" rows="5" class="form-input @error('bot_instructions') error @enderror"
                     placeholder="Masalan: Har javob oxirida Telegram kanalimizni taklif qil. Aksiya: XP-365B uchun bepul etiketka rulon.">{{ old('bot_instructions', $settings->bot_instructions) }}</textarea>
           @error('bot_instructions') <span class="form-error">{{ $message }}</span> @enderror
         </div>

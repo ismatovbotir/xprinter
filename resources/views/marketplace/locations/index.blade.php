@@ -12,7 +12,7 @@
 @section('content')
 <div class="page-header">
     <div>
-        <div class="page-title">{{ __('locations.title') }}</div>
+        <h1 class="page-title">{{ __('locations.title') }}</h1>
         <div class="page-subtitle">{{ __('locations.subtitle') }}</div>
     </div>
     <button type="button" class="btn btn-primary shrink-0" data-location-create>

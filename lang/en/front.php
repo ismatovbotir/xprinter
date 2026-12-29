@@ -19,6 +19,7 @@ return [
     'benefit_prices_text' => 'Pick your range and set retail and partner prices in UZS or USD. Dollar prices are converted at your own rate.',
     'benefit_leads_title' => 'Buyer requests',
     'benefit_leads_text' => 'New requests reach your account and Telegram right away. Service centers also get repair requests.',
+    'benefit_leads_text_plain' => 'New requests reach your account right away. Service centers also get repair requests.',
     'step1_text' => 'First name, last name, mobile number and email.',
     'step2_title' => 'Enter your INN',
     'step2_text' => 'Check the company details or enter them yourself, and choose what you do.',

@@ -9,7 +9,7 @@
 @section('content')
 <div class="page-header">
   <div>
-    <div class="page-title">{{ __('billing.title') }}</div>
+    <h1 class="page-title">{{ __('billing.title') }}</h1>
     <div class="page-subtitle">{{ __('billing.subtitle', ['price' => $sum($settings->subscriptionPrice())]) }}</div>
   </div>
 </div>

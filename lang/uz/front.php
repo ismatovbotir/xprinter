@@ -19,6 +19,7 @@ return [
     'benefit_prices_text' => 'Assortimentni tanlang, chakana va hamkor narxini so\'mda yoki dollarda kiriting. Dollar narxi o\'z kursingiz bo\'yicha so\'mga o\'giriladi.',
     'benefit_leads_title' => 'Xaridorlar so\'rovlari',
     'benefit_leads_text' => 'Yangi so\'rov darhol kabinetga va Telegramga keladi. Servis markazlari ta\'mir so\'rovlarini ham oladi.',
+    'benefit_leads_text_plain' => 'Yangi so\'rov darhol kabinetingizga keladi. Servis markazlari ta\'mir so\'rovlarini ham oladi.',
     'step1_text' => 'Ism, familiya, mobil raqam va email.',
     'step2_title' => 'STIRni kiriting',
     'step2_text' => 'Kompaniya ma\'lumotlarini tekshiring yoki o\'zingiz kiriting, faoliyat turini belgilang.',

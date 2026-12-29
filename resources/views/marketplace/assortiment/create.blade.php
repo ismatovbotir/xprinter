@@ -14,7 +14,7 @@
 @section('content')
 <div class="page-header">
     <div>
-        <div class="page-title">{{ __('cabinet.add_product') }}</div>
+        <h1 class="page-title">{{ __('cabinet.add_product') }}</h1>
         <div class="page-subtitle">{{ __('steps.subtitle') }}</div>
     </div>
     <a href="{{ route('marketplace.assortiment.index') }}" class="btn btn-ghost">
@@ -74,6 +74,7 @@
                    class="flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-surface p-3 transition hover:border-blue hover:bg-bg-blue has-checked:border-blue has-checked:bg-bg-blue">
                 <input type="radio" name="product_id" value="{{ $product->id }}" class="size-4 shrink-0 accent-blue"
                        data-name="{{ $product->model_number }}" data-packing="{{ $product->packing() }}"
+                       data-values="{{ json_encode($product->parameterValues->pluck('id')) }}"
                        data-floor="{{ json_encode(\App\Services\Pricing::floors($product, $company->vat_status, $company->rate)) }}"
                        @checked((int) old('product_id', request()->integer('product')) === $product->id)>
                 @if($product->photo)<img src="{{ Storage::disk('public')->url($product->photo) }}" alt="" loading="lazy" class="size-12 shrink-0 rounded-lg bg-white object-contain">@endif
@@ -266,12 +267,13 @@
 
     function chooseProduct(radio) {
         category = radio.closest('[data-product]').dataset.in;
-        renderVariants(variants[category] || []);
+        renderVariants(variants[category] || [], JSON.parse(radio.dataset.values || '[]'));
         document.getElementById('p-packing').textContent = radio.dataset.packing;
         showPriceFloor(JSON.parse(radio.dataset.floor || 'null'));
     }
 
-    function renderVariants(list) {
+    // The model's own values come first; when it has only one, it is already chosen.
+    function renderVariants(list, own) {
         const box = document.getElementById('variant-fields');
         box.replaceChildren(...list.map(function (param) {
             if (param.tag) return tagBoxes(param);
@@ -287,8 +289,15 @@
             select.className = 'form-input';
             select.required = true;
             select.add(new Option(@json(__('cabinet.choose')), ''));
-            param.values.forEach((value) => select.add(new Option(value.name, value.id)));
-            select.value = oldVariants[param.id] ?? '';
+            const mine = param.values.filter((value) => own.includes(value.id));
+            const rest = param.values.filter((value) => !own.includes(value.id));
+            [[mine, @json(__('cabinet.values_own'))], [rest, @json(__('cabinet.values_other'))]].forEach(function ([values, title]) {
+                if (!values.length) return;
+                const group = mine.length ? document.createElement('optgroup') : select;
+                if (group !== select) { group.label = title; select.append(group); }
+                values.forEach((value) => group.append(new Option(value.name, value.id)));
+            });
+            select.value = oldVariants[param.id] ?? (mine.length === 1 ? mine[0].id : '');
             if (select.selectedIndex < 0) select.value = '';
             wrap.append(label, select);
             return wrap;

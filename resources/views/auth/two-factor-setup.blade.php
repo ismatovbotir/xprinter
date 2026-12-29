@@ -6,7 +6,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">{{ __('cabinet.2fa_setup') }}</div>
+    <h1 class="page-title">{{ __('cabinet.2fa_setup') }}</h1>
     <div class="page-subtitle">{{ __('cabinet.2fa_apps') }}</div>
   </div>
   <a href="{{ route('profile.edit') }}" class="btn btn-ghost">
@@ -37,8 +37,8 @@
     <form method="POST" action="{{ route('two-factor.confirm') }}">
       @csrf
       <div class="form-group" style="margin-bottom:16px">
-        <label class="form-label">{{ __('cabinet.2fa_code') }} <span style="color:var(--red)">*</span></label>
-        <input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autofocus
+        <label class="form-label" for="f-code">{{ __('cabinet.2fa_code') }} <span style="color:var(--red)">*</span></label>
+        <input id="f-code" type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autofocus
                autocomplete="one-time-code"
                class="form-input @error('code') error @enderror"
                style="max-width:200px;font-family:'JetBrains Mono',monospace;letter-spacing:0.3em;text-align:center;font-size:18px">

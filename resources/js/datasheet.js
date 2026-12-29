@@ -4,7 +4,7 @@
  * [data-label] of the surrounding [data-datasheet-box], or in the button itself.
  * jsPDF and the fonts are loaded only on the first click.
  */
-const C = { blue: '#0066FF', deep: '#0040B8', cyan: '#00B6E8', ink: '#0A1B3D', soft: '#2C3E5C', muted: '#6B7B95', line: '#E3EBF5', bg: '#F4F8FE' };
+const C = { blue: '#0066FF', deep: '#0040B8', cyan: '#00B6E8', ink: '#0A1B3D', soft: '#2C3E5C', muted: '#5A6A84', line: '#E3EBF5', bg: '#F4F8FE' };
 const W = 210, H = 297, M = 14;
 
 document.querySelectorAll('[data-datasheet]').forEach((btn) => {

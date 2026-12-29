@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">{{ isset($product) ? 'Mahsulotni tahrirlash' : 'Yangi mahsulot' }}</div>
+    <h1 class="page-title">{{ isset($product) ? 'Mahsulotni tahrirlash' : 'Yangi mahsulot' }}</h1>
     <div class="page-subtitle">{{ isset($product) ? $product->model_number : "Yangi mahsulot qo'shish" }}</div>
   </div>
   <div class="flex gap-2">

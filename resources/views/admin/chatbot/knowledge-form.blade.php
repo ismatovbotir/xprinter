@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">{{ $entry->exists ? 'Bilimni tahrirlash' : "Bilim qo'shish" }}</div>
+    <h1 class="page-title">{{ $entry->exists ? 'Bilimni tahrirlash' : "Bilim qo'shish" }}</h1>
     <div class="page-subtitle">Bot bu javobni katalog ma'lumotlaridan ustun qo'yadi</div>
   </div>
   <a href="{{ route('admin.chatbot.index', ['tab' => 'knowledge']) }}" class="btn btn-ghost">← Ro'yxatga qaytish</a>
@@ -21,24 +21,24 @@
   <div class="card" style="margin-bottom:20px">
     <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
       <div class="form-group">
-        <label class="form-label">Savol <span style="color:var(--red)">*</span></label>
-        <textarea name="question" rows="2" required class="form-input @error('question') error @enderror"
+        <label class="form-label" for="f-question">Savol <span style="color:var(--red)">*</span></label>
+        <textarea id="f-question" name="question" rows="2" required class="form-input @error('question') error @enderror"
                   placeholder="Masalan: Yetkazib berish qancha vaqt oladi? / Сколько длится доставка?">{{ old('question', $entry->question) }}</textarea>
         @error('question')<div class="form-error">{{ $message }}</div>@enderror
         <div style="font-size:11px;color:var(--muted);margin-top:4px">Savolni ikkala tilda yozsangiz, bot uni har ikki tilda topadi.</div>
       </div>
 
       <div class="form-group">
-        <label class="form-label">Javob <span style="color:var(--red)">*</span></label>
-        <textarea name="answer" rows="6" required class="form-input @error('answer') error @enderror">{{ old('answer', $entry->answer) }}</textarea>
+        <label class="form-label" for="f-answer">Javob <span style="color:var(--red)">*</span></label>
+        <textarea id="f-answer" name="answer" rows="6" required class="form-input @error('answer') error @enderror">{{ old('answer', $entry->answer) }}</textarea>
         @error('answer')<div class="form-error">{{ $message }}</div>@enderror
         <div style="font-size:11px;color:var(--muted);margin-top:4px">Bot javobni mijoz tiliga moslab beradi.</div>
       </div>
 
       <div style="display:flex;gap:16px;align-items:flex-end">
         <div class="form-group" style="flex:1">
-          <label class="form-label">Til</label>
-          <select name="lang" class="form-input">
+          <label class="form-label" for="f-lang">Til</label>
+          <select id="f-lang" name="lang" class="form-input">
             <option value="" @selected(old('lang', $entry->lang) === null)>Har ikkisi (uz/ru)</option>
             <option value="uz" @selected(old('lang', $entry->lang) === 'uz')>Faqat o'zbek</option>
             <option value="ru" @selected(old('lang', $entry->lang) === 'ru')>Faqat rus</option>

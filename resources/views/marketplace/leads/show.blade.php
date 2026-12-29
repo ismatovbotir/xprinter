@@ -5,7 +5,7 @@
 @section('content')
 <div class="page-header">
   <div>
-    <div class="page-title">{{ __('cabinet.lead_no', ['id' => $lead->id]) }}</div>
+    <h1 class="page-title">{{ __('cabinet.lead_no', ['id' => $lead->id]) }}</h1>
     <div class="page-subtitle">{{ $lead->created_at->timezone('Asia/Tashkent')->format('d.m.Y H:i') }} · {{ Lang::has("cabinet.lead_source.{$lead->source}") ? __("cabinet.lead_source.{$lead->source}") : $lead->source }}{{ $lead->type === 'region' ? ' · '.__('cabinet.by_region') : '' }}</div>
   </div>
   <a href="{{ route('marketplace.leads.index') }}" class="btn btn-ghost">{{ __('cabinet.list_back') }}</a>
@@ -61,16 +61,16 @@
       <div class="card-header"><div class="card-title">{{ __('cabinet.status') }}</div></div>
       <div style="padding:20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:16px">
         <div class="form-group">
-          <label class="form-label">{{ __('cabinet.status') }}</label>
-          <select name="status" class="form-input">
+          <label class="form-label" for="f-status">{{ __('cabinet.status') }}</label>
+          <select id="f-status" name="status" class="form-input">
             @foreach(\App\Models\Lead::STATUSES as $key => $label)
               <option value="{{ $key }}" @selected($lead->status === $key)>{{ __("cabinet.lead_status.{$key}") }}</option>
             @endforeach
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label">{{ __('cabinet.responsible_staff') }}</label>
-          <select name="assigned_user_id" class="form-input">
+          <label class="form-label" for="f-assigned_user_id">{{ __('cabinet.responsible_staff') }}</label>
+          <select id="f-assigned_user_id" name="assigned_user_id" class="form-input">
             <option value="">—</option>
             @foreach($team as $member)
               <option value="{{ $member->id }}" @selected($lead->assigned_user_id === $member->id)>{{ trim($member->name . ' ' . $member->last_name) }}</option>
@@ -82,7 +82,7 @@
           <label class="form-label" for="lead-reply">{{ __('track.reply') }}</label>
           <textarea id="lead-reply" name="reply" rows="3" class="form-input" maxlength="1000" placeholder="{{ __('track.reply_ph') }}">{{ old('reply', $lead->reply) }}</textarea>
           @error('reply')<div class="text-[13px] text-red">{{ $message }}</div>@enderror
-          <div class="form-hint">{{ __($lead->telegram_chat_id ? 'track.reply_telegram' : ($lead->token ? 'track.reply_page' : 'track.reply_none')) }}</div>
+          <div class="form-hint">{{ __($lead->telegram_chat_id && \App\Models\SiteSetting::notifies('telegram') ? 'track.reply_telegram' : ($lead->token ? 'track.reply_page' : 'track.reply_none')) }}</div>
       </div>
       <div style="padding:0 24px 20px"><button class="btn btn-primary" type="submit">{{ __('cabinet.save') }}</button></div>
     </form>

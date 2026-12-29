@@ -5,7 +5,7 @@
 @section('content')
 <div class="page-header">
     <div>
-        <div class="page-title">{{ __('producer_messages.title') }}</div>
+        <h1 class="page-title">{{ __('producer_messages.title') }}</h1>
         <div class="page-subtitle">{{ __('producer_messages.sub') }}</div>
     </div>
 </div>

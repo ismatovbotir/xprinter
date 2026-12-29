@@ -6,12 +6,12 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Mening profilim</div>
+    <h1 class="page-title">Mening profilim</h1>
     <div class="page-subtitle">Shaxsiy ma'lumotlar va interfeys sozlamalari</div>
   </div>
 </div>
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+<div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
 
   @include('profile._telegram')
 
@@ -24,17 +24,17 @@
       <form method="POST" action="{{ route('profile.update') }}">
         @csrf @method('PUT')
 
-        <div class="form-grid" style="margin-bottom:16px">
+        <div class="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div class="form-group">
-            <label class="form-label">Ism <span style="color:#D32F2F">*</span></label>
-            <input type="text" name="name"
+            <label class="form-label" for="f-name">Ism <span style="color:#D32F2F">*</span></label>
+            <input id="f-name" type="text" name="name"
                    class="form-input @error('name') error @enderror"
                    value="{{ old('name', $user->name) }}" required>
             @error('name') <span class="form-error">{{ $message }}</span> @enderror
           </div>
           <div class="form-group">
-            <label class="form-label">Familiya</label>
-            <input type="text" name="last_name"
+            <label class="form-label" for="f-last_name">Familiya</label>
+            <input id="f-last_name" type="text" name="last_name"
                    class="form-input @error('last_name') error @enderror"
                    value="{{ old('last_name', $user->last_name) }}"
                    placeholder="Ixtiyoriy">
@@ -51,8 +51,8 @@
         </div>
 
         <div class="form-group" style="margin-bottom:16px">
-          <label class="form-label">Telefon</label>
-          <input type="text" name="phone"
+          <label class="form-label" for="f-phone">Telefon</label>
+          <input id="f-phone" type="text" name="phone"
                  class="form-input @error('phone') error @enderror"
                  value="{{ old('phone', $user->phone) }}"
                  placeholder="+998901234567">
@@ -60,8 +60,8 @@
         </div>
 
         <div class="form-group" style="margin-bottom:24px">
-          <label class="form-label">Interfeys tili</label>
-          <select name="lang" class="form-input">
+          <label class="form-label" for="f-lang">Interfeys tili</label>
+          <select id="f-lang" name="lang" class="form-input">
             <option value="uz" {{ old('lang', $user->lang) === 'uz' ? 'selected' : '' }}>O'zbekcha</option>
             <option value="ru" {{ old('lang', $user->lang) === 'ru' ? 'selected' : '' }}>Русский</option>
             <option value="en" {{ old('lang', $user->lang) === 'en' ? 'selected' : '' }}>English</option>
@@ -86,7 +86,7 @@
     <div style="padding:24px">
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
         <div class="user-avatar" style="width:52px;height:52px;font-size:18px;border-radius:14px">
-          {{ strtoupper(substr($user->name, 0, 1)) }}
+          {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
         </div>
         <div>
           <div style="font-weight:700;color:var(--ink);font-size:15px">
