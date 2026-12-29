@@ -132,6 +132,9 @@
                        @if(request()->routeIs('catalog*','product*')) aria-current="page" @endif>
                         {{ __('nav.catalog') }}
                     </a>
+                    <a href="{{ route('solutions.index') }}"
+                       class="pub-nav-link {{ request()->routeIs('solutions.*') ? 'active' : '' }}"
+                       @if(request()->routeIs('solutions.*')) aria-current="page" @endif>{{ __('solutions.nav') }}</a>
                     <a href="{{ route('partners.index') }}"
                        class="pub-nav-link {{ request()->routeIs('partners.index', 'partners.show') ? 'active' : '' }}"
                        @if(request()->routeIs('partners.index', 'partners.show')) aria-current="page" @endif>{{ __('front.dealers') }}</a>
@@ -195,6 +198,7 @@
                 <h5>{{ __('footer.catalog_heading') }}</h5>
                 <ul>
                     <li><a href="{{ route('catalog') }}">{{ __('footer.all_products') }}</a></li>
+                    <li><a href="{{ route('solutions.index') }}">{{ __('solutions.nav') }}</a></li>
                     <li><a href="{{ route('compare') }}">{{ __('compare.title') }}</a></li>
                     <li><a href="{{ route('partners.index') }}">{{ __('front.dealers') }}</a></li>
                     <li><a href="{{ route('catalog.category', 'receipt-printers') }}">{{ __('footer.receipt_printers') }}</a></li>

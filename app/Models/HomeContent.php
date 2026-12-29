@@ -23,7 +23,7 @@ class HomeContent extends Model
         'scenario_products',
     ];
 
-    /** Use-case cards on the home page (key → translation key of the title). */
+    /** Use-case cards on the home page (key of App\Support\Solutions → translation key of the title). */
     public const SCENARIOS = [
         'shop'        => 'home.scenario_shop',
         'cafe'        => 'home.scenario_cafe',
@@ -31,6 +31,8 @@ class HomeContent extends Model
         'marketplace' => 'home.scenario_marketplace',
         'medical'     => 'home.scenario_medical',
         'courier'     => 'home.scenario_courier',
+        'warehouse'   => 'solutions.items.warehouse.name',
+        'factory'     => 'solutions.items.factory.name',
     ];
 
     public const HERO_MAX = 8;
@@ -39,12 +41,14 @@ class HomeContent extends Model
     /** Used until the admin picks products (model numbers; missing ones are skipped). */
     private const DEFAULT_HERO = ['XP-365B', 'XP-V320L / XP-V330L', 'XP-470B', 'XP-P502A', 'XP-A8', 'XP-421B'];
     private const DEFAULT_SCENARIOS = [
-        'shop'        => ['XP-T80A', 'XP-365B'],
-        'cafe'        => ['XP-58IIT', 'XP-T80Q'],
-        'pharmacy'    => ['XP-Q80A', 'XP-365B'],
-        'marketplace' => ['XP-365B', 'XP-421B', 'XP-470B'],
-        'medical'     => ['XP-58IIA', 'XP-370B'],
-        'courier'     => ['XP-P502A', 'XP-P801A', 'XP-P326B'],
+        'shop'        => ['XP-Q890K', 'XP-365B', 'XP-P301G'],
+        'cafe'        => ['XP-T300L', 'XP-Q80K', 'XP-Q809K'],
+        'pharmacy'    => ['XP-Q890K', 'XP-428B'],
+        'marketplace' => ['XP-428B', 'XP-D461B', 'XP-DT427B'],
+        'medical'     => ['XP-D281B / XP-D281E', 'XP-T261B / XP-T261E', 'XP-365B'],
+        'courier'     => ['XP-P502A', 'XP-P801A', 'XP-D463B'],
+        'warehouse'   => ['XP-490B / XP-490E', 'XP-D461B', 'XP-H500BR'],
+        'factory'     => ['XP-G480E', 'XP-G483E', 'XP-T451BR / XP-T451ER'],
     ];
 
     protected $casts = [

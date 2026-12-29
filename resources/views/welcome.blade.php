@@ -212,31 +212,24 @@
 @endif
 
 {{-- ═══════════════ SOLUTIONS: one strip of panels ═══════════════ --}}
-@php
-    $icons = [
-        'shop' => '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
-        'cafe' => '<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>',
-        'pharmacy' => '<path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/><line x1="12" y1="13" x2="12" y2="17"/>',
-        'marketplace' => '<rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 4v4h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
-        'medical' => '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
-        'courier' => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
-    ];
-@endphp
 <section @class(['section', 'pt-14 sm:pt-20' => $featured->isNotEmpty()])>
     <div class="container">
-        <div class="section-header">
-            <div class="section-tag">{{ __('home.scenarios_tag') }}</div>
-            <h2 class="section-title">{{ __('home.scenarios_title') }}</h2>
-            <div class="section-sub">{{ __('home.scenarios_sub') }}</div>
+        <div class="section-header section-header-row">
+            <div>
+                <div class="section-tag">{{ __('home.scenarios_tag') }}</div>
+                <h2 class="section-title">{{ __('home.scenarios_title') }}</h2>
+                <div class="section-sub">{{ __('home.scenarios_sub') }}</div>
+            </div>
+            <a href="{{ route('solutions.index') }}" class="pub-btn pub-btn-ghost">{{ __('solutions.all_link') }} →</a>
         </div>
 
-        <div class="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-white/25 bg-linear-to-br from-ink via-blue-deep to-blue md:grid-cols-3 xl:grid-cols-6">
+        <div class="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-white/25 bg-linear-to-br from-ink via-blue-deep to-blue md:grid-cols-4">
             @foreach(\App\Models\HomeContent::SCENARIOS as $key => $title)
-            <div class="flex min-h-[210px] flex-col p-5 text-white outline outline-1 outline-white/20 xl:min-h-[300px]">
+            <div class="flex min-h-[210px] flex-col p-5 text-white outline outline-1 outline-white/20 sm:p-6">
                 <span class="grid size-11 place-items-center rounded-xl bg-white/15" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" class="size-6 fill-none stroke-white stroke-2" stroke-linecap="round" stroke-linejoin="round">{!! $icons[$key] !!}</svg>
+                    <svg viewBox="0 0 24 24" class="size-6 fill-none stroke-white stroke-2" stroke-linecap="round" stroke-linejoin="round">{!! \App\Support\Solutions::ALL[$key]['icon'] !!}</svg>
                 </span>
-                <h3 class="mb-0 mt-auto pt-6 text-base font-bold leading-snug sm:text-lg">{{ __($title) }}</h3>
+                <h3 class="mb-0 mt-auto pt-6 text-base font-bold leading-snug sm:text-lg"><a href="{{ route('solutions.show', $key) }}" class="text-white no-underline hover:underline">{{ __($title) }}</a></h3>
                 <ul class="m-0 mt-2 list-none p-0 text-[13px]">
                     @foreach($scenarioModels[$key] ?? [] as $m)
                     <li><a href="{{ $m['url'] }}" class="inline-block py-1 font-semibold text-[#A9E8FF] no-underline hover:text-white hover:underline">{{ $m['model'] }} →</a></li>

@@ -845,7 +845,7 @@ h1, h2, h3 { font-weight: 700; }
 .pub-nav-toggle svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
 .pub-nav.is-open .pub-nav-toggle { background: var(--bg-blue); border-color: var(--blue-soft); color: var(--blue); }
 
-@media (max-width: 1080px) {
+@media (max-width: 1140px) {
     .pub-nav-toggle { display: inline-flex; }
     .pub-nav-menu {
         display: none;

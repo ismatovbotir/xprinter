@@ -43,8 +43,12 @@ class LlmsController extends Controller
             '- [Become a dealer]('.route('partners.join').')',
             '- [About]('.route('about').') and [contacts]('.route('contact').')',
             '- [Whole catalog as JSON]('.route('feed.catalog').'): specifications in three languages', '',
-            '## Categories', '',
+            '## Printers by kind of business', '',
         ];
+        foreach (array_keys(\App\Support\Solutions::ALL) as $key) {
+            $lines[] = '- ['.__("solutions.items.{$key}.name", [], 'en').']('.route('solutions.show', $key).'): '.__("solutions.items.{$key}.sub", [], 'en');
+        }
+        array_push($lines, '', '## Categories', '');
 
         foreach (Category::tree()->flatMap(fn ($root) => collect([$root])->concat($root->children))->where('products_count', '>', 0) as $category) {
             $lines[] = '- ['.($name($category) ?? $category->slug).']('.route('catalog.category', $category->slug).')';

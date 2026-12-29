@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ParameterValue extends Model
 {
-    protected $fillable = ['parameter_id'];
+    protected $fillable = ['parameter_id', 'solution'];
 
     public function parameter(): BelongsTo
     {

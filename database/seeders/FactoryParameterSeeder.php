@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * Parameters read from the factory's spec sheets (products.specs): operating system, print width, 2D codes,
- * command language, paper type, battery. "Industry" has no factory data: only the models we recommend ourselves
- * and the retail models from the factory's solutions page. A model the factory says nothing about stays empty.
+ * command language, paper type, battery. "Industry" is a list: models we recommend ourselves and what the factory's
+ * solutions page, section names and model titles say. A model the factory says nothing about stays empty.
  *
  * Each parameter is created, linked and filled once; later the admin decides. Run it after the catalog seeders.
  */
@@ -49,18 +49,21 @@ class FactoryParameterSeeder extends Seeder
         '/fan.?fold|folded/i' => ['uz' => 'Taxlangan (fan-fold)', 'ru' => 'Фальцованная (fan-fold)', 'en' => 'Fan-fold'],
     ];
 
+    /** Solution page (App\Support\Solutions) => [names, models, whole sections]. The admin ticks others. */
     private const INDUSTRIES = [
-        // xprintertech.com/solution/retail-solution, read on 2026-12-29
-        [['uz' => "Do'kon va supermarket", 'ru' => 'Магазины и супермаркеты', 'en' => 'Shops and supermarkets'],
+        // Retail models: xprintertech.com/solution/retail-solution, read on 2026-12-29
+        'shop' => [['uz' => "Do'kon va supermarket", 'ru' => 'Магазины и супермаркеты', 'en' => 'Shops and supermarkets'],
             ['XP-P301G', 'XP-Q303F', 'XP-Q890K', 'XP-Q809K', 'XP-420B', 'XP-P201A', 'XP-R330H', 'XP-C58IIQ', 'XP-A8', 'XP-58IIHV', 'XP-P201G', 'XP-237B', 'XP-T271U',
-                'XP-T890H', 'XP-Q810K', 'XP-370B', 'XP-220B', 'XP-Q304F', 'XP-P323B', 'XP-S260M', 'XP-365B', 'XP-T454B', 'XP-V330L', 'XP-Q807K']],
-        [['uz' => 'Kafe va restoran', 'ru' => 'Кафе и рестораны', 'en' => 'Cafes and restaurants'], ['XP-58IIH', 'XP-Q809K', 'XP-Q807K', 'XP-D300M', 'XP-Q80K', 'XP-T300L']],
-        [['uz' => 'Dorixona', 'ru' => 'Аптеки', 'en' => 'Pharmacies'], ['XP-Q890K', 'XP-428B', 'XP-Q807K']],
-        [['uz' => 'Marketpleys sotuvchilari', 'ru' => 'Продавцы маркетплейсов', 'en' => 'Marketplace sellers'], ['XP-428B', 'XP-490B']],
-        [['uz' => 'Yetkazib berish', 'ru' => 'Доставка', 'en' => 'Delivery'], ['DX5', 'MP3']],
-        [['uz' => 'Klinika', 'ru' => 'Клиники', 'en' => 'Clinics'], ['XP-D281B', 'XP-365B']],
-        [['uz' => 'Ombor va logistika', 'ru' => 'Склады и логистика', 'en' => 'Warehouses and logistics'], []],
-        [['uz' => 'Ishlab chiqarish', 'ru' => 'Производство', 'en' => 'Manufacturing'], []],
+                'XP-T890H', 'XP-Q810K', 'XP-370B', 'XP-220B', 'XP-Q304F', 'XP-P323B', 'XP-S260M', 'XP-365B', 'XP-T454B', 'XP-V330L', 'XP-Q807K'], []],
+        // The factory calls D300M, Q80K and T300L kitchen printers and names catering for V330L
+        'cafe' => [['uz' => 'Kafe va restoran', 'ru' => 'Кафе и рестораны', 'en' => 'Cafes and restaurants'], ['XP-58IIH', 'XP-Q809K', 'XP-Q807K', 'XP-D300M', 'XP-Q80K', 'XP-T300L', 'XP-V330L'], []],
+        'pharmacy' => [['uz' => 'Dorixona', 'ru' => 'Аптеки', 'en' => 'Pharmacies'], ['XP-Q890K', 'XP-428B', 'XP-Q807K'], []],
+        // DT108B and DT427B are "waybill printers"; "label-shipping" is the factory's section
+        'marketplace' => [['uz' => 'Marketpleys sotuvchilari', 'ru' => 'Продавцы маркетплейсов', 'en' => 'Marketplace sellers'], ['XP-428B', 'XP-490B', 'XP-DT108B', 'XP-DT427B'], ['label-shipping']],
+        'courier' => [['uz' => 'Yetkazib berish', 'ru' => 'Доставка', 'en' => 'Delivery'], ['XP-DT108B', 'XP-DT427B', 'P442B', 'XP-P441B', 'XP-P502A', 'XP-P801A'], ['label-shipping']],
+        'medical' => [['uz' => 'Klinika', 'ru' => 'Клиники', 'en' => 'Clinics'], ['XP-365B'], ['wristband-printers']],
+        'warehouse' => [['uz' => 'Ombor va logistika', 'ru' => 'Склады и логистика', 'en' => 'Warehouses and logistics'], ['XP-490B', 'P442B', 'XP-P441B'], ['label-shipping', 'label-industrial']],
+        'factory' => [['uz' => 'Ishlab chiqarish', 'ru' => 'Производство', 'en' => 'Manufacturing'], ['XP-490B'], ['label-industrial', 'label-rfid']],
     ];
 
     /** @var array<string, ParameterValue> */
@@ -90,6 +93,12 @@ class FactoryParameterSeeder extends Seeder
             }
             foreach (['media' => self::MEDIA, 'industry' => array_column(self::INDUSTRIES, 0)][$key] ?? [] as $value) {
                 $this->value($parameter, $value);
+            }
+
+            if ($key === 'industry') {
+                foreach (self::INDUSTRIES as $solution => [$names]) {
+                    $this->value($parameter, $names)->update(['solution' => $solution]);
+                }
             }
 
             $found = [];
@@ -186,7 +195,7 @@ class FactoryParameterSeeder extends Seeder
     {
         $models = array_map('trim', explode('/', $product->model_number));
 
-        return array_values(array_map(fn ($i) => $i[0], array_filter(self::INDUSTRIES, fn ($i) => (bool) array_intersect($models, $i[1]))));
+        return array_values(array_map(fn ($i) => $i[0], array_filter(self::INDUSTRIES, fn ($i) => array_intersect($models, $i[1]) || in_array($product->category?->slug, $i[2], true))));
     }
 
     /** @return array<string, string> */

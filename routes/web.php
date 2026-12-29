@@ -46,6 +46,9 @@ use Illuminate\Support\Facades\Route;
 // up to max-age after switching. The expensive parts (category/product queries)
 // are already cached server-side via Cache::remember() in the controllers.
 Route::get('/', HomeController::class)->name('home');
+Route::get('/solutions', [\App\Http\Controllers\SolutionController::class, 'index'])->name('solutions.index');
+Route::get('/solutions/{solution}', [\App\Http\Controllers\SolutionController::class, 'show'])->name('solutions.show')
+    ->whereIn('solution', array_keys(\App\Support\Solutions::ALL));
 Route::get('/compare', \App\Http\Controllers\CompareController::class)->name('compare');
 Route::get('/catalog',                   [CatalogController::class, 'index'])->name('catalog');
 Route::get('/catalog/{slug}',            [CatalogController::class, 'category'])->name('catalog.category');

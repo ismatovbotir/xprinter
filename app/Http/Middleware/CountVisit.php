@@ -16,6 +16,7 @@ class CountVisit
         'products.show' => 'product',
         'catalog*' => 'catalog',
         'compare' => 'compare',
+        'solutions.*' => 'solutions',
         'partners.show' => 'partner',
         'partners.*' => 'partners',
         'support.drivers.index' => 'drivers',

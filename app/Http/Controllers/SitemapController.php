@@ -23,6 +23,13 @@ class SitemapController extends Controller
                 ['loc' => route('contact'), 'priority' => '0.5', 'changefreq' => 'monthly'],
             ];
 
+            $urls[] = ['loc' => route('solutions.index'), 'priority' => '0.8', 'changefreq' => 'weekly'];
+            foreach (\App\Support\Solutions::valueIds() as $key => $id) {
+                if (\App\Support\Solutions::products($id)->exists()) {
+                    $urls[] = ['loc' => route('solutions.show', $key), 'priority' => '0.7', 'changefreq' => 'weekly'];
+                }
+            }
+
             $withProducts = Category::tree()->flatMap(fn ($root) => collect([$root])->concat($root->children))->where('products_count', '>', 0);
             foreach ($withProducts as $category) {
                 $urls[] = [

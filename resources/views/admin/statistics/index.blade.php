@@ -4,7 +4,7 @@
 @php
   $num = fn ($n) => number_format($n, 0, '', ' ');
   $sourceNames = ['direct' => "To'g'ridan-to'g'ri", 'google' => 'Google', 'yandex' => 'Yandex', 'telegram' => 'Telegram', 'instagram' => 'Instagram', 'facebook' => 'Facebook', 'youtube' => 'YouTube', 'ai' => 'AI yordamchilar', 'other' => 'Boshqa saytlar'];
-  $sectionNames = ['home' => 'Bosh sahifa', 'product' => 'Mahsulot', 'catalog' => 'Katalog', 'compare' => 'Taqqoslash', 'partner' => 'Diler sahifasi', 'partners' => "Dilerlar ro'yxati", 'drivers' => 'Drayverlar', 'support' => 'Yordam', 'service' => "Ta'mir so'rovi", 'about' => 'Biz haqimizda', 'contact' => 'Aloqa'];
+  $sectionNames = ['home' => 'Bosh sahifa', 'product' => 'Mahsulot', 'catalog' => 'Katalog', 'compare' => 'Taqqoslash', 'solutions' => 'Yechimlar', 'partner' => 'Diler sahifasi', 'partners' => "Dilerlar ro'yxati", 'drivers' => 'Drayverlar', 'support' => 'Yordam', 'service' => "Ta'mir so'rovi", 'about' => 'Biz haqimizda', 'contact' => 'Aloqa'];
 @endphp
 
 @section('content')

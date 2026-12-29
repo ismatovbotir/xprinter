@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('parameter_values', function (Blueprint $table) {
             $table->id();
             $table->foreignId('parameter_id')->constrained();
+            $table->string('solution', 20)->nullable()->unique();   // "Industry" values: key of App\Support\Solutions, whose page shows these models
             $table->timestamps();
         });
     }
