@@ -77,7 +77,7 @@
 
             <div class="form-group" style="margin:0">
                 <label class="form-label" for="f-price_retail">{{ __('cabinet.price_retail') }}</label>
-                <input id="f-price_retail" type="number" name="price_retail" class="form-input @error('price_retail') is-invalid @enderror"
+                <input id="f-price_retail" type="number" name="price_retail" class="no-arrows form-input @error('price_retail') is-invalid @enderror"
                        value="{{ old('price_retail', $retail?->value) }}" min="1" step="1">
                 @error('price_retail')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         @include('marketplace.assortiment._floor', ['floor' => \App\Services\Pricing::floors($companyProduct->product, $companyProduct->company->vat_status, $companyProduct->company->rate)])
@@ -85,7 +85,7 @@
 
             <div class="form-group" style="margin:0">
                 <label class="form-label" for="f-price_wholesale">{{ __('cabinet.price_partner') }}</label>
-                <input id="f-price_wholesale" type="number" name="price_wholesale" class="form-input @error('price_wholesale') is-invalid @enderror"
+                <input id="f-price_wholesale" type="number" name="price_wholesale" class="no-arrows form-input @error('price_wholesale') is-invalid @enderror"
                        value="{{ old('price_wholesale', $wholesale?->value) }}" min="1" step="1">
                 @error('price_wholesale')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>

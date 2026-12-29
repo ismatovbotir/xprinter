@@ -148,7 +148,7 @@
     <div><h2 id="billing-pay-title" class="m-0 text-lg font-bold">To'lovni qayd etish</h2><p class="m-0 mt-1 text-sm text-muted" data-name></p></div>
     <div class="grid grid-cols-2 gap-3">
       <div><label class="form-label" for="pay-months">Oylar</label><input id="pay-months" type="number" name="months" min="1" max="24" required class="form-input"></div>
-      <div><label class="form-label" for="pay-amount">Summa (so'm)</label><input id="pay-amount" type="number" name="amount" min="0" required class="form-input"></div>
+      <div><label class="form-label" for="pay-amount">Summa (so'm)</label><input id="pay-amount" type="number" name="amount" min="0" required class="no-arrows form-input"></div>
       <div><label class="form-label" for="pay-date">To'lov sanasi</label><input id="pay-date" type="date" name="paid_on" value="{{ today()->toDateString() }}" max="{{ today()->toDateString() }}" required class="form-input"></div>
       <div><label class="form-label" for="pay-method">Usul</label><select id="pay-method" name="method" class="form-input">@foreach($methods as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach</select></div>
     </div>
@@ -164,7 +164,7 @@
     <div><h2 id="billing-invoice-title" class="m-0 text-lg font-bold">To'lov hisobi yaratish</h2><p class="m-0 mt-1 text-sm text-muted" data-name></p></div>
     <div class="grid grid-cols-2 gap-3">
       <div><label class="form-label" for="inv-months">Oylar</label><input id="inv-months" type="number" name="months" min="1" max="24" required class="form-input"></div>
-      <div><label class="form-label" for="inv-amount">Summa (so'm)</label><input id="inv-amount" type="number" name="amount" min="1" required class="form-input"></div>
+      <div><label class="form-label" for="inv-amount">Summa (so'm)</label><input id="inv-amount" type="number" name="amount" min="1" required class="no-arrows form-input"></div>
     </div>
     <p class="m-0 text-xs text-muted">Hisob egasiga Telegram yoki email orqali yuboriladi. Avvalgi to'lanmagan hisob bekor bo'ladi.</p>
     <div class="flex justify-end gap-2"><button type="button" class="btn btn-ghost" data-close>Yopish</button><button class="btn btn-primary">Yaratish va yuborish</button></div>
@@ -184,7 +184,7 @@
   <form method="POST" action="{{ route('admin.billing.settings') }}" class="flex flex-col gap-4 p-6">
     @csrf @method('PUT')
     <h2 id="billing-settings-title" class="m-0 text-lg font-bold">Narx va rekvizitlar</h2>
-    <div><label class="form-label" for="set-price">Obuna narxi (so'm / oy)</label><input id="set-price" type="number" name="subscription_price" min="1000" required class="form-input" value="{{ old('subscription_price', $price) }}"><div class="form-hint">Yangi hisoblar uchun. Yaratilgan hisoblar o'zgarmaydi.</div></div>
+    <div><label class="form-label" for="set-price">Obuna narxi (so'm / oy)</label><input id="set-price" type="number" name="subscription_price" min="1000" required class="no-arrows form-input" value="{{ old('subscription_price', $price) }}"><div class="form-hint">Yangi hisoblar uchun. Yaratilgan hisoblar o'zgarmaydi.</div></div>
     <div><label class="form-label" for="set-details">Bank rekvizitlari</label><textarea id="set-details" name="payment_details" rows="6" maxlength="2000" class="form-input" placeholder="Tashkilot nomi, INN, hisob raqami, bank, MFO">{{ old('payment_details', $siteSettings->payment_details) }}</textarea><div class="form-hint">Hisobda va diler kabinetida ko'rinadi.</div></div>
     <div class="flex justify-end gap-2"><button type="button" class="btn btn-ghost" data-close>Yopish</button><button class="btn btn-primary">Saqlash</button></div>
   </form>

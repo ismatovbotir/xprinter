@@ -78,11 +78,11 @@
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="part-retail">{{ __('cabinet.price_retail') }} *</label>
-                    <input id="part-retail" type="number" min="1" wire:model="retail" class="form-input">
+                    <input id="part-retail" type="number" min="1" wire:model="retail" class="no-arrows form-input">
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="part-partner">{{ __('cabinet.price_partner') }} *</label>
-                    <input id="part-partner" type="number" min="1" wire:model="partner" class="form-input">
+                    <input id="part-partner" type="number" min="1" wire:model="partner" class="no-arrows form-input">
                 </div>
             </div>
         @endif

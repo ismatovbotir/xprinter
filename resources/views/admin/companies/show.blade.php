@@ -313,7 +313,7 @@
           </div>
           <div class="form-group" style="margin:0">
             <label class="form-label" for="f-amount">Summa (so'm)</label>
-            <input id="f-amount" type="number" name="amount" min="0" class="form-input" required
+            <input id="f-amount" type="number" name="amount" min="0" class="no-arrows form-input" required
                    value="{{ old('amount', $monthly) }}" x-bind:value="months * {{ $monthly }}">
           </div>
           <div class="form-group" style="margin:0">

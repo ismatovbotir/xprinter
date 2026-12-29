@@ -11,3 +11,9 @@
 @source '../views/**/*.blade.php';
 @source '../js/**/*.js';
 @source '../../app/**/*.php';
+
+/* Price fields: a number input without the up and down arrows. */
+@utility no-arrows {
+    appearance: textfield;
+    &::-webkit-inner-spin-button, &::-webkit-outer-spin-button { appearance: none; margin: 0; }
+}

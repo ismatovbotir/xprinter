@@ -105,12 +105,12 @@
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="p-retail">{{ __('cabinet.price_retail') }}</label>
-                    <input id="p-retail" type="number" name="price_retail" class="form-input @error('price_retail') error @enderror" value="{{ old('price_retail') }}" min="1" step="1" required>
+                    <input id="p-retail" type="number" name="price_retail" class="no-arrows form-input @error('price_retail') error @enderror" value="{{ old('price_retail') }}" min="1" step="1" required>
                     @include('marketplace.assortiment._floor', ['floor' => null])
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="p-partner">{{ __('cabinet.price_partner') }}</label>
-                    <input id="p-partner" type="number" name="price_wholesale" class="form-input @error('price_wholesale') error @enderror" value="{{ old('price_wholesale') }}" min="1" step="1" required>
+                    <input id="p-partner" type="number" name="price_wholesale" class="no-arrows form-input @error('price_wholesale') error @enderror" value="{{ old('price_wholesale') }}" min="1" step="1" required>
                 </div>
             </div>
 

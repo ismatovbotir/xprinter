@@ -27,7 +27,7 @@
         const input = document.createElement('input');
         const name = 'unit_prices.' + unit.id + '.' + kind;
         Object.assign(input, {id: label.htmlFor, type: 'number', min: 1, step: 1, name: 'unit_prices[' + unit.id + '][' + kind + ']', value: typed[unit.id]?.[kind] ?? ''});
-        input.className = 'form-input' + (errors[name] ? ' is-invalid' : '');
+        input.className = 'no-arrows form-input' + (errors[name] ? ' is-invalid' : '');
         input.dataset.kind = kind;
         input.dataset.quantity = unit.quantity;
         wrap.append(label, input);

@@ -77,7 +77,7 @@
                 <div class="form-group">
                     <label class="form-label" for="f-minPrice">Minimal chakana narx (so'm)</label>
                     <input id="f-minPrice" type="number" min="1" wire:model="minPrice"
-                           class="form-input {{ $errors->has('minPrice') ? 'is-invalid' : '' }}"
+                           class="no-arrows form-input {{ $errors->has('minPrice') ? 'is-invalid' : '' }}"
                            placeholder="masalan, 1250000"
                            style="font-family:'JetBrains Mono',monospace">
                     @error('minPrice')<div class="invalid-feedback">{{ $message }}</div>@enderror

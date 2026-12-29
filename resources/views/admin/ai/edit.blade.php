@@ -90,7 +90,7 @@
 
         <div class="form-group">
           <label class="form-label" for="f-daily_budget_usd">Kunlik byudjet (USD)</label>
-          <input id="f-daily_budget_usd" type="number" name="daily_budget_usd" min="0" step="0.5" class="form-input @error('daily_budget_usd') error @enderror"
+          <input id="f-daily_budget_usd" type="number" name="daily_budget_usd" min="0" step="0.5" class="no-arrows form-input @error('daily_budget_usd') error @enderror"
                  value="{{ old('daily_budget_usd', $settings->daily_budget_usd ?? 5) }}" style="max-width:200px">
           <span class="form-hint">Bugungi taxminiy xarajat shu summaga yetsa, bot qoidalar rejimiga o'tadi. 0 — cheklovsiz.</span>
           @error('daily_budget_usd') <span class="form-error">{{ $message }}</span> @enderror

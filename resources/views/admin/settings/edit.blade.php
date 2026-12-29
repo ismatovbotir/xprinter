@@ -141,7 +141,7 @@
 
       <div class="form-group">
         <label class="form-label" for="f-usd_rate">USD kursi (1 USD = ? so'm)</label>
-        <input id="f-usd_rate" type="number" min="1" name="usd_rate" class="form-input @error('usd_rate') error @enderror"
+        <input id="f-usd_rate" type="number" min="1" name="usd_rate" class="no-arrows form-input @error('usd_rate') error @enderror"
                value="{{ old('usd_rate', $settings->usd_rate) }}" placeholder="12800">
         <span class="form-hint">Dollarda narx kiritgan dilerlarning narxi saytda shu kurs bo'yicha so'mda ko'rsatiladi. O'z kursini kiritgan kompaniyalarga bu kurs ta'sir qilmaydi</span>
         @error('usd_rate') <span class="form-error">{{ $message }}</span> @enderror
