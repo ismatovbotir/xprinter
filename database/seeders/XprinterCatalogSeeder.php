@@ -67,6 +67,7 @@ class XprinterCatalogSeeder extends Seeder
         'addon-cutter'           => ['Kesgich (cutter)', 'Отрезчик (cutter)', 'Cutter', 'accessories', null, ['Kesgich', 'Отрезчик']],
         'addon-peeler'           => ['Etiketka ajratgich (peeler)', 'Отделитель этикеток (peeler)', 'Peeler', 'accessories', null, ['Etiketka ajratgich', 'Отделитель этикеток']],
         'addon-label-holder'     => ['Etiketka rulon ushlagichi', 'Держатель рулона этикеток', 'Label roll holder', 'accessories', null, ['Rulon ushlagichi', 'Держатель рулона']],
+        'addon-paper-holder'     => ['Qog\'oz ushlagichlari', 'Держатели бумаги', 'Paper holders', 'accessories', null, ['Qog\'oz ushlagichi', 'Держатель бумаги']],
         'spare-parts'            => ['Ehtiyot qismlar', 'Запчасти', 'Spare parts', null, [], ['Ehtiyot qism', 'Запчасть']],
         'spare-print-heads'      => ['Termogolovkalar', 'Термоголовки', 'Print heads', 'spare-parts', null, ['Termogolovka', 'Термоголовка']],
         'spare-rollers'          => ['Rezina vallar', 'Прижимные валы', 'Platen rollers', 'spare-parts', null, ['Rezina val', 'Прижимной вал']],
@@ -108,6 +109,7 @@ class XprinterCatalogSeeder extends Seeder
         }
         $bar?->finish();
         $this->command?->newLine();
+        array_push($seen, ...$this->seedOwnModels());
 
         $this->moveLegacyProducts($seen);
 
@@ -123,6 +125,28 @@ class XprinterCatalogSeeder extends Seeder
     public function seedPartCategories(): void
     {
         $this->seedTree(Category::PART_ROOTS);
+    }
+
+    /**
+     * data/own-models.json: models the factory site doesn't list, and parts for them. Photos are files next to it.
+     *
+     * @return list<int>
+     */
+    public function seedOwnModels(): array
+    {
+        $this->categories = $this->categories ?: Category::all()->keyBy('slug')->all();
+        $this->parameters ?: $this->loadParameters();
+        $data = json_decode(file_get_contents(database_path('seeders/data/own-models.json')), true, flags: JSON_THROW_ON_ERROR);
+
+        return array_map(function (array $def) {
+            $product = $this->seedProduct($def);
+            // Only the first time: later the admin decides which printers a part fits.
+            if ($product->wasRecentlyCreated && isset($def['fits'])) {
+                $product->fits()->sync(Product::whereIn('model_number', $def['fits'])->pluck('id'));
+            }
+
+            return $product->id;
+        }, $data['products']);
     }
 
     private function seedTree(?array $roots = null): void
@@ -179,7 +203,7 @@ class XprinterCatalogSeeder extends Seeder
         $product->fill([
             'category_id'  => $category->id,
             'model_number' => $def['model'],
-            'source_url'   => $def['source_url'],
+            'source_url'   => $def['source_url'] ?? null,
             'video_url'    => $def['video_url'] ?? $product->video_url,
             'specs'        => $def['specs'] ?: null,
         ])->save();
@@ -239,7 +263,7 @@ class XprinterCatalogSeeder extends Seeder
             ($p['autocutter'] ?? null) === 'yes' ? ['uz' => 'avtokesuvchi bor', 'ru' => 'с автообрезчиком'][$lang] : null,
         ]);
 
-        $texts = [
+        $texts = $def['texts'] ?? [
             'uz' => [
                 'name'        => "{$nounUz} {$def['model']}",
                 'description' => "Xprinter {$def['model']} — " . mb_strtolower($nounUz) . ($facts('uz') ? ': ' . implode(', ', $facts('uz')) : '') . '. O\'zbekistonda rasmiy kafolat va servis bilan.',
@@ -320,7 +344,9 @@ class XprinterCatalogSeeder extends Seeder
     /** Downloads factory photos, replacing seeded placeholders; real uploads are left alone. */
     private function seedPhotos(Product $product, array $urls): void
     {
-        if (!$urls || !filter_var(env('SEED_DOWNLOAD_IMAGES', true), FILTER_VALIDATE_BOOL)) return;
+        [$web, $local] = collect($urls)->partition(fn ($url) => str_starts_with($url, 'http'));
+        if (!filter_var(env('SEED_DOWNLOAD_IMAGES', true), FILTER_VALIDATE_BOOL)) $web = collect();
+        if ($web->isEmpty() && $local->isEmpty()) return;
 
         $existing = $product->photos()->get();
         $onlyPlaceholders = $existing->every(fn ($photo) => Storage::disk('public')->exists($photo->path)
@@ -329,7 +355,10 @@ class XprinterCatalogSeeder extends Seeder
         if ($existing->isNotEmpty() && !$onlyPlaceholders) return;
 
         // Download this product's missing photos in parallel; the CDN wants a browser-like client.
-        $files = collect($urls)->mapWithKeys(fn ($url) => [$url => 'products/xpt-' . basename(parse_url($url, PHP_URL_PATH))]);
+        foreach ($local as $file) {
+            Storage::disk('public')->put('products/' . basename($file), file_get_contents(database_path("seeders/data/{$file}")));
+        }
+        $files = $web->mapWithKeys(fn ($url) => [$url => 'products/xpt-' . basename(parse_url($url, PHP_URL_PATH))]);
         $missing = $files->reject(fn ($path) => Storage::disk('public')->exists($path));
         if ($missing->isNotEmpty()) {
             $responses = Http::pool(fn ($pool) => $missing->keys()->map(fn ($url) => $pool->as($url)
@@ -343,7 +372,7 @@ class XprinterCatalogSeeder extends Seeder
                 }
             }
         }
-        $paths = $files->filter(fn ($path) => Storage::disk('public')->exists($path))->values()->all();
+        $paths = $files->merge($local->mapWithKeys(fn ($file) => [$file => 'products/' . basename($file)]))->filter(fn ($path) => Storage::disk('public')->exists($path))->values()->all();
 
         if (!$paths) return;
 

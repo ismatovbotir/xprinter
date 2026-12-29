@@ -55,3 +55,11 @@ dpi, interface combos, connectivity, auto-cutter), `features` (EN bullet list) a
 - uz/ru names and descriptions are generated from the specs — review them in Admin → Mahsulotlar.
 - Public feed for other platforms: `GET /api/v1/catalog.json` and `/api/v1/categories.json`
   (cached, ETag, CORS `*`, no dealer prices).
+
+---
+
+# Our own additions — `own-models.json`
+
+Models that the factory site doesn't list, taken from factory leaflets, and accessories for them. Same fields as the
+master catalog, plus `texts` (hand-written uz/ru/en), `fits` (printers a part fits, set only on the first run) and
+`images` as files in `photos/`. Seeded by the same `XprinterCatalogSeeder`, as drafts.

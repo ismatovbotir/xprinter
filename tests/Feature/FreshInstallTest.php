@@ -28,7 +28,14 @@ class FreshInstallTest extends TestCase
         config(['services.telegram.chat_id' => '555001']);
 
         $this->assertGreaterThanOrEqual(154, Product::count());
-        $this->assertCount(9, Category::partIds());
+        $this->assertCount(10, Category::partIds());
+
+        // A model from a leaflet: its own photos, all interface versions, and the holder for narrow paper.
+        $q807k = Product::where('slug', 'xp-q807k')->sole();
+        $this->assertSame(6, $q807k->photos()->count());
+        Storage::disk('public')->assertExists($q807k->photo);
+        $this->assertCount(8, $q807k->parameterValues()->where('parameter_id', $q807k->versionParameters()->sole()->id)->get());
+        $this->assertSame(['XP-Q807K'], Product::where('slug', 'holder-57-mm')->sole()->fits->pluck('model_number')->all());
         $this->assertSame(1, Parameter::where('is_tag', true)->count());
         $this->assertSame(['box', 'pallet'], \App\Models\Unit::orderBy('id')->pluck('code')->all());
         $this->assertSame(24, Product::where('slug', 'xp-mp10-b')->sole()->units()->sole()->quantity);
@@ -76,6 +83,7 @@ class FreshInstallTest extends TestCase
         $units = ProductUnit::count();
         $this->seed();
         $this->assertSame($units, ProductUnit::count());
+        $this->assertSame(6, $q807k->photos()->count());
         $this->assertSame('555001', $admin->fresh()->telegram_chat_id);
         $this->assertSame(1, $extra->parameterValues()->where('parameter_id', $linerless->id)->count());   // the admin's "Yes" is kept
         $this->assertSame(1, Parameter::whereHas('translations', fn ($q) => $q->where('name', 'Linerless printing'))->count());

@@ -1,0 +1,104 @@
+{
+ "source": "Factory leaflets and the super admin: models that xprintertech.com doesn't list",
+ "products": [
+  {
+   "model": "XP-Q807K",
+   "title": "XP-Q807K Desktop Thermal Receipt Printer",
+   "category": "receipt-80mm",
+   "also_in": [
+    "receipt-printers"
+   ],
+   "images": [
+    "photos/xp-q807k/xp-q807k-1.webp",
+    "photos/xp-q807k/xp-q807k-2.webp",
+    "photos/xp-q807k/xp-q807k-3.webp",
+    "photos/xp-q807k/xp-q807k-4.webp",
+    "photos/xp-q807k/xp-q807k-5.webp",
+    "photos/xp-q807k/xp-q807k-6.webp"
+   ],
+   "params": {
+    "paper_width": "80 mm",
+    "print_speed": "260 mm/s",
+    "dpi": "203",
+    "interface": [
+     "USB",
+     "USB + Bluetooth",
+     "USB + Wi-Fi",
+     "USB + Bluetooth + Wi-Fi",
+     "USB + LAN",
+     "USB + LAN + Bluetooth",
+     "USB + LAN + Wi-Fi",
+     "USB + Serial + LAN"
+    ],
+    "autocutter": "yes"
+   },
+   "texts": {
+    "uz": {
+     "name": "Chek printeri XP-Q807K",
+     "description": "Xprinter XP-Q807K — do'kon, kafe va dorixonalar uchun avtokesuvchili 80 mm chek printeri. Tezligi USB va USB + LAN variantlarida 230 mm/s, USB + Serial + LAN variantida 260 mm/s. 57 mm qog'oz plastik ushlagich bilan ishlatiladi. QR-kod chop etadi, devorga o'rnatish mumkin. Windows, Linux, macOS, Android va iOS bilan ishlaydi."
+    },
+    "ru": {
+     "name": "Принтер чеков XP-Q807K",
+     "description": "Xprinter XP-Q807K — принтер чеков 80 мм с автообрезчиком для магазинов, кафе и аптек. Скорость 230 мм/с в вариантах USB и USB + LAN, 260 мм/с в варианте USB + Serial + LAN. Бумага 57 мм ставится с пластиковым держателем. Печатает QR-коды, можно закрепить на стене. Работает с Windows, Linux, macOS, Android и iOS."
+    },
+    "en": {
+     "name": "XP-Q807K Desktop Thermal Receipt Printer",
+     "description": "Xprinter XP-Q807K is an 80 mm receipt printer with an auto-cutter for shops, cafes and pharmacies. It prints at 230 mm/s in the USB and USB + LAN versions and at 260 mm/s in the USB + Serial + LAN version. 57 mm paper is used with a plastic paper holder. Prints QR codes and can be mounted on a wall. Works with Windows, Linux, macOS, Android and iOS."
+    }
+   },
+   "specs": {
+    "Printing method": "Direct thermal",
+    "Paper width": "80mm; 57/58mm with a plastic paper holder",
+    "Printing width": "72mm",
+    "Resolution": "203 DPI",
+    "Max. print speed": "230 mm/s (USB, USB+LAN) / 260 mm/s (USB+Serial+LAN)",
+    "Interface": "USB (Optional: BT, WiFi, BT+WiFi) / USB+LAN (Optional: BT, WiFi) / USB+Serial+LAN",
+    "Line spacing": "3.75mm (Adjustable by commands)",
+    "Column capacity": "576 dots/line or 512 dots/line",
+    "Character size": "ANK, Font A: 1.5×3.0mm (12×24 dots), Font B: 1.1×2.1mm (9×17 dots); Simplified/Traditional Chinese: 3.0×3.0mm (24×24 dots)",
+    "Auto cutter": "Partial",
+    "Extension character sheet": "PC347(Standard Europe), Katakana, PC850(Multilingual), PC860(Portuguese), PC863(Canadian-French), PC865(Nordic), West Europe, Greek, Hebrew, East Europe, Iran, WPC1252, PC866(Cyrillic#2), PC852(Latin2), PC858, IranII, Latvian, Arabic, PT151(1251)",
+    "Barcode types": "UPC-A/UPC-E/JAN13(EAN13)/JAN8(EAN8)/CODE39/ITF/CODABAR/CODE93/CODE128",
+    "2D Barcode": "QR Code",
+    "Input buffer": "64 Kbytes (USB) / 128 Kbytes (USB+LAN, USB+Serial+LAN)",
+    "NV Flash": "256 Kbytes",
+    "Power adaptor": "Input: AC 110-240V, 50~60Hz",
+    "Printer input": "DC 24V/2.5A",
+    "Cash drawer": "DC 24V/2.5A",
+    "Weight": "0.89 KG",
+    "Dimensions": "170×130×125mm",
+    "Work environment": "Temperature (0~45℃), humidity (10~80%)",
+    "Storage environment": "Temperature (-10~60℃), humidity (10~90%)",
+    "Cutter life": "1.5 million cuts",
+    "Printer head life": "150 KM",
+    "Emulation": "ESC/POS",
+    "Driver": "Windows/JPOS/Linux/OPOS/Android/Mac",
+    "Utility": "Windows & Linux test Utility",
+    "SDK": "iOS/Android/Windows"
+   }
+  },
+  {
+   "model": "Holder 57 mm",
+   "title": "Plastic holder for 57 mm paper",
+   "category": "addon-paper-holder",
+   "fits": [
+    "XP-Q807K"
+   ],
+   "texts": {
+    "uz": {
+     "name": "57 mm qog'oz uchun plastik ushlagich",
+     "description": "80 mm chek printeriga 57 mm qog'oz rulonini qo'yish uchun plastik moslama. Rulon joyidan siljimaydi. Mos modellar shu sahifada ko'rsatilgan."
+    },
+    "ru": {
+     "name": "Пластиковый держатель для бумаги 57 мм",
+     "description": "Пластиковая вставка, с которой в принтер чеков 80 мм можно поставить рулон 57 мм. Рулон не смещается. Подходящие модели указаны на этой странице."
+    },
+    "en": {
+     "name": "Plastic holder for 57 mm paper",
+     "description": "A plastic insert that lets an 80 mm receipt printer take a 57 mm paper roll. It keeps the roll in place. The models it fits are listed on this page."
+    }
+   },
+   "specs": null
+  }
+ ]
+}

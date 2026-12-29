@@ -14,7 +14,7 @@ class IconSeeder extends Seeder
         'receipt-printers' => 'receipt', 'label-printers' => 'label',
         'cloud-printers' => 'cloud', 'linerless-printers' => 'linerless', 'kiosk-printers' => 'kiosk',
         'mobile-printers' => 'mobile', 'dot-matrix-printers' => 'matrix', 'consumer-electronics' => 'home',
-        'accessories' => 'box', 'addon-cutter' => 'cutter', 'addon-peeler' => 'peeler', 'addon-label-holder' => 'roll',
+        'accessories' => 'box', 'addon-cutter' => 'cutter', 'addon-peeler' => 'peeler', 'addon-label-holder' => 'roll', 'addon-paper-holder' => 'width',
         'spare-parts' => 'tools', 'spare-print-heads' => 'heat', 'spare-rollers' => 'roller', 'spare-boards' => 'chip', 'spare-power' => 'power',
     ];
 
