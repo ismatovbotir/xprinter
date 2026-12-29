@@ -1090,6 +1090,13 @@
                 Parametrlar
             </a>
 
+            <a href="{{ route('admin.units.index') }}" @class(['nav-item', 'active' => request()->routeIs('admin.units.*')])>
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8" /></svg>
+                </div>
+                O'lchov birliklari
+            </a>
+
             <a href="{{ route('admin.products.index') }}" @class([
                 'nav-item',
                 'active' => request()->routeIs('admin.products.*'),

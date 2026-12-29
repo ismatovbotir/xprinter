@@ -87,26 +87,41 @@
             </div>
         </div>
 
-        {{-- Packing: the piece is the main unit --}}
-        <div class="card mb-4">
-            <div class="card-header"><div class="card-title">O'lchov birliklari</div></div>
+        {{-- Packing: the piece is the main unit; coming back from the units page refreshes the list --}}
+        <div class="card mb-4" x-data x-on:visibilitychange.document="document.hidden || $wire.$refresh()">
+            <div class="card-header">
+                <div class="card-title">O'lchov birliklari</div>
+                <button type="button" wire:click="addUnit" class="btn btn-ghost">+ Birlik qo'shish</button>
+            </div>
             <div class="table-wrap">
-                <table>
-                    <thead><tr><th>Birlik</th><th>Nechta dona</th></tr></thead>
+                <table class="min-w-0! max-md:[&_:is(th,td)]:px-2.5!">
+                    <thead><tr><th>Birlik</th><th>Nechta dona</th><th class="w-14"></th></tr></thead>
                     <tbody>
-                        <tr><td class="font-semibold text-ink">Dona <span class="ml-1 text-xs font-normal text-muted">asosiy</span></td><td class="tabular-nums">1</td></tr>
-                        @foreach(['box' => 'Quti', 'pallet' => 'Palet'] as $unit => $label)
-                        <tr>
-                            <td class="font-semibold text-ink"><label for="unit-{{ $unit }}">{{ $label }}</label></td>
-                            <td>
-                                <input id="unit-{{ $unit }}" type="number" min="2" step="1" wire:model="units.{{ $unit }}" class="form-input w-40 {{ $errors->has('units.'.$unit) ? 'is-invalid' : '' }}" placeholder="{{ $unit === 'box' ? 'masalan, 10' : 'ixtiyoriy' }}">
-                                @error('units.'.$unit)<div class="invalid-feedback block!">{{ $message }}</div>@enderror
+                        <tr><td class="font-semibold text-ink">Dona <span class="ml-1 text-xs font-normal text-muted">asosiy</span></td><td class="tabular-nums">1</td><td></td></tr>
+                        @foreach($units as $i => $row)
+                        <tr wire:key="unit-{{ $i }}">
+                            <td class="align-top">
+                                <select wire:model="units.{{ $i }}.unit" aria-label="Birlik" class="form-input min-w-28 {{ $errors->has("units.$i.unit") ? 'is-invalid' : '' }}">
+                                    <option value="">Tanlang</option>
+                                    @foreach($this->unitList as $code => $name)<option value="{{ $code }}">{{ $name }}</option>@endforeach
+                                </select>
+                                @error("units.$i.unit")<div class="invalid-feedback block!">{{ $message }}</div>@enderror
+                            </td>
+                            <td class="align-top">
+                                <input type="number" min="2" step="1" wire:model="units.{{ $i }}.quantity" aria-label="Nechta dona" placeholder="masalan, 10" class="form-input w-full max-w-40 {{ $errors->has("units.$i.quantity") ? 'is-invalid' : '' }}">
+                                @error("units.$i.quantity")<div class="invalid-feedback block!">{{ $message }}</div>@enderror
+                            </td>
+                            <td class="align-top">
+                                <button type="button" wire:click="removeUnit({{ $i }})" class="action-btn danger" title="Olib tashlash" aria-label="Olib tashlash">
+                                    <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                                </button>
                             </td>
                         </tr>
                         @endforeach
                     </tbody>
                 </table>
             </div>
+            <div class="form-hint px-5 py-3">Kerakli birlik ro'yxatda yo'qmi? <a href="{{ route('admin.units.create') }}" target="_blank" class="font-semibold text-blue">Yangi birlik yaratish ↗</a><br>Dona soni o'zgarsa yoki birlik olib tashlansa, dilerlarning shu birlik uchun narxi o'chadi.</div>
         </div>
 
         @if($this->isPart)

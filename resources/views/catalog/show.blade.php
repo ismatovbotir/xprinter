@@ -340,6 +340,9 @@
                   <span class="offers-price">{{ \App\Services\Pricing::format($offer['price']) }} {{ __('offers.sum') }}</span>
                   {{-- Only for VAT payers confirmed by an admin; other prices carry no VAT sign. --}}
                   @if($offer['vat'])<span class="offers-vat">{{ __('offers.with_vat') }}</span>@endif
+                  @foreach($offer['units'] as $pack)
+                  <span class="mt-1 block text-[13px] text-muted">{{ __('parts.unit_price', ['unit' => $pack['unit']->name(), 'n' => $pack['unit']->quantity]) }}: <b class="whitespace-nowrap text-ink">{{ \App\Services\Pricing::format($pack['price']) }} {{ __('offers.sum') }}</b></span>
+                  @endforeach
                 @else
                   <span class="partner-muted">{{ __('offers.ask') }}</span>
                 @endif

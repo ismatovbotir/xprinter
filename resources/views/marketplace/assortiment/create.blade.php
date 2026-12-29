@@ -74,6 +74,7 @@
                    class="flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-surface p-3 transition hover:border-blue hover:bg-bg-blue has-checked:border-blue has-checked:bg-bg-blue">
                 <input type="radio" name="product_id" value="{{ $product->id }}" class="size-4 shrink-0 accent-blue"
                        data-name="{{ $product->model_number }}" data-packing="{{ $product->packing() }}"
+                       data-units="{{ json_encode($product->units->map(fn ($u) => ['id' => $u->id, 'label' => $u->label(), 'quantity' => $u->quantity])) }}"
                        data-values="{{ json_encode($product->parameterValues->pluck('id')) }}"
                        data-floor="{{ json_encode(\App\Services\Pricing::floors($product, $company->vat_status, $company->rate)) }}"
                        @checked((int) old('product_id', request()->integer('product')) === $product->id)>
@@ -116,6 +117,8 @@
             <div id="quote" class="rounded-xl bg-bg-blue px-4 py-3 hidden! text-sm text-ink-soft">
                 {{ __('steps.buyers_see') }} <b id="quote-price" class="text-ink"></b>@if($company->vat_status === 'payer') <span class="text-muted">({{ __('steps.with_vat') }})</span>@endif
             </div>
+
+            @include('marketplace.assortiment._unit-prices')
 
             <div class="grid items-end gap-4 sm:grid-cols-3">
                 <div class="form-group">
@@ -269,6 +272,7 @@
         category = radio.closest('[data-product]').dataset.in;
         renderVariants(variants[category] || [], JSON.parse(radio.dataset.values || '[]'));
         document.getElementById('p-packing').textContent = radio.dataset.packing;
+        showUnitPrices(JSON.parse(radio.dataset.units || '[]'));
         showPriceFloor(JSON.parse(radio.dataset.floor || 'null'));
     }
 

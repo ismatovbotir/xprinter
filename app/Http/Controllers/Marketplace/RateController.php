@@ -34,15 +34,21 @@ class RateController extends Controller
         $new = $request->boolean('remove') ? null : $this->validatedRate($request);
 
         $items = $company->companyProducts()->pricedInUsd()
-            ->with(['product.translation', 'prices' => fn ($q) => $q->where('type', 'retail')])
+            ->with(['product.translation', 'company.rate', 'unitPrices.unit', 'prices' => fn ($q) => $q->where('type', 'retail')])
             ->get()
-            ->map(fn ($item) => [
+            ->flatMap(fn ($item) => [[
                 'name' => $item->product->translation?->name ?? $item->product->model_number,
                 'model' => $item->product->model_number,
                 'usd' => $item->prices->first()->value,
                 'old' => $item->showcase_price,
                 'new' => Pricing::publicPrice($item->prices->first()->value, 'usd', $company->vat_status, $new),
-            ]);
+            ], ...Pricing::unitOffers($item)->map(fn ($pack) => [
+                'name' => $item->product->translation?->name ?? $item->product->model_number,
+                'model' => $item->product->model_number.' · '.$pack['unit']->label(),
+                'usd' => $pack['value'],
+                'old' => $pack['price'],
+                'new' => Pricing::publicPrice($pack['value'], 'usd', $company->vat_status, $new),
+            ])->all()]);
 
         return response()->json(['items' => $items]);
     }
@@ -113,16 +119,22 @@ class RateController extends Controller
     {
         return $company->companyProducts()
             ->whereHas('product', fn ($q) => $q->whereNotNull('min_price'))
-            ->with(['product', 'prices' => fn ($q) => $q->where('type', 'retail')->where('currency', 'usd')])
+            ->with(['product', 'company.rate', 'unitPrices.unit', 'prices' => fn ($q) => $q->where('type', 'retail')->where('currency', 'usd')])
             ->get()
             ->filter(function ($item) use ($company, $new) {
                 if (! $value = $item->prices->first()?->value) {
                     return false;
                 }
-                $before = $item->showcase_price;
-                $after = Pricing::publicPrice($value, 'usd', $company->vat_status, $new);
 
-                return $after < $item->product->min_price && ($before === null || $after < $before);
+                return Pricing::unitOffers($item)
+                    ->map(fn ($pack) => [$pack['value'], $pack['price'], $item->product->min_price * $pack['unit']->quantity])
+                    ->push([$value, $item->showcase_price, $item->product->min_price])
+                    ->contains(function ($row) use ($company, $new) {
+                        [$usd, $before, $floor] = $row;
+                        $after = Pricing::publicPrice($usd, 'usd', $company->vat_status, $new);
+
+                        return $after < $floor && ($before === null || $after < $before);
+                    });
             })
             ->map(fn ($item) => $item->product->model_number)
             ->values()

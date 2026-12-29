@@ -39,7 +39,7 @@
       <tbody>
       @forelse($violations as $v)
         <tr>
-          <td><a href="{{ route('admin.products.edit', $v['item']->product) }}" style="font-family:'JetBrains Mono',monospace;font-weight:600">{{ $v['item']->product->model_number }}</a></td>
+          <td><a href="{{ route('admin.products.edit', $v['item']->product) }}" style="font-family:'JetBrains Mono',monospace;font-weight:600">{{ $v['item']->product->model_number }}</a>@if($v['unit'])<div class="form-hint">{{ $v['unit'] }}</div>@endif</td>
           <td>
             <a href="{{ route('admin.companies.show', $v['item']->company) }}">{{ $v['item']->company->displayName() }}</a>
             <div class="form-hint">{{ implode(' · ', array_filter([$v['item']->company->vat_status === 'payer' ? 'QQS bilan' : null, $v['item']->is_available ? null : 'mavjud emas'])) }}</div>

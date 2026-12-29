@@ -15,6 +15,12 @@ use Illuminate\View\View;
 
 class AssortimentController extends Controller
 {
+    private const UNIT_RULES = [
+        'unit_prices' => ['nullable', 'array'],
+        'unit_prices.*.retail' => ['nullable', 'required_with:unit_prices.*.wholesale', 'integer', 'min:1', 'max:100000000000'],
+        'unit_prices.*.wholesale' => ['nullable', 'integer', 'min:1', 'max:100000000000'],
+    ];
+
     /** Staff (`user` role) need the manage_prices permission; owners always have it. */
     public function __construct()
     {
@@ -51,6 +57,7 @@ class AssortimentController extends Controller
                 'product.translation',
                 'product.category.translations',
                 'prices',
+                'unitPrices.unit',
                 'variantValues.parameter.translations',
                 'variantValues.parameterValue.translations',
             ])
@@ -86,6 +93,7 @@ class AssortimentController extends Controller
             'is_available'      => ['nullable', 'boolean'],
             'quantity'          => ['nullable', 'integer', 'min:0'],
             'variant_values'    => ['nullable', 'array'],
+            ...self::UNIT_RULES,
         ]);
 
         $company = $this->company();
@@ -115,6 +123,9 @@ class AssortimentController extends Controller
         if ($error = $this->floorError($product, $data, $company)) {
             return back()->withErrors(['price_retail' => $error])->withInput();
         }
+        if ($errors = $this->unitFloorErrors($product, $data, $company)) {
+            return back()->withErrors($errors)->withInput();
+        }
 
         $cp = CompanyProduct::create([
             'company_id'   => $company->id,
@@ -127,6 +138,7 @@ class AssortimentController extends Controller
         Price::create(['company_product_id' => $cp->id, 'type' => 'wholesale', 'value' => $data['price_wholesale'], 'currency' => $data['currency']]);
 
         $cp->variantValues()->createMany($chosen);
+        $this->saveUnitPrices($cp, $product, $data);
 
         if (!$company->trial_started_at) {
             $company->startTrial();
@@ -158,7 +170,9 @@ class AssortimentController extends Controller
             'product.parameterValues:id',
             'product.category.parameters.translations',
             'product.category.parameters.values.translations',
+            'product.units',
             'prices',
+            'unitPrices',
             'variantValues',
         ]);
 
@@ -176,6 +190,7 @@ class AssortimentController extends Controller
             'is_available'      => ['nullable', 'boolean'],
             'quantity'          => ['nullable', 'integer', 'min:0'],
             'variant_values'    => ['nullable', 'array'],
+            ...self::UNIT_RULES,
         ]);
 
         $companyProduct->loadMissing('product.category.parameters');
@@ -189,6 +204,9 @@ class AssortimentController extends Controller
         if ($error = $this->floorError($companyProduct->product, $data, $this->company())) {
             return back()->withErrors(['price_retail' => $error])->withInput();
         }
+        if ($errors = $this->unitFloorErrors($companyProduct->product, $data, $this->company())) {
+            return back()->withErrors($errors)->withInput();
+        }
 
         $companyProduct->update([
             'is_available' => $data['is_available'] ?? false,
@@ -200,6 +218,7 @@ class AssortimentController extends Controller
 
         $companyProduct->variantValues()->whereIn('parameter_id', $variantParams->pluck('id'))->delete();
         $companyProduct->variantValues()->createMany($chosen);
+        $this->saveUnitPrices($companyProduct, $companyProduct->product, $data);
 
         return redirect()->route('marketplace.assortiment.index')
             ->with('success', __('cabinet.prices_saved'));
@@ -229,6 +248,34 @@ class AssortimentController extends Controller
         return __($vatStatus === 'payer' ? 'cabinet.floor_vat' : 'cabinet.floor', [
             'min' => Pricing::format($min), 'currency' => $currency, 'gross' => Pricing::format($product->min_price),
         ]);
+    }
+
+    /** @return array<string, string> form field => message, for packs cheaper than their pieces at the lowest price */
+    private function unitFloorErrors(Product $product, array $data, Company $company): array
+    {
+        $errors = [];
+        foreach ($product->units as $unit) {
+            if (! $value = $data['unit_prices'][$unit->id]['retail'] ?? null) {
+                continue;
+            }
+            $error = $this->floorError(Pricing::packOf($product, $unit->quantity), ['price_retail' => $value] + $data, $company);
+            if ($error) {
+                $errors["unit_prices.{$unit->id}.retail"] = $error;
+            }
+        }
+
+        return $errors;
+    }
+
+    /** Only the units of this very product; an empty price removes the row. */
+    private function saveUnitPrices(CompanyProduct $item, Product $product, array $data): void
+    {
+        foreach ($product->units as $unit) {
+            $row = $data['unit_prices'][$unit->id] ?? [];
+            empty($row['retail'])
+                ? $item->unitPrices()->where('product_unit_id', $unit->id)->get()->each->delete()
+                : $item->unitPrices()->updateOrCreate(['product_unit_id' => $unit->id], ['retail' => $row['retail'], 'wholesale' => $row['wholesale'] ?? null]);
+        }
     }
 
     private function authorizeItem(CompanyProduct $cp): void

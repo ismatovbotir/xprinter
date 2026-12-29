@@ -6,6 +6,8 @@ use App\Livewire\Admin\ProductForm;
 use App\Livewire\ServiceRequestForm;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Unit;
+use Database\Seeders\UnitSeeder;
 use Database\Seeders\XprinterCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -21,6 +23,7 @@ class PartsAndUnitsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        (new UnitSeeder)->run();
         (new XprinterCatalogSeeder)->seedPartCategories();
     }
 
@@ -46,16 +49,16 @@ class PartsAndUnitsTest extends TestCase
             ->set('modelNumber', 'PEEL-1')->set('nameUz', 'P')->set('nameRu', 'P')->set('nameEn', 'P')
             ->set('newPhotos', [UploadedFile::fake()->image('a.png')])   // one photo is enough for a part
             ->set('fits', [(string) $printer->id, (string) $otherPart->id])
-            ->set('units', ['box' => '20', 'pallet' => '10'])
-            ->call('save')->assertHasErrors('units.pallet');
-        $form->set('units.pallet', '400')->call('save')->assertHasNoErrors();
+            ->set('units', [['unit' => 'box', 'quantity' => '20'], ['unit' => 'box', 'quantity' => '1']])
+            ->call('save')->assertHasErrors(['units.1.unit', 'units.1.quantity']);
+        $form->set('units.1', ['unit' => 'pallet', 'quantity' => '400'])->call('save')->assertHasNoErrors();
 
         $part = Product::where('model_number', 'PEEL-1')->sole();
         $this->assertSame([$printer->id], $part->fits()->pluck('products.id')->all());   // a part never fits a part
         $this->assertSame(['box' => 20, 'pallet' => 400], $part->units->pluck('quantity', 'unit')->all());
 
-        Livewire::test(ProductForm::class, ['product' => $part])->assertSet('units.box', '20')
-            ->set('units.pallet', '')->call('save')->assertHasNoErrors();
+        Livewire::test(ProductForm::class, ['product' => $part])->assertSet('units.0', ['unit' => 'box', 'quantity' => '20'])
+            ->call('removeUnit', 1)->call('save')->assertHasNoErrors();
         $this->assertSame(['box'], $part->units()->pluck('unit')->all());
     }
 
@@ -157,5 +160,79 @@ class PartsAndUnitsTest extends TestCase
         $this->get(route('admin.parts.index'))->assertSee('XP-FIT')->assertDontSee('Belgilanmagan');
 
         $this->actingAs($this->makeUser('owner', $this->makeCompany()))->get(route('admin.parts.index'))->assertForbidden();
+    }
+
+    public function test_admin_manages_the_list_of_units(): void
+    {
+        $this->actingAs($this->makeAdmin());
+        $names = ['name_uz' => 'Rulon', 'name_ru' => 'Рулон', 'name_en' => 'Roll'];
+        $this->post(route('admin.units.store'), $names)->assertRedirect(route('admin.units.index'));
+        $roll = Unit::where('code', 'roll')->sole();
+        $this->post(route('admin.units.store'), $names)->assertSessionHasErrors(['name_uz', 'name_ru', 'name_en']);
+        $this->post(route('admin.units.store'), ['name_uz' => 'Dona'] + $names)->assertSessionHasErrors('name_uz');
+
+        $unit = $this->makeProduct()->units()->create(['unit' => 'roll', 'quantity' => 5]);
+        $this->assertSame('1 rulon = 5 dona', $unit->label());
+        $this->get(route('admin.units.index'))->assertOk()->assertSee('Rulon')->assertSee('Dona');
+        $this->delete(route('admin.units.destroy', $roll))->assertSessionHas('error');
+
+        $this->put(route('admin.units.update', $roll), ['name_uz' => "O'ram"] + $names)->assertSessionHasNoErrors();
+        $this->assertSame('roll', $roll->fresh()->code);
+        $unit->delete();
+        $this->delete(route('admin.units.destroy', $roll))->assertSessionHas('success');
+
+        $this->actingAs($this->makeOwnerWithCompany())->get(route('admin.units.index'))->assertForbidden();
+    }
+
+    public function test_dealer_sets_a_price_for_a_whole_box(): void
+    {
+        $owner = $this->makeOwnerWithCompany();
+        $owner->company->startTrial();
+        $owner->company->update(['vat_status' => 'payer']);
+        $product = $this->makeProduct(['min_price' => 100]);
+        $box = $product->units()->create(['unit' => 'box', 'quantity' => 10]);
+        $foreign = $this->makeProduct()->units()->create(['unit' => 'box', 'quantity' => 3]);
+
+        $form = ['product_id' => $product->id, 'price_retail' => 200, 'price_wholesale' => 150, 'currency' => 'uzs'];
+        $this->actingAs($owner)->get(route('marketplace.assortiment.create'))->assertOk()->assertSee('unit-prices');
+        // Ten pieces at the lowest price are 1000 for the buyer: 800 + VAT is below that.
+        $this->post(route('marketplace.assortiment.store'), $form + ['unit_prices' => [$box->id => ['retail' => 800]]])->assertSessionHasErrors("unit_prices.{$box->id}.retail");
+        $this->post(route('marketplace.assortiment.store'), $form + ['unit_prices' => [$box->id => ['wholesale' => 800]]])->assertSessionHasErrors("unit_prices.{$box->id}.retail");
+        $this->post(route('marketplace.assortiment.store'), $form + ['unit_prices' => [$box->id => ['retail' => 1500, 'wholesale' => 1200], $foreign->id => ['retail' => 5000]]])->assertSessionHasNoErrors();
+
+        $item = $owner->company->companyProducts()->sole();
+        $this->assertSame([1500, 1200], [$item->unitPrices()->sole()->retail, $item->unitPrices()->sole()->wholesale]);
+        $this->get(route('marketplace.assortiment.edit', $item))->assertOk();
+        $this->get(route('marketplace.assortiment.index'))->assertOk()->assertSee('1 quti = 10 dona');
+        $this->get($this->url($product))->assertOk()->assertSee('1 quti (10 dona)')->assertSee('1 680');   // with VAT
+
+        // The floor went up later: the admin sees the box as well.
+        $product->update(['min_price' => 170]);
+        $this->actingAs($this->makeAdmin())->get(route('admin.price-floor.index'))->assertOk()->assertSee('1 quti = 10 dona');
+
+        // Another number of pieces makes the price wrong.
+        $box->update(['quantity' => 12]);
+        $this->assertSame(0, $item->unitPrices()->count());
+
+        $this->actingAs($owner);
+        $this->put(route('marketplace.assortiment.update', $item), ['unit_prices' => [$box->id => ['retail' => 2400]]] + $form)->assertSessionHasNoErrors();
+        $this->put(route('marketplace.assortiment.update', $item), ['unit_prices' => [$box->id => ['retail' => '']]] + $form)->assertSessionHasNoErrors();
+        $this->assertSame(0, $item->unitPrices()->count());
+    }
+
+    public function test_own_dollar_rate_changes_box_prices_too(): void
+    {
+        $owner = $this->makeOwnerWithCompany();
+        $product = $this->makeProduct(['min_price' => 1000000]);
+        $box = $product->units()->create(['unit' => 'box', 'quantity' => 10]);
+        $item = $owner->company->companyProducts()->create(['product_id' => $product->id, 'is_available' => true]);
+        $item->prices()->create(['type' => 'retail', 'value' => 200, 'currency' => 'usd']);
+        $item->unitPrices()->create(['product_unit_id' => $box->id, 'retail' => 900]);
+        $this->actingAs($owner);
+
+        $rows = $this->postJson(route('marketplace.rate.preview'), ['rate' => 12000, 'round_to' => 1000])->assertOk()->json('items');
+        $this->assertSame([2400000, 10800000], array_column($rows, 'new'));
+        // 200 x 11 000 is fine for one piece, 900 x 11 000 is not for a box of ten.
+        $this->postJson(route('marketplace.rate.preview'), ['rate' => 11000, 'round_to' => 1000])->assertJsonValidationErrors('rate');
     }
 }

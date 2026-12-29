@@ -190,6 +190,7 @@ Route::prefix('admin')
         Route::delete('categories/{category}/parameters/{parameter}',     [CategoryController::class, 'detachParameter'])->name('categories.parameters.detach');
         Route::patch( 'categories/{category}/parameters/{parameter}/variant', [CategoryController::class, 'toggleParameterVariant'])->name('categories.parameters.toggle-variant');
         Route::resource('parameters', ParameterController::class);
+        Route::resource('units', \App\Http\Controllers\Admin\UnitController::class)->except('show');
         Route::post(  'parameters/{parameter}/values',         [ParameterValueController::class, 'store'])->name('parameters.values.store');
         Route::put(   'parameters/{parameter}/values/{value}', [ParameterValueController::class, 'update'])->name('parameters.values.update');
         Route::delete('parameters/{parameter}/values/{value}', [ParameterValueController::class, 'destroy'])->name('parameters.values.destroy');

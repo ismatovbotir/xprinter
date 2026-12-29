@@ -13,6 +13,7 @@ return new class extends Migration
             $table->foreignId('category_id')->constrained();
             $table->string('slug')->unique();
             $table->string('model_number');
+            $table->boolean('is_published')->default(false)->index();   // only the super admin publishes
             // Price floor: minimum buyer-facing retail price in UZS (VAT included for VAT payers).
             $table->unsignedInteger('min_price')->nullable();
             $table->string('photo')->nullable();

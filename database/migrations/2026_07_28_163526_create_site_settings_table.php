@@ -25,6 +25,9 @@ return new class extends Migration
             $table->timestamp('usd_rate_checked_at')->nullable();
             $table->unsignedInteger('subscription_price')->nullable();   // null = config/subscription.php
             $table->text('payment_details')->nullable();                 // bank details printed on invoices
+            // Off until the super admin switches them on (/admin/settings).
+            $table->boolean('notify_telegram')->default(false);
+            $table->boolean('notify_mail')->default(false);
             $table->timestamps();
         });
     }

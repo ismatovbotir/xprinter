@@ -21,18 +21,14 @@ class PriceFloorController extends Controller
             ->whereHas('company', fn ($q) => $q->where('status', 'approved'))
             ->with([
                 'product.translations',
-                'company:id,name,brand,slug,vat_status',
+                'company:id,name,brand,slug,vat_status', 'company.rate', 'prices', 'unitPrices.unit',
             ])
             ->get()
-            ->map(function (CompanyProduct $cp) {
-                $price = $cp->showcase_price;
-
-                return $price !== null && $price < $cp->product->min_price
-                    ? ['item' => $cp, 'price' => $price, 'floor' => $cp->product->min_price,
-                        'gap' => round(($cp->product->min_price - $price) / $cp->product->min_price * 100, 1)]
-                    : null;
-            })
-            ->filter()
+            ->flatMap(fn (CompanyProduct $cp) => Pricing::unitOffers($cp)
+                ->map(fn ($pack) => ['item' => $cp, 'unit' => $pack['unit']->label(), 'price' => $pack['price'], 'floor' => $cp->product->min_price * $pack['unit']->quantity])
+                ->push(['item' => $cp, 'unit' => null, 'price' => $cp->showcase_price, 'floor' => $cp->product->min_price]))
+            ->filter(fn ($row) => $row['price'] !== null && $row['price'] < $row['floor'])
+            ->map(fn ($row) => $row + ['gap' => round(($row['floor'] - $row['price']) / $row['floor'] * 100, 1)])
             ->sortByDesc('gap')
             ->values();
 

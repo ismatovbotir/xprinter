@@ -168,7 +168,7 @@ class Product extends Model
     /** "1 box = 24 pcs, 1 pallet = 480 pcs", or null. */
     public function packing(): ?string
     {
-        return $this->units->map(fn (ProductUnit $u) => __("parts.packing_{$u->unit}", ['n' => $u->quantity]))->implode(', ') ?: null;
+        return $this->units->map(fn (ProductUnit $u) => $u->label())->implode(', ') ?: null;
     }
 
     /** Products in any of the given categories — primary or additional listing. */

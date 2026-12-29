@@ -127,10 +127,35 @@ class Pricing
         return $min !== null && $value < $min;
     }
 
+    /** The model with the floor of a whole pack: a box may not be cheaper than its pieces at the lowest price. */
+    public static function packOf(Product $product, int $quantity): Product
+    {
+        $pack = clone $product;
+        $pack->min_price = $product->min_price ? $product->min_price * $quantity : null;
+
+        return $pack;
+    }
+
+    /**
+     * What buyers pay for a whole box, pallet and so on. Expects company.rate, prices and unitPrices.unit.
+     *
+     * @return Collection<int, array{unit: \App\Models\ProductUnit, value: int, price: ?int}>
+     */
+    public static function unitOffers(CompanyProduct $item, ?Rate $rate = null): Collection
+    {
+        $currency = $item->prices->firstWhere('type', 'retail')?->currency ?? 'uzs';
+
+        return $item->unitPrices->sortBy('unit.quantity')->values()->map(fn ($p) => [
+            'unit' => $p->unit,
+            'value' => $p->retail,
+            'price' => self::publicPrice($p->retail, $currency, $item->company->vat_status, $rate ?? $item->company->rate),
+        ]);
+    }
+
     /**
      * Every approved dealer's retail offer for one product, in stock first, then cheapest.
      *
-     * @return Collection<int, array{company: Company, price: ?int, vat: bool, available: bool, quantity: ?int, options: string[]}>
+     * @return Collection<int, array{company: Company, price: ?int, vat: bool, available: bool, quantity: ?int, options: string[], units: Collection}>
      */
     public static function offersFor(Product $product): Collection
     {
@@ -139,7 +164,8 @@ class Pricing
             ->whereHas('company', fn ($q) => $q->listed())   // approved + subscription not expired
             ->with([
                 'company' => fn ($q) => $q->select(['id', 'name', 'brand', 'slug', 'logo', 'phone', 'vat_status', 'manufacturer_status'])
-                    ->with(['addresses.city.translations', 'addresses.city.region.translations']),
+                    ->with(['addresses.city.translations', 'addresses.city.region.translations', 'rate']),
+                'prices', 'unitPrices.unit',
                 'variantValues.parameter.translations', 'variantValues.parameterValue.translations',
             ])
             ->get()
@@ -152,6 +178,7 @@ class Pricing
                     'quantity' => $cp->quantity,
                     // What this dealer has: color, interface.
                     'options' => self::options($cp),
+                    'units' => self::unitOffers($cp)->whereNotNull('price'),
                 ];
             })
             ->sortBy([

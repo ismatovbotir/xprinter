@@ -43,6 +43,12 @@ class CompanyProduct extends Model
         return $this->hasMany(Price::class);
     }
 
+    /** Prices for a whole box, pallet and so on; optional. */
+    public function unitPrices(): HasMany
+    {
+        return $this->hasMany(UnitPrice::class);
+    }
+
     public function scopePricedInUsd($query)
     {
         return $query->whereHas('prices', fn ($q) => $q->where('type', 'retail')->where('currency', 'usd'));

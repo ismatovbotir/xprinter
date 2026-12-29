@@ -30,6 +30,7 @@ class FreshInstallTest extends TestCase
         $this->assertGreaterThanOrEqual(154, Product::count());
         $this->assertCount(9, Category::partIds());
         $this->assertSame(1, Parameter::where('is_tag', true)->count());
+        $this->assertSame(['box', 'pallet'], \App\Models\Unit::orderBy('id')->pluck('code')->all());
         $this->assertSame(24, Product::where('slug', 'xp-mp10-b')->sole()->units()->sole()->quantity);
         $this->get(route('home'))->assertOk()->assertSee(__('front.parts_title'));
 

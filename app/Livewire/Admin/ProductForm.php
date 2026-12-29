@@ -7,7 +7,7 @@ use App\Models\PartRequest;
 use App\Models\Product;
 use App\Models\ProductParameterValue;
 use App\Models\ProductPhoto;
-use App\Models\ProductUnit;
+use App\Models\Unit;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -69,7 +69,8 @@ class ProductForm extends Component
     public array $selectedValues = [];
 
     /** @var array<string, string|int|null> pieces in one box / pallet; empty = not set */
-    public array $units = ['box' => '', 'pallet' => ''];
+    /** @var array<int, array{unit: string, quantity: string|int}> packs besides the piece */
+    public array $units = [];
 
     /** @var array<int, string|int> printers this spare part or accessory fits */
     public array $fits = [];
@@ -124,7 +125,7 @@ class ProductForm extends Component
             }
 
             foreach ($product->units as $unit) {
-                $this->units[$unit->unit] = (string) $unit->quantity;
+                $this->units[] = ['unit' => $unit->unit, 'quantity' => (string) $unit->quantity];
             }
             $this->fits = $product->fits()->pluck('products.id')->map(fn ($id) => (string) $id)->all();
 
@@ -132,6 +133,13 @@ class ProductForm extends Component
 
             $this->selectedValues = $product->parameterValues->pluck('id')->map(fn($id) => (string)$id)->toArray();
         }
+    }
+
+    /** @return array<string, string> code => name */
+    #[Computed]
+    public function unitList(): array
+    {
+        return Unit::orderBy('id')->get()->mapWithKeys(fn (Unit $u) => [$u->code => $u->name('uz')])->all();
     }
 
     /** @return array<int, string> */
@@ -146,6 +154,17 @@ class ProductForm extends Component
         $new = array_diff($this->savedParts(), $this->linkedParts);
         $this->parts = array_values(array_unique([...array_map('strval', $this->parts), ...$new]));
         $this->linkedParts = [...$this->linkedParts, ...array_values($new)];
+    }
+
+    public function addUnit(): void
+    {
+        $this->units[] = ['unit' => '', 'quantity' => ''];
+    }
+
+    public function removeUnit(int $index): void
+    {
+        unset($this->units[$index]);
+        $this->units = array_values($this->units);
     }
 
     public function updatedModelNumber(): void
@@ -257,15 +276,17 @@ class ProductForm extends Component
             'seoDescriptionRu' => ['nullable', 'string', 'max:170'],
             'seoDescriptionEn' => ['nullable', 'string', 'max:170'],
             'newPhotos.*'    => ['nullable', 'image', 'max:2048'],
-            'units.box'      => ['nullable', 'integer', 'min:2', 'max:100000'],
-            'units.pallet'   => ['nullable', 'integer', 'min:2', 'max:1000000', ...(filled($this->units['box'] ?? null) ? ['gt:units.box'] : [])],
+            'units'            => ['array', 'max:20'],
+            'units.*.unit'     => ['required', 'distinct', 'exists:units,code'],
+            'units.*.quantity' => ['required', 'integer', 'min:2', 'max:1000000'],
             'fits'           => ['array', 'max:1000'],
             'fits.*'         => ['integer'],
             'parts'          => ['array', 'max:1000'],
             'parts.*'        => ['integer'],
         ], [
-            'units.pallet.gt' => "Paletda qutidagidan ko'p dona bo'lishi kerak.",
-            'units.*'         => "2 yoki undan katta butun son kiriting.",
+            'units.*.unit.distinct' => 'Bu birlik ikki marta tanlangan.',
+            'units.*.unit.*'        => 'Birlikni tanlang.',
+            'units.*.quantity.*'    => '2 yoki undan katta butun son kiriting.',
         ]);
 
         if ($this->totalPhotoCount() < $this->minPhotos()) {
@@ -319,10 +340,9 @@ class ProductForm extends Component
 
         $product->update(['photo' => $product->photos()->orderBy('sort_order')->value('path')]);
 
-        foreach (ProductUnit::UNITS as $unit) {
-            filled($this->units[$unit] ?? null)
-                ? $product->units()->updateOrCreate(['unit' => $unit], ['quantity' => (int) $this->units[$unit]])
-                : $product->units()->where('unit', $unit)->delete();
+        $product->units()->whereNotIn('unit', array_column($this->units, 'unit'))->delete();
+        foreach ($this->units as $row) {
+            $product->units()->updateOrCreate(['unit' => $row['unit']], ['quantity' => (int) $row['quantity']]);
         }
 
         $product->fits()->sync($this->isPart() ? Product::printers()->whereIn('id', array_map('intval', $this->fits))->pluck('id')->all() : []);

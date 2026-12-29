@@ -65,6 +65,9 @@
                             @endforeach
                         </div>
                         @endif
+                        @foreach($item->unitPrices->sortBy('unit.quantity') as $pack)
+                        <div class="mt-1 text-xs text-muted">{{ $pack->unit->label() }}: <span class="font-semibold text-ink">{{ \App\Services\Pricing::format($pack->retail) }} {{ strtoupper($retail?->currency) }}</span></div>
+                        @endforeach
                         {{-- Phones: the other columns in short --}}
                         <div class="mt-2 flex flex-col items-start gap-1 md:hidden">
                             @if($retail)<div class="font-semibold text-ink">{{ \App\Services\Pricing::format($retail->value) }} {{ strtoupper($retail->currency) }}</div>@endif

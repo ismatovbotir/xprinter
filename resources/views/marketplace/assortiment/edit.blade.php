@@ -90,6 +90,8 @@
                 @error('price_wholesale')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
 
+            @include('marketplace.assortiment._unit-prices', ['units' => $companyProduct->product->units, 'saved' => $companyProduct->unitPrices])
+
             <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)">
                 <div>
                     <div style="font-size:13px;font-weight:500;color:var(--ink)">{{ __('cabinet.available') }}</div>
