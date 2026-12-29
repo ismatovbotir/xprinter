@@ -62,6 +62,17 @@ class TelegramBotService
         ], $extra));
     }
 
+    /**
+     * Plain text written by a person or the assistant. Telegram refuses the whole message when it has a stray "<"
+     * or is longer than 4096 characters, and the reader would simply get no answer.
+     */
+    public function sendText(int|string $chatId, string $text): void
+    {
+        foreach (mb_str_split($text, 3800) as $part) {
+            $this->sendMessage($chatId, htmlspecialchars($part, ENT_NOQUOTES));
+        }
+    }
+
     /** Asks the user to share their own phone number via Telegram's native contact button. */
     /** Shows "typing…" in the chat while a slow reply (e.g. the chatbot) is being prepared. */
     public function sendTyping(int|string $chatId): void
@@ -173,6 +184,16 @@ class TelegramBotService
         }
 
         return $data;
+    }
+
+    /** Webhook as Telegram has it. Null when Telegram does not answer or refuses the token. */
+    public function webhookInfo(): ?array
+    {
+        $info = $this->isConfigured()
+            ? rescue(fn () => Http::timeout(10)->get("https://api.telegram.org/bot{$this->token}/getWebhookInfo")->json('result'), report: false)
+            : null;
+
+        return is_array($info) ? $info : null;
     }
 
     /**

@@ -48,7 +48,7 @@ class ClientMessageController extends Controller
         ]);
 
         if ($user->telegram_chat_id) {
-            $bot->sendMessage($user->telegram_chat_id, $request->input('body'));
+            $bot->sendText($user->telegram_chat_id, $request->input('body'));
         }
 
         return redirect()->route('admin.messages.show', $user)->with('success', 'Javob yuborildi');

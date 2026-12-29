@@ -20,6 +20,6 @@ class SendTelegramMessage implements ShouldQueue
             return;
         }
         // Plain text with buyer input; sent in HTML mode, so it must be escaped.
-        $bot->sendMessage($this->chatId, htmlspecialchars($this->text, ENT_NOQUOTES));
+        $bot->sendText($this->chatId, $this->text);
     }
 }

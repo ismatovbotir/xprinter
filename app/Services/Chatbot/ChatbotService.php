@@ -30,11 +30,12 @@ class ChatbotService
 
     /**
      * @param  array<int, array{role:string, content:string}>  $history  previous turns, oldest first
+     * @param  string|null  $preferred  language the person uses the site or the bot in
      */
-    public function respond(string $question, string $channel, ?User $user = null, array $history = [], ?Customer $customer = null): ChatbotReply
+    public function respond(string $question, string $channel, ?User $user = null, array $history = [], ?Customer $customer = null, ?string $preferred = null): ChatbotReply
     {
         $question = trim($question);
-        $lang     = self::detectLang($question);
+        $lang     = self::detectLang($question, $preferred);
 
         $answer = $this->wantsHuman($question) ? null : $this->answer($question, $lang, $channel, $history, $customer);
 
@@ -63,10 +64,14 @@ class ChatbotService
         return $this->bot->answer($question, $lang, $history);
     }
 
-    /** Cyrillic text → ru, otherwise uz (latin). */
-    public static function detectLang(string $text): string
+    /** Cyrillic text → ru. Latin text is Uzbek, or English for someone who chose English or clearly writes it. */
+    public static function detectLang(string $text, ?string $preferred = null): string
     {
-        return preg_match('/\p{Cyrillic}/u', $text) ? 'ru' : 'uz';
+        return match (true) {
+            (bool) preg_match('/\p{Cyrillic}/u', $text) => 'ru',
+            $preferred === 'en', (bool) preg_match('/\b(the|what|which|where|how|is|are|do you|can you|need|hello|please)\b/i', $text) => 'en',
+            default => 'uz',
+        };
     }
 
     private function wantsHuman(string $question): bool
@@ -143,6 +148,13 @@ class ChatbotService
                 . ($channel === 'telegram' ? 'ответ придёт сюда в ближайшее время.' : 'он изучит вопрос.');
 
             return $contact && $channel === 'web' ? "{$text}\nДля быстрого ответа: {$contact}" : $text;
+        }
+
+        if ($lang === 'en') {
+            $text = 'Sorry, I cannot give an exact answer to this yet. I have passed your question to the administrator: '
+                . ($channel === 'telegram' ? 'the answer will arrive here soon.' : 'they will look into it.');
+
+            return $contact && $channel === 'web' ? "{$text}\nFor a faster answer: {$contact}" : $text;
         }
 
         $text = "Kechirasiz, bu savolga hozircha aniq javob bera olmayman. Savolingizni administratorga yubordim — "

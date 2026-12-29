@@ -38,7 +38,7 @@ class AnswerTelegramMessage implements ShouldQueue
         $customer = Customer::where('telegram_chat_id', $chatId)->first();
         $customer?->forceFill(['last_seen_at' => now(), 'messages_count' => $customer->messages_count + 1])->save();
 
-        $reply = $chatbot->respond($this->message->body, 'telegram', $this->user, $history, $customer);
+        $reply = $chatbot->respond($this->message->body, 'telegram', $this->user, $history, $customer, $this->user->lang);
 
         ClientMessage::create([
             'user_id' => $this->user->id,
@@ -47,6 +47,6 @@ class AnswerTelegramMessage implements ShouldQueue
             'is_read' => $reply->answered, // unanswered ones stay unread for the admin inbox
         ]);
 
-        $telegram->sendMessage($chatId, $reply->text);
+        $telegram->sendText($chatId, $reply->text);
     }
 }

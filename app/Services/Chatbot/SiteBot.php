@@ -6,31 +6,32 @@ use App\Models\SiteSetting;
 
 /**
  * Rule-based site assistant — no AI service. Detects what the question is about
- * (intent), finds the matching site data and fills an uz/ru answer template.
+ * (intent), finds the matching site data and fills an uz/ru/en answer template.
  * Returns null when it has nothing reliable, so the question goes to the admin.
  */
 class SiteBot
 {
-    /** Keyword fragments per intent, matched as substrings of the normalized question (uz latin + ru). */
+    /** Keyword fragments per intent, matched as substrings of the normalized question (uz latin + ru + en). */
     private const INTENTS = [
-        'greeting' => ['salom', 'assalom', 'привет', 'здравств', 'добрый день', 'добрый вечер', 'доброе утро', 'hello'],
+        'greeting' => ['salom', 'assalom', 'привет', 'здравств', 'добрый день', 'добрый вечер', 'доброе утро', 'hello', 'good morning', 'good afternoon'],
         'thanks'   => ['rahmat', 'raxmat', 'спасибо', 'благодар', 'thanks'],
-        'price'    => ['narx', 'qancha', 'necha pul', "so'm", 'цен', 'стоим', 'сколько стоит', 'прайс', 'price'],
-        'drivers'  => ['drayver', 'driver', 'драйвер', 'yuklab', 'скача', 'dastur', 'программ', 'утилит', 'firmware', 'прошивк', "qo'llanma", 'инструкц', 'manual'],
-        'specs'    => ['xususiyat', 'xarakteristik', 'характеристик', 'параметр', 'tezlik', 'скорост', 'dpi', 'kenglik', 'ширин', 'interfeys', 'интерфейс', 'usb', 'wifi'],
-        'warranty' => ['kafolat', 'гарант', 'garant'],
-        'delivery' => ['yetkaz', 'dostavka', 'доставк', 'olib ket', 'самовывоз'],
-        'service'  => ['servis', 'сервис', "ta'mir", 'tamir', 'ремонт', 'buzil', 'сломал', 'не работает', 'ishlamay'],
-        'buy'      => ['sotib ol', 'qayerdan', 'qayerda', 'где купить', 'купить', 'продав', 'sotuvchi', 'diler', 'дилер', 'magazin', 'магазин', "do'kon"],
-        'register' => ["ro'yxatdan", 'royxatdan', 'diler bo', 'hamkor bo', 'qo\'shil', 'регистрац', 'стать дилер', 'стать партн', 'подключ', 'зарегистр', 'inn', 'инн'],
-        'contacts' => ['aloqa', 'telefon', 'raqam', 'manzil', 'ish vaqt', 'контакт', 'телефон', 'номер', 'адрес', 'часы работ', 'график', 'email', 'почт', 'telegram'],
-        'catalog'  => ['katalog', 'каталог', 'qanday printer', 'какие принтер', 'modellar', 'модели', 'assortiment', 'ассортимент'],
+        'price'    => ['narx', 'qancha', 'necha pul', "so'm", 'цен', 'стоим', 'сколько стоит', 'прайс', 'price', 'how much', 'cost'],
+        'drivers'  => ['drayver', 'driver', 'драйвер', 'yuklab', 'скача', 'dastur', 'программ', 'утилит', 'firmware', 'прошивк', "qo'llanma", 'инструкц', 'manual', 'download', 'utility', 'software'],
+        'specs'    => ['xususiyat', 'xarakteristik', 'характеристик', 'параметр', 'tezlik', 'скорост', 'dpi', 'kenglik', 'ширин', 'interfeys', 'интерфейс', 'usb', 'wifi', 'specification', 'specs', 'speed', 'interface'],
+        'warranty' => ['kafolat', 'гарант', 'garant', 'warranty', 'guarantee'],
+        'delivery' => ['yetkaz', 'dostavka', 'доставк', 'olib ket', 'самовывоз', 'deliver', 'shipping', 'pickup'],
+        'service'  => ['servis', 'сервис', "ta'mir", 'tamir', 'ремонт', 'buzil', 'сломал', 'не работает', 'ishlamay', 'service', 'repair', 'broken', 'not working'],
+        'buy'      => ['sotib ol', 'qayerdan', 'qayerda', 'где купить', 'купить', 'продав', 'sotuvchi', 'diler', 'дилер', 'magazin', 'магазин', "do'kon", 'buy', 'where to', 'seller', 'dealer', 'shop'],
+        'register' => ["ro'yxatdan", 'royxatdan', 'diler bo', 'hamkor bo', 'qo\'shil', 'регистрац', 'стать дилер', 'стать партн', 'подключ', 'зарегистр', 'inn', 'инн', 'register', 'sign up', 'become a', 'join'],
+        'contacts' => ['aloqa', 'telefon', 'raqam', 'manzil', 'ish vaqt', 'контакт', 'телефон', 'номер', 'адрес', 'часы работ', 'график', 'email', 'почт', 'telegram', 'contact', 'phone number', 'your address', 'working hours'],
+        'catalog'  => ['katalog', 'каталог', 'qanday printer', 'какие принтер', 'modellar', 'модели', 'assortiment', 'ассортимент', 'catalog', 'which printer', 'what printer', 'models'],
     ];
 
     /** Words that carry no meaning for matching taught Q&A. */
     private const STOPWORDS = [
         'va', 'bu', 'u', 'men', 'siz', 'biz', 'bor', 'mi', 'ham', 'uchun', 'qanday', 'nima', 'kerak', 'bilan',
         'и', 'в', 'на', 'с', 'по', 'а', 'у', 'я', 'вы', 'мы', 'это', 'как', 'что', 'ли', 'есть', 'для', 'мне', 'можно', 'ли',
+        'the', 'and', 'for', 'how', 'what', 'can', 'you', 'is', 'are', 'with', 'does', 'have',
     ];
 
     public function __construct(private KnowledgeBase $kb) {}
@@ -498,9 +499,11 @@ class SiteBot
     private function contacts(string $lang): string
     {
         $s = SiteSetting::current();
-        $labels = $lang === 'ru'
-            ? ['Телефон', 'Telegram', 'WhatsApp', 'Email', 'Адрес', 'Часы работы']
-            : ['Telefon', 'Telegram', 'WhatsApp', 'Email', 'Manzil', 'Ish vaqti'];
+        $labels = match ($lang) {
+            'ru' => ['Телефон', 'Telegram', 'WhatsApp', 'Email', 'Адрес', 'Часы работы'],
+            'en' => ['Phone', 'Telegram', 'WhatsApp', 'Email', 'Address', 'Working hours'],
+            default => ['Telefon', 'Telegram', 'WhatsApp', 'Email', 'Manzil', 'Ish vaqti'],
+        };
 
         $rows = collect(array_combine($labels, [$s->phone, $s->telegram, $s->whatsapp, $s->email, $s->address, $s->work_time_display]))
             ->filter()
@@ -544,7 +547,7 @@ class SiteBot
             'no_partners'       => "Hozircha bunday hamkor yo'q. Barcha dilerlar va servis markazlari: :url",
             'no_partners_place' => ":place hududida hozircha tekshirilgan hamkor yo'q. Barcha hududlar: :url",
             'warranty'          => "Xprinter printerlariga O'zbekistonda zavod kafolati beriladi. U sotib olingan kundan emas, printer ishlab chiqarilgan sanadan hisoblanadi. Kafolat ta'miri va texnik yordam tarmoqdagi servis markazlari orqali: :url",
-            'delivery'          => "Toshkent bo'yicha yetkazib berish — odatda 1 kun, viloyatlarga — 3–7 kun. Aniq shartlarni tanlagan sotuvchingizdan so'rang: :url",
+            'delivery'          => "O'zbekiston bo'ylab yetkazib berish odatda 24 soatgacha. Aniq shartlarni tanlagan sotuvchingizdan so'rang: :url",
             'price_general'     => "Platformada bir nechta sotuvchi bor va har birining narxi o'zicha. Modelni tanlang (:url) — sahifasida uni kim sotishini ko'rasiz. Model nomini yozsangiz, sotuvchilarni ko'rsataman.",
             'drivers_general'   => 'Drayver va utilitalar shu yerda: :url. Model nomini ham yozishingiz mumkin, masalan: "XP-365B drayver".',
             'contacts'          => 'Biz bilan aloqa:',
@@ -569,13 +572,38 @@ class SiteBot
             'no_partners'       => 'Пока таких партнёров нет. Все дилеры и сервис-центры: :url',
             'no_partners_place' => 'В регионе «:place» пока нет проверенных партнёров. Все регионы: :url',
             'warranty'          => 'На принтеры Xprinter в Узбекистане действует заводская гарантия. Она считается с даты производства принтера, а не с даты покупки. Гарантийный ремонт и техподдержка — через сервис-центры сети: :url',
-            'delivery'          => 'Доставка по Ташкенту — обычно 1 день, в регионы — 3–7 дней. Точные условия уточняйте у выбранного продавца: :url',
+            'delivery'          => 'Доставка по Узбекистану обычно занимает до 24 часов. Точные условия уточняйте у выбранного продавца: :url',
             'price_general'     => 'На платформе несколько продавцов, и у каждого свои цены. Выберите модель (:url) — на её странице видно, кто её продаёт. Напишите название модели, и я покажу продавцов.',
             'drivers_general'   => 'Драйверы и утилиты здесь: :url. Можно написать и модель, например: «драйвер XP-365B».',
             'contacts'          => 'Наши контакты:',
             'category'          => ':name:',
             'catalog'           => 'Типы принтеров в каталоге:',
             'register'          => "Как подключиться к платформе как дилер или сервис-центр:\n1. Зарегистрируйтесь: :url\n2. Укажите бренд компании, ИНН, телефон и тип деятельности\n3. Администратор проверит компанию по ИНН и подтвердит\nПосле этого вы добавите ассортимент и цены, и клиенты найдут вас в каталоге.",
+        ],
+        'en' => [
+            'greeting'          => "Hello! I am the Xprinter.uz assistant. For example, ask:\n• XP-T80A specifications\n• XP-365B driver\n• service center in Samarkand\n• how to become a dealer?",
+            'thanks'            => "You're welcome! Write if you have more questions.",
+            'more'              => "More: :url",
+            'sellers_count'     => "In stock at verified sellers: :n. To see who sells it, write \"where to buy?\".",
+            'no_sellers_short'  => "No seller has marked it as in stock yet.",
+            'sellers'           => "Verified sellers of :model:",
+            'price_note'        => "Every seller sets their own price. Please confirm it with the seller.",
+            'no_sellers'        => "No seller has :model in stock yet. All dealers: :url",
+            'files'             => "Files for :model:",
+            'no_files'          => "There are no files for :model yet. Product page: :url",
+            'service_list'      => "Service centers:place:",
+            'partner_list'      => "Verified dealers and sellers:place:",
+            'all_partners'      => "Full list: :url",
+            'no_partners'       => "There are no such partners yet. All dealers and service centers: :url",
+            'no_partners_place' => "There are no verified partners in :place yet. All regions: :url",
+            'warranty'          => "Xprinter printers have a factory warranty in Uzbekistan. It counts from the production date, not from the purchase date. Warranty repair and support are provided by the service centers of the network: :url",
+            'delivery'          => "Delivery across Uzbekistan usually takes up to 24 hours. Please confirm the terms with the seller you choose: :url",
+            'price_general'     => "There are several sellers on the platform, each with their own prices. Choose a model (:url) and its page shows who sells it. Write the model name and I will show the sellers.",
+            'drivers_general'   => "Drivers and utilities are here: :url. You can also write the model, for example: \"XP-365B driver\".",
+            'contacts'          => "Our contacts:",
+            'category'          => ":name:",
+            'catalog'           => "Printer types in the catalog:",
+            'register'          => "How to join the platform as a dealer or service center:\n1. Sign up: :url\n2. Enter the company brand, INN, phone and type of business\n3. The administrator checks the company by INN and approves it\nThen you add your products and prices, and buyers find you in the catalog.",
         ],
     ];
 }

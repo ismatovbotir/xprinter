@@ -233,7 +233,8 @@ class TelegramWebhookController extends Controller
         RateLimiter::hit($dayKey, 86400);
 
         // An admin is talking to this client right now — stay quiet and let the human answer.
-        $adminActive = ClientMessage::where('user_id', $user->id)
+        // The admins themselves always get an answer: nobody else is talking to them.
+        $adminActive = ! $user->isAdmin() && ClientMessage::where('user_id', $user->id)
             ->where('sender', 'admin')
             ->where('created_at', '>=', now()->subMinutes(self::ADMIN_TAKEOVER_MINUTES))
             ->exists();
@@ -402,7 +403,7 @@ class TelegramWebhookController extends Controller
 
     private function sendMenu(int $chatId, string $lang = 'uz'): void
     {
-        $this->bot->sendWebAppButton($chatId, $this->t('menu', $lang), $this->t('menu_button', $lang), route('telegram.app'));
+        $this->bot->sendWebAppButton($chatId, $this->t('menu', $lang), $this->t('menu_button', $lang), route('telegram.app', ['lang' => $lang]));
     }
 
     private function registrationKey(int $chatId): string

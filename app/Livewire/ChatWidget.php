@@ -214,7 +214,7 @@ class ChatWidget extends Component
         $customer?->forceFill(['last_seen_at' => now(), 'messages_count' => $customer->messages_count + 1])->save();
 
         $history = array_slice($messages, 0, -1);
-        $reply = $chatbot->respond($last['content'], 'web', auth()->user(), $history, $customer);
+        $reply = $chatbot->respond($last['content'], 'web', auth()->user(), $history, $customer, app()->getLocale());
 
         $this->pending = false;
         $this->push('assistant', $reply->text);

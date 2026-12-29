@@ -57,7 +57,7 @@ class ChatbotController extends Controller
                 'is_read'  => true,
             ]);
 
-            $telegram->sendMessage($user->telegram_chat_id, $data['answer']);
+            $telegram->sendText($user->telegram_chat_id, $data['answer']);
         }
 
         if ($request->boolean('teach')) {

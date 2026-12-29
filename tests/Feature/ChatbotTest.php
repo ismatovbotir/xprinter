@@ -199,4 +199,38 @@ class ChatbotTest extends TestCase
             ->assertSet('pending', false)
             ->assertSee('Чековый принтер XP-Q890K');
     }
+
+    public function test_admin_always_gets_an_answer_and_odd_characters_do_not_block_it(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'telegram_chat_id' => '777', 'lang' => 'en']);
+        ClientMessage::create(['user_id' => $admin->id, 'sender' => 'admin', 'body' => 'a test reply']);
+        ChatbotKnowledge::create(['question' => 'paper width limit', 'answer' => 'Width < 80 mm & more', 'is_active' => true]);
+
+        $this->postJson(route('telegram.webhook'), ['message' => ['chat' => ['id' => 777], 'from' => ['id' => 777], 'text' => 'paper width limit']])->assertNoContent();
+
+        // Telegram refuses a bare "<", so it has to arrive escaped.
+        Http::assertSent(fn ($r) => str_contains($r->url(), 'sendMessage') && $r['chat_id'] == 777 && $r['text'] === 'Width &lt; 80 mm &amp; more');
+    }
+
+    public function test_english_speakers_are_answered_in_english(): void
+    {
+        $this->assertSame('en', ChatbotService::detectLang('XP-365B driver', 'en'));
+        $this->assertSame('en', ChatbotService::detectLang('What is the delivery time?', 'uz'));
+        $this->assertSame('uz', ChatbotService::detectLang('Yetkazib berish qancha?', 'ru'));
+        $this->assertSame('ru', ChatbotService::detectLang('Сколько стоит?', 'en'));
+    }
+
+    public function test_check_command_names_the_reason(): void
+    {
+        $this->app->forgetInstance(\App\Services\TelegramBotService::class);
+        Http::swap(new \Illuminate\Http\Client\Factory);
+        Http::fake(['*getWebhookInfo' => Http::sequence()
+            ->push(['ok' => true, 'result' => ['url' => '']])
+            ->push(['ok' => true, 'result' => ['url' => route('telegram.webhook'), 'last_error_date' => now()->timestamp, 'last_error_message' => 'Wrong response from the webhook: 403 Forbidden']])
+            ->push(['ok' => true, 'result' => ['url' => route('telegram.webhook')]])]);
+
+        $this->artisan('telegram:check')->expectsOutputToContain('telegram:webhook:set')->assertFailed();
+        $this->artisan('telegram:check')->expectsOutputToContain('the secret in Telegram')->assertFailed();
+        $this->artisan('telegram:check')->expectsOutputToContain('Everything looks right')->assertSuccessful();
+    }
 }
