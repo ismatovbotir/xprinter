@@ -51,14 +51,34 @@
   @if($check || $category || $status)<a href="{{ route('admin.checklist') }}" class="btn btn-ghost">Tozalash</a>@endif
 </form>
 
+@error('ids')<p class="mb-3 text-sm font-semibold text-red" role="alert">{{ $message }}</p>@enderror
+
+@if($models->count())
+<form method="POST" id="bulk" action="{{ route('admin.checklist.publish', $keep + array_filter(['check' => $check, 'status' => $status])) }}" data-confirm="Davom etasizmi?"
+      class="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-solid border-line bg-surface px-4 py-3">
+  @csrf @method('PATCH')
+  <input type="hidden" name="published" value="1">
+  <label class="flex cursor-pointer items-center gap-2 text-sm text-ink-soft"><input type="checkbox" class="size-4 accent-blue" autocomplete="off" data-bulk-page> Shu sahifadagi {{ $models->count() }} ta</label>
+  @if($models->hasPages())
+  <label class="flex cursor-pointer items-center gap-2 text-sm text-ink-soft"><input type="checkbox" name="all" value="1" class="size-4 accent-blue" autocomplete="off" data-bulk-all="{{ $models->total() }}"> Ro'yxatdagi barcha {{ $models->total() }} ta</label>
+  @endif
+  <span class="text-sm text-muted" aria-live="polite">Tanlandi: <b class="font-mono text-ink" data-bulk-count>0</b></span>
+  <span class="flex flex-wrap gap-2 sm:ml-auto">
+    <button type="submit" class="btn btn-primary disabled:cursor-not-allowed disabled:opacity-50" data-bulk="1" disabled>Saytda chop etish</button>
+    <button type="submit" class="btn btn-ghost disabled:cursor-not-allowed disabled:opacity-50" data-bulk="0" disabled>Yashirish</button>
+  </span>
+</form>
+@endif
+
 <div class="card">
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Model</th>@foreach($labels as $label)<th>{{ $label }}</th>@endforeach</tr></thead>
+      <thead><tr><th class="w-10"><span class="sr-only">Tanlash</span></th><th class="min-w-40">Model</th>@foreach($labels as $label)<th>{{ $label }}</th>@endforeach</tr></thead>
       <tbody>
         @forelse($models as $row)
         @php $product = $row['product']; @endphp
         <tr>
+          <td class="pr-0!"><label class="flex size-8 cursor-pointer items-center justify-center"><input type="checkbox" form="bulk" name="ids[]" value="{{ $product->id }}" class="size-4 accent-blue" autocomplete="off" aria-label="{{ $product->model_number }} ni tanlash"></label></td>
           <td>
             <a href="{{ route('admin.products.edit', $product) }}" class="font-mono text-[13px] font-bold text-ink no-underline hover:text-blue">{{ $product->model_number }}</a>
             <span class="mt-0.5 block text-xs text-muted">{{ $product->category?->name('uz') }}{{ $product->is_published ? '' : ' · qoralama' }}</span>
@@ -75,11 +95,42 @@
           @endforeach
         </tr>
         @empty
-        <tr><td colspan="6" class="px-5! py-12! text-center text-muted">{{ $status === 'done' ? "Hali to'liq tayyor model yo'q" : 'Bu yerda kamchilik topilmadi' }}</td></tr>
+        <tr><td colspan="7" class="px-5! py-12! text-center text-muted">{{ $status === 'done' ? "Hali to'liq tayyor model yo'q" : ($status && ! $check ? 'Model topilmadi' : 'Bu yerda kamchilik topilmadi') }}</td></tr>
         @endforelse
       </tbody>
     </table>
   </div>
   @if($models->hasPages())<div class="table-footer">{{ $models->links() }}</div>@endif
 </div>
+
+@if($models->count())
+<script>
+  (() => {
+    const form = document.getElementById('bulk');
+    const rows = [...document.querySelectorAll('input[name="ids[]"]')];
+    const page = form.querySelector('[data-bulk-page]');
+    const all = form.querySelector('[data-bulk-all]');
+    const buttons = [...form.querySelectorAll('[data-bulk]')];
+    let count = 0;
+    const refresh = () => {
+      const ticked = rows.filter((r) => r.checked).length;
+      count = all?.checked ? Number(all.dataset.bulkAll) : ticked;
+      page.checked = ticked === rows.length;
+      page.indeterminate = ticked > 0 && ticked < rows.length;
+      form.querySelector('[data-bulk-count]').textContent = count;
+      buttons.forEach((b) => { b.disabled = count === 0; });
+    };
+    rows.forEach((r) => r.addEventListener('change', () => { if (all) all.checked = false; refresh(); }));
+    page.addEventListener('change', () => { if (all) all.checked = false; rows.forEach((r) => { r.checked = page.checked; }); refresh(); });
+    all?.addEventListener('change', () => { rows.forEach((r) => { r.checked = all.checked; }); refresh(); });
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      form.elements.published.value = b.dataset.bulk;
+      form.dataset.confirmOk = b.textContent.trim();
+      form.dataset.confirm = b.dataset.bulk === '1'
+        ? `${count} ta model saytda ko'rinadi, kamchiligi borlari ham. Davom etasizmi?`
+        : `${count} ta model saytdan yashiriladi. Davom etasizmi?`;
+    }));
+  })();
+</script>
+@endif
 @endsection

@@ -78,4 +78,37 @@ class ContentChecklistTest extends TestCase
 
         $this->actingAs($this->makeProducer())->get(route('admin.checklist'))->assertForbidden();
     }
+
+    public function test_many_models_are_published_or_hidden_at_once(): void
+    {
+        $labels = Category::create(['slug' => 'label-printers']);
+        $receipts = Category::create(['slug' => 'receipt-printers']);
+        foreach (range(1, 27) as $i) {
+            $this->printer("L{$i}", $labels, [], ['is_published' => false]);
+        }
+        $receipt = $this->printer('R1', $receipts, [], ['is_published' => false]);
+        $on = fn () => Product::where('is_published', true)->count();
+        $url = route('admin.checklist.publish');
+        [$first, $second] = Product::where('category_id', $labels->id)->pluck('id');
+
+        $this->actingAs($this->makeProducer())->patch($url, ['published' => 1, 'all' => 1])->assertForbidden();
+        $this->actingAs($this->makeAdmin());
+        $this->patch($url, ['published' => 1])->assertSessionHasErrors('ids');
+        $this->patch($url, ['published' => 1, 'ids' => ['x']])->assertSessionHasErrors('ids.0');
+        $this->assertSame(0, $on());
+
+        $this->patch($url, ['published' => 1, 'ids' => [$first, $second]])->assertRedirect(route('admin.checklist'))->assertSessionHas('success', '2 ta model saytda chop etildi');
+        $this->assertSame(2, $on());
+        $this->assertDatabaseHas('activity_log', ['log_name' => 'products', 'description' => 'published', 'subject_id' => $first]);
+
+        // Everything the filter matches, on all its pages; the other category stays hidden.
+        $filter = ['status' => 'draft', 'category_id' => $labels->id];
+        $this->patch(route('admin.checklist.publish', $filter), ['published' => 1, 'all' => 1])
+            ->assertRedirect(route('admin.checklist', $filter))->assertSessionHas('success', '25 ta model saytda chop etildi');
+        $this->assertSame(27, $on());
+        $this->assertFalse($receipt->fresh()->is_published);
+
+        $this->patch($url, ['published' => 0, 'ids' => [$first, $receipt->id]])->assertSessionHas('success', '1 ta model saytdan yashirildi');
+        $this->assertSame(26, $on());
+    }
 }
