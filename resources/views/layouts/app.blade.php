@@ -18,6 +18,12 @@
     <meta name="keywords" content="@yield('keywords', __('meta.keywords'))">
     <meta name="robots" content="@yield('robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1')">
     <link rel="canonical" href="{{ \App\Support\Seo::canonical() }}">
+    @if(\App\Support\Seo::isTranslated() && ! str_contains($__env->yieldContent('robots'), 'noindex'))
+    @foreach(\App\Support\Seo::LANGS as $code)
+    <link rel="alternate" hreflang="{{ $code }}" href="{{ \App\Support\Seo::canonical($code) }}">
+    @endforeach
+    <link rel="alternate" hreflang="x-default" href="{{ \App\Support\Seo::canonical('uz') }}">
+    @endif
 
     {{-- ── Search console ownership ── --}}
     @if(config('services.google.site_verification'))

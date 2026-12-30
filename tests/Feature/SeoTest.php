@@ -58,6 +58,45 @@ class SeoTest extends TestCase
         $this->get('/catalog?page[]=2')->assertOk();
     }
 
+    public function test_each_language_has_its_own_address(): void
+    {
+        $page = route('about');
+        $canonical = fn (string $url) => '<link rel="canonical" href="'.$url.'">';
+
+        $this->get('/about')->assertSee('<html lang="uz">', false)->assertSee($canonical($page), false)
+            ->assertSee('hreflang="ru" href="'.$page.'?lang=ru"', false)->assertSee('hreflang="en" href="'.$page.'?lang=en"', false)
+            ->assertSee('hreflang="uz" href="'.$page.'"', false)->assertSee('hreflang="x-default" href="'.$page.'"', false);
+        $this->get('/about?lang=de')->assertSee('<html lang="uz">', false);
+        $this->get('/about?lang[]=ru')->assertOk()->assertSee('<html lang="uz">', false);
+        $this->get('/requests?lang=ru')->assertSee('<html lang="uz">', false)->assertDontSee('hreflang', false);
+
+        // The guest stays in the language of the search result until they choose another one.
+        $this->get('/about?lang=ru')->assertSee('<html lang="ru">', false)->assertSee($canonical($page.'?lang=ru'), false);
+        $this->get('/about')->assertSee('<html lang="ru">', false)->assertSee($canonical($page.'?lang=ru'), false);
+        foreach (['/about?lang=ru' => '/about', '/catalog?lang=ru&page=2' => '/catalog?page=2', '/catalog?sort=name&lang=ru' => '/catalog?sort=name', '/catalog?a=1&lang=ru&b=2' => '/catalog?a=1&b=2'] as $from => $to) {
+            $this->get('/lang/en', ['Referer' => url($from)])->assertRedirect(url($to));
+        }
+        $this->get('/about')->assertSee('<html lang="en">', false);
+
+        // A user's saved language stays.
+        $user = $this->makeUser('client', null, ['lang' => 'uz']);
+        $this->actingAs($user)->get('/about?lang=ru')->assertSee('<html lang="ru">', false);
+        $this->get('/about')->assertSee('<html lang="uz">', false);
+        $this->assertSame('uz', $user->fresh()->lang);
+
+        $xml = $this->get('/sitemap.xml')->assertSee("<loc>{$page}</loc>", false)->assertSee("<loc>{$page}?lang=ru</loc>", false)->getContent();
+        $this->assertNotFalse(simplexml_load_string($xml));
+    }
+
+    public function test_list_pages_keep_page_and_language(): void
+    {
+        foreach (range(1, 13) as $i) {
+            $this->makeProduct();
+        }
+
+        $this->get('/catalog?page=2&lang=en&sort=name')->assertSee('<link rel="canonical" href="'.route('catalog').'?lang=en&amp;page=2">', false);
+    }
+
     public function test_sitemap_and_ai_guide_list_the_content(): void
     {
         $product = $this->makeProduct();

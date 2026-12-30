@@ -131,6 +131,8 @@ Route::get('/lang/{lang}', function (string $lang) {
     // Back to the previous page, but only on this site (the Referer header is attacker-controlled).
     $previous = url()->previous();
     $sameHost = parse_url($previous, PHP_URL_HOST) === request()->getHost();
+    // ?lang= in the address would win over the language just chosen.
+    $previous = rtrim(preg_replace('/([?&])lang=[^&#]*(&|(?=#)|$)/', '$1', $previous), '?&');
     return redirect()->to($sameHost ? $previous : route('home'));
 })->name('lang.switch')->where('lang', 'uz|ru|en');
 

@@ -14,7 +14,7 @@
     '@context'  => 'https://schema.org',
     '@type'     => 'LocalBusiness',
     'name'      => $name,
-    'url'       => url()->current(),
+    'url'       => \App\Support\Seo::canonical(),
     'telephone' => $phones->first(),
     'logo'      => $partner->logoUrl(),
     'image'     => $partner->logoUrl(),

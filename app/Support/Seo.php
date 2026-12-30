@@ -16,12 +16,32 @@ class Seo
         return json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
     }
 
-    /** The page without filters and sorting; pages 2, 3… of a list are pages of their own. */
-    public static function canonical(): string
+    public const LANGS = ['uz', 'ru', 'en'];
+
+    /** Public pages that search engines may show in each language: Uzbek at the plain address, the others with ?lang=. */
+    private const TRANSLATED = ['home', 'catalog', 'catalog.category', 'products.show', 'solutions.*', 'about', 'contact', 'partners.*',
+        'support.index', 'support.service', 'support.show', 'support.type', 'support.drivers.index', 'support.drivers.show'];
+
+    public static function isTranslated(): bool
+    {
+        return request()->isMethod('GET') && request()->routeIs(self::TRANSLATED);
+    }
+
+    /** The page in the language shown, without filters and sorting; pages 2, 3… of a list are pages of their own. */
+    public static function canonical(?string $lang = null): string
     {
         $page = request()->query('page');
+        $query = is_string($page) && ctype_digit($page) && (int) $page > 1 ? ['page' => (int) $page] : [];
 
-        return url()->current().(is_string($page) && ctype_digit($page) && (int) $page > 1 ? '?page='.(int) $page : '');
+        return self::localized(url()->current(), self::isTranslated() ? $lang ?? app()->getLocale() : 'uz', $query);
+    }
+
+    /** Address of a public page in a language. */
+    public static function localized(string $url, string $lang, array $query = []): string
+    {
+        $query = ($lang === 'uz' ? [] : ['lang' => $lang]) + $query;
+
+        return $url.($query ? '?'.http_build_query($query) : '');
     }
 
     public static function site(SiteSetting $settings): array
@@ -106,7 +126,7 @@ class Seo
             'mpn' => $product->model_number,
             'category' => $category,
             'image' => $product->photos->map(fn ($p) => url($p->url))->values()->all(),
-            'url' => url()->current(),
+            'url' => self::canonical(),
             'brand' => ['@type' => 'Brand', 'name' => 'Xprinter'],
             'manufacturer' => ['@type' => 'Organization', 'name' => 'Xprinter Group', 'url' => 'https://www.xprintertech.com'],
             'additionalProperty' => array_map(fn ($row) => ['@type' => 'PropertyValue', 'name' => $row[0], 'value' => $row[1]], $properties),
@@ -121,7 +141,7 @@ class Seo
                 'highPrice' => $priced->max('price'),
                 'offerCount' => $priced->count(),
                 'availability' => 'https://schema.org/InStock',
-                'url' => url()->current().'#offers',
+                'url' => self::canonical().'#offers',
                 'offers' => $priced->map(fn ($o) => ($o['version'] ? ['name' => "{$name}, {$o['version']}"] : []) + [
                     '@type' => 'Offer',
                     'price' => $o['price'],

@@ -18,7 +18,7 @@
 <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
     ['@type' => 'ListItem', 'position' => 1, 'name' => __('meta.home'), 'item' => url('/')],
     ['@type' => 'ListItem', 'position' => 2, 'name' => __('solutions.nav'), 'item' => route('solutions.index')],
-    ['@type' => 'ListItem', 'position' => 3, 'name' => $text['name'], 'item' => url()->current()],
+    ['@type' => 'ListItem', 'position' => 3, 'name' => $text['name'], 'item' => \App\Support\Seo::canonical()],
 ]], $json) !!}</script>
 @if($cards->isNotEmpty())
 <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => $text['title'],

@@ -34,7 +34,7 @@
         ['@type'=>'ListItem','position'=>2,'name'=>__('nav.catalog'),'item'=>route('catalog')],
     ];
     if ($activeCategory) {
-        $breadcrumbs[] = ['@type'=>'ListItem','position'=>3,'name'=>$catName,'item'=>url()->current()];
+        $breadcrumbs[] = ['@type'=>'ListItem','position'=>3,'name'=>$catName,'item'=>\App\Support\Seo::canonical()];
     }
 
     $itemList = $products->map(fn($p) => [

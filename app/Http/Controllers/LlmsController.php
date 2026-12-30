@@ -33,7 +33,7 @@ class LlmsController extends Controller
             '- There is no online payment: the buyer sends a request on the product page, and the dealer calls back.',
             '- Delivery anywhere in Uzbekistan within 24 hours, by the dealer.',
             '- Factory warranty, counted from the production date, with service centers in Uzbekistan.',
-            '- The site is in Uzbek (default), Russian and English.', '',
+            '- The site is in Uzbek (default), Russian and English: add ?lang=ru or ?lang=en to the address of a page.', '',
             '## Main pages', '',
             '- [Catalog]('.route('catalog').'): all models with prices',
             '- [Dealers and service centers]('.route('partners.index').'): companies by region',

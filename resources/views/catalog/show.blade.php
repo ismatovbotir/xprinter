@@ -37,11 +37,11 @@
             'item' => route('catalog.category', $product->category->slug)];
         $breadcrumbs[] = ['@type'=>'ListItem','position'=>4,
             'name' => $trans?->name ?? $product->model_number,
-            'item' => url()->current()];
+            'item' => \App\Support\Seo::canonical()];
     } else {
         $breadcrumbs[] = ['@type'=>'ListItem','position'=>3,
             'name' => $trans?->name ?? $product->model_number,
-            'item' => url()->current()];
+            'item' => \App\Support\Seo::canonical()];
     }
 
     $productSchema = \App\Support\Seo::product($product, $seoName, $trans?->description, $catTrans?->name, $offers,

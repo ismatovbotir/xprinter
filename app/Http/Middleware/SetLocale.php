@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Seo;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,6 +24,15 @@ class SetLocale
         $lang = $user?->role === 'producer'
             ? ($user->lang ?? 'en')
             : ($user?->lang ?? session('lang') ?? 'uz');
+
+        // A search result opens in its own language; a guest then stays in it, a user's saved language does not change.
+        $wanted = request()->query('lang');
+        if (in_array($wanted, Seo::LANGS, true) && Seo::isTranslated()) {
+            $lang = $wanted;
+            if (! $user) {
+                session(['lang' => $lang]);
+            }
+        }
 
         app()->setLocale($lang);
     }
