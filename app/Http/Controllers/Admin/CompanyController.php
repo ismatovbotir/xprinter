@@ -146,11 +146,7 @@ class CompanyController extends Controller
             return back()->with('success', "«{$company->name}» allaqachon tasdiqlangan");
         }
 
-        $company->update([
-            'status'     => 'approved',
-            'admin_note' => $request->input('admin_note') ?: null,
-        ]);
-        $this->notifyOwners($company, 'approved');
+        $company->approve($request->input('admin_note') ?: null);
 
         return redirect()->back()->with('success', "«{$company->name}» tasdiqlandi");
     }

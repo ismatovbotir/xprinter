@@ -2,6 +2,7 @@
 
 namespace App\Services\Company;
 
+use App\Models\Address;
 use App\Models\Region;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Arr;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Log;
  * Company details by INN from hippo.uz: GET {HIPPO_URL}/company/get/{inn}, with
  * "Authorization: Basic {HIPPO_TOKEN}" or HTTP basic auth (HIPPO_USERNAME + HIPPO_PASSWORD).
  * Found companies are cached for a day, unknown INNs for 10 minutes.
+ * A VAT registration code means the company is a VAT payer.
  */
 class HippoRegistry
 {
@@ -33,7 +35,7 @@ class HippoRegistry
     }
 
     /**
-     * @return array{name: string, director: ?string, address: ?string, region: ?string, vat_payer: ?bool, active: ?bool}|null
+     * @return array{name: string, director: ?string, address: ?string, region: ?string, vat_payer: ?bool, active: ?bool, branch: ?array{name: ?string, address: ?string, point: ?string}}|null
      *
      * @throws RegistryUnavailable
      */
@@ -43,7 +45,7 @@ class HippoRegistry
             return null;
         }
 
-        $key = "hippo:company:{$inn}";
+        $key = "hippo:company:v3:{$inn}";
         $cached = Cache::get($key);
         if ($cached !== null) {
             return $cached ?: null;
@@ -148,6 +150,37 @@ class HippoRegistry
                 : null,
             'vat_payer' => $vat,
             'active' => $status === null ? null : (int) $status === 0,
+            'branch' => $this->branch($data['branches'] ?? null),
         ];
+    }
+
+    /**
+     * The working branch the company's first location is made from: the first one with a point
+     * inside Uzbekistan, otherwise the first one.
+     *
+     * @return array{name: ?string, address: ?string, point: ?string}|null
+     */
+    private function branch(mixed $branches): ?array
+    {
+        $first = null;
+        foreach (is_array($branches) ? $branches : [] as $branch) {
+            if (! is_array($branch) || ! empty($branch['is_deleted'])) {
+                continue;
+            }
+            $text = fn (string $key): ?string => is_scalar($branch[$key] ?? null)
+                ? (trim(html_entity_decode((string) $branch[$key], ENT_QUOTES)) ?: null)
+                : null;
+            $lat = $branch['latitude'] ?? null;
+            $lng = $branch['longitude'] ?? null;
+            $point = is_numeric($lat) && is_numeric($lng) ? [round((float) $lat, 6), round((float) $lng, 6)] : null;
+            $found = ['name' => $text('name'), 'address' => $text('address'),
+                'point' => Address::inUzbekistan($point) ? "{$point[0]}, {$point[1]}" : null];
+            if ($found['point']) {
+                return $found;
+            }
+            $first ??= $found;
+        }
+
+        return $first;
     }
 }

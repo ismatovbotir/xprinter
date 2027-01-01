@@ -190,7 +190,7 @@ return [
     'company_phone' => 'Company phone',
     'vat_status2' => 'VAT status',
     'vat_payer2' => 'VAT payer',
-    'vat_hint' => 'An administrator confirms the VAT status. After that, prices are shown with VAT',
+    'vat_hint' => 'The VAT status comes from the register; if it is not there, an administrator confirms it. After that, prices are shown with VAT',
     'type_retail' => 'Retail',
     'type_retail_text' => 'Store, showroom, online sales',
     'type_partner' => 'Partner',

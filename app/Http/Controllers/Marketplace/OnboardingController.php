@@ -17,6 +17,7 @@ use App\Services\Company\RegistryUnavailable;
 use App\Services\Leads;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -77,7 +78,7 @@ class OnboardingController extends Controller
         }
 
         return response()->json($info
-            ? ['status' => 'found', 'region_id' => $this->registry->regionId($info)] + $info
+            ? ['status' => 'found', 'region_id' => $this->registry->regionId($info)] + Arr::except($info, 'branch')
             : ['status' => 'not_found']);
     }
 
@@ -127,6 +128,10 @@ class OnboardingController extends Controller
 
         // Our own copy for the admin, never what the browser sent (cached since the form's lookup).
         $registryData = rescue(fn () => $this->registry->find($data['inn']), report: false);
+        // A VAT code in the register is enough; only a claim without it waits for the admin.
+        $vatPayer = ($registryData['vat_payer'] ?? null) === true;
+        $claimsVat = ! $vatPayer && ($data['vat_claimed'] ?? null) === 'payer';
+        $sameInn = $rejected?->inn === $data['inn'];
 
         $fields = [
             'name'             => $data['name'],
@@ -136,18 +141,19 @@ class OnboardingController extends Controller
             'legal_form'       => $data['legal_form'] ?? null,
             'types'            => $data['types'],
             'status'           => 'pending',
-            'vat_claimed'      => $data['vat_claimed'] ?? null,
-            'vat_requested_at' => ($data['vat_claimed'] ?? null) === 'payer' ? now() : null,
+            'vat_claimed'      => $vatPayer ? 'payer' : ($data['vat_claimed'] ?? null),
+            'vat_requested_at' => $claimsVat ? now() : null,
             'registry_data'    => $registryData,
         ];
         // What an admin or the factory confirmed belongs to the legal entity, so a new INN starts from zero.
         $unverified = ['vat_status' => 'non_payer', 'manufacturer_status' => 'none'];
+        $vat = $vatPayer ? ['vat_status' => 'payer'] : [];
 
         if ($rejected) {
-            $rejected->update($fields + ['admin_note' => null] + ($rejected->inn === $data['inn'] ? [] : $unverified));
+            $rejected->update($fields + ['admin_note' => null] + $vat + ($sameInn ? [] : $unverified));
             $company = $rejected;
         } else {
-            $company = Company::create($fields + $unverified + ['slug' => $this->uniqueSlug($data['brand'])]);
+            $company = Company::create($fields + $vat + $unverified + ['slug' => $this->uniqueSlug($data['brand'])]);
         }
 
         $user->update(['company_id' => $company->id] + (isset($data['first_name']) ? [
@@ -159,9 +165,16 @@ class OnboardingController extends Controller
             $company->acceptTerms($terms, $user, $request);
         }
 
-        $address = $company->addresses()->oldest('id')->first()
-            ?? new Address(['company_id' => $company->id, 'name' => 'Asosiy manzil']);
-        $address->fill(['city_id' => $data['city_id'], 'description' => $data['address'] ?? null])->save();
+        // The first location comes from the register's branch; what the owner typed or has already set stays.
+        $branch = $registryData['branch'] ?? [];
+        $address = $company->addresses()->oldest('id')->first() ?? new Address(['company_id' => $company->id]);
+        $keep = $address->exists && $sameInn;
+        $address->fill([
+            'city_id' => $data['city_id'],
+            'name' => ($keep ? $address->name : null) ?: Str::limit($branch['name'] ?? '', 250, '') ?: 'Asosiy manzil',
+            'description' => ($data['address'] ?? null) ?: ($branch['address'] ?? null),
+            'location' => ($keep ? $address->location : null) ?: ($branch['point'] ?? null),
+        ])->save();
 
         Notification::send(User::where('role', 'admin')->get(), new CompanyApplied($company, $user, again: (bool) $rejected));
 

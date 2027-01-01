@@ -47,6 +47,65 @@ class DealerSignupTest extends TestCase
         Http::assertSent(fn ($r) => $r->url() === 'https://hippo.test/api/company/get/303414502' && $r->hasHeader('Authorization', 'Basic secret'));
     }
 
+    public function test_register_vat_code_and_branch_point_are_saved(): void
+    {
+        $this->configureHippo();
+        Http::fake(['hippo.test/*' => Http::response(['inn' => '305123456', 'short_name' => 'PRINT MCHJ', 'vat_reg_code' => '326070094084',
+            'district_id' => '2605', 'status_code' => 0, 'branches' => [
+                ['is_deleted' => true, 'latitude' => '40.1', 'longitude' => '67.8'],
+                ['is_deleted' => false, 'latitude' => 'abc', 'longitude' => '69.2'],
+                ['is_deleted' => false, 'name' => 'PRINT OMBOR', 'address' => 'Ko&#039;kcha 143', 'latitude' => '41.32144293160113', 'longitude' => '69.20149866324205'],
+            ]])]);
+        Notification::fake();
+        $owner = $this->makeUser('owner');
+
+        $this->actingAs($owner)->getJson(route('marketplace.onboarding.company-info', ['inn' => '305123456']))
+            ->assertOk()->assertJson(['vat_payer' => true])->assertJsonMissingPath('branch');
+        $this->actingAs($owner)->post(route('marketplace.onboarding.store'), $this->payload())->assertRedirect(route('marketplace.pending'));
+
+        $company = Company::firstOrFail();
+        $this->assertSame(['pending', 'payer', null], [$company->status, $company->vat_status, $company->vat_requested_at]);
+        $address = $company->addresses()->firstOrFail();
+        $this->assertSame(['PRINT OMBOR', "Ko'kcha 143", '41.321443, 69.201499', 41.321443, 69.201499],
+            [$address->name, $address->description, $address->location, $address->latitude, $address->longitude]);
+    }
+
+    public function test_admin_approves_the_application_with_the_telegram_button(): void
+    {
+        Notification::fake();
+        $admin = $this->makeAdmin();
+        $admin->forceFill(['telegram_chat_id' => '77'])->save();
+        $owner = $this->makeUser('owner');
+        $this->actingAs($owner)->post(route('marketplace.onboarding.store'), $this->payload(['address' => 'Navoiy 1']))->assertRedirect();
+        $company = Company::firstOrFail();
+        $this->app['auth']->forgetGuards();
+        // Switched on only now: with a bot, the owner would first have to link Telegram.
+        config(['services.telegram.bot_token' => 'test-token', 'services.telegram.bot_username' => 'xp_test_bot']);
+        Http::fake(['api.telegram.org/*' => Http::response(['ok' => true])]);
+
+        $notice = new CompanyApplied($company, $owner);
+        $this->assertStringContainsString('Manzil: Navoiy 1', $notice->toTelegram($admin));
+        $button = json_decode($notice->telegramExtra()['reply_markup'], true)['inline_keyboard'];
+        $this->assertSame([[['text' => '✅ Tasdiqlash', 'callback_data' => "co:ok:{$company->id}:305123456"]]], $button);
+
+        $press = fn (string $data, int $from = 77, int $chat = 77) => $this->postJson(route('telegram.webhook'), ['callback_query' => [
+            'id' => 'cb', 'from' => ['id' => $from], 'data' => $data, 'message' => ['message_id' => 5, 'chat' => ['id' => $chat]],
+        ]])->assertNoContent();
+
+        // A stranger, a group chat and a button for another INN change nothing.
+        $press($button[0][0]['callback_data'], 88, 88);
+        $press($button[0][0]['callback_data'], 77, -100);
+        $press("co:ok:{$company->id}:999999999");
+        $this->assertSame('pending', $company->fresh()->status);
+
+        $press($button[0][0]['callback_data']);
+        $this->assertSame('approved', $company->fresh()->status);
+        Notification::assertSentTo($owner, \App\Notifications\CompanyStatusChanged::class);
+        $last = collect(Http::recorded())->last()[0];
+        $this->assertStringContainsString('editMessageText', $last->url());
+        $this->assertStringContainsString('tasdiqlandi', $last->data()['text']);
+    }
+
     public function test_lookup_failure_lets_the_owner_type_everything(): void
     {
         $this->configureHippo();

@@ -190,7 +190,7 @@ return [
     'company_phone' => 'Kompaniya telefoni',
     'vat_status2' => 'QQS holati',
     'vat_payer2' => 'QQS to\'lovchi',
-    'vat_hint' => 'QQS holatini admin tasdiqlaydi. Tasdiqlangach, narxlar QQS bilan ko\'rsatiladi',
+    'vat_hint' => 'QQS holati reyestrdan olinadi, u yerda bo\'lmasa admin tasdiqlaydi. Shundan keyin narxlar QQS bilan ko\'rsatiladi',
     'type_retail' => 'Chakana savdo',
     'type_retail_text' => 'Do\'kon, showroom, online-savdo',
     'type_partner' => 'Hamkorlik',

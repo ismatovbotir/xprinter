@@ -203,6 +203,9 @@
           'Rahbar' => $reg['director'] ?? null,
           'Manzil' => $reg['address'] ?? null,
           'QQS' => ($reg['vat_payer'] ?? null) ? "To'lovchi" : null,
+          'Filial' => $reg['branch']['name'] ?? null,
+          'Filial manzili' => $reg['branch']['address'] ?? null,
+          'Koordinata' => $reg['branch']['point'] ?? null,
         ] as $label => $value)
         <div>
           <dt class="text-xs text-muted">{{ $label }}</dt>

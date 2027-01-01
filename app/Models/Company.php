@@ -164,6 +164,16 @@ class Company extends Model
             ->where(fn ($q) => $q->whereNull('types')->orWhereJsonDoesntContain('types', 'service'));
     }
 
+    /** Opens the platform to the company and tells its owners. */
+    public function approve(?string $note = null): void
+    {
+        $this->update(['status' => 'approved', 'admin_note' => $note]);
+        \Illuminate\Support\Facades\Notification::send(
+            $this->users()->where('role', 'owner')->get(),
+            new \App\Notifications\CompanyStatusChanged($this, 'approved'),
+        );
+    }
+
     public function isPending(): bool
     {
         return $this->status === 'pending';
