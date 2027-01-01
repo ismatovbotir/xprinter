@@ -70,7 +70,7 @@
             @if($item->serial)<div class="form-hint">{{ $item->serial }}{{ $item->serial_known ? ' ✓' : '' }}</div>@endif</td>
           <td class="max-md:px-4"><span class="badge {{ $badge[$item->status] ?? '' }}">{{ __("cabinet.service_status.{$item->status}") }}</span></td>
           <td class="form-hint max-md:hidden">{{ __("cabinet.warranty_type.{$item->warranty}") }}</td>
-          <td class="form-hint max-md:hidden">{{ $item->assignedUser?->name ?? '—' }}</td>
+          <td class="form-hint max-md:hidden">{{ $item->assignedUser?->name ?? '—' }}@if($item->address)<span class="block text-xs">{{ $item->address->label() }}</span>@endif</td>
         </tr>
       @empty
         <tr><td colspan="6" style="text-align:center;padding:48px;color:var(--muted)">{{ __('cabinet.no_service') }}</td></tr>

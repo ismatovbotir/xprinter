@@ -27,10 +27,16 @@ class ServiceController extends Controller
     /** Ours, or still open in one of our regions. */
     private function visible(ServiceRequest $request): bool
     {
-        $company = $this->company();
+        $this->company();
 
-        return $request->company_id === $company->id
-            || ($request->isOpen() && ServiceRequest::openForCompany($company)->whereKey($request->id)->exists());
+        return $this->mine($request)
+            || ($request->isOpen() && ServiceRequest::openFor(auth()->user())->whereKey($request->id)->exists());
+    }
+
+    /** The company's request, and for an employee of a location: that location's or given to them. */
+    private function mine(ServiceRequest $request): bool
+    {
+        return ServiceRequest::visibleTo(auth()->user())->whereKey($request->id)->exists();
     }
 
     public function index(Request $request): View
@@ -38,16 +44,16 @@ class ServiceController extends Controller
         $company = $this->company();
         $status = array_key_exists($request->query('status'), ServiceRequest::STATUSES) ? $request->query('status') : null;
 
-        $items = ServiceRequest::where('company_id', $company->id)
-            ->with(['product', 'assignedUser'])
+        $items = ServiceRequest::visibleTo($request->user())
+            ->with(['product', 'assignedUser', 'address.city.translations'])
             ->when($status, fn ($q) => $q->where('status', $status))
             ->when(! $status && ! $request->boolean('all'), fn ($q) => $q->whereNotIn('status', ServiceRequest::CLOSED))
             ->latest()
             ->paginate(25)
             ->withQueryString();
 
-        $open = ServiceRequest::openForCompany($company)->with(['product', 'region.translations'])->latest()->limit(20)->get();
-        $counts = ServiceRequest::where('company_id', $company->id)
+        $open = ServiceRequest::openFor($request->user())->with(['product', 'region.translations'])->latest()->limit(20)->get();
+        $counts = ServiceRequest::visibleTo($request->user())
             ->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
 
         return view('marketplace.service.index', compact('items', 'open', 'counts', 'status'));
@@ -57,10 +63,9 @@ class ServiceController extends Controller
     {
         abort_unless($this->visible($service), 404);
 
-        $service->load(['product.category', 'region.translations', 'assignedUser', 'boughtFrom']);
+        $service->load(['product.category', 'region.translations', 'assignedUser', 'boughtFrom', 'address.city.translations']);
         $isOpen = $service->isOpen();
-        $team = $this->company()->users()->whereIn('role', ['owner', 'user'])->get()
-            ->filter(fn (User $u) => $u->hasPermission('manage_service'));
+        $team = $this->team($service);
 
         return view('marketplace.service.show', ['item' => $service, 'isOpen' => $isOpen, 'team' => $team]);
     }
@@ -69,7 +74,7 @@ class ServiceController extends Controller
     {
         $company = $this->company();
 
-        if (! ServiceRequest::openForCompany($company)->whereKey($service->id)->exists() || ! $requests->accept($service, auth()->user())) {
+        if (! ServiceRequest::openFor(auth()->user())->whereKey($service->id)->exists() || ! $requests->accept($service, auth()->user())) {
             return redirect()->route('marketplace.service.index')
                 ->with('error', __('cabinet.service_taken'));
         }
@@ -81,12 +86,12 @@ class ServiceController extends Controller
     public function update(Request $request, ServiceRequest $service): RedirectResponse
     {
         $company = $this->company();
-        abort_unless($service->company_id === $company->id, 404);
+        abort_unless($this->mine($service), 404);
 
         $data = $request->validate([
             'status' => ['required', Rule::in(array_keys(ServiceRequest::STATUSES))],
             'warranty' => ['required', Rule::in(array_keys(ServiceRequest::WARRANTY))],
-            'assigned_user_id' => ['nullable', Rule::in($company->users()->pluck('id')->all())],
+            'assigned_user_id' => ['nullable', Rule::in($this->team($service)->pluck('id')->push($service->assigned_user_id)->filter()->all())],
             'center_note' => ['nullable', 'string', 'max:2000'],
             'reply' => ['nullable', 'string', 'max:1000'],
         ], [], ['reply' => __('track.reply')]);
@@ -94,6 +99,9 @@ class ServiceController extends Controller
         $data['reply'] = trim((string) ($data['reply'] ?? '')) ?: null;
         $answered = $data['reply'] !== null && $data['reply'] !== $service->reply;
         $data['replied_at'] = $answered ? now() : ($data['reply'] ? $service->replied_at : null);
+
+        // Given to an employee of a location, a request without one becomes that location's.
+        $data['address_id'] = $service->address_id ?? User::find($data['assigned_user_id'] ?? null)?->locationId();
 
         $closing = in_array($data['status'], ServiceRequest::CLOSED, true);
         $service->update($data + ['closed_at' => $closing ? ($service->closed_at ?? now()) : null]);
@@ -105,10 +113,17 @@ class ServiceController extends Controller
         return redirect()->route('marketplace.service.show', $service)->with('success', __('cabinet.saved'));
     }
 
+    /** Owner and employees who may work on this request. */
+    private function team(ServiceRequest $request): \Illuminate\Support\Collection
+    {
+        return $this->company()->users()->whereIn('role', ['owner', 'user'])->with('address.city')->get()
+            ->filter(fn (User $u) => $u->hasPermission('manage_service') && (! $request->address_id || $u->coversLocation($request->address_id)))->values();
+    }
+
     /** The receipt is personal data: private disk, only for the center that took the request. */
     public function receipt(ServiceRequest $service): StreamedResponse
     {
-        abort_unless($service->company_id === $this->company()->id && $service->receipt_path, 404);
+        abort_unless($this->company() && $this->mine($service) && $service->receipt_path, 404);
 
         return Storage::disk('local')->response($service->receipt_path);
     }

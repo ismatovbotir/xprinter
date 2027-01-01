@@ -41,4 +41,5 @@ return [
     'report_region' => 'Viloyatingizda ochiq so\'rovlar: :count',
     'report_top' => 'Eng ko\'p ko\'rilgan modellar:',
     'report_off' => 'Kunlik hisobotni profilingizda o\'chirishingiz mumkin.',
+    'location' => 'Manzil: :v',
 ];

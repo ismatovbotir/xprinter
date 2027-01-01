@@ -25,6 +25,19 @@
     </div>
     @endunless
 
+    @if($shops = $this->shops())
+    <div class="lead-field">
+      <label for="lead-shop-{{ $this->getId() }}">{{ __('locations.shop') }}</label>
+      <select id="lead-shop-{{ $this->getId() }}" wire:model="addressId" class="lead-input">
+        <option value="">{{ __('locations.choose_shop') }}</option>
+        @foreach($shops as $id => $shopName)
+          <option value="{{ $id }}">{{ $shopName }}</option>
+        @endforeach
+      </select>
+      @error('addressId')<span class="lead-error">{{ $message }}</span>@enderror
+    </div>
+    @endif
+
     @if($target === 'region')
     <div class="lead-field">
       <label for="lead-region-{{ $this->getId() }}">{{ __('leads.region') }}</label>

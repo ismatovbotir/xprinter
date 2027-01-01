@@ -16,6 +16,8 @@ return new class extends Migration
             $table->foreignId('product_id')->nullable()->constrained()->nullOnDelete();
             $table->string('version')->nullable();   // the version the buyer chose: "USB + LAN"
             $table->foreignId('region_id')->nullable()->constrained()->nullOnDelete();
+            // The dealer's location the buyer wrote to; a region request gets it when somebody accepts it.
+            $table->foreignId('address_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignUuid('assigned_user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->enum('type', ['dealer', 'region', 'platform'])->default('dealer');
             $table->enum('source', ['product_page', 'partner_page', 'region_form', 'telegram', 'chatbot'])->default('product_page');

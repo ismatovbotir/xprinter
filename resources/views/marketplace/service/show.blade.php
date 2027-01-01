@@ -6,7 +6,7 @@
 <div class="page-header">
   <div>
     <h1 class="page-title">{{ __('cabinet.service_no') }} <span style="font-family:'JetBrains Mono',monospace">{{ $item->code }}</span></h1>
-    <div class="page-subtitle">{{ $item->created_at->timezone('Asia/Tashkent')->format('d.m.Y H:i') }} · {{ ($item->region?->translations->firstWhere('lang', app()->getLocale()) ?? $item->region?->translations->first())?->name }}</div>
+    <div class="page-subtitle">{{ $item->created_at->timezone('Asia/Tashkent')->format('d.m.Y H:i') }} · {{ ($item->region?->translations->firstWhere('lang', app()->getLocale()) ?? $item->region?->translations->first())?->name }}@if($item->address) · {{ $item->address->label() }}@endif</div>
   </div>
   <a href="{{ route('marketplace.service.index') }}" class="btn btn-ghost">{{ __('cabinet.list_back') }}</a>
 </div>

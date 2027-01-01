@@ -42,7 +42,7 @@ class User extends Authenticatable implements HasLocalePreference
 
     protected $fillable = [
         'name', 'last_name', 'email', 'password', 'role', 'company_id', 'lang', 'phone', 'telegram_chat_id', 'daily_report',
-        'permissions', 'two_factor_secret', 'two_factor_confirmed_at', 'ui_state',
+        'permissions', 'address_id', 'two_factor_secret', 'two_factor_confirmed_at', 'ui_state',
     ];
 
     protected $hidden = ['password', 'remember_token', 'two_factor_secret'];
@@ -64,7 +64,7 @@ class User extends Authenticatable implements HasLocalePreference
     {
         return LogOptions::defaults()
             ->useLogName('users')
-            ->logOnly(['name', 'email', 'role', 'company_id', 'permissions', 'two_factor_confirmed_at'])
+            ->logOnly(['name', 'email', 'role', 'company_id', 'permissions', 'address_id', 'two_factor_confirmed_at'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }
@@ -101,6 +101,35 @@ class User extends Authenticatable implements HasLocalePreference
     public function canHaveCompany(): bool
     {
         return in_array($this->role, ['owner', 'user'], true);
+    }
+
+    // ── Location ─────────────────────────────────────────────
+
+    /** The location an employee works for. Empty: all locations of the company. */
+    public function address(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Address::class);
+    }
+
+    /** Only employees are limited to a location; the owner always has all of them. */
+    public function locationId(): ?int
+    {
+        return $this->isUser() ? $this->address_id : null;
+    }
+
+    public function locationRegionId(): ?int
+    {
+        return $this->locationId() ? $this->address?->city?->region_id : null;
+    }
+
+    /** A request of this location, or (not taken yet) of this region, is this person's business. */
+    public function coversLocation(?int $addressId, ?int $regionId = null): bool
+    {
+        if (! $this->locationId()) {
+            return true;
+        }
+
+        return $addressId ? $this->address_id === $addressId : ($regionId !== null && $this->locationRegionId() === $regionId);
     }
 
     // ── Company permissions ──────────────────────────────────

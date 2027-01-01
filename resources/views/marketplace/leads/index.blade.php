@@ -68,7 +68,7 @@
           <td class="font-mono max-md:hidden">{{ $lead->model() ?? '—' }}</td>
           <td class="form-hint max-md:hidden">{{ Lang::has("cabinet.lead_source.{$lead->source}") ? __("cabinet.lead_source.{$lead->source}") : $lead->source }}{{ $lead->type === 'region' ? ' · '.__('cabinet.by_region') : '' }}</td>
           <td class="max-md:px-4"><span class="badge {{ $badge[$lead->status] ?? '' }}">{{ __("cabinet.lead_status.{$lead->status}") }}</span></td>
-          <td class="form-hint max-md:hidden">{{ $lead->assignedUser?->name ?? '—' }}</td>
+          <td class="form-hint max-md:hidden">{{ $lead->assignedUser?->name ?? '—' }}@if($lead->address)<span class="block text-xs">{{ $lead->address->label() }}</span>@endif</td>
         </tr>
       @empty
         <tr><td colspan="6" style="padding:48px 16px;color:var(--muted)">

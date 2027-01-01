@@ -12,7 +12,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class ServiceRequest extends Model
 {
-    use Concerns\HiddenInEmulation, LogsActivity, TrackedByBuyer;
+    use Concerns\ByLocation, Concerns\HiddenInEmulation, LogsActivity, TrackedByBuyer;
 
     public const STATUSES = [
         'new' => 'Yangi',
@@ -40,7 +40,7 @@ class ServiceRequest extends Model
     ];
 
     protected $fillable = [
-        'code', 'kind', 'company_id', 'assigned_user_id', 'product_id', 'model_text', 'serial', 'serial_known',
+        'code', 'kind', 'company_id', 'assigned_user_id', 'address_id', 'product_id', 'model_text', 'serial', 'serial_known',
         'region_id', 'name', 'phone', 'problem', 'purchase_date', 'bought_from_company_id',
         'bought_from_text', 'receipt_path', 'status', 'warranty', 'center_note', 'accepted_at', 'closed_at',
         'token', 'lang', 'telegram_chat_id', 'reply', 'replied_at',

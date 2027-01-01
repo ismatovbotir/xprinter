@@ -1,5 +1,5 @@
-{{-- One partner card for the public directory. Expects $partner. --}}
-@php($cities = $partner->cityLabels())
+{{-- One partner card for the public directory. Expects $partner; with $address, the card is that location's. --}}
+@php($cities = ($address ?? null) ? [$address->label()] : $partner->cityLabels())
 <a href="{{ route('partners.show', $partner->slug) }}" class="partner-card">
   <div class="partner-card-head">
     <x-company-logo :company="$partner" class="size-12" />

@@ -27,6 +27,11 @@ return new class extends Migration
 
             $table->timestamps();
         });
+
+        // An employee can work for one location: requests of other locations are not theirs. Empty = all locations.
+        Schema::table('users', function (Blueprint $table) {
+            $table->foreignId('address_id')->nullable()->constrained()->nullOnDelete();
+        });
     }
 
     /**
@@ -34,6 +39,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::table('users', fn (Blueprint $table) => $table->dropConstrainedForeignId('address_id'));
         Schema::dropIfExists('addresses');
     }
 };

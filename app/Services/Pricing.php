@@ -154,6 +154,36 @@ class Pricing
         ])->values();
     }
 
+    /**
+     * Each location of a dealer is its own row: the buyer writes to a shop, not to a company.
+     * A dealer without an address keeps one row. The order of byDealer() rules again, now by the row's own place.
+     *
+     * @param  Collection  $dealers  byDealer()
+     * @return Collection<int, array{company: Company, address: ?\App\Models\Address, places: string[], available: bool, price: ?int, offers: Collection}>
+     */
+    public static function byLocation(Collection $dealers): Collection
+    {
+        return $dealers->flatMap(function (array $dealer) {
+            $company = $dealer['company'];
+            $name = fn ($model) => self::name($model);
+
+            return $company->addresses->isEmpty()
+                ? [$dealer + ['address' => null]]
+                : $company->addresses->map(fn ($address) => [
+                    'address' => $address,
+                    'places' => array_values(array_filter([
+                        implode(', ', array_unique(array_filter([$name($address->city?->region), $name($address->city)]))),
+                        $company->addresses->count() > 1 ? $address->name : null,
+                    ])),
+                ] + $dealer)->all();
+        })->sortBy([
+            fn ($a, $b) => $b['available'] <=> $a['available'],
+            fn ($a, $b) => ($a['places'] === []) <=> ($b['places'] === []),
+            fn ($a, $b) => ($a['places'][0] ?? '') <=> ($b['places'][0] ?? ''),
+            fn ($a, $b) => ($a['price'] ?? PHP_INT_MAX) <=> ($b['price'] ?? PHP_INT_MAX),
+        ])->values();
+    }
+
     /** What this dealer has, e.g. ["Color: White, Black", "Interface: USB"]. Expects variantValues with both translations. */
     public static function options(CompanyProduct $listing): array
     {

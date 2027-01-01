@@ -30,4 +30,11 @@ return [
     'all_regions' => 'Barcha viloyatlar',
     'from_pin' => 'Xaritadagi manzil:',
     'use' => 'Shuni yozish',
+    'one' => 'Manzil',
+    'all' => 'Barcha manzillar',
+    'employee_hint' => 'Xodim faqat shu manzilga kelgan so\'rovlarni ko\'radi va ular haqida xabar oladi. Berilgan ruxsatlar ham shu manzilga tegishli. Bo\'sh qoldirilsa, barcha manzillar.',
+    'has_employees' => 'Bu manzilga xodimlar biriktirilgan. Avval ularni boshqa manzilga o\'tkazing.',
+    'shop' => 'Do\'kon',
+    'choose_shop' => '— Do\'konni tanlang —',
+    'shop_required' => 'Qaysi do\'konga yozayotganingizni tanlang.',
 ];

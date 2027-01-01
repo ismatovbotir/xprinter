@@ -35,6 +35,11 @@
         @else — @endif
       </div>
 
+      @if($lead->address)
+      <div class="form-hint">{{ __('locations.one') }}</div>
+      <div>{{ $lead->address->label() }}</div>
+      @endif
+
       @if($lead->region)
       <div class="form-hint">{{ __('cabinet.region') }}</div>
       <div>{{ ($lead->region->translations->firstWhere('lang', app()->getLocale()) ?? $lead->region->translations->first())?->name }}</div>

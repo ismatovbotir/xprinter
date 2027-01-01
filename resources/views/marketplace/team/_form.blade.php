@@ -44,6 +44,19 @@
     </div>
 </div>
 
+@php $locations = $company->addresses()->with('city.translations')->orderBy('id')->get(); @endphp
+<div class="form-group mt-5 max-w-md">
+    <label class="form-label" for="op-address_id">{{ __('locations.one') }}</label>
+    <select id="op-address_id" name="address_id" class="form-input @error('address_id') error @enderror">
+        <option value="">{{ __('locations.all') }}</option>
+        @foreach($locations as $location)
+        <option value="{{ $location->id }}" @selected((string) old('address_id', $operator?->address_id) === (string) $location->id)>{{ $location->label() }}</option>
+        @endforeach
+    </select>
+    @error('address_id')<span class="form-error">{{ $message }}</span>@enderror
+    <span class="form-hint">{{ __('locations.employee_hint') }}</span>
+</div>
+
 <fieldset class="m-0 mt-5 border-0 p-0">
     <legend class="form-label p-0">{{ __('cabinet.permissions') }}</legend>
     <div class="mt-2 flex flex-col gap-2">

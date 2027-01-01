@@ -35,7 +35,7 @@ class ServiceRequests
         if ($centers->isEmpty()) {
             $this->alertAdmin($request);
         } else {
-            Notification::send($centers->flatMap(fn (Company $c) => $this->recipients($c)), new NewServiceRequest($request));
+            Notification::send($centers->flatMap(fn (Company $c) => $this->recipients($c, $request)), new NewServiceRequest($request));
         }
 
         return $request;
@@ -49,6 +49,7 @@ class ServiceRequests
             ->update([
                 'company_id' => $user->company_id,
                 'assigned_user_id' => $user->id,
+                'address_id' => $user->locationId() ?? $user->company->onlyLocationId($request->region_id),
                 'status' => 'received',
                 'accepted_at' => now(),
                 'updated_at' => now(),
@@ -74,10 +75,11 @@ class ServiceRequests
             ->get();
     }
 
-    public function recipients(Company $company): Collection
+    /** For a request, only the people whose location it is. */
+    public function recipients(Company $company, ?ServiceRequest $request = null): Collection
     {
-        return $company->users()->whereIn('role', ['owner', 'user'])->get()
-            ->filter(fn (User $u) => $u->hasPermission('manage_service'))
+        return $company->users()->whereIn('role', ['owner', 'user'])->with('address.city')->get()
+            ->filter(fn (User $u) => $u->hasPermission('manage_service') && (! $request || $request->reaches($u)))
             ->values();
     }
 

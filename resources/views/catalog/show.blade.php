@@ -276,7 +276,8 @@
     @if($offers->isEmpty())
       <p class="partner-muted">{{ __('partners.sellers_empty') }} <a href="{{ route('partners.index') }}">{{ __('partners.title') }} →</a></p>
     @else
-      @if($dealers->count() > 1)
+      @php $shops = \App\Services\Pricing::byLocation($dealers); @endphp
+      @if($shops->count() > 1)
       {{-- Works in the browser: the buyer's location is never sent to the site. --}}
       <div class="mb-4 flex flex-wrap items-center gap-2 [&[hidden]]:hidden" id="offers-sort" hidden
            data-km="{{ __('front.sort_km') }}" data-denied="{{ __('front.sort_denied') }}" data-wait="{{ __('front.sort_wait') }}" data-near="{{ __('front.sort_near_hint') }}">
@@ -309,12 +310,12 @@
               <th scope="col"><span class="sr-only">{{ __('offers.col_contact') }}</span></th>
             </tr>
           </thead>
-          {{-- One group per dealer: its versions (USB, USB + LAN) are rows with their own price and stock. --}}
-          @foreach($dealers as $dealer)
-          @php $c = $dealer['company']; $rows = $dealer['offers']->count(); @endphp
+          {{-- One group per dealer's location: its versions (USB, USB + LAN) are rows with their own price and stock. --}}
+          @foreach($shops as $dealer)
+          @php $c = $dealer['company']; $shop = $dealer['address']; $rows = $dealer['offers']->count(); @endphp
           <tbody data-available="{{ (int) $dealer['available'] }}" data-price="{{ $dealer['price'] }}"
-                data-points="{{ json_encode($c->addresses->whereNotNull('latitude')->map(fn ($a) => [$a->latitude, $a->longitude])->values()) }}"
-                data-regions="{{ json_encode($c->addresses->pluck('city.region_id')->filter()->unique()->values()) }}">
+                data-points="{{ json_encode($shop?->latitude !== null ? [[$shop->latitude, $shop->longitude]] : []) }}"
+                data-regions="{{ json_encode(array_values(array_filter([$shop?->city?->region_id]))) }}">
           @foreach($dealer['offers'] as $offer)
             <tr @class(['offers-out' => !$offer['available']])>
               @if($loop->first)
@@ -347,7 +348,7 @@
               </td>
               <td class="offers-action">
                 @if($offer['available'])
-                  <a href="#lead" class="pub-btn pub-btn-primary" x-data x-on:click="$dispatch('lead-dealer', { id: @js($c->id), listing: @js($offer['version'] ? $offer['id'] : null) })">{{ __('leads.request') }}</a>
+                  <a href="#lead" class="pub-btn pub-btn-primary" x-data x-on:click="$dispatch('lead-dealer', { id: @js($c->id), listing: @js($offer['version'] ? $offer['id'] : null), place: @js($shop?->id) })">{{ __('leads.request') }}</a>
                 @endif
               </td>
             </tr>

@@ -110,6 +110,16 @@ class Company extends Model
     }
 
     /** Regions where the company has a location. */
+    /** The location a request belongs to when there is no choice: the only one (in the region, if given). */
+    public function onlyLocationId(?int $regionId = null): ?int
+    {
+        $ids = $this->addresses()
+            ->when($regionId, fn ($q) => $q->whereHas('city', fn ($c) => $c->where('region_id', $regionId)))
+            ->limit(2)->pluck('id');
+
+        return $ids->count() === 1 ? $ids[0] : null;
+    }
+
     public function regionIds(): \Illuminate\Support\Collection
     {
         return $this->addresses()->join('cities', 'cities.id', '=', 'addresses.city_id')->pluck('cities.region_id')->unique()->values();

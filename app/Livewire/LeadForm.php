@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\Address;
 use App\Models\Company;
 use App\Models\CompanyProduct;
 use App\Models\Product;
@@ -40,7 +41,13 @@ class LeadForm extends Component
     #[Locked]
     public ?array $version = null;
 
+    /** @var array<string, array<int, string>> company id => its locations (address id => label) */
+    #[Locked]
+    public array $places = [];
+
     public string $target = '';   // company id, or "region"
+
+    public string $addressId = '';   // the chosen dealer's location, asked when it has several
 
     public string $regionId = '';
 
@@ -68,6 +75,25 @@ class LeadForm extends Component
         $this->dealers = $dealers;
         $this->platform = $this->forPlatform();
         $this->target = $companyId ?? ($dealers ? '' : 'region');
+        $this->places = Address::whereIn('company_id', $companyId ? [$companyId] : array_keys($dealers))
+            ->with('city.translations')->orderBy('id')->get()
+            ->groupBy('company_id')->map(fn ($own) => $own->mapWithKeys(fn (Address $a) => [$a->id => $a->label()])->all())->all();
+        $this->updatedTarget();
+    }
+
+    /** Another dealer: its only location is taken as it is, several are asked. */
+    public function updatedTarget(): void
+    {
+        $own = $this->places[$this->target] ?? [];
+        $this->addressId = count($own) === 1 ? (string) array_key_first($own) : '';
+    }
+
+    /** @return array<int, string> locations to choose from; empty when there is nothing to ask */
+    public function shops(): array
+    {
+        $own = $this->places[$this->target] ?? [];
+
+        return count($own) > 1 ? $own : [];
     }
 
     private function forPlatform(): bool
@@ -77,10 +103,14 @@ class LeadForm extends Component
 
     /** A "Request" button in the dealer table preselects that dealer; "region" means every dealer of a region. */
     #[On('lead-dealer')]
-    public function pick(string $id, ?int $listing = null): void
+    public function pick(string $id, ?int $listing = null, ?int $place = null): void
     {
         if ($id === 'region' || isset($this->dealers[$id])) {
             $this->target = $id;
+            $this->updatedTarget();
+            if ($place && isset($this->places[$id][$place])) {
+                $this->addressId = (string) $place;
+            }
             $this->done = null;
             $item = $listing ? CompanyProduct::where('company_id', $id)->where('product_id', $this->productId)
                 ->with('variantValues.parameter', 'variantValues.parameterValue.translations')->find($listing) : null;
@@ -156,9 +186,15 @@ class LeadForm extends Component
 
                 return;
             }
+            if ($this->shops() && ! isset($this->shops()[$this->addressId])) {
+                $this->addError('addressId', __('locations.shop_required'));
+
+                return;
+            }
 
             $lead = $leads->create([
                 'type' => 'dealer', 'source' => $this->source, 'company_id' => $company->id,
+                'address_id' => isset($this->places[$company->id][$this->addressId]) ? (int) $this->addressId : null,
                 'product_id' => $this->productId, 'version' => $this->chosenVersion(),
                 'name' => $data['name'], 'phone' => $phone, 'message' => $data['message'] ?: null,
             ]);

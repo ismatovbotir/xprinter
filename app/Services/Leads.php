@@ -37,6 +37,10 @@ class Leads
 
     public function create(array $data): Lead
     {
+        // A dealer with one location: the request is that location's.
+        if (($data['company_id'] ?? null) && ! ($data['address_id'] ?? null)) {
+            $data['address_id'] = Company::find($data['company_id'])?->onlyLocationId();
+        }
         $lead = Lead::create($data + ['status' => 'new']);
 
         if ($lead->isForPlatform()) {
@@ -51,7 +55,7 @@ class Leads
                 Notification::send($dealers, new RegionLeadAvailable($lead));
             }
         } else {
-            Notification::send($this->recipients($lead->company), new NewLead($lead));
+            Notification::send($this->recipients($lead->company, $lead), new NewLead($lead));
         }
 
         return $lead;
@@ -68,6 +72,7 @@ class Leads
             ->update([
                 'company_id' => $user->company_id,
                 'assigned_user_id' => $user->id,
+                'address_id' => $user->locationId() ?? $user->company->onlyLocationId($lead->region_id),
                 'status' => 'in_progress',
                 'accepted_at' => now(),
                 'updated_at' => now(),
@@ -134,15 +139,15 @@ class Leads
         }
     }
 
-    /** Owners, plus team members allowed to see leads. */
-    public function recipients(?Company $company): Collection
+    /** Owners, plus team members allowed to see leads; for a request, only those whose location it is. */
+    public function recipients(?Company $company, ?Lead $lead = null): Collection
     {
         if (! $company) {
             return collect();
         }
 
-        return $company->users()->whereIn('role', ['owner', 'user'])->get()
-            ->filter(fn (User $u) => $u->hasPermission('view_leads'))
+        return $company->users()->whereIn('role', ['owner', 'user'])->with('address.city')->get()
+            ->filter(fn (User $u) => $u->hasPermission('view_leads') && (! $lead || $lead->reaches($u)))
             ->values();
     }
 
@@ -154,7 +159,7 @@ class Leads
         }
 
         return self::inRegion($lead->region_id)->get()
-            ->flatMap(fn (Company $c) => $this->recipients($c));
+            ->flatMap(fn (Company $c) => $this->recipients($c, $lead));
     }
 
     /** Companies a buyer in this region would be sent to (for the confirmation text). */

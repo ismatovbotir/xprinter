@@ -41,4 +41,5 @@ return [
     'report_region' => 'Open requests in your region: :count',
     'report_top' => 'Most viewed models:',
     'report_off' => 'You can turn the daily report off in your profile.',
+    'location' => 'Location: :v',
 ];

@@ -78,6 +78,20 @@ class Address extends Model
             : 'https://yandex.uz/maps/?text='.urlencode($this->location);
     }
 
+    /** "Toshkent · Chilonzor filiali": how a buyer and the team tell the company's locations apart. */
+    public function label(): string
+    {
+        $city = ($this->city?->translations->firstWhere('lang', app()->getLocale()) ?? $this->city?->translations->first())?->name;
+
+        return implode(' · ', array_unique(array_filter([$city, $this->name])));
+    }
+
+    /** Employees who work only for this location. */
+    public function employees(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(User::class);
+    }
+
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);

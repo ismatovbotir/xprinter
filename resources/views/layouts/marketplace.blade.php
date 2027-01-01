@@ -113,8 +113,8 @@
         {{-- ── Leads ── --}}
         @if($approved && $authUser?->hasPermission('view_leads'))
         @php
-          $newLeads = \App\Models\Lead::where('company_id', $authUser->company_id)->where('status', 'new')->count()
-                    + \App\Models\Lead::openForCompany($authUser->company)->count();
+          $newLeads = \App\Models\Lead::visibleTo($authUser)->where('status', 'new')->count()
+                    + \App\Models\Lead::openFor($authUser)->count();
         @endphp
         <a href="{{ route('marketplace.leads.index') }}"
            class="nav-item {{ request()->routeIs('marketplace.leads.*') ? 'active' : '' }}">
@@ -129,8 +129,8 @@
         {{-- ── Service (service centers) ── --}}
         @if($approved && $authUser?->company?->isServiceCenter() && $authUser->hasPermission('manage_service'))
         @php
-          $newService = \App\Models\ServiceRequest::openForCompany($authUser->company)->count()
-                      + \App\Models\ServiceRequest::where('company_id', $authUser->company_id)->where('status', 'received')->count();
+          $newService = \App\Models\ServiceRequest::openFor($authUser)->count()
+                      + \App\Models\ServiceRequest::visibleTo($authUser)->where('status', 'received')->count();
         @endphp
         <a href="{{ route('marketplace.service.index') }}"
            class="nav-item {{ request()->routeIs('marketplace.service.*') ? 'active' : '' }}">

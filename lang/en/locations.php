@@ -30,4 +30,11 @@ return [
     'all_regions' => 'All regions',
     'from_pin' => 'Address on the map:',
     'use' => 'Use it',
+    'one' => 'Location',
+    'all' => 'All locations',
+    'employee_hint' => 'The employee sees only the requests of this location and gets messages only about them. The permissions apply to this location too. Leave empty for all locations.',
+    'has_employees' => 'Employees are assigned to this location. Move them to another location first.',
+    'shop' => 'Shop',
+    'choose_shop' => '— Choose a shop —',
+    'shop_required' => 'Choose which shop you are writing to.',
 ];

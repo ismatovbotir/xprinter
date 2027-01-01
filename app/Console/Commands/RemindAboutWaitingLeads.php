@@ -22,7 +22,7 @@ class RemindAboutWaitingLeads extends Command
         $toDealer = (clone $waiting)->whereNull('reminded_at')->where('created_at', '<=', now()->subHours(3))->get();
         foreach ($toDealer as $lead) {
             $lead->forceFill(['reminded_at' => now()])->saveQuietly();
-            Notification::send($service->recipients($lead->company), new LeadWaiting($lead));
+            Notification::send($service->recipients($lead->company, $lead), new LeadWaiting($lead));
         }
 
         $toBuyer = (clone $waiting)->whereNull('nudged_at')->whereNotNull('telegram_chat_id')

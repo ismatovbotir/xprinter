@@ -47,6 +47,7 @@
                             <div>
                                 <div class="font-medium text-ink">{{ trim($operator->name.' '.$operator->last_name) }}</div>
                                 @if($operator->phone)<div class="font-mono text-xs text-muted">{{ $operator->phone }}</div>@endif
+                                <div class="text-xs text-muted">{{ $operator->address?->label() ?? __('locations.all') }}</div>
                                 <div class="break-all text-xs text-muted md:hidden">{{ $operator->email }}</div>
                             </div>
                         </div>

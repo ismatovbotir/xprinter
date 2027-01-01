@@ -24,6 +24,7 @@ class TeamController extends Controller
         $company = $this->ownerCompany();
         $operators = $company->users()
             ->where('role', 'user')
+            ->with('address.city.translations')
             ->latest()
             ->get();
 
@@ -94,7 +95,10 @@ class TeamController extends Controller
             'lang'          => ['required', 'in:uz,ru,en'],
             'permissions'   => ['nullable', 'array'],
             'permissions.*' => [Rule::in($this->ownerCompany()->grantablePermissions())],
+            // Empty = all locations of the company.
+            'address_id'    => ['nullable', Rule::in($this->ownerCompany()->addresses()->pluck('id')->map(fn ($id) => (string) $id)->all())],
         ]);
+        $data['address_id'] = ($data['address_id'] ?? null) ?: null;
         $data['phone'] = filled($data['phone'] ?? null) ? Leads::normalizePhone($data['phone']) : null;
 
         return $data;

@@ -11,7 +11,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class Lead extends Model
 {
-    use Concerns\HiddenInEmulation, LogsActivity, TrackedByBuyer;
+    use Concerns\ByLocation, Concerns\HiddenInEmulation, LogsActivity, TrackedByBuyer;
 
     /** Without a reaction for this long, the buyer may send the request to other dealers. */
     public const PASS_ON_HOURS = 24;
@@ -33,7 +33,7 @@ class Lead extends Model
     ];
 
     protected $fillable = [
-        'company_id', 'product_id', 'version', 'region_id', 'assigned_user_id', 'type', 'source',
+        'company_id', 'product_id', 'version', 'region_id', 'address_id', 'assigned_user_id', 'type', 'source',
         'name', 'phone', 'message', 'status', 'accepted_at', 'closed_at',
         'token', 'lang', 'telegram_chat_id', 'reply', 'replied_at',
     ];

@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('kind', 20)->default('repair')->index();
             $table->foreignUuid('company_id')->nullable()->constrained()->nullOnDelete();   // service center
             $table->foreignUuid('assigned_user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('address_id')->nullable()->constrained()->nullOnDelete();   // the location that took it
             $table->foreignId('product_id')->nullable()->constrained()->nullOnDelete();
             $table->string('model_text', 100)->nullable();        // when the model is not in the catalog
             $table->string('serial', 64)->nullable()->index();

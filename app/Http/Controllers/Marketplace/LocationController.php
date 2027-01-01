@@ -50,6 +50,11 @@ class LocationController extends Controller
             return redirect()->route('marketplace.locations.index')->with('error', __('locations.last_one'));
         }
 
+        // Otherwise its employees would silently start seeing every location's requests.
+        if ($location->employees()->exists()) {
+            return redirect()->route('marketplace.locations.index')->with('error', __('locations.has_employees'));
+        }
+
         $location->delete();
 
         return redirect()->route('marketplace.locations.index')->with('success', __('locations.deleted'));

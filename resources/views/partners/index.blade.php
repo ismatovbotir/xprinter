@@ -60,8 +60,13 @@
     </div>
   @else
     <div class="partner-grid">
+      {{-- Each location is its own card; with a region chosen, only the locations in it. --}}
       @foreach($partners as $partner)
-        @include('partners._card', ['partner' => $partner])
+        @forelse($partner->addresses->when($regionId, fn ($own) => $own->filter(fn ($a) => $a->city?->region_id === $regionId)) as $address)
+          @include('partners._card', ['partner' => $partner, 'address' => $address])
+        @empty
+          @include('partners._card', ['partner' => $partner, 'address' => null])
+        @endforelse
       @endforeach
     </div>
 
